@@ -4,6 +4,7 @@
 // for IT, but keeping every catalog-touching import in one place is worth
 // the consistency.
 import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
+import type { RecipeTheme } from './appearance.js';
 import { flattenRecipeMarkup, type RecipeNode } from './markup.js';
 
 /**
@@ -74,4 +75,11 @@ export function deriveRecipeA2UI(
       updateComponents: { surfaceId, components },
     },
   };
+}
+
+/** Puts a theme on the message that creates the surface, which is where v0.9 carries one. */
+export function withSurfaceTheme(payload: RecipeA2UIPayload, theme: RecipeTheme | undefined): RecipeA2UIPayload {
+  if (!theme) return payload;
+  const surface = payload.createSurface['createSurface'] as Readonly<Record<string, unknown>>;
+  return { ...payload, createSurface: { ...payload.createSurface, createSurface: { ...surface, theme } } };
 }

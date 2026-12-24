@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { recipePageSchema, recipeThemeSchema, type RecipePage, type RecipeTheme } from './appearance.js';
+import { recipeLookSchema, type RecipeLook, type RecipePage, type RecipeTheme } from './appearance.js';
 import { deriveRecipeA2UI, type RecipeA2UIPayload } from './a2ui.js';
 import { generateRecipeEffect } from './effect.js';
 import { RECIPE_NAMED_SLOTS, parseRecipeMarkup, tagsOf, type RecipeNamedSlot, type RecipeNode } from './markup.js';
@@ -67,10 +67,8 @@ const customRecipeSchema = z.object({
   summary: z.string().trim().min(1).max(300),
   category: z.string().max(64).regex(KEBAB, 'must be kebab-case'),
   whenToUse: z.array(z.string().trim().min(1).max(500)).min(1).max(10),
-  theme: recipeThemeSchema.optional(),
-  page: recipePageSchema.optional(),
   root: nodeSchema,
-}).strict();
+}).merge(recipeLookSchema).strict();
 
 export type ParseResult<T> =
   | { readonly ok: true; readonly value: T }
@@ -124,6 +122,12 @@ export function parseCustomRecipe(value: unknown): ParseResult<CustomRecipe> {
   const tooLarge = sizeIssue(root);
   if (tooLarge) return { ok: false, issues: [tooLarge] };
   return parseWith(customRecipeSchema as unknown as z.ZodType<CustomRecipe, z.ZodTypeDef, unknown>, value);
+}
+
+/** Every reason a recipe could not be saved with this theme and these page details. */
+export function validateRecipeLook({ theme, page }: RecipeLook): readonly CompositionIssue[] {
+  const result = parseWith(recipeLookSchema, { theme, page });
+  return result.ok ? [] : result.issues;
 }
 
 type Lowered = {

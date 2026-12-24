@@ -22,6 +22,12 @@ export type RecipePage = {
   readonly image?: string;
 };
 
+/** What a recipe carries besides its elements. */
+export type RecipeLook = {
+  readonly theme?: RecipeTheme | undefined;
+  readonly page?: RecipePage | undefined;
+};
+
 const MAX_TOKENS = 200;
 const MAX_TOKEN_VALUE = 400;
 const TOKEN_NAME = /^--aui-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -80,3 +86,5 @@ export const recipePageSchema = z.object({
   direction: z.enum(['ltr', 'rtl']).optional(),
   image: z.string().max(2000).regex(/^https:\/\/[^\s"'<>]+$/, 'must be an https address').optional(),
 }).strict();
+
+export const recipeLookSchema = z.object({ theme: recipeThemeSchema.optional(), page: recipePageSchema.optional() }).strict();

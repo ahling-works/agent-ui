@@ -64,6 +64,17 @@ test('each rejected fixture fails for the reason it is named after', () => {
   });
 });
 
+test('each recipe look is kept or refused as its name says', () => {
+  const kept = conformance.recipes.filter((entry) => entry.valid).map((entry) => entry.name);
+  assert.deepEqual(kept, [
+    'no-look', 'theme-base-and-tokens', 'theme-empty', 'theme-no-tokens', 'token-functions', 'token-quoted-font', 'token-longest',
+    'page-everything', 'page-empty', 'page-title-longest-emoji',
+  ]);
+  assert.equal(conformance.recipes.length - kept.length, 33);
+  const themed = conformance.recipes.find((entry) => entry.name === 'theme-base-and-tokens');
+  assert.deepEqual(themed.createSurface.createSurface.theme, themed.document.theme);
+});
+
 test('props fixtures carry both verdicts for almost every entry', () => {
   const verdicts = conformance.props.flatMap((entry) => entry.cases.map((item) => item.valid));
   assert.ok(verdicts.filter(Boolean).length > 100);

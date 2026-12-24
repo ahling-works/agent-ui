@@ -1,4 +1,4 @@
-import type { CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
+import type { CompositionNode, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
 
 /** SDK source for a composition. The output runs as written against each SDK. */
 
@@ -44,11 +44,12 @@ function tsNode(node: CompositionNode, pad: string): string {
   return `ui.${node.component}(${args.join(', ')})`;
 }
 
-export function typescriptCode(root: CompositionNode, surfaceId: string): string {
+export function typescriptCode(root: CompositionNode, surfaceId: string, theme?: RecipeTheme): string {
   return [
     "import { createAgentUi } from '@ahling_dev/agent-ui-sdk';", '',
     'const ui = await createAgentUi();',
-    `const surface = ui.surface(${JSON.stringify(surfaceId)}, ${tsNode(root, '')});`, '',
+    `const surface = ui.surface(${JSON.stringify(surfaceId)}, ${tsNode(root, '')});`,
+    ...(theme ? [`surface.theme = ${tsValue(theme, '')};`] : []), '',
     'export const messages = surface.toA2UI();',
   ].join('\n');
 }
@@ -94,10 +95,11 @@ function pyNode(node: CompositionNode, pad: string): string {
   return `ui.${node.component}(\n${args.map((arg) => `${inner}${arg},\n`).join('')}${pad})`;
 }
 
-export function pythonCode(root: CompositionNode, surfaceId: string): string {
+export function pythonCode(root: CompositionNode, surfaceId: string, theme?: RecipeTheme): string {
   return [
     'from agent_ui import surface, components as ui', '',
-    `view = surface(${JSON.stringify(surfaceId)}, ${pyNode(root, '')})`, '',
+    `view = surface(${JSON.stringify(surfaceId)}, ${pyNode(root, '')})`,
+    ...(theme ? [`view.theme = ${pyValue(theme, '')}`] : []), '',
     'messages = view.to_a2ui()',
   ].join('\n');
 }

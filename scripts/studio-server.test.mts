@@ -383,8 +383,8 @@ describe('recipe store', () => {
     const written = async (as: string, file: string) => readFileSync((await call('export_recipe', { recipe: 'ship-check', as, file })).structuredContent.path, 'utf8');
     const page = await written('page', 'themed.html');
     for (const part of ['<html lang="ar" dir="rtl" data-theme="dark">', '<title>Ship &quot;it&quot; &lt;now&gt;</title>', '<meta property="og:image" content="https://example.com/a.png">', ':root { --aui-color-primary: #c026d3; }</style>']) assertContains(page, part);
-    assertContains(await written('typescript', 'themed.ts'), 'export const theme = {');
-    assertContains(await written('python', 'themed.py'), 'THEME = {');
+    assertContains(await written('typescript', 'themed.ts'), 'surface.theme = {');
+    assertContains(await written('python', 'themed.py'), 'view.theme = {');
     assert.deepEqual(JSON.parse(await written('a2ui', 'themed.a2ui.json'))[0].createSurface.theme, theme);
   });
 

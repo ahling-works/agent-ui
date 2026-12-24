@@ -1,10 +1,10 @@
 import type { RecipeRecord } from '@ahling_dev/agent-ui-core/mcp-server';
-import type { CompositionNode, CompositionProjection, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
+import { withSurfaceTheme, type CompositionNode, type CompositionProjection, type RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
 import { outline } from '../draft/tree.js';
 import { pythonCode, typescriptCode } from './codegen.js';
 import { COMMUNITY_NOTICE } from './community.js';
 import type { CommunityCredit, CommunityEntry } from './library.js';
-import { themedSurface, withTheme } from './look.js';
+import { withTheme } from './look.js';
 import type { CookbookLanguage } from './tool-definitions.js';
 
 /** The cookbook: what to reach for, how it is put together, and code that runs. */
@@ -33,12 +33,13 @@ export function codeFor(
   surfaceId: string,
   theme?: RecipeTheme,
 ): string {
+  const { createSurface, updateComponents } = withSurfaceTheme(projection.a2ui, theme);
   switch (language) {
-    case 'typescript': return withTheme(typescriptCode(root, surfaceId), language, theme);
-    case 'python': return withTheme(pythonCode(root, surfaceId), language, theme);
+    case 'typescript': return typescriptCode(root, surfaceId, theme);
+    case 'python': return pythonCode(root, surfaceId, theme);
     case 'html': return projection.html;
-    case 'a2ui': return JSON.stringify(themedSurface(projection.a2ui, theme), null, 2);
-    case 'effect': return withTheme(projection.effect, language, theme);
+    case 'a2ui': return JSON.stringify([createSurface, updateComponents], null, 2);
+    case 'effect': return withTheme(projection.effect, theme);
   }
 }
 

@@ -155,6 +155,59 @@ const UNDECLARED_PROPS: CompositionNode = stack([text('greeting')], {
   props: { state: 'ready', colour: 'red', component: 'GhostCard', children: ['missing'] },
 });
 
+const RECIPE = {
+  schemaVersion: 1, name: 'release-approval', title: 'Release approval', summary: 'Approve or hold one release.',
+  category: 'approvals', whenToUse: ['Use before a release.'], root: stack([text('greeting')]),
+};
+const token = (value: unknown, name = '--aui-color-accent') => ({ theme: { tokens: { [name]: value } } });
+
+/** A recipe's look comes from a stranger's file. Each entry is one thing an SDK must keep, or refuse. */
+const RECIPE_LOOKS: Readonly<Record<string, object>> = {
+  'no-look': {},
+  'theme-base-and-tokens': { theme: { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9', '--aui-space-4': '18px' } } },
+  'theme-empty': { theme: {} },
+  'theme-no-tokens': { theme: { base: 'system', tokens: {} } },
+  'theme-null': { theme: null },
+  'theme-list': { theme: [] },
+  'theme-unknown-base': { theme: { base: 'sepia' } },
+  'theme-undeclared-key': { theme: { base: 'dark', css: 'x' } },
+  'theme-too-many-tokens': { theme: { tokens: Object.fromEntries(Array.from({ length: 201 }, (_, index) => [`--aui-t${index}`, '1px'])) } },
+  'token-functions': token('color-mix(in oklch, var(--aui-color-text) 20%, RGB(0 0 0 / 0.5))'),
+  'token-quoted-font': token('"Inter", system-ui, sans-serif', '--aui-font-sans'),
+  'token-longest': token('a'.repeat(400)),
+  'token-too-long': token('a'.repeat(401)),
+  'token-blank': token('  '),
+  'token-number': token(4),
+  'token-foreign-name': token('red', '--host-accent'),
+  'token-name-in-capitals': token('red', '--aui-Accent'),
+  'token-name-with-newline': token('red', '--aui-accent\n'),
+  'token-url': token('url(https://example.com/a.png)'),
+  'token-url-in-capitals': token('URL (a)'),
+  'token-image-set': token('image-set("a.png" 1x)'),
+  'token-host-reference': token('var(--host-image)'),
+  'token-nested-host-reference': token('var(--aui-color-text, VAR( --host-image))'),
+  'token-second-declaration': token('red; background: blue'),
+  'token-open-bracket': token('rgb(0 0 0'),
+  'token-early-close': token('red) (blue'),
+  'token-open-quote': token('"Inter'),
+  'token-comment': token('red /* note */'),
+  'token-not-ascii': token('caf\u00e9'),
+  'token-escape': token('\\75rl(a)'),
+  'page-everything': { page: { title: '  Release  ', description: 'One release.', language: 'pt-BR', direction: 'rtl', image: 'https://example.com/a.png' } },
+  'page-empty': { page: {} },
+  'page-undeclared-key': { page: { script: 'x' } },
+  'page-blank-title': { page: { title: ' \ufeff ' } },
+  'page-title-longest-emoji': { page: { title: '\u{1f600}'.repeat(60) } },
+  'page-title-too-long-emoji': { page: { title: `${'\u{1f600}'.repeat(60)}a` } },
+  'page-description-too-long': { page: { description: 'a'.repeat(301) } },
+  'page-language-sentence': { page: { language: 'English (US)' } },
+  'page-language-with-newline': { page: { language: 'en\n' } },
+  'page-direction-unknown': { page: { direction: 'up' } },
+  'page-image-http': { page: { image: 'http://example.com/a.png' } },
+  'page-image-with-space': { page: { image: 'https://example.com/a b.png' } },
+  'page-image-with-quote': { page: { image: 'https://example.com/a"onerror' } },
+};
+
 /**
  * Props cases as edits to the entry's own preview, so 135 entries do not repeat
  * their fixtures. `valid` is what the live Zod schema answered.
@@ -185,13 +238,20 @@ export function sdkConformance(
   catalog: BuiltCatalog,
   entries: readonly CatalogEntry[],
   recipes: readonly Recipe[],
-  composition: Pick<typeof RecipeModule, 'compositionFromVariant' | 'projectComposition' | 'validateComposition'>,
+  composition: Pick<typeof RecipeModule, 'compositionFromVariant' | 'parseCustomRecipe' | 'projectComposition' | 'validateComposition' | 'withSurfaceTheme'>,
 ) {
   const entryFor = entryLookup(entries);
   const describe = (issues: readonly CompositionIssue[]) => issues.map(({ code, severity, nodeId }) => ({ code, severity, nodeId }));
   const accept = (name: string, surfaceId: string, root: CompositionNode) => {
     const { html, uses, a2ui } = composition.projectComposition(root, entries, surfaceId);
     return { name, surfaceId, root, html, uses, a2ui };
+  };
+  const load = (name: string, look: object) => {
+    const document = { ...RECIPE, ...look };
+    const parsed = composition.parseCustomRecipe(document);
+    if (!parsed.ok) return { name, document, valid: false };
+    const { a2ui } = composition.projectComposition(parsed.value.root, entries, parsed.value.name);
+    return { name, document, valid: true, saved: parsed.value, createSurface: composition.withSurfaceTheme(a2ui, parsed.value.theme).createSurface };
   };
   return {
     schemaVersion: SDK_CONTRACT_SCHEMA_VERSION,
@@ -204,6 +264,7 @@ export function sdkConformance(
     rejected: REJECTED.map(({ name, root }) => ({
       name, root, issues: describe(composition.validateComposition(root, entries)),
     })),
+    recipes: Object.entries(RECIPE_LOOKS).map(([name, look]) => load(name, look)),
     props: catalog.components.map((component) => ({
       component: component.name,
       cases: propsCases(component, entryFor(component.name)),

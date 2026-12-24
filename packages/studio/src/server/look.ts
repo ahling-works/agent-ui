@@ -1,5 +1,4 @@
-import type { CompositionProjection, RecipePage, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
-import type { CookbookLanguage } from './tool-definitions.js';
+import type { RecipePage, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
 
 /** A recipe's theme, written the way each kind of code carries one. */
 
@@ -11,24 +10,10 @@ export function themeRule(theme: RecipeTheme | undefined): string {
   return tokens.length === 0 ? '' : `:root { ${tokens.map(([name, value]) => `${name}: ${value};`).join(' ')} }`;
 }
 
-/** Only text, so the same literal is valid TypeScript and Python. */
-const literal = (theme: RecipeTheme) => JSON.stringify(theme, null, 2);
-
-export function withTheme(code: string, language: CookbookLanguage, theme: RecipeTheme | undefined): string {
+/** Effect code mounts elements directly, so the host applies the theme itself. */
+export function withTheme(code: string, theme: RecipeTheme | undefined): string {
   if (!theme) return code;
-  switch (language) {
-    case 'typescript':
-    case 'effect': return `${code}\n\n/** The recipe's look. ${ABOUT} */\nexport const theme = ${literal(theme)} as const;`;
-    case 'python': return `${code}\n\n# The recipe's look. ${ABOUT}\nTHEME = ${literal(theme)}`;
-    default: return code;
-  }
-}
-
-/** A2UI names a surface's theme in the message that creates it. */
-export function themedSurface({ createSurface, updateComponents }: CompositionProjection['a2ui'], theme: RecipeTheme | undefined): readonly unknown[] {
-  if (!theme) return [createSurface, updateComponents];
-  const surface = createSurface['createSurface'] as Readonly<Record<string, unknown>>;
-  return [{ ...createSurface, createSurface: { ...surface, theme } }, updateComponents];
+  return `${code}\n\n/** The recipe's look. ${ABOUT} */\nexport const theme = ${JSON.stringify(theme, null, 2)} as const;`;
 }
 
 export type PageDetails = RecipePage & { readonly title: string; readonly theme?: RecipeTheme | undefined };
