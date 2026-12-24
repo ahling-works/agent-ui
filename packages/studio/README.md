@@ -49,7 +49,7 @@ Press **Export** in the builder, or ask for it. Studio writes one file into your
 | --- | --- |
 | Web page | One HTML file that opens in any browser. It loads nothing from the network. |
 | TypeScript | Code for `@ahling_dev/agent-ui-sdk` |
-| Python | Code for `ahling-agent-ui` |
+| Python | Code for `agent-ui-sdk` |
 | A2UI | The messages an A2UI renderer reads |
 
 An exported file is a copy. To pick up newer components, open the recipe and export it again. Studio never replaces a file you already have unless you say so, and it only writes inside the project.

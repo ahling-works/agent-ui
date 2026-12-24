@@ -1,13 +1,13 @@
 # The Python SDK
 
-Use this when your agent or backend is written in Python. `ahling-agent-ui` builds an Agent UI surface in typed code, validates it offline, and produces the A2UI messages a host renders. It bundles the catalog, so it needs no Node and no network.
+Use this when your agent or backend is written in Python. `agent-ui-sdk` builds an Agent UI surface in typed code, validates it offline, and produces the A2UI messages a host renders. It bundles the catalog, so it needs no Node and no network.
 
 ## Install
 
-It needs Python 3.11 or newer. The package is not on PyPI yet, so install it from the repository:
+It needs Python 3.11 or newer.
 
 ```sh
-uv add "ahling-agent-ui @ git+https://github.com/ahling-works/agent-ui#subdirectory=python"
+uv add agent-ui-sdk  # or: pip install agent-ui-sdk
 ```
 
 ## Build and send a surface
