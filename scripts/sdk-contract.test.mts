@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import * as z from 'zod';
 import { REPO_ROOT } from './package-config.mts';
+import { propsJsonSchema, refinedPaths } from './props-json-schema.mts';
 
 const readDist = async (file: string) => JSON.parse(await readFile(join(REPO_ROOT, 'packages/core/dist', file), 'utf8'));
 const contract = await readDist('sdk-contract.json');
@@ -79,4 +81,34 @@ test('props fixtures carry both verdicts for almost every entry', () => {
   const verdicts = conformance.props.flatMap((entry) => entry.cases.map((item) => item.valid));
   assert.ok(verdicts.filter(Boolean).length > 100);
   assert.ok(verdicts.filter((valid) => !valid).length > 1000);
+});
+
+test('a schema is written the way the published contract spells it', () => {
+  const schema = z.object({
+    size: z.literal(['4', '2']).describe('How large.'),
+    note: z.string().nullable().optional(),
+    count: z.number().int().min(1).default(3),
+    rows: z.array(z.union([z.string(), z.number()])).max(2),
+    extra: z.record(z.string(), z.boolean()).optional(),
+  }).strict();
+  assert.deepEqual(propsJsonSchema(schema), {
+    type: 'object',
+    properties: {
+      size: { type: 'string', enum: ['4', '2'], description: 'How large.' },
+      note: { type: ['string', 'null'] },
+      count: { type: 'integer', minimum: 1, default: 3 },
+      rows: { type: 'array', items: { type: ['string', 'number'] }, maxItems: 2 },
+      extra: { type: 'object', additionalProperties: { type: 'boolean' } },
+    },
+    required: ['size', 'rows'],
+    additionalProperties: false,
+  });
+});
+
+test('a rule JSON Schema cannot carry is named or refused, never dropped', () => {
+  const schema = z.object({ rows: z.array(z.string().refine((text) => text !== 'x')) });
+  assert.deepEqual(refinedPaths(schema), ['rows[]']);
+  assert.throws(() => propsJsonSchema(z.object({ at: z.number().multipleOf(5) })), /no JSON Schema spelling for the check "multiple_of"/);
+  assert.throws(() => propsJsonSchema(z.object({ at: z.date() })), /no JSON Schema spelling for "date"/);
+  assert.throws(() => propsJsonSchema(z.object({ at: z.email() })), /no JSON Schema spelling for the string format "email"/);
 });

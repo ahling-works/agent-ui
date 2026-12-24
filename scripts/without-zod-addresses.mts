@@ -6,16 +6,18 @@ const EXPORTED = /^export (?:const|function) (\w+)|^export \{ \w+ as (\w+) \};/g
 const SCHEMAS = /[\\/]zod[\\/]v4[\\/]core[\\/]schemas\.js$/;
 const IPV6_CHECK = 'return canParseURL(`http://[${value}]`);';
 
+/** Zod calls these while it builds a schema, to make the method that writes JSON Schema. */
+const MAKES_METHOD = /^create\w+Method$/;
 const refusal = (feature: string) => `throw new Error('This document was built without ${feature}.');`;
 
 /** Zod names the JSON Schema dialects by their https address. */
 async function withoutJsonSchema(path: string): Promise<string> {
-  const names = [...(await readFile(path, 'utf8')).matchAll(EXPORTED)].map(([, declared, renamed]) => declared ?? renamed);
-  if (!names.includes('createToJSONSchemaMethod')) throw new Error(`${path} no longer holds Zod's JSON Schema writer.`);
+  const names = [...(await readFile(path, 'utf8')).matchAll(EXPORTED)].flatMap(([, declared, renamed]) => declared ?? renamed ?? []);
+  if (!names.some((name) => MAKES_METHOD.test(name))) throw new Error(`${path} no longer holds Zod's JSON Schema writer.`);
   return [
     `const unavailable = () => { ${refusal('JSON Schema support')} };`,
-    'const method = () => unavailable;',
-    `export { ${names.map((name) => `method as ${name}`).join(', ')} };`,
+    'const makeMethod = () => unavailable;',
+    `export { ${names.map((name) => `${MAKES_METHOD.test(name) ? 'makeMethod' : 'unavailable'} as ${name}`).join(', ')} };`,
   ].join('\n');
 }
 

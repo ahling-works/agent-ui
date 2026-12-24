@@ -375,6 +375,45 @@ function cloneMessages(messages: readonly AgUiMessage[], path: readonly (string 
   return messages.map((message, index) => cloneMessage(message, [...path, index]));
 }
 
+function cloneInterrupt(interrupt: AgUiInterrupt, index: number): AgUiInterrupt {
+  const { responseSchema, metadata } = interrupt;
+  const cloned = (value: unknown, key: string) => cloneJsonValue(value, ['outcome', 'interrupts', index, key]) as Record<string, unknown>;
+  return {
+    ...interrupt,
+    ...(responseSchema === undefined ? {} : { responseSchema: cloned(responseSchema, 'responseSchema') }),
+    ...(metadata === undefined ? {} : { metadata: cloned(metadata, 'metadata') }),
+  };
+}
+
+type RunInput = NonNullable<Extract<AgUiEvent, { readonly type: 'RUN_STARTED' }>['input']>;
+
+function cloneTool(tool: RunInput['tools'][number], index: number): RunInput['tools'][number] {
+  const { parameters, metadata } = tool;
+  const cloned = (value: unknown, key: string) => cloneJsonValue(value, ['input', 'tools', index, key]);
+  return {
+    ...tool,
+    ...(parameters === undefined ? {} : { parameters: cloned(parameters, 'parameters') }),
+    ...(metadata === undefined ? {} : { metadata: cloned(metadata, 'metadata') as Record<string, unknown> }),
+  };
+}
+
+function cloneRunInput(input: RunInput): RunInput {
+  const { state, forwardedProps, resume } = input;
+  return {
+    ...input,
+    ...(state === undefined ? {} : { state: cloneJsonValue(state, ['input', 'state']) }),
+    messages: cloneMessages(input.messages, ['input', 'messages']),
+    tools: input.tools.map(cloneTool),
+    ...(forwardedProps === undefined ? {} : { forwardedProps: cloneJsonValue(forwardedProps, ['input', 'forwardedProps']) }),
+    ...(resume === undefined ? {} : {
+      resume: resume.map((entry, index) => ({
+        ...entry,
+        ...(entry.payload === undefined ? {} : { payload: cloneJsonValue(entry.payload, ['input', 'resume', index, 'payload']) }),
+      })),
+    }),
+  };
+}
+
 /** Converts all protocol-owned arbitrary payloads to immutable JSON data exactly once. */
 function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
   let normalized: AgUiEvent;
@@ -414,44 +453,9 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
     case 'RAW':
       normalized = { ...event, event: cloneJsonValue(event.event, ['event']) };
       break;
-    case 'RUN_STARTED': {
-      if (event.input === undefined) {
-        normalized = { ...event };
-        break;
-      }
-      const input = event.input;
-      normalized = {
-        ...event,
-        input: {
-          ...input,
-          ...(input.state === undefined ? {} : { state: cloneJsonValue(input.state, ['input', 'state']) }),
-          messages: cloneMessages(input.messages, ['input', 'messages']),
-          tools: input.tools.map((tool, index) => ({
-            ...tool,
-            ...(tool.parameters === undefined
-              ? {}
-              : { parameters: cloneJsonValue(tool.parameters, ['input', 'tools', index, 'parameters']) }),
-            ...(tool.metadata === undefined
-              ? {}
-              : { metadata: cloneJsonValue(tool.metadata, ['input', 'tools', index, 'metadata']) as Record<string, unknown> }),
-          })),
-          ...(input.forwardedProps === undefined
-            ? {}
-            : { forwardedProps: cloneJsonValue(input.forwardedProps, ['input', 'forwardedProps']) }),
-          ...(input.resume === undefined
-            ? {}
-            : {
-                resume: input.resume.map((entry, index) => ({
-                  ...entry,
-                  ...(entry.payload === undefined
-                    ? {}
-                    : { payload: cloneJsonValue(entry.payload, ['input', 'resume', index, 'payload']) }),
-                })),
-              }),
-        },
-      };
+    case 'RUN_STARTED':
+      normalized = { ...event, ...(event.input === undefined ? {} : { input: cloneRunInput(event.input) }) };
       break;
-    }
     case 'RUN_FINISHED':
       normalized = {
         ...event,
@@ -461,25 +465,7 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
           : {
               outcome: {
                 type: 'interrupt' as const,
-                interrupts: event.outcome.interrupts.map((interrupt, index) => ({
-                  ...interrupt,
-                  ...(interrupt.responseSchema === undefined
-                    ? {}
-                    : {
-                        responseSchema: cloneJsonValue(
-                          interrupt.responseSchema,
-                          ['outcome', 'interrupts', index, 'responseSchema'],
-                        ) as Record<string, unknown>,
-                      }),
-                  ...(interrupt.metadata === undefined
-                    ? {}
-                    : {
-                        metadata: cloneJsonValue(
-                          interrupt.metadata,
-                          ['outcome', 'interrupts', index, 'metadata'],
-                        ) as Record<string, unknown>,
-                      }),
-                })),
+                interrupts: event.outcome.interrupts.map(cloneInterrupt),
               },
             }),
       };
@@ -636,58 +622,49 @@ export function boundAgUiValidationIssues(
     : issues.slice(issues.length - AG_UI_LIMITS.maxValidationIssues);
 }
 
+function schemaIssues({ issues }: z.ZodError, eventType: string | undefined): readonly AgUiValidationIssue[] {
+  return issues.map((issue) => ({
+    code: 'invalid-event',
+    message: issue.message,
+    path: wirePath(issue.path),
+    ...(eventType === undefined ? {} : { eventType }),
+  }));
+}
+
+function payloadIssues(error: unknown, eventType: string): readonly AgUiValidationIssue[] {
+  if (error instanceof z.ZodError) return schemaIssues(error, eventType);
+  return [{
+    code: 'invalid-event',
+    message: error instanceof Error ? error.message : 'Invalid event payload.',
+    path: error instanceof JsonValueError ? error.path : [],
+    eventType,
+  }];
+}
+
+/** The type a refused event names, when it can be read at all. */
+function namedType(input: unknown): string | undefined {
+  try {
+    const type = typeof input === 'object' && input !== null && 'type' in input ? input.type : undefined;
+    return typeof type === 'string' ? type : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readPayload(data: AgUiEvent): AgUiParseResult {
+  try {
+    const event = normalizeAgUiEvent(data);
+    enforceEventLimits(event);
+    return { success: true, event };
+  } catch (error) {
+    return { success: false, issues: payloadIssues(error, data.type) };
+  }
+}
+
 export function safeParseAgUiEvent(input: unknown): AgUiParseResult {
   try {
     const result = AgUiEventSchema.safeParse(input);
-    if (result.success) {
-      try {
-        const event = normalizeAgUiEvent(result.data);
-        enforceEventLimits(event);
-        return { success: true, event };
-      } catch (error) {
-        const jsonError = error instanceof JsonValueError ? error : undefined;
-        const zodError = error instanceof z.ZodError ? error : undefined;
-        return {
-          success: false,
-          issues: zodError
-            ? zodError.issues.map((issue) => ({
-                code: 'invalid-event' as const,
-                message: issue.message,
-                path: wirePath(issue.path),
-                eventType: result.data.type,
-              }))
-            : [
-                {
-                  code: 'invalid-event',
-                  message: jsonError?.message ?? (error instanceof Error ? error.message : 'Invalid event payload.'),
-                  path: jsonError?.path ?? [],
-                  eventType: result.data.type,
-                },
-              ],
-        };
-      }
-    }
-    let eventType: string | undefined;
-    try {
-      eventType =
-        typeof input === 'object' &&
-        input !== null &&
-        'type' in input &&
-        typeof (input as { type?: unknown }).type === 'string'
-          ? (input as { type: string }).type
-          : undefined;
-    } catch {
-      eventType = undefined;
-    }
-    return {
-      success: false,
-      issues: result.error.issues.map((issue) => ({
-        code: 'invalid-event',
-        message: issue.message,
-        path: wirePath(issue.path),
-        ...(eventType === undefined ? {} : { eventType }),
-      })),
-    };
+    return result.success ? readPayload(result.data) : { success: false, issues: schemaIssues(result.error, namedType(input)) };
   } catch (error) {
     return {
       success: false,

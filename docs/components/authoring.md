@@ -64,6 +64,24 @@ JavaScript at runtime. The lists stay explicit on purpose — deriving the
 published surface from a directory walk would auto-publish a half-written
 component.
 
+## Write the schema
+
+Import Zod as a namespace, `import * as z from 'zod'`. The braces form keeps all
+of Zod in a browser bundle.
+
+| For | Write | Why |
+|---|---|---|
+| text with a length limit | `limitedText().max(200)` | Zod counts an emoji as one character. The kit, `maxlength` and the Python SDK count what `String.length` returns. |
+| a whole number | `wholeNumber()` | Zod's `.int()` stops at 2^53 - 1 and skips the number's other rules. |
+| a date and time | `instant('When it ends.')` | Zod's `.datetime()` refuses a time without seconds. |
+| choices that look like numbers | `z.literal(['4', '2', '1'])` | `z.enum()` puts them in numeric order, and the order is published. |
+| an optional prop | `.optional().describe('…')` | The description has to come last, or the prop has none. |
+
+`limitedText`, `wholeNumber` and `instant` come from
+`@ahling_dev/agent-ui-core/prop-schemas`. Give every list a `.max()`. Zod
+describes each bad item in a list, which takes hundreds of times the memory the
+item took to send, and it only stops early at a limit.
+
 ## Write the element
 
 - Extend `SurfaceElement` and declare `static stateCopy`. Seventy-two of the eighty-two

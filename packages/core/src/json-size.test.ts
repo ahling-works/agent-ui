@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { exceedsJsonValues, MAX_JSON_VALUES } from './json-size.js';
+
+describe('exceedsJsonValues', () => {
+  it('counts every value, containers included', () => {
+    const value = { a: [1, 2], b: { c: null } };
+    expect(exceedsJsonValues(value, 6)).toBe(false);
+    expect(exceedsJsonValues(value, 5)).toBe(true);
+  });
+
+  it('allows exactly the limit', () => {
+    expect(exceedsJsonValues(Array(MAX_JSON_VALUES - 1).fill(0))).toBe(false);
+    expect(exceedsJsonValues(Array(MAX_JSON_VALUES).fill(0))).toBe(true);
+  });
+
+  it('stops counting a value that refers to itself', () => {
+    const loop: unknown[] = [];
+    loop.push(loop);
+    expect(exceedsJsonValues(loop, 10)).toBe(true);
+  });
+});

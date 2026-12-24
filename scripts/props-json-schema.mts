@@ -20,8 +20,11 @@ function defOf(schema: AnySchema): SchemaDef {
   return (schema as z.core.$ZodTypes)._zod.def;
 }
 
+/** `z.int()` and `z.email()` are a type and a check at once. */
 function checksOf(schema: AnySchema): readonly CheckDef[] {
-  return (defOf(schema).checks ?? []).map((check) => (check as z.core.$ZodChecks)._zod.def);
+  const def = defOf(schema);
+  const added = (def.checks ?? []).map((check) => (check as z.core.$ZodChecks)._zod.def);
+  return 'check' in def ? [def as CheckDef, ...added] : added;
 }
 
 function isTrim(check: CheckDef): boolean {
@@ -34,7 +37,7 @@ function isTrim(check: CheckDef): boolean {
  * that the catalog refuses.
  */
 function trimmedMinimumPattern(checks: readonly CheckDef[]): string | undefined {
-  const trimAt = checks.findLastIndex(isTrim);
+  const trimAt = checks.map(isTrim).lastIndexOf(true);
   if (trimAt < 0) return undefined;
   const minimum = Math.max(0, ...checks.slice(trimAt).map((check) => (check.check === 'min_length' ? check.minimum : 0)));
   if (minimum === 0) return undefined;
@@ -162,7 +165,7 @@ export function propsJsonSchema(schema: AnySchema): JsonSchema {
   return jsonSchema(schema);
 }
 
-function innerSchemas(schema: AnySchema): readonly (readonly [string, AnySchema])[] {
+export function innerSchemas(schema: AnySchema): readonly (readonly [string, AnySchema])[] {
   const def = defOf(schema);
   switch (def.type) {
     case 'optional': case 'nullable': case 'default': case 'catch': case 'readonly':

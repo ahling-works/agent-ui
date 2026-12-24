@@ -1165,6 +1165,17 @@ export class A2UIRuntime {
     });
   }
 
+  /** What is wrong with a node's props once its bindings are read from `basePath`. */
+  #propErrors(surface: StoredSurface, node: StoredNode, basePath: string): readonly A2UIRuntimeError[] {
+    const fault = (path: string, message: string) =>
+      issue(new RuntimeFault('INVALID_COMPONENT', `/components/${escapePointer(node.id)}/${path}`, message, surface.id, node.id));
+    const resolved = resolveValue(node.props, surface.data, basePath, () => missing);
+    if (resolved === missing) return containsFunctionCall(node.props) ? [] : [fault('props', 'a data binding path does not resolve')];
+    const result = checkValue(this.#catalogs[node.catalog ?? surface.catalog]![node.type]!.props, resolved);
+    if (result.success) return [];
+    return result.issues.map(({ path, message }) => fault(path.map(String).map(escapePointer).join('/'), message));
+  }
+
   #surfaceErrors(surface: StoredSurface): readonly A2UIRuntimeError[] {
     const errors: A2UIRuntimeError[] = [];
     const basePaths = this.#nodeBasePaths(surface);
@@ -1190,41 +1201,7 @@ export class A2UIRuntime {
         );
       }
       const contexts = basePaths.get(node.id) ?? new Set(['/']);
-      for (const basePath of contexts) {
-        const resolved = resolveValue(node.props, surface.data, basePath, () => missing);
-        if (resolved === missing) {
-          if (!containsFunctionCall(node.props)) {
-            errors.push(
-              issue(
-                new RuntimeFault(
-                  'INVALID_COMPONENT',
-                  `/components/${escapePointer(node.id)}/props`,
-                  'a data binding path does not resolve',
-                  surface.id,
-                  node.id,
-                ),
-              ),
-            );
-          }
-        } else {
-          const result = checkValue(this.#catalogs[node.catalog ?? surface.catalog]![node.type]!.props, resolved);
-          if (!result.success) {
-            for (const validation of result.issues) {
-              errors.push(
-                issue(
-                  new RuntimeFault(
-                    'INVALID_COMPONENT',
-                    `/components/${escapePointer(node.id)}/${validation.path.map(String).map(escapePointer).join('/')}`,
-                    validation.message,
-                    surface.id,
-                    node.id,
-                  ),
-                ),
-              );
-            }
-          }
-        }
-      }
+      for (const error of [...contexts].flatMap((basePath) => this.#propErrors(surface, node, basePath))) errors.push(error);
       for (const child of this.#childReferences(node, surface.data, '/')) {
         if (!surface.nodes.has(child.id)) {
           errors.push(

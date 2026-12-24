@@ -11,6 +11,7 @@
     "**/*.ts",
     "./visual/docker-volumes.mts",
     "../scripts/css-layer.mts",
+    "../scripts/props-json-schema.mts",
     "../scripts/recipes-json.mts",
     "../scripts/without-zod-addresses.mts"
   ],

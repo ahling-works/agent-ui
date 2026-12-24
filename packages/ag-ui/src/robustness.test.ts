@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createAgentRunViewModel, reduceAgUiEvents } from './reducer.js';
 import { consumeAgUiEvents, createAgentRunStore } from './store.js';
-import { AG_UI_LIMITS } from './protocol.js';
+import { AG_UI_LIMITS, safeParseAgUiEvent } from './protocol.js';
+import { safeApplyJsonPatch } from './json-patch.js';
 
 const START = { type: 'RUN_STARTED', threadId: 'thread', runId: 'run' } as const;
 
@@ -169,5 +170,36 @@ describe('AG-UI hostile-input and lifecycle invariants', () => {
     const failedResult = await consumeAgUiEvents(failed, createAgentRunStore());
     expect(failedResult.transportError).toMatchObject({ source: 'transport', message: 'connection lost' });
     expect(failedResult.snapshot.status).toBe('error');
+  });
+});
+
+describe('an oversized AG-UI event is refused for its size alone', () => {
+  const refusal = (event: unknown) => {
+    const parsed = safeParseAgUiEvent(event);
+    if (parsed.success) throw new Error('the event was accepted');
+    return parsed.issues;
+  };
+  const tooMany = AG_UI_LIMITS.maxMessages + 1;
+
+  it('when it holds more values than any accepted event may', () => {
+    const issues = refusal({ type: 'MESSAGES_SNAPSHOT', messages: Array(300_000).fill({}) });
+    expect(issues.map((issue) => issue.message)).toEqual(['AG-UI event exceeds its supported node limit.']);
+  });
+
+  it.each([
+    [{ type: 'MESSAGES_SNAPSHOT', messages: Array(tooMany).fill({}) }, 'AG-UI message collection exceeds its supported limit.'],
+    [{ ...START, input: { messages: Array(tooMany).fill({}) } }, 'AG-UI message collection exceeds its supported limit.'],
+    [{ type: 'STATE_DELTA', delta: Array(tooMany).fill({}) }, 'AG-UI patch exceeds its supported operation limit.'],
+    [{ type: 'ACTIVITY_DELTA', messageId: 'a', activityType: 'PLAN', patch: Array(tooMany).fill({}) }, 'AG-UI patch exceeds its supported operation limit.'],
+  ])('when its main list is too long (%#)', (event, message) => {
+    expect(refusal(event).map((issue) => issue.message)).toEqual([message]);
+  });
+
+  it('and a patch applied directly stops at its first bad operation', () => {
+    let read = 0;
+    const bad = { get op() { read += 1; return 'none'; } };
+    const result = safeApplyJsonPatch({}, [{ op: 'add', path: '/a', value: 1 }, ...Array(1_000).fill(bad)] as never);
+    expect(result).toMatchObject({ success: false, error: { operationIndex: 1 } });
+    expect(read).toBeLessThan(10);
   });
 });

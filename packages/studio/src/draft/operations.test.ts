@@ -109,3 +109,25 @@ describe('draft operations', () => {
     expect(applyOperations(EMPTY_DRAFT, [{ op: 'set-page', language: '"><script>' }]).ok).toBe(false);
   });
 });
+
+describe('oversized changes', () => {
+  const setTheme = (count: number) => ({ op: 'set-theme', tokens: Object.fromEntries(Array.from({ length: count }, (_, index) => [`--aui-${index}`, 7])) });
+
+  it('are refused before any schema reads them', () => {
+    expect(parseOperations([{ op: 'set-props', id: 'root', props: { rows: Array(300_000).fill(0) } }]))
+      .toEqual({ ok: false, message: 'The changes hold more than 100000 values.' });
+    expect(parseOperations([setTheme(1_001)])).toEqual({ ok: false, message: 'A change may set at most 1000 tokens.' });
+  });
+
+  it('cannot add up to a recipe that is too large to save', () => {
+    const rows = { rows: Array(60_000).fill(0) };
+    const parsed = parseOperations([insert('Badge', { node: { component: 'Badge', props: rows } })]);
+    if (!parsed.ok) throw new Error(parsed.message);
+    const once = applyOperations(EMPTY_DRAFT, parsed.operations);
+    if (!once.ok) throw new Error(once.message);
+    expect(applyOperations(once.draft, parsed.operations)).toEqual({
+      ok: false,
+      message: 'A recipe holds at most 100000 values. Nothing was changed.',
+    });
+  });
+});

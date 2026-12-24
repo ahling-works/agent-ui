@@ -1,5 +1,5 @@
+import * as z from 'zod';
 import {
-  AG_UI_LIMITS,
   cloneJsonValue,
   JsonPatchOperationSchema,
   type JsonPatchOperation,
@@ -173,16 +173,17 @@ function replaceAt(
 }
 
 /** Applies RFC 6902 operations atomically and never mutates the input document. */
+const operationList = z.array(z.unknown());
+
+/** Only the first problem is reported, so operations are read one at a time and the rest go unread. */
+function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, operationIndex: number): z.output<Schema> {
+  const read = schema.safeParse(value, { error: validationMessage });
+  if (read.success) return read.data;
+  throw new JsonPatchError(read.error.issues[0]?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
+}
+
 export function applyJsonPatch<T = unknown>(document: T, operations: readonly JsonPatchOperation[]): T {
-  let validated: JsonPatchOperation[];
-  try {
-    validated = JsonPatchOperationSchema.array().max(AG_UI_LIMITS.maxJsonNodes).parse(operations, { error: validationMessage });
-  } catch (error) {
-    const candidate = error as { issues?: { path?: (string | number)[]; message?: string }[] };
-    const first = candidate.issues?.[0];
-    const operationIndex = typeof first?.path?.[0] === 'number' ? first.path[0] : -1;
-    throw new JsonPatchError(first?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
-  }
+  const validated = checked(operationList, operations, -1).map((operation, index) => checked(JsonPatchOperationSchema, operation, index));
   let next: unknown;
   try {
     next = cloneJsonValue(document);

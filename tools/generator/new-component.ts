@@ -14,7 +14,7 @@ function toKebab(pascal: string): string {
 const ELEMENT = (Name: string, kebab: string) => `import { LitElement, html, css, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import styles from './${kebab}.css?inline';
 
 @customElement('aui-${kebab}')
