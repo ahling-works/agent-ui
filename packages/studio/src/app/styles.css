@@ -76,7 +76,7 @@ aui-surface-shell[display-mode='fullscreen'] .recipe-builder { block-size: 100vh
 .find { align-items: center; border: 1px solid var(--hair); border-radius: var(--control); color: var(--aui-text-soft); display: flex; flex: none; gap: 8px; margin-inline: 14px; min-block-size: 34px; padding-inline: 10px; }
 .find:focus-within { border-color: var(--mark); }
 .find input { background: none; border: 0; color: var(--aui-text); flex: 1; min-inline-size: 0; outline: 0 !important; }
-.parts-scroll { display: grid; align-content: start; gap: 18px; overflow-y: auto; padding: 14px; scrollbar-width: thin; }
+.parts-scroll { display: grid; align-content: start; gap: 18px; margin-block-start: 10px; overflow-y: auto; padding: 4px 14px 14px; scrollbar-width: thin; }
 .parts-scroll h3, .sheet h3 { font-size: var(--text); font-weight: 600; margin-block-end: 8px; }
 .part-tiles { display: grid; gap: 10px 8px; grid-template-columns: 1fr 1fr; }
 .part { color: var(--aui-text-soft); cursor: grab; display: grid; font-size: var(--small); gap: 5px; min-inline-size: 0; text-align: start; touch-action: pan-y; user-select: none; }
