@@ -4,10 +4,10 @@ Use this when your agent or backend is written in Python. `ahling-agent-ui` buil
 
 ## Install
 
-It needs Python 3.11 or newer. The package is not on PyPI yet, so install it from the repository:
+It needs Python 3.11 or newer.
 
 ```sh
-uv add "ahling-agent-ui @ git+https://github.com/ahling-works/agent-ui#subdirectory=python"
+uv add ahling-agent-ui  # or: pip install ahling-agent-ui
 ```
 
 ## Build and send a surface
