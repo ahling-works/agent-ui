@@ -24,6 +24,7 @@ The packages now install Zod 4 (`^4.6.7`). Zod 3 kept hundreds of megabytes for 
 | MCP tool arguments | 100,000 values |
 | One A2UI message passed to `parseA2UIMessage` | 100,000 values, as the A2UI runtime already did |
 | One recipe or look | 100,000 values |
+| The `recipes.json` a catalog MCP server reads | 100,000 values. The kit's own holds about 5,000. |
 | One Studio change, and one Studio draft | 100,000 values |
 | Theme tokens in one Studio change | 1,000 |
 

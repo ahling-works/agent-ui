@@ -18,6 +18,11 @@ const FIXTURE_PATH = join(import.meta.dirname, 'fixtures/recipes.json');
 const FIXTURE: RecipesDocument = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 
 describe('parseRecipesDocument', () => {
+  it('refuses an oversized document for its size alone', () => {
+    expect(() => parseRecipesDocument({ ...FIXTURE, recipes: Array(300_000).fill({}) }, 'recipes.json'))
+      .toThrow(/^recipes\.json holds more than 100000 values\.$/);
+  });
+
   it('accepts the real fixture unchanged', () => {
     expect(parseRecipesDocument(FIXTURE, FIXTURE_PATH)).toEqual(FIXTURE);
   });

@@ -3,6 +3,7 @@ import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { recipeThemeSchema, type RecipeTheme } from '../recipes/appearance.js';
 import { recipeFitSchema, type RecipeFit } from '../recipes/placement.js';
 import { checkValue } from '../check-value.js';
+import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
 
 /**
  * The shape of `dist/recipes.json`, shared verbatim between the recipes
@@ -121,6 +122,7 @@ export const recipesDocumentSchema = z.object({
  * right until a specific field is touched.
  */
 export function parseRecipesDocument(value: unknown, sourceDescription: string): RecipesDocument {
+  if (exceedsJsonValues(value)) throw new Error(`${sourceDescription} holds more than ${MAX_JSON_VALUES} values.`);
   const result = checkValue(recipesDocumentSchema, value);
   if (!result.success) {
     const issues = result.issues

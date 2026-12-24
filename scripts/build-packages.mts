@@ -298,6 +298,7 @@ async function buildCore() {
   for (const module of [
     'surface-shell/host-bridge',
     'surface-shell/host-protocol',
+    'surface-shell/embedded/strict-policy',
     'combobox/combobox-model',
     'command-palette/fuzzy-match',
   ]) {
