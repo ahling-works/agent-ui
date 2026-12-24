@@ -219,6 +219,19 @@ export function createCatalogMcpServer(
     return ok(id, { contents: [contents] });
   }
 
+  function answer(id: JsonRpcId, method: string, params: JsonObject): JsonRpcResponse | Promise<JsonRpcResponse> {
+    if (method === 'initialize') return initialize(id, params);
+    if (method === 'ping') return ok(id, {});
+    if (method === 'tools/list') return ok(id, { tools: [...CATALOG_TOOLS, ...extensionTools] });
+    if (method === 'tools/call') return toolsCall(id, params);
+    if (method === 'resources/list') return ok(id, { resources: [...listResources(currentSource()), ...(extension?.listResources?.() ?? [])] });
+    if (method === 'resources/read') return resourcesRead(id, params);
+    if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
+    if (method === 'prompts/list') return ok(id, { prompts });
+    if (method === 'prompts/get') return promptsGet(id, params);
+    return fail(id, JSON_RPC_ERROR.methodNotFound, `Method "${method}" is not implemented.`);
+  }
+
   function handle(message: unknown): JsonRpcResponse | Promise<JsonRpcResponse> | null {
     if (Array.isArray(message)) {
       // Batching was removed from the protocol at 2025-06-18. Refusing it is
@@ -251,17 +264,7 @@ export function createCatalogMcpServer(
     // own answer for a notification.
     if (isNotification) return null;
 
-    const params = paramsOf(record);
-    if (method === 'initialize') return initialize(id, params);
-    if (method === 'ping') return ok(id, {});
-    if (method === 'tools/list') return ok(id, { tools: [...CATALOG_TOOLS, ...extensionTools] });
-    if (method === 'tools/call') return toolsCall(id, params);
-    if (method === 'resources/list') return ok(id, { resources: [...listResources(currentSource()), ...(extension?.listResources?.() ?? [])] });
-    if (method === 'resources/read') return resourcesRead(id, params);
-    if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
-    if (method === 'prompts/list') return ok(id, { prompts });
-    if (method === 'prompts/get') return promptsGet(id, params);
-    return fail(id, JSON_RPC_ERROR.methodNotFound, `Method "${method}" is not implemented.`);
+    return answer(id, method, paramsOf(record));
   }
 
   function handleLine(line: string): JsonRpcResponse | Promise<JsonRpcResponse> | null {

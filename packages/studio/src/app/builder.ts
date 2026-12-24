@@ -26,7 +26,7 @@ import { loadRecipes } from './recipe-list.js';
 import { partLabel, starterProps, type PartEntry, type PartGroup } from './parts.js';
 import { Sharer } from './share-view.js';
 import { detailsFields, openSheet, saveSheet, type RecipeSummary } from './sheets.js';
-import { shortcutFor } from './shortcuts.js';
+import { shortcutFor, type Shortcut } from './shortcuts.js';
 import { sizeFor, type Size } from './size.js';
 import { Stage } from './stage.js';
 import { ThemePanel } from './theme-panel.js';
@@ -68,6 +68,8 @@ type Ui = {
   readonly spoken: string;
   readonly allSettings: boolean;
 };
+
+type Commands = Partial<Record<Shortcut, () => void>>;
 
 const START: Ui = {
   panel: 'parts', size: 'narrow', drawer: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
@@ -421,19 +423,29 @@ export class RecipeBuilder {
   }
 
   #commandFor(event: KeyboardEvent): (() => void) | undefined {
-    const { selectedId: id, draft } = this.#store.state;
-    switch (shortcutFor(event)) {
-      case 'undo': return () => this.#store.undo();
-      case 'redo': return () => this.#store.redo();
-      case 'next': return () => this.#step(1);
-      case 'previous': return () => this.#step(-1);
-      case 'duplicate': return id ? () => this.#duplicate(id) : undefined;
-      case 'move-up': return id ? () => this.#nudge(id, -1) : undefined;
-      case 'move-down': return id ? () => this.#nudge(id, 1) : undefined;
-      case 'remove': return id ? () => this.#remove(id) : undefined;
-      case 'select-parent': return id ? () => this.#select(findParent(draft.root, id)?.id) : undefined;
-      case undefined: return undefined;
-    }
+    const shortcut = shortcutFor(event);
+    if (!shortcut) return undefined;
+    const { selectedId } = this.#store.state;
+    return { ...this.#recipeCommands(), ...(selectedId ? this.#partCommands(selectedId) : {}) }[shortcut];
+  }
+
+  #recipeCommands(): Commands {
+    return {
+      undo: () => this.#store.undo(),
+      redo: () => this.#store.redo(),
+      next: () => this.#step(1),
+      previous: () => this.#step(-1),
+    };
+  }
+
+  #partCommands(id: string): Commands {
+    return {
+      duplicate: () => this.#duplicate(id),
+      'move-up': () => this.#nudge(id, -1),
+      'move-down': () => this.#nudge(id, 1),
+      remove: () => this.#remove(id),
+      'select-parent': () => this.#select(findParent(this.#store.state.draft.root, id)?.id),
+    };
   }
 
   /** Walks the parts in reading order, and keeps the focus on the outline row when it started there. */
