@@ -25,6 +25,7 @@ import {
   stableEditorCustomDataJson,
 } from './editor-custom-data.mts';
 import { buildStudioApp } from './build-studio-app.mts';
+import { writeCommunityRecipes } from './community-recipes.mts';
 import { agentSkillMarkdown, agentsFragmentMarkdown, llmsTxt } from './llm-surfaces.mts';
 import { stableRecipesJson } from './recipes-json.mts';
 import { sdkConformance, sdkContract, stableSdkJson } from './sdk-contract.mts';
@@ -322,7 +323,7 @@ async function buildProtocols() {
 
 /** Two trees: `draft/` runs in the server and the builder, `server/` in Node only. */
 async function buildStudio() {
-  const modules = (await packageModules('studio')).filter((module) => !module.startsWith('app/'));
+  const modules = (await packageModules('studio')).filter((module) => !module.startsWith('app/') && !module.endsWith('.test-helper'));
   await transpilePackageModules('studio', modules);
   await buildStudioApp();
 }
@@ -494,6 +495,8 @@ const program = Effect.gen(function* () {
   yield* Effect.tryPromise(buildStudio);
   yield* Effect.tryPromise(buildDeclarations);
   yield* Effect.tryPromise(writeCatalogArtifacts);
+  // Checked against the catalog written above, so it cannot run with the rest of the studio.
+  yield* Effect.tryPromise(writeCommunityRecipes);
   yield* Effect.tryPromise(writeConsumerGuides);
 });
 
