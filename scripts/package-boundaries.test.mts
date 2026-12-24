@@ -60,6 +60,7 @@ await test('the real tree respects the one-way package import direction', async 
     `${NAMES.core} -> ${NAMES.tokens}`,
     `${NAMES.studio} -> ${NAMES.core}`,
     `${NAMES.studio} -> ${NAMES['mcp-apps']}`,
+    `${NAMES.studio} -> ${NAMES.tokens}`,
   ]);
   // Guard against a vacuously-passing scan: the real trees are large.
   assert.ok(result.filesScanned >= 500, `expected 500+ source files, saw ${result.filesScanned}`);
