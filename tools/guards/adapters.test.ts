@@ -81,6 +81,12 @@ export function findForeignDeclarations(css: string, tokens: readonly string[] =
   return declared.filter((n) => !tokens.includes(n));
 }
 
+/** Our own value at the end of a chain of host variables: `var(--host-a, var(--host-b, ours))`. */
+function lastFallback(fallback: string): string {
+  const next = /^var\(--(?!aui-)[a-z0-9-]+\s*,([\s\S]*)\)$/i.exec(fallback)?.[1];
+  return next === undefined ? fallback : lastFallback(next.trim());
+}
+
 const DIRECT_VAR_MAPPING = /(--aui-[a-z0-9-]+)\s*:\s*var\(/gi;
 
 /**
@@ -122,7 +128,7 @@ export function findFallbackDrift(
     const commaIdx = args.indexOf(',');
     if (commaIdx === -1) continue; // no-fallback case: findMappingsWithoutFallback's job
 
-    const fallback = args.slice(commaIdx + 1).trim();
+    const fallback = lastFallback(args.slice(commaIdx + 1).trim());
     if (fallback !== expected) {
       offenders.push(`${name}: fallback "${fallback}" !== contract "${expected}"`);
     }
@@ -263,6 +269,73 @@ describe('host adapters', () => {
   );
 });
 
+type HostVariables = Readonly<Record<string, string>>;
+
+/** The comma that separates a function's two arguments, outside any inner parentheses. */
+function splitArguments(text: string): readonly [string, string] {
+  let depth = 0;
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === '(') depth++;
+    else if (text[index] === ')') depth--;
+    else if (text[index] === ',' && depth === 0) return [text.slice(0, index).trim(), text.slice(index + 1).trim()];
+  }
+  return [text.trim(), ''];
+}
+
+/** A mapping's value once a host has sent its variables, in one of its two themes. */
+function underHost(value: string, variables: HostVariables, theme: 'light' | 'dark'): string {
+  const call = /^(var|light-dark)\(([\s\S]*)\)$/.exec(value.trim());
+  if (!call) return value.trim();
+  const [first, second] = splitArguments(call[2]!);
+  if (call[1] === 'light-dark') return theme === 'light' ? first : second;
+  return underHost(variables[first] ?? second, variables, theme);
+}
+
+function mappedValue(token: string): string {
+  return adapters['mcp-apps'].match(new RegExp(`${token}\\s*:\\s*([^;]+);`))![1]!;
+}
+
+function channels(color: string): readonly number[] {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
+  if (hex) return [0, 2, 4].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+  return color.match(/[\d.]+/g)!.map(Number);
+}
+
+describe('the MCP Apps adapter in the real Claude app', () => {
+  const claude = (
+    JSON.parse(readText('fixtures/mcp-apps/claude-desktop-host-context.json')) as {
+      initializeResult: { result: { hostContext: { styles: { variables: HostVariables } } } };
+    }
+  ).initializeResult.result.hostContext.styles.variables;
+
+  describe.each(['light', 'dark'] as const)('%s', (theme) => {
+    const color = (token: string) => channels(underHost(mappedValue(token), claude, theme));
+
+    it('lifts a card off the page', () => {
+      expect(color('--aui-surface-raised')[0]).toBeGreaterThan(color('--aui-surface-base')[0]!);
+    });
+
+    it('cuts an input into the card', () => {
+      expect(color('--aui-surface-sunken')[0]).toBeLessThan(color('--aui-surface-raised')[0]!);
+    });
+
+    it('draws each line at least as strong as the one below it', () => {
+      const [hairline, subtle, strong] = ['hairline', 'subtle', 'strong'].map((rung) => color(`--aui-line-${rung}`)[3]!);
+      expect(subtle).toBeGreaterThan(hairline!);
+      expect(strong).toBeGreaterThan(subtle!);
+    });
+  });
+
+  it('keeps the type scale in order, up to the headline number', () => {
+    const pixels = ['caption', 'body', 'title', 'title-lg', 'heading', 'display'].map((rung) => {
+      const [, name, fallback] = /var\((--font-[a-z0-9-]+), ([\d.]+)rem\)/.exec(mappedValue(`--aui-fs-${rung}`))!;
+      const host = Number.parseFloat(claude[name!]!);
+      return mappedValue(`--aui-fs-${rung}`).includes('min(') ? Math.min(host, Number(fallback) * 16) : host;
+    });
+    expect(pixels).toEqual([14, 15, 18.75, 22.5, 26.25, 33.75]);
+  });
+});
+
 // String-input cases prove the two guard checks above actually discriminate, not just
 // that our two real adapters happen to pass. No fixture files: `rm` is deny-listed in
 // this environment and earlier scratch files already can't be cleaned up. Both
@@ -353,6 +426,12 @@ describe('findFallbackDrift (string inputs)', () => {
     // string-for-string against "calc(16px * var(--aui-density, 1))".
     const css = "[data-host='x']{--aui-space-4:var(--host-spacing, 999px);}";
     expect(findFallbackDrift(css, defaults)).toEqual([]);
+  });
+
+  it('reads past a chain of host variables to our own value at its end', () => {
+    const css = (last: string) => `[data-host='x']{--aui-text:var(--host-a, var(--host-b, ${last}));}`;
+    expect(findFallbackDrift(css('#f7f9fc'), defaults)).toEqual([]);
+    expect(findFallbackDrift(css('#000'), defaults)).toEqual(['--aui-text: fallback "#000" !== contract "#f7f9fc"']);
   });
 
   it('flags a fallback truncated to the first family of a font stack', () => {

@@ -12,7 +12,7 @@ import {
 import { MCP_APPS_PROTOCOL_VERSION } from './types.js';
 
 /**
- * U-100: every recorded host fixture must prove `hostContext.styles.variables`
+ * U-100: every host fixture must prove `hostContext.styles.variables`
  * survives both the `ui/initialize` result and a `ui/notifications/host-context-changed`
  * notification, and that `McpAppBridge` — the thing the surface-shell adapter actually
  * reads from — exposes the merged, current values afterward. Manifest-driven over the
@@ -58,6 +58,11 @@ const ADAPTER_HOST_NAMES = new Set(
     .filter((name) => !name.startsWith('--aui-')),
 );
 
+/** The same reason for several names, `--<prefix>-<step>`. */
+function each(prefix: string, steps: string, reason: string): Record<string, string> {
+  return Object.fromEntries(steps.split(' ').map((step) => [`--${prefix}-${step}`, reason]));
+}
+
 /**
  * Fixture-provided variable names that are deliberately NOT mapped by the adapter,
  * with the one-line reason each is fine to skip. Anything else the fixtures send
@@ -69,6 +74,16 @@ const KEEP_LIST: Readonly<Record<string, string>> = {
   // nothing for the adapter to map it onto (--aui-* tokens are the adapter's
   // OUTPUT namespace, not a name it reads from a host).
   '--aui-surface': 'installer fixture demo value outside the standardized host key set; not host-mappable',
+  ...each('color-background', 'inverse ghost warning disabled', 'no token is painted on this ground'),
+  ...each('color-text', 'inverse disabled ghost', 'words on a fill use the palette pair, and a disabled part uses --aui-opacity-disabled'),
+  ...each('color-border', 'inverse ghost info danger success disabled', 'a status border is painted in the status text color'),
+  ...each('color-ring', 'secondary inverse info danger success warning', 'the contract has one focus ring'),
+  '--font-weight-bold': 'the contract has three weights, and its strongest is the host semibold',
+  ...each('font-heading', 'xs-size sm-size md-size lg-size', 'no larger than the text ladder, which has already mapped these sizes'),
+  ...each('font-text', 'xs-line-height sm-line-height md-line-height lg-line-height', 'line height follows --aui-leading-*'),
+  ...each('font-heading', 'xs-line-height sm-line-height md-line-height lg-line-height xl-line-height 2xl-line-height 3xl-line-height', 'line height follows --aui-leading-*'),
+  ...each('border-radius', 'xs xl full', 'the contract has three radii'),
+  '--shadow-hairline': 'the contract has no shadow this faint from a host',
 };
 
 type Handler = (event: MessageEventLike) => void;
@@ -141,7 +156,7 @@ describe.each(FIXTURE_MANIFEST)('U-100 host style variables: $name', ({ name, fi
       params: changedEnvelope.params,
     });
 
-    // None of the three recorded fixtures patch styles.variables in their
+    // None of the three fixtures patch styles.variables in their
     // host-context-changed notification, so the merge (a top-level replace per
     // field, per docs/mcp-apps/host-context.md) must leave the initialized
     // variables in place rather than dropping them.

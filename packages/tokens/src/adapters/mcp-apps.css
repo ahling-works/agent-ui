@@ -16,13 +16,23 @@
 
 [data-host='mcp-apps'],
 [data-host='mcp-apps'][data-theme] {
-  --aui-surface-base: var(--color-background-primary, light-dark(#faf6ef, #060b14));
-  --aui-surface-raised: var(--color-background-secondary, light-dark(#ffffff, #0b1521));
+  /*
+   * A host's primary background is the one its content sits on, and the
+   * lightest of the three in both themes: Claude sends #fff / #303030 for it
+   * and #f9f9f9 / #151515 for the tertiary one, and VS Code sends its editor
+   * and its activity bar. So a card takes the primary, and the page under it
+   * the tertiary. The other way round, a card is a dark hole in a gray page.
+   */
+  --aui-surface-base: var(--color-background-tertiary, var(--color-background-secondary, var(--color-background-primary, light-dark(#faf6ef, #060b14))));
+  --aui-surface-raised: var(--color-background-primary, light-dark(#ffffff, #0b1521));
+  --aui-surface-sunken: var(--color-background-secondary, var(--color-background-primary, light-dark(#f5efe6, #03070d)));
   --aui-text: var(--color-text-primary, light-dark(#1d2a3a, #f7f9fc));
   --aui-text-soft: var(--color-text-secondary, light-dark(#4a4336, #b9c5d2));
   --aui-text-muted: var(--color-text-tertiary, light-dark(#586878, #7f91a5));
-  --aui-line-subtle: var(--color-border-primary, light-dark(#867a5e, rgba(255, 255, 255, 0.38)));
-  --aui-line-strong: var(--color-border-secondary, light-dark(rgba(29, 42, 58, 0.66), rgba(255, 255, 255, 0.50)));
+  /* The primary border is a host's strongest one, and the tertiary its faintest. */
+  --aui-line-hairline: var(--color-border-tertiary, var(--color-border-secondary, var(--color-border-primary, light-dark(#d8cfbc, rgba(255, 255, 255, 0.09)))));
+  --aui-line-subtle: var(--color-border-secondary, var(--color-border-primary, light-dark(#867a5e, rgba(255, 255, 255, 0.38))));
+  --aui-line-strong: var(--color-border-primary, light-dark(rgba(29, 42, 58, 0.66), rgba(255, 255, 255, 0.50)));
   --aui-focus-ring: var(--color-ring-primary, light-dark(#0d6f6a, #3dd6d0));
   --aui-font-sans: var(--font-sans, "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif);
   --aui-font-mono: var(--font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -57,25 +67,24 @@
   --aui-color-warning-text: var(--color-text-warning, light-dark(#7d5800, #f2b544));
 
   /*
-   * Type scale. The contract's five --aui-fs-* rungs (eyebrow/caption/body/
-   * title/display) outnumber the host's four --font-text-*-size steps by one,
-   * so this maps eyebrow/caption/body/title straight down the host's text
-   * ladder (xs/sm/md/lg — --font-text-md-size for body matches the spec's own
-   * theming example) and reaches into the host's heading ladder only for
-   * display, the one aui rung meant for page-prominent copy rather than
-   * running text; --font-heading-md-size is picked over a larger heading step
-   * because a widget is embedded chrome, not a full page, so a hero-sized
-   * heading would overshoot. Each fallback is the SAME
-   * rem value the contract itself uses (see root.css/contract.ts), and the
-   * whole expression stays multiplied by --aui-text-scale so the user's
-   * personalization axis keeps applying under this host, exactly like
-   * --aui-space-4 does for --aui-density in the A2UI adapter.
+   * Type scale. eyebrow/caption/body/title follow the host's text ladder
+   * (xs/sm/md/lg). The three larger rungs take the top of its heading ladder,
+   * because the lower steps are not large: Claude's --font-heading-md-size is
+   * 15px, the same as its body text. A widget is
+   * embedded chrome, not a full page, so none of the three grows past our own
+   * size for it. Each fallback is the SAME rem value the contract itself uses
+   * (see root.css/contract.ts), and the whole expression stays multiplied by
+   * --aui-text-scale so the user's personalization axis keeps applying under
+   * this host, exactly like --aui-space-4 does for --aui-density in the A2UI
+   * adapter.
    */
   --aui-fs-eyebrow: calc(var(--font-text-xs-size, 0.6875rem) * var(--aui-text-scale, 1));
   --aui-fs-caption: calc(var(--font-text-sm-size, 0.8125rem) * var(--aui-text-scale, 1));
   --aui-fs-body: calc(var(--font-text-md-size, 1rem) * var(--aui-text-scale, 1));
   --aui-fs-title: calc(var(--font-text-lg-size, 1.25rem) * var(--aui-text-scale, 1));
-  --aui-fs-display: calc(var(--font-heading-md-size, 2.125rem) * var(--aui-text-scale, 1));
+  --aui-fs-title-lg: calc(min(var(--font-heading-xl-size, 1.5rem), 1.5rem) * var(--aui-text-scale, 1));
+  --aui-fs-heading: calc(min(var(--font-heading-2xl-size, 1.75rem), 1.75rem) * var(--aui-text-scale, 1));
+  --aui-fs-display: calc(min(var(--font-heading-3xl-size, 2.125rem), 2.125rem) * var(--aui-text-scale, 1));
 }
 
 /*
