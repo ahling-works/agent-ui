@@ -29,7 +29,7 @@ const COLOR = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
 /**
  * What an adapter falls back to when the host leaves a variable out. A host
  * that is showing its light theme needs the light theme's colour there: the
- * contract default is the dark one, and its amber measures 1.7:1 on white.
+ * contract default is the dark one, and its amber measures 1.8:1 on white.
  */
 export function themedFallback(dark: string, light: string | undefined): string {
   const lightColors = light?.match(COLOR) ?? [];
