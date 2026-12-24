@@ -1531,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "db17e9427c2a02d572402216d1499d64f5e7c81a87ae9e8ff2c800a45d2edc5f",
+          "sha256": "bdda41c9c3748ccb9ebdc02c312d6cf42544c94f846a3e1acdee1ff798077754",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1549,6 +1549,7 @@
             "dist/mcp-server/tools.d.ts",
             "dist/mcp-server/types.d.ts",
             "dist/mcp-server/validation.d.ts",
+            "dist/recipes/appearance.d.ts",
             "dist/recipes/placement.d.ts"
           ]
         },
@@ -1670,7 +1671,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "7d3e44b47bfa838058fe80a7ed1856083f0d0683ccaac59819ff597bcf41f47c",
+          "sha256": "8453531f104e06d4ce74dc75f182b3faf2283578d07414d95af54a78967907d9",
           "files": [
             "dist/draft/draft.d.ts",
             "dist/draft/operations.d.ts",

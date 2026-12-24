@@ -296,7 +296,7 @@ function projectVariant(source: CatalogSource, recipe: RecipeRecord, variant: Re
   }
   return {
     ok: true,
-    payload: { ...metadata, html: variant.html, ...(variant.data ? { data: variant.data } : {}) },
+    payload: { ...metadata, html: variant.html, ...(variant.data ? { data: variant.data } : {}), ...(variant.theme ? { theme: variant.theme } : {}) },
   };
 }
 

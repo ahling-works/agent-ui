@@ -143,8 +143,11 @@ describe('studio server', () => {
       const { guide } = (await call('cookbook', { recipe: 'ship-check', language })).structuredContent;
       assert.match(guide, /"--aui-color-accent": ?"#6d28d9"/u, language);
     }
-    const { createSurface } = (await call('render_recipe', { name: 'ship-check', mode: 'a2ui' })).structuredContent.createSurface;
-    assert.deepEqual(createSurface.theme, { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } });
+    const theme = { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } };
+    const render = async (mode: string) => (await call('render_recipe', { name: 'ship-check', mode })).structuredContent;
+    assert.deepEqual((await render('html')).theme, theme);
+    assert.deepEqual((await render('a2ui')).createSurface.createSurface.theme, theme);
+    assertContains((await render('effect')).effect, '"--aui-color-accent": "#6d28d9"');
   });
 
   it('explains every shipped recipe in every language', async () => {

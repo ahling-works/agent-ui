@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RecipeTheme } from '../recipes/appearance.js';
 import { recipeFitSchema, type RecipeFit } from '../recipes/placement.js';
 
 /**
@@ -22,6 +23,8 @@ export interface RecipeVariant {
   /** Per-variant projections, absent in packages that only projected the preview. */
   readonly a2ui?: RecipeA2ui;
   readonly effect?: string;
+  /** The look a saved or community recipe carries. The projections above hold it; html cannot. */
+  readonly theme?: RecipeTheme;
 }
 
 export interface RecipeA2ui {

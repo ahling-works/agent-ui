@@ -61,7 +61,7 @@ function recordFor({ recipe }: Pick<SavedRecipe, 'recipe'>, entries: readonly Co
     group: 'application',
     category: recipe.category,
     uses,
-    variants: [{ name: 'default', html, data, a2ui, effect }],
+    variants: [{ name: 'default', html, data, a2ui, effect, ...(recipe.theme ? { theme: recipe.theme } : {}) }],
     a2ui,
     effect,
     states: ['ready'],
@@ -69,7 +69,6 @@ function recordFor({ recipe }: Pick<SavedRecipe, 'recipe'>, entries: readonly Co
   };
 }
 
-/** A recipe someone else made is a starting point, so the copy gets its own name. */
 const copyName = (name: string) => fitName(`my-${name}`);
 
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
