@@ -97,6 +97,12 @@ describe('an oversized recipe', () => {
     expect(validateRecipeLook({ theme: theme(300_000) } as never).map((issue) => issue.message)).toEqual(['A recipe holds at most 100000 values.']);
   });
 
+  it('is refused for a list of children too long to hold, without reading the list', () => {
+    const children = Object.assign(Array(501), { [Symbol.iterator]: () => { throw new Error('read the list'); } });
+    const parsed = parseComposition({ ...stack(), children });
+    expect(parsed.ok ? [] : parsed.issues.map((issue) => issue.message)).toEqual(['A composition holds at most 500 elements.']);
+  });
+
   it('is not told about each of its tokens when there are too many', () => {
     const issues = validateRecipeLook({ theme: theme(5_000) } as never);
     expect(issues.map((issue) => issue.message)).toEqual([expect.stringContaining('must hold at most 200 tokens')]);

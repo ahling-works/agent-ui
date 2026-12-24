@@ -172,7 +172,6 @@ function replaceAt(
   return document;
 }
 
-/** Applies RFC 6902 operations atomically and never mutates the input document. */
 const operationList = z.array(z.unknown());
 
 /** Only the first problem is reported, so operations are read one at a time and the rest go unread. */
@@ -182,6 +181,7 @@ function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, opera
   throw new JsonPatchError(read.error.issues[0]?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
 }
 
+/** Applies RFC 6902 operations atomically and never mutates the input document. */
 export function applyJsonPatch<T = unknown>(document: T, operations: readonly JsonPatchOperation[]): T {
   const validated = checked(operationList, operations, -1).map((operation, index) => checked(JsonPatchOperationSchema, operation, index));
   let next: unknown;

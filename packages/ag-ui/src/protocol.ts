@@ -687,6 +687,7 @@ export function parseAgUiEvent(input: unknown): AgUiEvent {
 
 export function safeParseAgUiEventJson(json: string): AgUiParseResult {
   try {
+    if (json.length > AG_UI_LIMITS.maxJsonFrameCharacters) throw new Error('AG-UI JSON frame exceeds its supported size limit.');
     return safeParseAgUiEvent(JSON.parse(json));
   } catch (error) {
     return {

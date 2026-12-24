@@ -226,7 +226,9 @@ function tooDeep(value: unknown): boolean {
     const children = typeof item.value === 'object' && item.value !== null
       ? (item.value as { children?: unknown }).children
       : undefined;
-    if (Array.isArray(children)) for (const child of children) pending.push({ value: child, depth: item.depth + 1 });
+    if (!Array.isArray(children)) continue;
+    if (children.length > COMPOSITION_LIMITS.nodes) return true;
+    for (const child of children) pending.push({ value: child, depth: item.depth + 1 });
   }
   return false;
 }

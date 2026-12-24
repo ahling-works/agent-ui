@@ -88,14 +88,16 @@ function shapeIssue(message: string, path?: string): CompositionIssue {
  */
 function sizeIssue(root: unknown): CompositionIssue | undefined {
   const pending: { readonly value: unknown; readonly depth: number }[] = [{ value: root, depth: 1 }];
+  const tooMany = shapeIssue(`A composition holds at most ${COMPOSITION_LIMITS.nodes} elements.`);
   let count = 0;
   while (pending.length > 0) {
     const { value, depth } = pending.pop()!;
     count += 1;
-    if (count > COMPOSITION_LIMITS.nodes) return shapeIssue(`A composition holds at most ${COMPOSITION_LIMITS.nodes} elements.`);
+    if (count > COMPOSITION_LIMITS.nodes) return tooMany;
     if (depth > COMPOSITION_LIMITS.depth) return shapeIssue(`A composition nests at most ${COMPOSITION_LIMITS.depth} levels.`);
     const children = typeof value === 'object' && value !== null ? (value as { children?: unknown }).children : undefined;
     if (!Array.isArray(children)) continue;
+    if (children.length > COMPOSITION_LIMITS.nodes) return tooMany;
     for (const child of children) pending.push({ value: child, depth: depth + 1 });
   }
   return undefined;

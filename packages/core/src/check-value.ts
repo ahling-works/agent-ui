@@ -22,15 +22,19 @@ function withoutEchoes(issues: readonly Issue[]): readonly Issue[] {
   });
 }
 
+/** What the engines say when a call has no room left on the stack, or for its arguments. */
+const OUT_OF_ROOM = /call stack|too much recursion|too many (?:function )?arguments/i;
+
 /**
  * Zod passes the problems of a nested list along as function arguments, and
- * the engine throws once there are more than fit on its stack.
+ * the engine throws once there are more than fit on its stack. Anything else a
+ * rule throws is a fault in that rule, so it goes through.
  */
 function safely<Good extends Result>(parse: () => Good): Good | Result {
   try {
     return parse();
   } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
+    if (!(error instanceof Error && OUT_OF_ROOM.test(error.message))) throw error;
     return { success: false, error: { issues: [{ path: [], message: 'Too much is wrong to list.' }] } };
   }
 }

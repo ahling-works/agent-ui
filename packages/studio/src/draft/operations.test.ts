@@ -119,6 +119,12 @@ describe('oversized changes', () => {
     expect(parseOperations([setTheme(1_001)])).toEqual({ ok: false, message: 'A change may set at most 1000 tokens.' });
   });
 
+  it('are refused for a list of children too long to hold, without reading the list', () => {
+    const children = Object.assign(Array(501), { [Symbol.iterator]: () => { throw new Error('read the list'); } });
+    expect(parseOperations([insert('Stack', { node: { component: 'Stack', children } })]))
+      .toEqual({ ok: false, message: expect.stringMatching(/^A change may add at most 500 elements/) });
+  });
+
   it('cannot add up to a recipe that is too large to save', () => {
     const rows = { rows: Array(60_000).fill(0) };
     const parsed = parseOperations([insert('Badge', { node: { component: 'Badge', props: rows } })]);

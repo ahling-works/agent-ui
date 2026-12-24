@@ -34,5 +34,7 @@ describe('checkValue', () => {
   it('lets any other failure through', () => {
     const broken = z.string().refine(() => { throw new TypeError('a rule broke'); });
     expect(() => checkValue(broken, 'a')).toThrow('a rule broke');
+    const badDate = z.string().refine((value) => new Date(value).toISOString() !== '');
+    expect(() => checkValue(badDate, 'not a date')).toThrow(RangeError);
   });
 });

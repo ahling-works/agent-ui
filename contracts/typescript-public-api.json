@@ -1603,7 +1603,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "0723ada624d549e168b371d596e5b04e75380f25d8795e923694ac0ccd79c59b",
+          "sha256": "13b2abf232fdcbda0488c68990b519f9dbb1c6cd67974563312088153c628e74",
           "files": [
             "dist/index.d.ts",
             "dist/json-patch.d.ts",
