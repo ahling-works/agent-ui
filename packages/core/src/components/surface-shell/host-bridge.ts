@@ -83,6 +83,14 @@ const APP_CAPABILITIES = { availableDisplayModes: ['inline', 'fullscreen', 'pip'
  */
 const INITIALIZE_TIMEOUT_MS = 60_000;
 
+/** The words in a sampling answer. The protocol allows one block or several. */
+function completionText(answer: { readonly content?: unknown }): string {
+  const blocks: readonly unknown[] = Array.isArray(answer.content) ? answer.content : [answer.content];
+  return blocks
+    .map((block) => (typeof block === 'object' && block !== null && 'text' in block && typeof block.text === 'string' ? block.text : ''))
+    .join('');
+}
+
 export type BridgeTarget = { postMessage(data: unknown, origin: string): void };
 
 type MessageHandler = (event: { data: unknown; source?: unknown; origin?: string }) => void;
@@ -162,6 +170,12 @@ export class HostBridge {
       canSendMessages: () => this.#bridge.initializeResult?.hostCapabilities.message !== undefined,
       shareContext: (text) => this.#bridge.updateModelContext({ content: [{ type: 'text', text }] }),
       canShareContext: () => this.#bridge.initializeResult?.hostCapabilities.updateModelContext !== undefined,
+      complete: async ({ system, text, maxTokens, signal }) => completionText(await this.#bridge.createSamplingMessage({
+        systemPrompt: system, messages: [{ role: 'user', content: { type: 'text', text } }], maxTokens,
+      }, { signal })),
+      canComplete: () => this.#bridge.initializeResult?.hostCapabilities.sampling !== undefined,
+      openLink: async (url) => (await this.#bridge.openLink(url)).isError !== true,
+      canOpenLinks: () => this.#bridge.initializeResult?.hostCapabilities.openLinks !== undefined,
       requestDisplayMode: (mode) => this.requestDisplayMode(mode),
       canShow: (mode) => this.#context?.availableDisplayModes?.includes(mode) === true,
     });

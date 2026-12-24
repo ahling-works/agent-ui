@@ -6,6 +6,13 @@ type ToolAnswer = {
   readonly content?: readonly unknown[];
 };
 
+export type CompletionRequest = {
+  readonly system: string;
+  readonly text: string;
+  readonly maxTokens: number;
+  readonly signal: AbortSignal;
+};
+
 type WidgetTools = {
   readonly callTool: (name: string, args: Readonly<Record<string, unknown>>) => Promise<ToolAnswer>;
   readonly canCallTools: () => boolean;
@@ -15,6 +22,12 @@ type WidgetTools = {
   /** Tells the model what is on screen without posting a message. */
   readonly shareContext: (text: string) => Promise<void>;
   readonly canShareContext: () => boolean;
+  /** One answer from the app's own model, without a message in the conversation. */
+  readonly complete: (request: CompletionRequest) => Promise<string>;
+  readonly canComplete: () => boolean;
+  /** Opens a page outside the app. Resolves to whether the host did. */
+  readonly openLink: (url: string) => Promise<boolean>;
+  readonly canOpenLinks: () => boolean;
   readonly requestDisplayMode: (mode: DisplayMode) => Promise<DisplayMode>;
   readonly canShow: (mode: DisplayMode) => boolean;
 };

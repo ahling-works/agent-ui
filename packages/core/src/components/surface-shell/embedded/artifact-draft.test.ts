@@ -16,6 +16,10 @@ it('preserves a session edit when a new host result changes whether it can be ed
     sendMessage: () => Promise.resolve(false),
     canShareContext: () => false,
     shareContext: () => Promise.resolve(),
+    canComplete: () => false,
+    complete: () => Promise.resolve(''),
+    canOpenLinks: () => false,
+    openLink: () => Promise.resolve(false),
     canShow: () => false,
     requestDisplayMode: (mode) => Promise.resolve(mode),
   });

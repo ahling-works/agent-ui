@@ -97,6 +97,9 @@ export type BridgeRequestOptions = {
   readonly signal?: AbortSignal;
 };
 
+/** A person may have to approve the request, and then a model has to write the answer. */
+const SAMPLING_TIMEOUT_MS = 120_000;
+
 type PendingRequest = {
   readonly method: string;
   readonly cleanup: () => void;
@@ -590,7 +593,7 @@ export class McpAppBridge {
     return this.#request('sampling/createMessage', safeParams, (value) => {
       if (!isJsonObject(value)) throw new ProtocolError('Sampling response must be an object.');
       return value;
-    }, options?.signal);
+    }, options?.signal, Math.max(this.#requestTimeoutMs, SAMPLING_TIMEOUT_MS));
   }
 
   async requestDisplayMode(mode: DisplayMode, options?: BridgeRequestOptions): Promise<DisplayMode> {
