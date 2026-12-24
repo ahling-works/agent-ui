@@ -108,11 +108,14 @@ const recipeRecordSchema = z.object({
   alternatives: z.array(z.string()).optional(),
 });
 
+/** The kit ships a few dozen. Past a list's limit Zod reads none of it. */
+const MAX_RECIPES = 1_000;
+
 export const recipesDocumentSchema = z.object({
   catalogId: z.string(),
   packageVersion: z.string(),
   count: wholeNumber(),
-  recipes: z.array(recipeRecordSchema),
+  recipes: z.array(recipeRecordSchema).max(MAX_RECIPES),
 });
 
 /**

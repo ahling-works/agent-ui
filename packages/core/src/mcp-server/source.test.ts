@@ -21,6 +21,8 @@ describe('parseRecipesDocument', () => {
   it('refuses an oversized document for its size alone', () => {
     expect(() => parseRecipesDocument({ ...FIXTURE, recipes: Array(300_000).fill({}) }, 'recipes.json'))
       .toThrow(/^recipes\.json holds more than 100000 values\.$/);
+    expect(() => parseRecipesDocument({ ...FIXTURE, recipes: Array(1_001).fill({}) }, 'recipes.json'))
+      .toThrow('(recipes: Array must contain at most 1000 element(s))');
   });
 
   it('accepts the real fixture unchanged', () => {
