@@ -90,6 +90,18 @@ dashboard
 `update`, `append`, `replace` and `remove` change the surface they are called on
 and return it. `ui.recipes.list()` names every recipe and its variants.
 
+## Theme a surface
+
+```ts
+dashboard.theme = { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } };
+dashboard.page = { title: 'This week', language: 'en' };
+```
+
+`toA2UI()` sends the theme when it creates the surface, and `toRecipe(details)`
+saves both. A recipe from the [visual builder](recipe-builder.md) opens with the
+theme and page details it was saved with. `issues()` reports a token value that
+could load something, such as `url()`. [What a theme can hold](sdk-contract.md#the-composition-format)
+
 ## Find a component
 
 `ui.components.search(intent)` ranks entries and says why each one matched.

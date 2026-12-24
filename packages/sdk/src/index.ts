@@ -28,4 +28,4 @@ export type { ComponentCollection } from './components.js';
 export type { ComponentFactory, ContainerFactory, SlotName, SurfaceChild, SurfaceChildren, SurfaceElement } from './element.js';
 export type { RecipeCollection, RecipeSource, RecipeSummary } from './recipes.js';
 export type { RecipeDetails, Surface } from './surface.js';
-export type { CompositionIssue, CompositionNode, CustomRecipe } from '@ahling_dev/agent-ui-core/recipes';
+export type { CompositionIssue, CompositionNode, CustomRecipe, RecipePage, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';

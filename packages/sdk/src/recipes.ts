@@ -29,7 +29,7 @@ export interface RecipeCollection {
   search(intent: string, limit?: number): readonly RecipeSearchHit[];
   /** Opens a shipped recipe as an editable surface. `surfaceId` defaults to the recipe name. */
   open(name: string, variant?: string, surfaceId?: string): Surface;
-  /** Opens a saved custom recipe. Throws an `AgentUiError` when the document is not one. */
+  /** Opens a saved custom recipe with its theme and page details. Throws an `AgentUiError` when the document is not one. */
   load(document: unknown, surfaceId?: string): Surface;
 }
 
@@ -66,7 +66,7 @@ export function createRecipeCollection(
     load: (document, surfaceId) => {
       const recipe = parseCustomRecipe(document);
       if (!recipe.ok) throw new AgentUiError('This document is not a custom recipe.', recipe.issues);
-      return new Surface(surfaceId ?? recipe.value.name, recipe.value.root, catalog);
+      return new Surface(surfaceId ?? recipe.value.name, recipe.value.root, catalog, recipe.value);
     },
   };
 }

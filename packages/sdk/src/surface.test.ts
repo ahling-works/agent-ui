@@ -126,6 +126,26 @@ describe('recipes and components', () => {
     expect(opened.toJSON()).toEqual(saved.root);
   });
 
+  it('keeps a recipe\'s theme and page details, sends the theme, and lets both change', () => {
+    const look = { theme: { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } }, page: { title: 'Release', language: 'en' } } as const;
+    const surface = ui.recipes.load({ ...stack(badge('Ready')).toRecipe(details), ...look });
+    expect(surface.toRecipe(details)).toMatchObject(look);
+    expect(surface.toA2UI()[0]).toMatchObject({ createSurface: { theme: look.theme } });
+    surface.theme = { base: 'light' };
+    surface.page = undefined;
+    expect(surface.toRecipe(details)).toMatchObject({ theme: { base: 'light' } });
+    expect(surface.toRecipe(details)).not.toHaveProperty('page');
+    surface.theme = undefined;
+    expect(surface.toA2UI()[0]).not.toHaveProperty('createSurface.theme');
+  });
+
+  it('refuses a theme that could load something', () => {
+    const surface = stack(badge('Ready'));
+    surface.theme = { tokens: { '--aui-color-accent': 'url(https://example.com/a.png)' } };
+    expect(surface.issues()).toMatchObject([{ code: 'invalid-shape', path: 'theme.tokens.--aui-color-accent' }]);
+    expect(() => surface.toA2UI()).toThrow(AgentUiError);
+  });
+
   it('refuses a recipe with bad details, an invalid surface or an unreadable document', () => {
     expect(() => stack(badge('Ready')).toRecipe({ ...details, name: 'Ship It' })).toThrow('must be kebab-case');
     expect(() => stack(badge('A', 'x'), badge('B', 'x')).toRecipe(details)).toThrow(AgentUiError);

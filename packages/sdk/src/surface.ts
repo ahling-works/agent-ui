@@ -6,12 +6,17 @@ import {
   parseCustomRecipe,
   projectComposition,
   validateComposition,
+  validateRecipeLook,
+  withSurfaceTheme,
   type CompositionCatalogEntry,
   type CompositionIssue,
   type CompositionNode,
   type CompositionProjection,
   type CustomRecipe,
   type RecipeData,
+  type RecipeLook,
+  type RecipePage,
+  type RecipeTheme,
 } from '@ahling_dev/agent-ui-core/recipes';
 import { a2uiMessages, type A2UIMessages } from './a2ui.js';
 import { definedProps, placeChildren, type SurfaceChildren, type SurfaceElement } from './element.js';
@@ -39,11 +44,17 @@ function changeElement(
  */
 export class Surface {
   readonly id: string;
+  /** Where the surface's look starts, and the `--aui-*` tokens that differ. `toA2UI()` and `toRecipe()` carry it. */
+  theme: RecipeTheme | undefined;
+  /** What a whole page around this surface says about itself. `toRecipe()` carries it. */
+  page: RecipePage | undefined;
   readonly #catalog: readonly CompositionCatalogEntry[];
   #root: CompositionNode;
 
-  constructor(id: string, root: SurfaceElement, catalog: readonly CompositionCatalogEntry[]) {
+  constructor(id: string, root: SurfaceElement, catalog: readonly CompositionCatalogEntry[], { theme, page }: RecipeLook = {}) {
     this.id = id;
+    this.theme = theme;
+    this.page = page;
     this.#catalog = catalog;
     this.#root = assignSurfaceIds(root);
   }
@@ -51,12 +62,12 @@ export class Surface {
   /** Every problem, warnings included. Empty means the surface is ready. */
   issues(): readonly CompositionIssue[] {
     const shape = parseComposition(this.#root);
-    return shape.ok ? validateComposition(this.#root, this.#catalog) : shape.issues;
+    return [...(shape.ok ? validateComposition(this.#root, this.#catalog) : shape.issues), ...validateRecipeLook(this)];
   }
 
   /** The A2UI messages that create this surface, in the order to send them. */
   toA2UI(): A2UIMessages {
-    return a2uiMessages(this.#project().a2ui);
+    return a2uiMessages(withSurfaceTheme(this.#project().a2ui, this.theme));
   }
 
   /** Markup with an id on every element. Props are not in it: assign `toData()` by id. */
@@ -84,10 +95,10 @@ export class Surface {
     return this.#root;
   }
 
-  /** A document to save. `ui.recipes.load(document)` opens it again. */
+  /** A document to save, with this surface's theme and page details. `ui.recipes.load(document)` opens it again. */
   toRecipe(details: RecipeDetails): CustomRecipe {
     this.#assertValid();
-    const recipe = parseCustomRecipe({ ...details, schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, root: this.#root });
+    const recipe = parseCustomRecipe({ ...this.#look(), ...details, schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, root: this.#root });
     if (!recipe.ok) throw new AgentUiError(`Surface "${this.id}" cannot be saved as a recipe.`, recipe.issues);
     return recipe.value;
   }
@@ -117,6 +128,10 @@ export class Surface {
   remove(id: string): this {
     if (id === ROOT_ID) throw new Error('The root element cannot be removed. Use replace("root", element).');
     return this.#change(id, () => []);
+  }
+
+  #look(): RecipeLook {
+    return { ...(this.theme ? { theme: this.theme } : {}), ...(this.page ? { page: this.page } : {}) };
   }
 
   #ids(): readonly string[] {

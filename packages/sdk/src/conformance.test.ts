@@ -4,12 +4,16 @@ import { join } from 'node:path';
 import { hasErrors } from '@ahling_dev/agent-ui-core/recipes';
 import { describe, expect, it } from 'vitest';
 import { createAgentUi } from './index.node.js';
-import type { CompositionIssue, CompositionNode, SurfaceElement } from './index.js';
+import { AgentUiError, type CompositionIssue, type CompositionNode, type CustomRecipe, type SurfaceElement } from './index.js';
 
 type PropsCase = { readonly omit?: string; readonly set?: Record<string, unknown>; readonly valid: boolean };
 type Conformance = {
   readonly accepted: readonly { name: string; surfaceId: string; root: CompositionNode; html: string; uses: string[]; a2ui: Record<string, unknown> }[];
   readonly rejected: readonly { name: string; root: CompositionNode; issues: Pick<CompositionIssue, 'code' | 'severity' | 'nodeId'>[] }[];
+  readonly recipes: readonly (
+    | { name: string; document: unknown; valid: false }
+    | { name: string; document: unknown; valid: true; saved: CustomRecipe; createSurface: Record<string, unknown> }
+  )[];
   readonly props: readonly { component: string; cases: PropsCase[] }[];
 };
 
@@ -25,9 +29,10 @@ function build(component: string, props: Record<string, unknown>): SurfaceElemen
 }
 
 describe('sdk-conformance.json', () => {
-  it('carries all three kinds of fixture', () => {
+  it('carries all four kinds of fixture', () => {
     expect(fixtures.accepted.length).toBeGreaterThan(30);
     expect(fixtures.rejected.length).toBeGreaterThan(5);
+    expect(fixtures.recipes.length).toBeGreaterThan(40);
     expect(fixtures.props).toHaveLength(ui.components.list().length);
   });
 
@@ -49,6 +54,17 @@ describe('sdk-conformance.json', () => {
   it.each(fixtures.rejected)('reports $name', ({ root, issues }) => {
     const found = ui.surface('rejected', root).issues();
     expect(found.map(({ code, severity, nodeId }) => ({ code, severity, nodeId }))).toEqual(issues);
+  });
+
+  it.each(fixtures.recipes)('loads or refuses the recipe with $name', (fixture) => {
+    if (!fixture.valid) {
+      expect(() => ui.recipes.load(fixture.document)).toThrow(AgentUiError);
+      return;
+    }
+    const { name, title, summary, category, whenToUse } = fixture.saved;
+    const surface = ui.recipes.load(fixture.document);
+    expect(surface.toA2UI()[0]).toEqual(fixture.createSurface);
+    expect(surface.toRecipe({ name, title, summary, category, whenToUse })).toEqual(fixture.saved);
   });
 
   it.each(fixtures.props)('gives $component props the same verdicts', ({ component, cases }) => {
