@@ -482,6 +482,20 @@ describe('stable MCP Apps interaction surface', () => {
     await expect(sampling).resolves.toMatchObject({ role: 'assistant', model: 'test' });
   });
 
+  it('waits for a person and a model when sampling, long past the ordinary request timeout', async () => {
+    const h = harness({ hostCapabilities: { sampling: {} } });
+    await h.initialize();
+    vi.useFakeTimers();
+    try {
+      const sampling = h.bridge.createSamplingMessage({ messages: [{ role: 'user', content: { type: 'text', text: 'hi' } }], maxTokens: 32 });
+      await vi.advanceTimersByTimeAsync(119_000);
+      h.deliver({ jsonrpc: '2.0', id: 2, result: { role: 'assistant', content: { type: 'text', text: 'ok' }, model: 'test' } });
+      await expect(sampling).resolves.toMatchObject({ model: 'test' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('validates required standard fields on outbound content blocks', async () => {
     const h = harness({ hostCapabilities: {
       message: { text: {}, image: {}, audio: {}, resource: {}, resourceLink: {} },

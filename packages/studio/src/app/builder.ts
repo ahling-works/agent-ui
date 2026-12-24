@@ -6,6 +6,7 @@ import { askBox } from './ask-box.js';
 import { ask, type AskStatus } from './ask.js';
 import { suspendTopLayer } from './canvas-view.js';
 import { duplicate, insertAt, moveTo, nudge, placeForNew, type Place } from './commands.js';
+import { writableDetails, type DetailsEdit } from './details.js';
 import { DragLayer } from './drag-layer.js';
 import { installDrag, type DragSource, type DropArea } from './drag.js';
 import { installDrawer } from './drawer.js';
@@ -17,7 +18,7 @@ import { Exporter } from './export-view.js';
 import { icon } from './icons.js';
 import { nodeTitle, outlineView, outlineZones } from './outline-view.js';
 import { bottomBar, panelTabs, type Panel } from './panels.js';
-import { partSettings, type PartAction } from './part-settings.js';
+import { openFields, partSettings, type PartAction } from './part-settings.js';
 import { PartsPanel } from './parts-panel.js';
 import { loadRecipes } from './recipe-list.js';
 import { partLabel, starterProps, type PartEntry, type PartGroup } from './parts.js';
@@ -26,6 +27,8 @@ import { shortcutFor } from './shortcuts.js';
 import { sizeFor, type Size } from './size.js';
 import { Stage } from './stage.js';
 import { topBar } from './top-bar.js';
+import { fieldWriting, writeBar, type FieldWriting } from './write-view.js';
+import { Writer, type Writable } from './writer.js';
 
 export type BuilderEntry = PartEntry & CompositionCatalogEntry & { readonly props: Parameters<typeof fieldsOf>[0] };
 
@@ -85,6 +88,7 @@ export class RecipeBuilder {
   readonly #stage: Stage;
   readonly #dragLayer = new DragLayer();
   readonly #exporter: Exporter;
+  readonly #writer: Writer;
   readonly #fields = new Map<string, readonly Field[]>();
   readonly #store: DraftStore;
   #ui: Ui = START;
@@ -107,6 +111,7 @@ export class RecipeBuilder {
       validate: (tree) => validateComposition(tree, entries),
       onChange: (state) => this.#onDraft(state),
     });
+    this.#writer = new Writer({ host, store: this.#store, onChange: () => this.#schedule(), askInChat: (request) => this.#askInChat(request) });
     this.#exporter = new Exporter({ host, store: this.#store, onChange: () => this.#schedule() });
     this.#restoreTopLayer = suspendTopLayer();
     this.#ui = { ...START, size: sizeFor(root.clientWidth) };
@@ -275,13 +280,19 @@ export class RecipeBuilder {
   async #ask(): Promise<void> {
     const { request, askStatus: { kind } } = this.#ui;
     if (!request.trim() || kind === 'sending') return;
+    const askStatus = await this.#askInChat(request);
+    if (askStatus.kind !== 'failed') this.#set({ request: '' });
+  }
+
+  async #askInChat(request: string): Promise<AskStatus> {
     this.#set({ askStatus: { kind: 'sending' } });
     await this.#store.flush();
     const { draftId, draft, selectedId, revision } = this.#store.state;
     const selected = selectedId ? findNode(draft.root, selectedId) : undefined;
     const about = { draftId, title: draft.title, selected: selected && { id: selected.id, label: partLabel(selected.component) } };
     const askStatus = await ask(this.#host, request, about, () => revision);
-    this.#set({ askStatus, ...(askStatus.kind === 'failed' ? {} : { request: '' }) });
+    this.#set({ askStatus });
+    return askStatus;
   }
 
   async #toggleSize(): Promise<void> {
@@ -573,8 +584,9 @@ export class RecipeBuilder {
     const { draft, selectedId, issues } = this.#store.state;
     const node = selectedId ? findNode(draft.root, selectedId) : undefined;
     if (!node) return this.#about();
+    const fields = this.#fieldsFor(node.component);
     return partSettings({
-      node, fields: this.#fieldsFor(node.component), issues: issues.filter((issue) => issue.nodeId === node.id),
+      node, fields, ...this.#writingFor(this.#writablePart(node, fields)), issues: issues.filter((issue) => issue.nodeId === node.id),
       actions: node.id === 'root' ? [] : this.#partActions(node.id),
       showAll: this.#ui.allSettings,
       // Remembered without a redraw: the browser has already opened it.
@@ -587,11 +599,36 @@ export class RecipeBuilder {
   #about(): TemplateResult {
     const { draft, saved } = this.#store.state;
     return html`<header class="settings-head"><h2>About this recipe</h2></header>
-      <div class="settings-scroll">${detailsFields('about', { draft, savedName: saved?.name, change: this.#changeDetails })}
+      <div class="settings-scroll">${detailsFields('about', { draft, savedName: saved?.name, change: this.#changeDetails, ...this.#writingFor(this.#writableDetails) })}
         <p class="quiet">Select a part to change it.</p></div>`;
   }
 
-  #changeDetails = (details: Omit<Extract<DraftOperation, { op: 'set-details' }>, 'op'>): void => {
+  readonly #writableDetails = writableDetails(() => ({ draft: this.#store.state.draft, savedName: this.#store.state.saved?.name }));
+
+  #writablePart(node: CompositionNode, fields: readonly Field[]): Writable {
+    const { id, component } = node;
+    const entry = this.#entries.get(component);
+    const values = () => findNode(this.#store.state.draft.root, id)?.props;
+    return {
+      key: id,
+      about: `its ${partLabel(component).toLowerCase()}`,
+      purpose: entry?.description,
+      fields: openFields(node, fields),
+      values,
+      // The component's own rules decide, in the company of its other settings.
+      accepts: (name, value) => {
+        const checked = entry?.props.safeParse({ ...values(), [name]: value });
+        return checked !== undefined && (checked.success || !checked.error.issues.some((issue) => issue.path[0] === name));
+      },
+      toOperation: (props) => ({ op: 'set-props', id, props: { ...props } }),
+    };
+  }
+
+  #writingFor(target: Writable): { readonly writing: FieldWriting; readonly writeBar: ReturnType<typeof writeBar> } {
+    return { writing: fieldWriting(this.#writer, target), writeBar: writeBar(this.#writer, target, () => this.#store.undo()) };
+  }
+
+  #changeDetails = (details: DetailsEdit): void => {
     this.#store.edit([{ op: 'set-details', ...details }], { group: `details.${Object.keys(details)[0]}` });
   };
 
@@ -615,7 +652,7 @@ export class RecipeBuilder {
     const errors = new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.nodeId)).size;
     return saveSheet({
       draft, savedName: saved?.name, errors, saving, message: saveMessage, close,
-      change: this.#changeDetails,
+      change: this.#changeDetails, ...this.#writingFor(this.#writableDetails),
       save: () => void this.#save(),
     });
   }

@@ -4,6 +4,8 @@ export type ToolAnswer = { readonly isError?: boolean; readonly structuredConten
 
 export type DisplayMode = 'inline' | 'fullscreen' | 'pip';
 
+export type CompletionRequest = { readonly system: string; readonly text: string; readonly maxTokens: number; readonly signal: AbortSignal };
+
 export type BuilderHost = {
   readonly callTool: (name: string, args: Readonly<Record<string, unknown>>) => Promise<ToolAnswer>;
   readonly canCallTools: () => boolean;
@@ -11,6 +13,11 @@ export type BuilderHost = {
   readonly canSendMessages: () => boolean;
   readonly shareContext: (text: string) => Promise<void>;
   readonly canShareContext: () => boolean;
+  /** One answer from the app's own model, without a message in the chat. */
+  readonly complete: (request: CompletionRequest) => Promise<string>;
+  readonly canComplete: () => boolean;
+  readonly openLink: (url: string) => Promise<boolean>;
+  readonly canOpenLinks: () => boolean;
   readonly requestDisplayMode: (mode: DisplayMode) => Promise<DisplayMode>;
   readonly canShow: (mode: DisplayMode) => boolean;
   readonly signal: AbortSignal;

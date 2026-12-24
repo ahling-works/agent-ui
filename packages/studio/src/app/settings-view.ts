@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import type { CompositionIssue } from '@ahling_dev/agent-ui-core/recipes';
 import { blankValue, humanize, type Field, type FieldControl } from './fields.js';
 import { icon } from './icons.js';
+import type { FieldWriting } from './write-view.js';
 
 /** The settings of one part. Each control reads and writes a plain value; nothing here knows about recipes. */
 
@@ -151,15 +152,23 @@ export type FieldListProps = {
   readonly values: Readonly<Record<string, unknown>>;
   readonly change: SettingChange;
   readonly issues: readonly CompositionIssue[];
+  /** Left out where nothing should be written, such as inside a list. */
+  readonly writing?: FieldWriting;
 };
 
-export function fieldList({ idPrefix, fields, values, change, issues }: FieldListProps): TemplateResult {
+function writeButton(field: Field, writing: FieldWriting | undefined): TemplateResult | typeof nothing {
+  if (!writing?.can(field)) return nothing;
+  const label = `Write ${field.label.toLowerCase()} with AI`;
+  return html`<button class="write-button" type="button" aria-label=${label} title=${label} ?disabled=${writing.busy(field.name)} @click=${() => writing.run(field.name)}>${icon('write')}</button>`;
+}
+
+export function fieldList({ idPrefix, fields, values, change, issues, writing }: FieldListProps): TemplateResult {
   return html`<div class="fields">${fields.map((field) => {
     const id = `${idPrefix}-${field.name}`;
     const issue = issues.find((entry) => entry.path?.split('.')[0] === field.name);
     const inline = field.control.kind === 'switch';
-    return html`<div class="field ${inline ? 'inline' : ''}">
-      <label id="${id}-label" for=${id} title=${field.help || nothing}>${field.label}</label>
+    return html`<div class="field ${inline ? 'inline' : ''}" ?data-writing=${writing?.busy(field.name) === true}>
+      <span class="field-head"><label id="${id}-label" for=${id} title=${field.help || nothing}>${field.label}</label>${writeButton(field, writing)}</span>
       ${controlView({ id, field, value: values[field.name], change: (value) => change(field.name, value), invalid: issue !== undefined })}
       ${issue ? html`<p class="field-issue" role="alert">${icon('attention')}${issueText(issue)}</p>` : nothing}
     </div>`;

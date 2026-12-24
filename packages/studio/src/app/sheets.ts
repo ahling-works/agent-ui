@@ -1,22 +1,14 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { RecipeDraft } from '../draft/draft.js';
-import type { DraftOperation } from '../draft/operations.js';
+import { DETAILS_FIELDS, detailsEdit, detailsValues, type DetailsEdit } from './details.js';
 import { onEnter } from './enter-key.js';
 import { icon } from './icons.js';
+import { fieldList } from './settings-view.js';
+import type { FieldWriting } from './write-view.js';
 
 /** The small panels that open from the top bar, and the recipe details they share. */
 
 export type RecipeSummary = { readonly name: string; readonly title: string; readonly summary: string; readonly saved: boolean; readonly problems: number; readonly uses: readonly string[] };
-
-type DetailsEdit = Omit<Extract<DraftOperation, { op: 'set-details' }>, 'op'>;
-
-const typed = (event: Event) => (event.target as HTMLInputElement).value;
-
-/** "Storage request!" is saved as storage-request.recipe.json. */
-export function fileName(title: string): string {
-  const words = title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, '');
-  return words.slice(0, 64).replace(/-+$/, '');
-}
 
 export function sheet(title: string, close: () => void, body: TemplateResult): TemplateResult {
   return html`<section class="sheet" role="dialog" aria-label=${title}>
@@ -55,18 +47,16 @@ export type DetailsProps = {
   readonly draft: RecipeDraft;
   readonly savedName: string | undefined;
   readonly change: (details: DetailsEdit) => void;
+  readonly writing: FieldWriting;
+  readonly writeBar: TemplateResult | typeof nothing;
 };
 
-/** What a recipe is called and when to reach for it. The same fields open beside the canvas and when saving. */
-export function detailsFields(idPrefix: string, { draft, savedName, change }: DetailsProps): TemplateResult {
-  // The name is the file, so renaming a saved recipe keeps the file it already has.
-  const retitle = (event: Event) => change({ title: typed(event), ...(savedName ? {} : { name: fileName(typed(event)) }) });
-  return html`<div class="fields">
-    <div class="field"><label for="${idPrefix}-title">Name</label><input class="input" id="${idPrefix}-title" maxlength="120" required .value=${draft.title} @input=${retitle}></div>
-    <div class="field"><label for="${idPrefix}-summary">What it shows</label><input class="input" id="${idPrefix}-summary" maxlength="300" required .value=${draft.summary} @input=${(event: Event) => change({ summary: typed(event) })}></div>
-    <div class="field"><label for="${idPrefix}-when">When to use it</label><textarea class="input" id="${idPrefix}-when" rows="3" maxlength="500" required .value=${draft.whenToUse[0] ?? ''}
-      @input=${(event: Event) => change({ whenToUse: [typed(event), ...draft.whenToUse.slice(1)] })}></textarea></div>
-  </div>`;
+/** The same fields open beside the canvas and when saving. */
+export function detailsFields(idPrefix: string, { draft, savedName, change, writing, writeBar }: DetailsProps): TemplateResult {
+  return html`${writeBar}${fieldList({
+    idPrefix, fields: DETAILS_FIELDS, values: detailsValues(draft), issues: [], writing,
+    change: (name, value) => change(detailsEdit({ [name]: value ?? '' }, draft, savedName)),
+  })}`;
 }
 
 export type SaveSheetProps = DetailsProps & {
@@ -77,12 +67,13 @@ export type SaveSheetProps = DetailsProps & {
   readonly save: () => void;
 };
 
-export function saveSheet({ draft, savedName, errors, saving, message, close, change, save }: SaveSheetProps): TemplateResult {
+export function saveSheet({ errors, saving, message, close, save, ...details }: SaveSheetProps): TemplateResult {
+  const { draft } = details;
   const complete = draft.title.trim() !== '' && draft.name !== '' && draft.summary.trim() !== '' && draft.whenToUse.some((use) => use.trim() !== '');
   const ready = complete && errors === 0 && !saving;
   const saveOnEnter = onEnter(() => { if (ready) save(); });
   return sheet('Save recipe', close, html`<div class="sheet-stack" @keydown=${(event: KeyboardEvent) => { if (event.target instanceof HTMLInputElement) saveOnEnter(event); }}>
-    ${detailsFields('save', { draft, savedName, change })}
+    ${detailsFields('save', details)}
     ${errors > 0 ? html`<p class="sheet-note">${errors === 1 ? 'One part needs' : `${errors} parts need`} attention before this can be saved. The outline marks where.</p>` : nothing}
     ${message ? html`<p class="sheet-note" role="alert">${message}</p>` : nothing}
     <footer><span class="file-name">${draft.name ? `${draft.name}.recipe.json` : ''}</span>

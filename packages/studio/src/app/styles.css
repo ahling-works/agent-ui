@@ -200,14 +200,24 @@ aui-surface-shell[state='loading']:has(.recipe-builder)::part(state) { opacity: 
 .settings-scroll { align-content: start; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--pad) 18px; scrollbar-width: thin; }
 .fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .field { display: grid; gap: 5px; min-inline-size: 0; }
-.field > label { color: var(--aui-text-soft); }
+.field label { color: var(--aui-text-soft); }
+.field-head { align-items: center; display: flex; gap: 8px; justify-content: space-between; min-inline-size: 0; }
+/* Beside the label of what it writes, and quiet until it is wanted. */
+.write-button { block-size: 24px; border-radius: 4px; color: var(--aui-text-soft); display: grid; flex: none; inline-size: 24px; margin-block: -3px; opacity: 0.6; place-items: center; }
+.write-button:is(:hover, :focus-visible) { background: var(--aui-surface-strong); color: var(--mark); opacity: 1; }
+.write-button .icon { block-size: 14px; inline-size: 14px; }
+.write-bar { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 12px; min-block-size: 28px; }
+.write-bar .text-button { border: 1px solid var(--hair); border-radius: var(--control); padding-inline: 10px; }
+.write-bar .text-button:hover { background: var(--aui-surface-strong); }
+[data-writing] .input, [data-writing] .rows { animation: writing calc(var(--aui-dur-slow) * 3) linear infinite; background-image: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--mark) 16%, transparent) 50%, transparent 65%); background-size: 250% 100%; }
+@keyframes writing { from { background-position: 125% 0; } to { background-position: -125% 0; } }
 .field.inline { align-items: center; grid-template-columns: 1fr auto; }
 .field-issue { align-items: center; color: var(--aui-color-warning-text); display: flex; gap: 6px; }
 .input { background: var(--ground); border: 1px solid var(--aui-line-subtle); border-radius: var(--control); inline-size: 100%; min-block-size: 32px; padding: 6px 9px; }
 .input[aria-invalid='true'] { border-color: var(--aui-color-warning); }
 .input.number { font-variant-numeric: tabular-nums; inline-size: 120px; }
 .input.code { font-family: var(--aui-font-mono); font-size: var(--small); }
-textarea.input { resize: vertical; }
+textarea.input { field-sizing: content; max-block-size: 12lh; min-block-size: calc(2lh + 14px); resize: vertical; }
 .segments { border: 1px solid var(--aui-line-subtle); border-radius: var(--control); display: flex; flex: none; overflow: hidden; }
 .segments label { cursor: pointer; flex: 1; position: relative; text-align: center; }
 .segments label + label { border-inline-start: 1px solid var(--hair); }
@@ -274,6 +284,7 @@ textarea.input { resize: vertical; }
   .icon-button { block-size: 40px; inline-size: 38px; }
   .button, .input, .outline-row, .send, .segments span, .text-button { min-block-size: 40px; }
   .segments span { align-content: center; }
+  .write-button { block-size: 36px; inline-size: 40px; margin-block: -8px; opacity: 1; }
   .tabs button { min-block-size: 36px; }
   /* Smaller text makes phones zoom into the field. */
   .recipe-builder :where(input, textarea, select) { font-size: 16px !important; }
