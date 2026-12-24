@@ -5,7 +5,7 @@ Build an [Agent UI](https://github.com/ahling-works/agent-ui) surface in typed P
 ## Install
 
 ```sh
-uv add ahling-agent-ui  # or: pip install ahling-agent-ui
+uv add agent-ui-sdk  # or: pip install agent-ui-sdk
 ```
 
 ## Build a surface
