@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { recipePageSchema, recipeThemeSchema, type RecipePage, type RecipeTheme } from './appearance.js';
 import { deriveRecipeA2UI, type RecipeA2UIPayload } from './a2ui.js';
 import { generateRecipeEffect } from './effect.js';
 import { RECIPE_NAMED_SLOTS, parseRecipeMarkup, tagsOf, type RecipeNamedSlot, type RecipeNode } from './markup.js';
@@ -36,6 +37,8 @@ export type CustomRecipe = {
   readonly summary: string;
   readonly category: string;
   readonly whenToUse: readonly string[];
+  readonly theme?: RecipeTheme;
+  readonly page?: RecipePage;
   readonly root: CompositionNode;
 };
 
@@ -64,6 +67,8 @@ const customRecipeSchema = z.object({
   summary: z.string().trim().min(1).max(300),
   category: z.string().max(64).regex(KEBAB, 'must be kebab-case'),
   whenToUse: z.array(z.string().trim().min(1).max(500)).min(1).max(10),
+  theme: recipeThemeSchema.optional(),
+  page: recipePageSchema.optional(),
   root: nodeSchema,
 }).strict();
 

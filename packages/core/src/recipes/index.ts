@@ -2,6 +2,8 @@ import type { Recipe } from './define.js';
 
 export { defineRecipe, RECIPE_GROUPS } from './define.js';
 export type { Recipe, RecipeGroup, RecipeVariant, RecipeVariantInput, RecipeInput } from './define.js';
+export { RECIPE_THEME_BASES, isRecipeTokenName, isRecipeTokenValue } from './appearance.js';
+export type { RecipePage, RecipeTheme, RecipeThemeBase } from './appearance.js';
 export type { RecipeA2UIPayload } from './a2ui.js';
 export { parseRecipeMarkup, flattenRecipeMarkup, tagsOf, RECIPE_NAMED_SLOTS } from './markup.js';
 export type { RecipeNode, RecipeNamedSlot } from './markup.js';
