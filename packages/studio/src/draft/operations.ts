@@ -1,6 +1,15 @@
-import { COMPOSITION_LIMITS, RECIPE_NAMED_SLOTS, flattenComposition, parseComposition } from '@ahling_dev/agent-ui-core/recipes';
+import {
+  COMPOSITION_LIMITS,
+  RECIPE_NAMED_SLOTS,
+  RECIPE_THEME_BASES,
+  flattenComposition,
+  isRecipeTokenName,
+  isRecipeTokenValue,
+  parseComposition,
+  parseCustomRecipe,
+} from '@ahling_dev/agent-ui-core/recipes';
 import { z } from 'zod';
-import type { RecipeDraft } from './draft.js';
+import { EMPTY_DRAFT, type RecipeDraft } from './draft.js';
 import {
   assignIds,
   assignRootIds,
@@ -45,6 +54,25 @@ const operationSchema = z.discriminatedUnion('op', [
     summary: z.string().max(300).optional(),
     category: z.string().max(64).optional(),
     whenToUse: z.array(z.string().max(500)).max(10).optional(),
+  }).strict(),
+  z.object({ op: z.literal('rename'), id: idSchema, to: idSchema }).strict(),
+  z.object({
+    op: z.literal('set-theme'),
+    base: z.enum(RECIPE_THEME_BASES).nullable().optional(),
+    tokens: z.record(
+      z.string().refine(isRecipeTokenName, 'must be an --aui-* token name'),
+      z.string().refine(isRecipeTokenValue, 'must be one plain CSS value, without url()').nullable(),
+    ).optional(),
+    replace: z.boolean().optional(),
+  }).strict(),
+  z.object({
+    op: z.literal('set-page'),
+    title: z.string().max(120).nullable().optional(),
+    description: z.string().max(300).nullable().optional(),
+    language: z.string().max(35).nullable().optional(),
+    direction: z.enum(['ltr', 'rtl']).nullable().optional(),
+    image: z.string().max(2000).nullable().optional(),
+    replace: z.boolean().optional(),
   }).strict(),
 ]);
 
@@ -132,6 +160,43 @@ function setDetails(draft: RecipeDraft, { op: _op, ...details }: OperationOf<'se
   return { draft: { ...draft, ...given } };
 }
 
+function rename(draft: RecipeDraft, { id, to }: OperationOf<'rename'>): Step {
+  if (id === 'root') throw new OperationError('The top element is always called "root".');
+  requireNode(draft, id);
+  if (id === to) return { draft, touched: id };
+  if (findNode(draft.root, to)) throw new OperationError(`Another element already has the id "${to}".`);
+  return { draft: { ...draft, root: updateNode(draft.root, id, (node) => ({ ...node, id: to })) }, touched: to };
+}
+
+/** Values merged into what is there, where null takes one away. Undefined when nothing is left. */
+function merged<T extends object>(current: T | undefined, changes: Readonly<Record<string, unknown>>): T | undefined {
+  const entries = Object.entries({ ...current, ...changes }).filter(([, value]) => value !== null && value !== undefined && value !== '');
+  return entries.length > 0 ? Object.fromEntries(entries) as T : undefined;
+}
+
+function withPart(draft: RecipeDraft, part: 'theme' | 'page', value: object | undefined): RecipeDraft {
+  const { [part]: _previous, ...rest } = draft;
+  return value ? { ...rest, [part]: value } : rest;
+}
+
+function setTheme(draft: RecipeDraft, { base, tokens, replace: fresh }: OperationOf<'set-theme'>): Step {
+  const current = fresh ? undefined : draft.theme;
+  const next = merged(current, { ...(base === undefined ? {} : { base }), tokens: merged(current?.tokens, tokens ?? {}) });
+  return { draft: checkedLook(withPart(draft, 'theme', next)) };
+}
+
+function setPage(draft: RecipeDraft, { op: _op, replace: fresh, ...changes }: OperationOf<'set-page'>): Step {
+  return { draft: checkedLook(withPart(draft, 'page', merged(fresh ? undefined : draft.page, changes))) };
+}
+
+/** The saved recipe's own rules, asked with everything else filled in. */
+function checkedLook(draft: RecipeDraft): RecipeDraft {
+  const { theme, page } = draft;
+  const checked = parseCustomRecipe({ schemaVersion: 1, name: 'draft', title: 'Draft', summary: 'Draft', category: 'custom', whenToUse: ['Draft'], theme, page, root: EMPTY_DRAFT.root });
+  if (!checked.ok) throw new OperationError(`${checked.issues[0]!.message.replace(/^(theme|page)\.([^:]+):/, "The $1's $2")}.`);
+  return draft;
+}
+
 function applyOne(draft: RecipeDraft, operation: DraftOperation): Step {
   switch (operation.op) {
     case 'insert': return insert(draft, operation);
@@ -140,6 +205,9 @@ function applyOne(draft: RecipeDraft, operation: DraftOperation): Step {
     case 'set-props': return setProps(draft, operation);
     case 'replace': return replace(draft, operation);
     case 'set-details': return setDetails(draft, operation);
+    case 'rename': return rename(draft, operation);
+    case 'set-theme': return setTheme(draft, operation);
+    case 'set-page': return setPage(draft, operation);
   }
 }
 
@@ -185,7 +253,7 @@ export function applyOperations(draft: RecipeDraft, operations: readonly DraftOp
       if (step.touched) touched.add(step.touched);
     } catch (error) {
       if (!(error instanceof OperationError)) throw error;
-      return { ok: false, message: `Change ${index + 1} (${operation.op}) failed: ${error.message} Nothing was changed.` };
+      return { ok: false, message: `${operations.length > 1 ? `Change ${index + 1} (${operation.op}) failed: ` : ''}${error.message} Nothing was changed.` };
     }
   }
   const shape = parseComposition(current.root);

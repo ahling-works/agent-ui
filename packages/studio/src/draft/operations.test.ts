@@ -80,4 +80,32 @@ describe('draft operations', () => {
       '- Stack #root\n  - Badge #badge\n  - Text #text\n  - Card #card\n  - Button #button [actions]',
     );
   });
+
+  it('renames a part and refuses an id that is taken', () => {
+    expect(order(edit(three, { op: 'rename', id: 'text', to: 'intro' }))).toEqual(['badge', 'intro', 'card']);
+    expect(applyOperations(three, [{ op: 'rename', id: 'text', to: 'card' }])).toEqual({ ok: false, message: 'Another element already has the id "card". Nothing was changed.' });
+    expect(applyOperations(three, [{ op: 'rename', id: 'root', to: 'top' }]).ok).toBe(false);
+  });
+
+  it('merges theme changes, and leaves nothing behind when the last one is taken back', () => {
+    const themed = edit(EMPTY_DRAFT, { op: 'set-theme', base: 'dark', tokens: { '--aui-text': '#eeeeee' } }, { op: 'set-theme', tokens: { '--aui-density': '1.2' } });
+    expect(themed.theme).toEqual({ base: 'dark', tokens: { '--aui-text': '#eeeeee', '--aui-density': '1.2' } });
+    expect(edit(themed, { op: 'set-theme', replace: true, tokens: { '--aui-density': '1' } }).theme).toEqual({ tokens: { '--aui-density': '1' } });
+    expect(edit(themed, { op: 'set-theme', base: null, tokens: { '--aui-text': null, '--aui-density': null } })).toEqual(EMPTY_DRAFT);
+  });
+
+  it.each(['red; color: blue', 'url(https://x.test/a)', 'URL("x")', 'rgb(0,0,0', '"open', 'a/*b', 'image-set("x" 1x)', '#fff}', '</style>', '\\75rl(x)', ''])('refuses the token value %s', (value) => {
+    expect(parseOperations([{ op: 'set-theme', tokens: { '--aui-text': value } }]).ok).toBe(false);
+  });
+
+  it('refuses a custom property that is not a design token', () => {
+    expect(parseOperations([{ op: 'set-theme', tokens: { '--other': 'red' } }]).ok).toBe(false);
+    expect(parseOperations([{ op: 'set-theme', tokens: { 'color': 'red' } }]).ok).toBe(false);
+  });
+
+  it('checks page details by the saved recipe’s rules', () => {
+    expect(edit(EMPTY_DRAFT, { op: 'set-page', title: 'Approve', language: 'pt-BR' }, { op: 'set-page', title: '' }).page).toEqual({ language: 'pt-BR' });
+    expect(applyOperations(EMPTY_DRAFT, [{ op: 'set-page', image: 'javascript:alert(1)' }])).toEqual({ ok: false, message: "The page's image must be an https address. Nothing was changed." });
+    expect(applyOperations(EMPTY_DRAFT, [{ op: 'set-page', language: '"><script>' }]).ok).toBe(false);
+  });
 });

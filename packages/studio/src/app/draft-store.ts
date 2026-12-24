@@ -1,6 +1,6 @@
 import { parseComposition, type CompositionIssue, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
 import { EMPTY_DRAFT, type RecipeDraft } from '../draft/draft.js';
-import { applyOperations, type DraftOperation } from '../draft/operations.js';
+import { applyOperations, parseOperations, type DraftOperation } from '../draft/operations.js';
 import { findNode, findParent } from '../draft/tree.js';
 import { callHostTool, type BuilderHost, type ToolResult } from './host.js';
 
@@ -74,6 +74,28 @@ function readAssistantChange(value: unknown, revision: number): AssistantChange 
   return { revision, summary: typeof change['summary'] === 'string' ? change['summary'] : '', touched };
 }
 
+type Look = Pick<RecipeDraft, 'theme' | 'page'>;
+
+/** The operations that put a whole look in place, or take one away. */
+function lookOperations({ theme, page }: Look): readonly DraftOperation[] {
+  return [
+    { op: 'set-theme', replace: true, base: theme?.base, tokens: { ...theme?.tokens } },
+    { op: 'set-page', replace: true, ...page },
+  ];
+}
+
+/** A look the operations would refuse is not shown either. */
+function readLook(recipe: Readonly<Record<string, unknown>>): Look | undefined {
+  const parsed = parseOperations([
+    { op: 'set-theme', replace: true, ...record(recipe['theme']) },
+    { op: 'set-page', replace: true, ...record(recipe['page']) },
+  ]);
+  const applied = parsed.ok ? applyOperations(EMPTY_DRAFT, parsed.operations) : undefined;
+  if (!applied?.ok) return undefined;
+  const { theme, page } = applied.draft;
+  return { ...(theme ? { theme } : {}), ...(page ? { page } : {}) };
+}
+
 /** Reads the server's description of a draft. Anything malformed is refused, never half-applied. */
 export function readServerDraft(value: unknown): ServerDraft | undefined {
   const payload = record(value);
@@ -82,7 +104,8 @@ export function readServerDraft(value: unknown): ServerDraft | undefined {
   const revision = payload?.['revision'];
   if (!recipe || typeof draftId !== 'string' || typeof revision !== 'number') return undefined;
   const root = parseComposition(recipe['root']);
-  if (!root.ok) return undefined;
+  const look = readLook(recipe);
+  if (!root.ok || !look) return undefined;
   const text = (key: string) => (typeof recipe[key] === 'string' ? recipe[key] : '');
   const uses = recipe['whenToUse'];
   return {
@@ -96,24 +119,24 @@ export function readServerDraft(value: unknown): ServerDraft | undefined {
       summary: text('summary'),
       category: text('category') || EMPTY_DRAFT.category,
       whenToUse: Array.isArray(uses) ? uses.filter((use): use is string => typeof use === 'string') : [],
+      ...look,
       root: root.value,
     },
   };
 }
 
-function sameDraft(left: RecipeDraft, right: RecipeDraft): boolean {
+function same(left: unknown, right: unknown): boolean {
   return left === right || JSON.stringify(left) === JSON.stringify(right);
 }
 
 /** Undo and redo travel as ordinary operations, so the assistant sees them like any other edit. */
 function operationsBetween(from: RecipeDraft, to: RecipeDraft): readonly DraftOperation[] {
-  const { root, ...details } = to;
-  const { root: previousRoot, ...previousDetails } = from;
+  const { root, theme, page, ...details } = to;
+  const { root: previousRoot, theme: previousTheme, page: previousPage, ...previousDetails } = from;
   const operations: DraftOperation[] = [];
   if (root !== previousRoot) operations.push({ op: 'replace', id: 'root', node: root as Extract<DraftOperation, { op: 'replace' }>['node'] });
-  if (JSON.stringify(details) !== JSON.stringify(previousDetails)) {
-    operations.push({ op: 'set-details', ...details, whenToUse: [...details.whenToUse] });
-  }
+  if (!same(details, previousDetails)) operations.push({ op: 'set-details', ...details, whenToUse: [...details.whenToUse] });
+  if (!same([theme, page], [previousTheme, previousPage])) operations.push(...lookOperations(to));
   return operations;
 }
 
@@ -161,7 +184,7 @@ export class DraftStore {
       this.#set({ notice: result.message });
       return false;
     }
-    if (sameDraft(result.draft, this.#state.draft)) return true;
+    if (same(result.draft, this.#state.draft)) return true;
     const continues = options.group !== undefined && options.group === this.#lastGroup;
     if (!continues) this.#remember();
     this.#lastGroup = options.group;
@@ -297,7 +320,7 @@ export class DraftStore {
     const rebased = this.#queue.length > 0 ? applyOperations(server.draft, this.#queue) : undefined;
     if (rebased && !rebased.ok) this.#queue = [];
     const draft = rebased?.ok ? rebased.draft : server.draft;
-    const changed = !sameDraft(draft, this.#state.draft);
+    const changed = !same(draft, this.#state.draft);
     if (changed) {
       this.#remember();
       this.#future = [];

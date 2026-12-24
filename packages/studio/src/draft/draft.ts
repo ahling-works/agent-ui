@@ -1,4 +1,4 @@
-import type { CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
+import type { CompositionNode, RecipePage, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
 
 /**
  * A recipe while someone is still working on it. It has the fields of a saved
@@ -13,7 +13,11 @@ export type RecipeDetails = {
   readonly whenToUse: readonly string[];
 };
 
-export type RecipeDraft = RecipeDetails & { readonly root: CompositionNode };
+export type RecipeDraft = RecipeDetails & {
+  readonly theme?: RecipeTheme;
+  readonly page?: RecipePage;
+  readonly root: CompositionNode;
+};
 
 export const EMPTY_DRAFT: RecipeDraft = {
   name: '',

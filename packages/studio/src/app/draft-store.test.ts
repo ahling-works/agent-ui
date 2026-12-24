@@ -19,6 +19,8 @@ function connect() {
     async callTool(_name, args) {
       await Promise.resolve();
       if (!line.up) throw new Error('connection lost');
+      // The real bridge carries JSON and refuses anything else, such as a key set to undefined.
+      expect(args).toStrictEqual(JSON.parse(JSON.stringify(args)));
       const { knownRevision, operations } = args as { knownRevision: number; operations?: unknown };
       const current = sessions.read(id);
       if (!current.ok) return { isError: true, content: [{ type: 'text', text: current.message }] };
@@ -31,6 +33,8 @@ function connect() {
     },
     canSendMessages: () => false, sendMessage: async () => false,
     canShareContext: () => false, shareContext: async () => {},
+    canComplete: () => false, complete: async () => { throw new Error('no model'); },
+    canOpenLinks: () => false, openLink: async () => false,
     canShow: () => false, requestDisplayMode: async (mode) => mode,
     signal: new AbortController().signal,
   };
@@ -38,7 +42,7 @@ function connect() {
   const current = () => { const found = sessions.read(id); if (!found.ok) throw new Error(found.message); return found.session; };
   store.open(describeSession(current()));
   const assistant = (operations: DraftOperation[], summary = '') => sessions.apply(id, operations, { by: 'agent', summary });
-  return { store, line, assistant, serverLabels: () => (current().draft.root.children ?? []).map((child) => child.props['label']) };
+  return { store, line, assistant, current, serverLabels: () => (current().draft.root.children ?? []).map((child) => child.props['label']) };
 }
 
 describe('draft store', () => {
@@ -121,5 +125,25 @@ describe('draft store', () => {
   it('refuses a payload that is not a draft', () => {
     const { store } = connect();
     expect(store.open({ draftId: 'x', revision: 1, recipe: { root: { component: 'Badge' } } })).toBe(false);
+  });
+
+  it('takes a theme and page details back one step at a time, here and on the server', async () => {
+    const { store, current } = connect();
+    store.edit([{ op: 'set-theme', replace: true, base: 'dark', tokens: { '--aui-text': '#eeeeee' } }]);
+    await store.flush();
+    store.edit([{ op: 'set-page', language: 'ar', direction: 'rtl' }]);
+    await store.flush();
+    expect(current().draft).toMatchObject({ theme: { base: 'dark', tokens: { '--aui-text': '#eeeeee' } }, page: { language: 'ar', direction: 'rtl' } });
+    store.undo();
+    await store.flush();
+    expect(current().draft.theme).toEqual({ base: 'dark', tokens: { '--aui-text': '#eeeeee' } });
+    expect(current().draft.page).toBeUndefined();
+    store.undo();
+    await store.flush();
+    expect(current().draft.theme).toBeUndefined();
+    expect(store.state.draft).toEqual(current().draft);
+    store.redo();
+    await store.flush();
+    expect(current().draft.theme).toEqual({ base: 'dark', tokens: { '--aui-text': '#eeeeee' } });
   });
 });

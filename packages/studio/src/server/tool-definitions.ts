@@ -1,6 +1,6 @@
 import type { JsonObject, ToolDefinition } from '@ahling_dev/agent-ui-core/mcp-server';
 import { withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
-import { RECIPE_NAMED_SLOTS } from '@ahling_dev/agent-ui-core/recipes';
+import { RECIPE_NAMED_SLOTS, RECIPE_THEME_BASES } from '@ahling_dev/agent-ui-core/recipes';
 import { EXPORT_FORMATS } from '../draft/export-format.js';
 
 export const BUILDER_URI = 'ui://agent-ui/recipe-builder';
@@ -29,6 +29,11 @@ const NODE: JsonObject = {
   required: ['component'],
 };
 
+const THEME_PROPERTIES: JsonObject = {
+  base: { enum: [...RECIPE_THEME_BASES, null], description: 'The built-in theme to start from. null follows the app around the recipe.' },
+  tokens: { type: 'object', additionalProperties: { type: ['string', 'null'] }, description: 'Design tokens to change, such as { "--aui-color-primary": "#234dcc" }. null puts one back. get_tokens lists them all.' },
+};
+
 const OPERATIONS: JsonObject = {
   type: 'array',
   minItems: 1,
@@ -42,6 +47,9 @@ const OPERATIONS: JsonObject = {
       { type: 'object', properties: { op: { const: 'set-props' }, id: { type: 'string' }, props: { type: 'object', description: 'Merged into the current props.' }, unset: { type: 'array', items: { type: 'string' } } }, required: ['op', 'id'] },
       { type: 'object', properties: { op: { const: 'replace' }, id: { type: 'string' }, node: NODE }, required: ['op', 'id', 'node'] },
       { type: 'object', properties: { op: { const: 'set-details' }, name: { type: 'string' }, title: { type: 'string' }, summary: { type: 'string' }, category: { type: 'string' }, whenToUse: { type: 'array', items: { type: 'string' } } }, required: ['op'] },
+      { type: 'object', properties: { op: { const: 'rename' }, id: { type: 'string' }, to: { type: 'string', description: 'The new id.' } }, required: ['op', 'id', 'to'] },
+      { type: 'object', properties: { op: { const: 'set-theme' }, ...THEME_PROPERTIES, replace: { type: 'boolean', description: 'Start over instead of merging into the current theme.' } }, required: ['op'] },
+      { type: 'object', properties: { op: { const: 'set-page' }, title: { type: ['string', 'null'] }, description: { type: ['string', 'null'] }, language: { type: ['string', 'null'], description: 'A language tag such as "en".' }, direction: { enum: ['ltr', 'rtl', null] }, image: { type: ['string', 'null'], description: 'The https address of the picture shown where the page is shared.' }, replace: { type: 'boolean' } }, required: ['op'], description: 'What an exported web page says about itself. null removes a value.' },
     ],
   },
 };
@@ -136,6 +144,7 @@ const TOOLS: readonly StudioTool[] = [
         root: NODE,
         surfaceId: { type: 'string', minLength: 1, maxLength: 128 },
         language: { type: 'string', enum: [...COOKBOOK_LANGUAGES] },
+        theme: { type: 'object', description: 'The look to include in the code.', properties: THEME_PROPERTIES, additionalProperties: false },
       },
       required: ['root'],
       additionalProperties: false,

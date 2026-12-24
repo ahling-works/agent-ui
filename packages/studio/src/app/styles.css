@@ -147,6 +147,8 @@
 .canvas:focus-visible { outline-offset: -3px !important; }
 .canvas-page { inline-size: min(760px, 100%); min-inline-size: 0; position: relative; }
 .stage { min-inline-size: 0; }
+/* A recipe with its own theme brings its own page. The page reaches past the parts, so they stay where they are. */
+.stage[data-dressed] { --reach: clamp(12px, 2.6cqi, 32px); background: var(--aui-surface-base); border-radius: 10px; color: var(--aui-text); font-family: var(--aui-font-sans); margin: calc(-1 * var(--reach)); padding: var(--reach); transition: background-color var(--aui-dur-base) var(--aui-ease-standard); }
 .stage [data-lifted] { opacity: 0.35; }
 .canvas-hit { cursor: default; inset: -12px; position: absolute; }
 .hover, .selection { border-radius: 8px; pointer-events: none; position: absolute; }
@@ -241,6 +243,32 @@ textarea.input { field-sizing: content; max-block-size: 12lh; min-block-size: ca
 .group { border-inline-start: 1px solid var(--hair); padding-inline-start: 12px; }
 .more-settings > summary { color: var(--mark); cursor: pointer; min-block-size: 28px; }
 .more-settings[open] > summary { margin-block-end: 10px; }
+
+/* Theme */
+.settings-head .link { margin-inline-end: calc(var(--pad) - 8px); }
+.theme-list { display: grid; gap: 10px 8px; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); padding-block-start: 2px; }
+.theme { color: var(--aui-text-soft); display: grid; font-size: var(--small); gap: 5px; justify-items: start; min-inline-size: 0; text-align: start; }
+.theme:hover, .theme[aria-pressed='true'] { color: var(--aui-text); }
+.theme[aria-pressed='true'] { font-weight: var(--aui-weight-medium); }
+.theme-swatch { align-items: center; background: var(--aui-surface-base); block-size: 38px; border-radius: var(--control); box-shadow: 0 0 0 1px var(--aui-line-hairline); color: var(--aui-text); display: flex; font: 600 0.875rem / 1 var(--aui-font-sans); inline-size: 100%; justify-content: space-between; padding-inline: 8px; }
+.theme-swatch b { font-weight: inherit; }
+.theme-swatch i { background: var(--aui-color-primary); block-size: 14px; border-radius: 50%; inline-size: 14px; }
+.theme[aria-pressed='true'] .theme-swatch { outline: 2px solid var(--mark); outline-offset: 2px; }
+.field-issue > span { flex: 1; }
+.field-issue .link { flex: none; min-block-size: 28px; }
+.colour { background: none; block-size: 32px; border: 1px solid var(--aui-line-subtle); border-radius: var(--control); cursor: pointer; flex: none; inline-size: 44px; padding: 3px; }
+.colour::-webkit-color-swatch-wrapper { padding: 0; }
+.colour::-webkit-color-swatch { border: 0; border-radius: 3px; }
+.colour::-moz-color-swatch { border: 0; border-radius: 3px; }
+.slider { appearance: none; background: none; block-size: 28px; cursor: pointer; inline-size: 100%; margin: 0; }
+.slider::-webkit-slider-runnable-track { background: var(--aui-line-subtle); block-size: 4px; border-radius: 2px; }
+.slider::-webkit-slider-thumb { appearance: none; background: var(--aui-color-primary); block-size: 18px; border: 2px solid var(--aui-surface-base); border-radius: 50%; inline-size: 18px; margin-block-start: -7px; }
+.slider::-moz-range-track { background: var(--aui-line-subtle); block-size: 4px; border-radius: 2px; }
+.slider::-moz-range-thumb { background: var(--aui-color-primary); block-size: 14px; border: 2px solid var(--aui-surface-base); border-radius: 50%; inline-size: 14px; }
+.field-head output { font-variant-numeric: tabular-nums; }
+.token-value { align-items: center; display: flex; gap: 8px; min-inline-size: 0; }
+.more-settings > .find { margin: 0 0 8px; }
+.row > summary > .quiet { flex: none; font-size: var(--small); }
 
 /* Open, save and code */
 .sheet {

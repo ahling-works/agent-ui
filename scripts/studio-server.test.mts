@@ -203,6 +203,22 @@ describe('recipe store', () => {
     assertContains(page, '<title>&lt;b&gt;Hi&lt;/b&gt;</title>');
   });
 
+  it('keeps a theme and page details through saving, opening and every export', async () => {
+    const { draftId } = await openAndSave();
+    const theme = { base: 'dark', tokens: { '--aui-color-primary': '#c026d3' } };
+    const operations = [{ op: 'set-theme', ...theme }, { op: 'set-page', title: 'Ship "it" <now>', language: 'ar', direction: 'rtl', image: 'https://example.com/a.png' }];
+    assert.equal((await call('edit_recipe_draft', { draftId, operations })).structuredContent.ready, true);
+    await call('save_recipe', { draftId });
+    const { recipe } = (await call('open_recipe_builder', { recipe: 'ship-check' })).structuredContent;
+    assert.deepEqual(recipe.theme, theme);
+    const written = async (as: string, file: string) => readFileSync((await call('export_recipe', { recipe: 'ship-check', as, file })).structuredContent.path, 'utf8');
+    const page = await written('page', 'themed.html');
+    for (const part of ['<html lang="ar" dir="rtl" data-theme="dark">', '<title>Ship &quot;it&quot; &lt;now&gt;</title>', '<meta property="og:image" content="https://example.com/a.png">', ':root { --aui-color-primary: #c026d3; }</style>']) assertContains(page, part);
+    assertContains(await written('typescript', 'themed.ts'), 'export const theme = {');
+    assertContains(await written('python', 'themed.py'), 'THEME = {');
+    assert.deepEqual(JSON.parse(await written('a2ui', 'themed.a2ui.json'))[0].createSurface.theme, theme);
+  });
+
   it('still lists a saved recipe that no longer fits the catalog, with what is wrong', async () => {
     await openAndSave();
     const file = join(directory, 'ship-check.recipe.json');

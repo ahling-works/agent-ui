@@ -3,9 +3,9 @@ import { icon, type IconName } from './icons.js';
 
 /** Moving between the builder's panels: tabs beside the recipe, or a bar under it where there is no room beside. */
 
-export type Panel = 'parts' | 'outline' | 'settings';
+export type Panel = 'parts' | 'outline' | 'settings' | 'theme';
 
-const LABELS: Readonly<Record<Panel, string>> = { parts: 'Parts', outline: 'Outline', settings: 'Settings' };
+const LABELS: Readonly<Record<Panel, string>> = { parts: 'Parts', outline: 'Outline', settings: 'Settings', theme: 'Theme' };
 
 export type TabsProps = { readonly panels: readonly Panel[]; readonly current: Panel; readonly pick: (panel: Panel) => void };
 

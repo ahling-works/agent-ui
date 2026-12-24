@@ -132,6 +132,9 @@ importers:
         specifier: ^3.23.0
         version: 3.25.76
     devDependencies:
+      '@ahling_dev/agent-ui-tokens':
+        specifier: 0.13.2
+        version: link:../tokens
       lit:
         specifier: ^3.2.0
         version: 3.3.3

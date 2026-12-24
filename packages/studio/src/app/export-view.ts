@@ -37,8 +37,8 @@ function exportPath({ file, format }: ExportState, recipeName: string): string {
 }
 
 /** The code to show for a format. A web page is a whole program, so it has none to read. */
-async function readCode(host: BuilderHost, { root, name }: RecipeDraft, format: ExportFormat): Promise<Pick<ExportState, 'code' | 'problem'>> {
-  const answer = await callHostTool(host, 'check_composition', { root, ...(format === 'page' ? {} : { language: format, surfaceId: name || 'recipe' }) });
+async function readCode(host: BuilderHost, { root, name, theme }: RecipeDraft, format: ExportFormat): Promise<Pick<ExportState, 'code' | 'problem'>> {
+  const answer = await callHostTool(host, 'check_composition', { root, ...(format === 'page' ? {} : { language: format, surfaceId: name || 'recipe', ...(theme ? { theme } : {}) }) });
   if (!answer.ok) return { code: undefined, problem: answer.message };
   if (answer.value['ready'] !== true) return { code: undefined, problem: 'Fix the parts marked in the outline first. Then it can be exported.' };
   const code = answer.value['code'];

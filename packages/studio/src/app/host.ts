@@ -40,7 +40,8 @@ function firstText(content: readonly unknown[] | undefined): string {
 export async function callHostTool(host: BuilderHost, name: string, args: Readonly<Record<string, unknown>>): Promise<ToolResult> {
   if (!host.canCallTools()) return { ok: false, reason: 'unreachable', message: 'This app cannot reach the recipe server.' };
   try {
-    const answer = await host.callTool(name, args);
+    // The connection carries JSON and refuses a key set to undefined, so those are left out first.
+    const answer = await host.callTool(name, JSON.parse(JSON.stringify(args)) as typeof args);
     if (answer.isError) return { ok: false, reason: 'refused', message: firstText(answer.content) };
     return { ok: true, value: isRecord(answer.structuredContent) ? answer.structuredContent : {} };
   } catch {

@@ -1,12 +1,14 @@
 import { RecipeBuilder, type BuilderEntry } from './builder.js';
 import type { BuilderHost } from './host.js';
 import type { PartGroup } from './parts.js';
+import type { ThemeSource } from './theme-tokens.js';
 
 /** Puts the builder inside the surface shell every Agent UI app is delivered in. */
 
 export type MountOptions = {
   readonly entries: readonly BuilderEntry[];
   readonly groups: readonly PartGroup[];
+  readonly themes: ThemeSource;
   readonly styles: string;
 };
 
@@ -29,7 +31,7 @@ function fitHeight(shell: HTMLElement, root: HTMLElement): void {
   root.style.setProperty('--builder-height', fills ? '100dvh' : `${Math.min(INLINE_HEIGHT, Number.isFinite(limit) ? limit : INLINE_HEIGHT)}px`);
 }
 
-export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entries, groups, styles }: MountOptions): RecipeBuilder {
+export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entries, groups, themes, styles }: MountOptions): RecipeBuilder {
   const style = document.createElement('style');
   style.textContent = styles;
   document.head.append(style);
@@ -37,7 +39,7 @@ export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entr
   root.className = 'recipe-builder';
   shell.append(root);
 
-  const builder = new RecipeBuilder(root, { host, entries, groups });
+  const builder = new RecipeBuilder(root, { host, entries, groups, themes });
   const { signal } = host;
   shell.addEventListener('aui-tool-result', (event) => {
     if (shell.getAttribute('state') !== 'ready') return;

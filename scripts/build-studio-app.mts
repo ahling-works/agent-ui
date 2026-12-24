@@ -19,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { build, type Plugin } from 'esbuild';
 import { CATEGORIES } from '../docs-site/lib/categories.mts';
+import { loadTokenModel } from '../docs-site/lib/tokens.mts';
 import { assertWidgetDocument } from './build-widgets.mts';
 import { componentCssLayerPlugin } from './css-layer.mts';
 import { COMPONENTS, REPO_ROOT } from './package-config.mts';
@@ -49,7 +50,24 @@ const coreFromSource: Plugin = {
 
 const allComponents = () => COMPONENTS.map((name) => `import '${CORE_COMPONENTS}/${name}/${name}.ts';`);
 
-function builderSource(): string {
+/** The contract's own section titles are notes to its maintainers. A section not named here keeps its title. */
+const TOKEN_GROUPS: Readonly<Record<string, string>> = {
+  Foreground: 'Text', Roles: 'Colors', 'Categorical series': 'Chart colors', Type: 'Fonts and text sizes', Space: 'Spacing',
+  'Radius The rung BELOW sm': 'Corners', 'Interaction states': 'Hover and press', Stacking: 'Layer order', 'Aspect ratios': 'Picture shapes',
+  'Cursors as ROLES': 'Pointers', 'The scrim': 'Backdrop', Elevation: 'Shadows', Palette: 'Tinted parts',
+};
+
+/** Read from the token package, so a token added there can be edited after the next build. */
+async function themeSource(): Promise<string> {
+  const [{ groups }, { THEME_PRESETS, presetTokens }] = await Promise.all([loadTokenModel(REPO_ROOT), import('../docs-site/client/theme-presets.ts')]);
+  return JSON.stringify({
+    groups: groups.map(({ title, tokens }) => ({ title: TOKEN_GROUPS[title] ?? title, tokens: tokens.map(({ name, value, kind }) => ({ name, value, kind })) })),
+    presets: THEME_PRESETS.map((preset) => ({ name: preset.name, scheme: preset.scheme, tokens: presetTokens(preset) })),
+  });
+}
+
+async function builderSource(): Promise<string> {
+  const themes = await themeSource();
   const groups = CATEGORIES.map(({ id, label, members }) => ({ id, label, members }));
   return [
     ...allComponents(),
@@ -62,7 +80,7 @@ function builderSource(): string {
     '  startWidget();',
     `  const shell = document.querySelector('aui-surface-shell');`,
     '  const connection = shell && widgetConnections.get(shell);',
-    `  if (connection) mountRecipeBuilder(shell, connection, { entries: getCatalog(), groups: ${JSON.stringify(groups)}, styles });`,
+    `  if (connection) mountRecipeBuilder(shell, connection, { entries: getCatalog(), groups: ${JSON.stringify(groups)}, themes: ${themes}, styles });`,
     '};',
   ].join('\n');
 }
@@ -120,7 +138,7 @@ async function buildBuilder(): Promise<void> {
   const { buildWidgetHtml } = await import(
     pathToFileURL(join(REPO_ROOT, 'packages/core/dist/components/surface-shell/embedded/build-widget.js')).href
   ) as typeof import('../packages/core/src/components/surface-shell/embedded/build-widget.ts');
-  const program = await bundle(builderSource());
+  const program = await bundle(await builderSource());
   // The rules for a widget document are about what runs, so they are checked before it is packed.
   assertWidgetDocument('recipe-builder', buildWidgetHtml(program));
   const { loader, hash } = packed(`${program}\nstartWidget();`);

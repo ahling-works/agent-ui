@@ -12,11 +12,13 @@ import { installDrag, type DragSource, type DropArea } from './drag.js';
 import { installDrawer } from './drawer.js';
 import type { DropTarget } from './drop-target.js';
 import { DraftStore, type BuilderState } from './draft-store.js';
+import { elementSettings } from './element-settings.js';
 import { fieldsOf, type Field } from './fields.js';
 import { callHostTool, type BuilderHost } from './host.js';
 import { Exporter } from './export-view.js';
 import { icon } from './icons.js';
 import { nodeTitle, outlineView, outlineZones } from './outline-view.js';
+import { pageSettings, writablePage, type PageEdit } from './page-settings.js';
 import { bottomBar, panelTabs, type Panel } from './panels.js';
 import { openFields, partSettings, type PartAction } from './part-settings.js';
 import { PartsPanel } from './parts-panel.js';
@@ -26,6 +28,8 @@ import { detailsFields, openSheet, saveSheet, type RecipeSummary } from './sheet
 import { shortcutFor } from './shortcuts.js';
 import { sizeFor, type Size } from './size.js';
 import { Stage } from './stage.js';
+import { ThemePanel } from './theme-panel.js';
+import type { ThemeSource } from './theme-tokens.js';
 import { topBar } from './top-bar.js';
 import { fieldWriting, writeBar, type FieldWriting } from './write-view.js';
 import { Writer, type Writable } from './writer.js';
@@ -36,6 +40,7 @@ export type BuilderOptions = {
   readonly host: BuilderHost;
   readonly entries: readonly BuilderEntry[];
   readonly groups: readonly PartGroup[];
+  readonly themes: ThemeSource;
 };
 
 /** Where a drag began. One from the outline keeps the outline in view, because that is where it will end. */
@@ -72,12 +77,12 @@ const REFRESH_MS = 1500;
 const QUIET_REFRESH_MS = 5000;
 const QUIET_AFTER_MS = 60_000;
 const CONTEXT_DELAY_MS = 1200;
-/** The state every component shares. The recipe is always shown ready. */
-const HIDDEN_FIELDS: ReadonlySet<string> = new Set(['state']);
+/** The setting every component shares. It is about the part, not its content, so it has its own place. */
+const STATE_FIELD = 'state';
 const PANELS: Readonly<Record<Size, readonly Panel[]>> = {
-  narrow: ['parts', 'outline', 'settings'],
-  medium: ['parts', 'outline', 'settings'],
-  wide: ['parts', 'outline'],
+  narrow: ['parts', 'outline', 'settings', 'theme'],
+  medium: ['parts', 'outline', 'settings', 'theme'],
+  wide: ['parts', 'outline', 'theme'],
 };
 
 export class RecipeBuilder {
@@ -89,6 +94,7 @@ export class RecipeBuilder {
   readonly #dragLayer = new DragLayer();
   readonly #exporter: Exporter;
   readonly #writer: Writer;
+  readonly #theme: ThemePanel;
   readonly #fields = new Map<string, readonly Field[]>();
   readonly #store: DraftStore;
   #ui: Ui = START;
@@ -100,11 +106,11 @@ export class RecipeBuilder {
   #lastActivity = Date.now();
   #contextTimer = 0;
 
-  constructor(root: HTMLElement, { host, entries, groups }: BuilderOptions) {
+  constructor(root: HTMLElement, { host, entries, groups, themes }: BuilderOptions) {
     this.#root = root;
     this.#host = host;
     this.#entries = new Map(entries.map((entry) => [entry.name, entry]));
-    this.#stage = new Stage(root, this.#entries, host.signal);
+    this.#stage = new Stage(root, this.#entries, themes.groups.flatMap((group) => group.tokens), host.signal);
     this.#parts = new PartsPanel({ entries, groups, signal: host.signal, add: (component) => this.#add(component), search: (query) => this.#set({ query }) });
     this.#store = new DraftStore({
       host,
@@ -113,6 +119,7 @@ export class RecipeBuilder {
     });
     this.#writer = new Writer({ host, store: this.#store, onChange: () => this.#schedule(), askInChat: (request) => this.#askInChat(request) });
     this.#exporter = new Exporter({ host, store: this.#store, onChange: () => this.#schedule() });
+    this.#theme = new ThemePanel({ source: themes, store: this.#store, stage: this.#stage.element, onChange: () => this.#schedule() });
     this.#restoreTopLayer = suspendTopLayer();
     this.#ui = { ...START, size: sizeFor(root.clientWidth) };
     host.signal.addEventListener('abort', () => this.#close(), { once: true });
@@ -222,7 +229,7 @@ export class RecipeBuilder {
     this.#store.select(id);
     if (size === 'narrow') {
       this.#set(id ? { panel: 'settings', drawer: true } : { drawer: false });
-    } else if (id && size === 'medium' && panel === 'parts') this.#set({ panel: 'settings' });
+    } else if (id && size === 'medium' && panel !== 'outline') this.#set({ panel: 'settings' });
   }
 
   #showPanel(panel: Panel): void {
@@ -437,7 +444,9 @@ export class RecipeBuilder {
   #paint(): void {
     const { draft, selectedId } = this.#store.state;
     const { size, drawer, trying } = this.#ui;
-    this.#stage.draw({ root: draft.root, selectedId, trying, layout: `${size}${drawer}` }, () => render(this.#view(), this.#root));
+    const { root, theme, page } = draft;
+    this.#stage.draw({ root, theme, page, selectedId, trying, layout: `${size}${drawer}` }, () => render(this.#view(), this.#root));
+    this.#theme.check();
   }
 
   #view(): TemplateResult {
@@ -497,7 +506,7 @@ export class RecipeBuilder {
   #leftPanel(): TemplateResult {
     const { panel, size, drawer, trying } = this.#ui;
     const narrow = size === 'narrow';
-    const shown = { parts: () => this.#partsView(), outline: () => html`<div class="panel-body">${this.#outline()}</div>`, settings: () => html`<div class="panel-body">${this.#settings()}</div>` };
+    const shown = { parts: () => this.#partsView(), outline: () => html`<div class="panel-body">${this.#outline()}</div>`, settings: () => html`<div class="panel-body">${this.#settings()}</div>`, theme: () => html`<div class="panel-body">${this.#theme.view()}</div>` };
     return html`<aside class="left-panel" aria-label=${narrow ? 'Tools' : 'Parts and outline'} ?inert=${trying || (narrow && !drawer)}>
       ${narrow
         ? html`<button class="drawer-handle" type="button" aria-label="Close" @click=${() => this.#closeDrawer()}></button>`
@@ -575,7 +584,7 @@ export class RecipeBuilder {
     const known = this.#fields.get(component);
     if (known) return known;
     const entry = this.#entries.get(component);
-    const fields = entry ? fieldsOf(entry.props).filter((field) => !HIDDEN_FIELDS.has(field.name)) : [];
+    const fields = entry ? fieldsOf(entry.props) : [];
     this.#fields.set(component, fields);
     return fields;
   }
@@ -584,13 +593,25 @@ export class RecipeBuilder {
     const { draft, selectedId, issues } = this.#store.state;
     const node = selectedId ? findNode(draft.root, selectedId) : undefined;
     if (!node) return this.#about();
-    const fields = this.#fieldsFor(node.component);
+    const all = this.#fieldsFor(node.component);
+    const fields = all.filter((field) => field.name !== STATE_FIELD);
     return partSettings({
-      node, fields, ...this.#writingFor(this.#writablePart(node, fields)), issues: issues.filter((issue) => issue.nodeId === node.id),
+      node, fields, element: this.#elementSettings(node, all.find((field) => field.name === STATE_FIELD)), ...this.#writingFor(this.#writablePart(node, fields)), issues: issues.filter((issue) => issue.nodeId === node.id),
       actions: node.id === 'root' ? [] : this.#partActions(node.id),
       showAll: this.#ui.allSettings,
       // Remembered without a redraw: the browser has already opened it.
       toggleAll: (allSettings) => { this.#ui = { ...this.#ui, allSettings }; },
+      change: (name, value) => this.#changeSetting(node, name, value),
+    });
+  }
+
+  #elementSettings(node: CompositionNode, state: Field | undefined): ReturnType<typeof elementSettings> {
+    const { root } = this.#store.state.draft;
+    const parent = findParent(root, node.id);
+    return elementSettings({
+      node, state, slots: parent ? this.#stage.slotsOf(parent.id) : [],
+      rename: (to) => this.#store.edit([{ op: 'rename', id: node.id, to }], { select: to }),
+      place: (slot) => this.#run(parent && { op: 'move', id: node.id, parentId: parent.id, index: parent.children!.indexOf(node), slot }, 'Moved.'),
       change: (name, value) => this.#changeSetting(node, name, value),
     });
   }
@@ -600,10 +621,17 @@ export class RecipeBuilder {
     const { draft, saved } = this.#store.state;
     return html`<header class="settings-head"><h2>About this recipe</h2></header>
       <div class="settings-scroll">${detailsFields('about', { draft, savedName: saved?.name, change: this.#changeDetails, ...this.#writingFor(this.#writableDetails) })}
+        ${pageSettings({ page: draft.page, change: this.#changePage, ...this.#writingFor(this.#writablePage) })}
         <p class="quiet">Select a part to change it.</p></div>`;
   }
 
   readonly #writableDetails = writableDetails(() => ({ draft: this.#store.state.draft, savedName: this.#store.state.saved?.name }));
+
+  readonly #writablePage = writablePage(() => this.#store.state.draft.page);
+
+  #changePage = (edit: PageEdit): void => {
+    this.#store.edit([{ op: 'set-page', ...edit }], { group: `page.${Object.keys(edit)[0]}` });
+  };
 
   #writablePart(node: CompositionNode, fields: readonly Field[]): Writable {
     const { id, component } = node;

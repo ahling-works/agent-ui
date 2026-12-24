@@ -22,6 +22,8 @@ export type PartSettingsProps = {
   readonly change: SettingChange;
   readonly writing: FieldWriting;
   readonly writeBar: TemplateResult | typeof nothing;
+  /** The part's id, place and state, after its own settings. */
+  readonly element: TemplateResult | typeof nothing;
 };
 
 /** Only what this part already uses is open, so a part never starts as one long form. */
@@ -39,7 +41,7 @@ function actionButton({ icon: name, label, run, disabled = false }: PartAction):
   return html`<button class="icon-button" type="button" aria-label=${label} title=${label} ?disabled=${disabled} @click=${run}>${icon(name)}</button>`;
 }
 
-export function partSettings({ node, fields, issues, actions, showAll, toggleAll, change, writing, writeBar }: PartSettingsProps): TemplateResult {
+export function partSettings({ node, fields, issues, actions, showAll, toggleAll, change, writing, writeBar, element }: PartSettingsProps): TemplateResult {
   const main = openFields(node, fields);
   const rest = fields.filter((field) => !main.includes(field));
   const list = (shown: readonly Field[]) => fieldList({ idPrefix: `set-${node.id}`, fields: shown, values: node.props, issues, change, writing });
@@ -50,5 +52,6 @@ export function partSettings({ node, fields, issues, actions, showAll, toggleAll
       ${list(main)}
       ${rest.length > 0 ? html`<details class="more-settings" ?open=${showAll} @toggle=${(event: Event) => toggleAll((event.target as HTMLDetailsElement).open)}>
         <summary>${rest.length === 1 ? '1 more setting' : `${rest.length} more settings`}</summary>${list(rest)}</details>` : nothing}
+      ${element}
     </div>`;
 }

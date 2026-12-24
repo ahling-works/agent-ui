@@ -5,6 +5,7 @@ import {
   hasErrors,
   type CompositionNode,
   type CustomRecipe,
+  type RecipeTheme,
 } from '@ahling_dev/agent-ui-core/recipes';
 import { EMPTY_DRAFT, type RecipeDraft } from '../draft/draft.js';
 import { EXPORT_FORMATS, exportEnding, exportFileName, type ExportFormat } from '../draft/export-format.js';
@@ -74,6 +75,14 @@ function readRoot(value: unknown): { readonly ok: true; readonly root: Compositi
   if (!parsed.ok) return parsed;
   const result = applyOperations(EMPTY_DRAFT, parsed.operations);
   return result.ok ? { ok: true, root: result.draft.root } : result;
+}
+
+function readTheme(value: unknown): { readonly ok: true; readonly theme: RecipeTheme | undefined } | { readonly ok: false; readonly message: string } {
+  if (value === undefined) return { ok: true, theme: undefined };
+  const parsed = parseOperations([{ ...(value as object), op: 'set-theme' }]);
+  if (!parsed.ok) return parsed;
+  const result = applyOperations(EMPTY_DRAFT, parsed.operations);
+  return result.ok ? { ok: true, theme: result.draft.theme } : result;
 }
 
 const cookbook: Handler = ({ library }, args) => {
@@ -168,11 +177,13 @@ const checkComposition: Handler = ({ library }, args) => {
   const ready = !hasErrors(issues);
   const wanted = language(args);
   const surfaceId = text(args, 'surfaceId') ?? 'surface';
+  const theme = readTheme(args['theme']);
+  if (!theme.ok) return refuse(theme.message);
   return ok({
     ready,
     issues,
     root: root.root,
-    ...(ready && wanted ? { language: wanted, code: codeFor(wanted, root.root, library.project(root.root, surfaceId), surfaceId) } : {}),
+    ...(ready && wanted ? { language: wanted, code: codeFor(wanted, root.root, library.project(root.root, surfaceId), surfaceId, theme.theme) } : {}),
   });
 };
 
@@ -223,11 +234,11 @@ function recipeToExport({ library, sessions }: StudioContext, args: JsonObject):
   return opened.ok ? { ok: true, draft: { ...opened.draft, name } } : opened;
 }
 
-function exportText({ library, pageParts }: StudioContext, format: ExportFormat, { root, title, name }: RecipeDraft): string {
+function exportText({ library, pageParts }: StudioContext, format: ExportFormat, { root, title, summary, name, theme, page }: RecipeDraft): string {
   const surfaceId = name || 'recipe';
   const projection = library.project(root, surfaceId);
-  if (format === 'page') return recipePage(title || 'Untitled recipe', projection, pageParts());
-  return `${codeFor(format, root, projection, surfaceId)}\n`;
+  if (format === 'page') return recipePage({ description: summary, ...page, title: page?.title ?? (title || 'Untitled recipe'), theme }, projection, pageParts());
+  return `${codeFor(format, root, projection, surfaceId, theme)}\n`;
 }
 
 const exportRecipe: Handler = (context, args) => {
