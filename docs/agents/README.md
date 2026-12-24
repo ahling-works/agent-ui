@@ -12,6 +12,8 @@ node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 
 Use the [client configuration](../mcp-apps/catalog-server.md#client-configuration) for your editor or CLI. The catalog server reads its installed files and runs offline.
 
+To also get a cookbook of ready-made screens and a visual builder, run [Agent UI Studio](recipe-builder.md) instead. It includes every catalog tool.
+
 ## Build a surface with the kit
 
 1. **Start with the task.** Call `search_components` for one part of a surface or `search_recipes` for a composition. Read the selection guidance and compare the closest candidates.
