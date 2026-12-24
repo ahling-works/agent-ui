@@ -1554,7 +1554,7 @@
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "85f7c5078d84c1426f432d555607daa87b038b358ef2e69a782e820fa4457a5d",
+          "sha256": "65580a9cb4819a9330763c7ed3076fec985bdaae20b6ebd0c15049bdaac773d2",
           "files": [
             "dist/recipes/a2ui.d.ts",
             "dist/recipes/appearance.d.ts",
@@ -1670,7 +1670,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "89b3954e0f04ab3afc62eb2020b9d42c92517b97ce599e1a516d55eb0e707f1b",
+          "sha256": "7d3e44b47bfa838058fe80a7ed1856083f0d0683ccaac59819ff597bcf41f47c",
           "files": [
             "dist/draft/draft.d.ts",
             "dist/draft/operations.d.ts",
