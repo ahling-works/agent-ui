@@ -1531,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "49b68003551b087e3ac1ab4c6f256c9151c6bca7268bbc63223bda0b258a42d2",
+          "sha256": "ede21e078a480faff0d3ca1fec5583bde0cbf9fd860faf891cfb48576391ac66",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1554,9 +1554,10 @@
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "eb5b844691b87391b7150dd51727ab2d075a99869d557c90d4a67858bfa4fc69",
+          "sha256": "0f7830dad6e80d3361e975ebcb4b69eb5a8f9d9d0346fc3e9fcadd119dbe3800",
           "files": [
             "dist/recipes/a2ui.d.ts",
+            "dist/recipes/appearance.d.ts",
             "dist/recipes/composition.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
@@ -1642,11 +1643,13 @@
       "exports": {
         ".": {
           "declaration": "dist/server/index.d.ts",
-          "sha256": "5cf9f4c6a9f77e47c69376abf1a719380073befdbad9c26b6eac467084b63740",
+          "sha256": "49d76e940473cf8ff445bfc40e5f5493ce6588ee5c02693227eebd63ea755ec4",
           "files": [
             "dist/draft/draft.d.ts",
             "dist/draft/operations.d.ts",
             "dist/draft/tree.d.ts",
+            "dist/server/community.d.ts",
+            "dist/server/github.d.ts",
             "dist/server/index.d.ts",
             "dist/server/recipe-store.d.ts",
             "dist/server/tool-definitions.d.ts"
