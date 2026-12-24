@@ -67,7 +67,7 @@ import { widgetTools } from './embedded/widget-connection.js';
 // mirror is enforced by a host-bridge test that compares the wire message
 // against packages/core/package.json, so a release bump cannot drift it again
 // (the 0.2.1 bump did, silently).
-const APP_INFO = { name: '@ahling_dev/agent-ui-core', version: '0.13.2' } as const;
+const APP_INFO = { name: '@ahling_dev/agent-ui-core', version: '0.14.0' } as const;
 
 /**
  * Every mode the shell can lay out: widget-entry.ts reflects `data-display-mode`

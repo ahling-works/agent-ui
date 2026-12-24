@@ -6,7 +6,7 @@ A2UI messages, HTML, Effect code or a saved recipe.
 ## Install
 
 ```sh
-npm install @ahling_dev/agent-ui-sdk@0.13.2
+npm install @ahling_dev/agent-ui-sdk@0.14.0
 ```
 
 It installs the matching `@ahling_dev/agent-ui-core`. Keep every `@ahling_dev`

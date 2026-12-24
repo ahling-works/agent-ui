@@ -5,7 +5,7 @@ the props, the catalog's own schemas check the values, and the result exports as
 A2UI messages, HTML, Effect code or a saved recipe.
 
 ```sh
-npm install @ahling_dev/agent-ui-sdk@0.13.2
+npm install @ahling_dev/agent-ui-sdk@0.14.0
 ```
 
 ## Build a surface

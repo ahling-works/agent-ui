@@ -9,7 +9,7 @@ point.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
 ```
 
 ## Quick start
@@ -59,7 +59,7 @@ documents from `artifacts/widgets/manifest.json` with their MCP server.
 Only `components/surface-shell/` is protocol-aware. `host-protocol.ts` maps
 wire shapes onto the framework's own `HostContext` and `HostMessage` types;
 `host-bridge.ts` is the only file that imports `@ahling_dev/agent-ui-mcp-apps`,
-declared as an exact coordinated dependency (`0.13.2`). The document's
+declared as an exact coordinated dependency (`0.14.0`). The document's
 bootstrap, `startWidget()` from `components/surface-shell/embedded/widget-entry`,
 applies host context to the shell, binds `structuredContent` onto the slotted
 component's declared properties, reports size, and returns a disposer that

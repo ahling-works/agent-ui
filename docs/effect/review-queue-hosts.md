@@ -2,7 +2,7 @@
 
 Open the [two-host example](../../catalog/review-queue-hosts/) and choose **Research** in either panel. The host-controlled Select changes to Research and the StatTile reports **27 documents awaiting review**. Both panels start at Operations with 12 and also offer Finance with 4.
 
-The example uses catalog `aui://agent-ui/v1`, matching Kit packages `0.13.2`, and Effect `4.2.0` (the packages accept any `^4.1.7` peer). The runnable [example source](../../examples/review-queue-hosts/main.mjs) was introduced at revision `6faeb35`. Install the [matching package artifacts](../components/using-components.md#install), then build the assembled preview with `pnpm docs:site` or run `pnpm docs:showcase`.
+The example uses catalog `aui://agent-ui/v1`, matching Kit packages `0.14.0`, and Effect `4.2.0` (the packages accept any `^4.1.7` peer). The runnable [example source](../../examples/review-queue-hosts/main.mjs) was introduced at revision `6faeb35`. Install the [matching package artifacts](../components/using-components.md#install), then build the assembled preview with `pnpm docs:site` or run `pnpm docs:showcase`.
 
 ## A2UI host
 

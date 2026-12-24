@@ -1,6 +1,6 @@
 {
   "name": "@ahling_dev/agent-ui-ag-ui",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Protocol-isolated AG-UI event validation and deterministic host state.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ahling-works/agent-ui#readme",

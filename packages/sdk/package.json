@@ -1,6 +1,6 @@
 {
   "name": "@ahling_dev/agent-ui-sdk",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Build, validate and export Agent UI Kit surfaces in typed TypeScript.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ahling-works/agent-ui#readme",
@@ -33,7 +33,7 @@
     }
   },
   "dependencies": {
-    "@ahling_dev/agent-ui-core": "0.13.2"
+    "@ahling_dev/agent-ui-core": "0.14.0"
   },
   "publishConfig": {
     "access": "public",

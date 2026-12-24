@@ -1,6 +1,6 @@
 {
   "name": "@ahling_dev/agent-ui-studio",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "MCP server and drag-and-drop recipe builder for Agent UI Kit surfaces.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ahling-works/agent-ui#readme",
@@ -35,12 +35,12 @@
     }
   },
   "dependencies": {
-    "@ahling_dev/agent-ui-core": "0.13.2",
-    "@ahling_dev/agent-ui-mcp-apps": "0.13.2",
+    "@ahling_dev/agent-ui-core": "0.14.0",
+    "@ahling_dev/agent-ui-mcp-apps": "0.14.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@ahling_dev/agent-ui-tokens": "0.13.2",
+    "@ahling_dev/agent-ui-tokens": "0.14.0",
     "lit": "^3.2.0"
   },
   "publishConfig": {
