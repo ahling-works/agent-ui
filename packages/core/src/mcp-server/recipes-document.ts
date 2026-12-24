@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RecipeTheme } from '../recipes/appearance.js';
+import { recipeThemeSchema, type RecipeTheme } from '../recipes/appearance.js';
 import { recipeFitSchema, type RecipeFit } from '../recipes/placement.js';
 
 /**
@@ -83,6 +83,7 @@ const recipeVariantSchema = z.object({
   data: z.record(z.unknown()).optional(),
   a2ui: recipeA2uiSchema.optional(),
   effect: z.string().optional(),
+  theme: recipeThemeSchema.optional(),
 });
 
 const recipeGroupSchema: z.ZodType<RecipeGroup> = z.enum(['agent', 'application', 'documentation']);
