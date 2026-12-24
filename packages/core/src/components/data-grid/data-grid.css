@@ -22,6 +22,10 @@
   max-block-size: 60vb;
 }
 
+:host([data-aui-content-height]) .scroll {
+  max-block-size: none;
+}
+
 table {
   inline-size: 100%;
   border-collapse: collapse;

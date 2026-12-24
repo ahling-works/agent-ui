@@ -48,7 +48,7 @@ describe('recipe guard: tokens per theme', () => {
   });
 
   it('has recipes to check — a vacuous sweep passes forever', async () => {
-    expect((await getRecipes()).length).toBe(34);
+    expect((await getRecipes()).length).toBe(35);
   });
 
   it.each(THEMES)('every recipe renders inside aui-surface-shell under [data-theme=\'%s\'] with no unresolved token', async (theme) => {
@@ -77,7 +77,7 @@ describe('recipe guard: tokens per theme', () => {
       mounted.cleanup();
       checked += 1;
     }
-    expect(checked).toBe(34);
+    expect(checked).toBe(35);
     expect(failures, failures.join('\n')).toEqual([]);
   }, 60000);
 

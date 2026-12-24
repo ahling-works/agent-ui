@@ -27,7 +27,7 @@ describe('preview asset references (#100)', () => {
     // itself fails loudly on exactly the defect #100 reported, rather than
     // only ever seeing a repo that already passes.
     const planted = [
-      { name: 'PlantedFixture', preview: { props: { imageUrl: './missing.png' } } },
+      { name: 'PlantedFixture', preview: { props: { imageUrl: './missing.png#aui-catalog-preview' } } },
     ];
 
     expect(missingPreviewAssets(planted, PREVIEW_ASSETS_DIR)).toEqual([

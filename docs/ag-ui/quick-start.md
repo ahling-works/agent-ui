@@ -8,7 +8,7 @@ consumer.
 
 ## Install
 
-Build the five matching tarballs with `pnpm pack:packages` in the private checkout. In the consuming project, install them together so npm resolves every internal dependency from disk.
+Build the matching tarballs with `pnpm pack:packages` in the private checkout. In the consuming project, install them together so npm resolves every internal dependency from disk.
 
 ```sh
 npm install /path/to/agent-ui/artifacts/packages/*.tgz

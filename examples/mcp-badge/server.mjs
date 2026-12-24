@@ -6,6 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createUiResource, supportsMcpApps, withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { callTool, readCatalogSource } from '@ahling_dev/agent-ui-core/mcp-server';
 import { z } from 'zod';
+import { chatWidgets } from './chat-fixtures.mjs';
 
 const source = readCatalogSource();
 const { catalog } = source;
@@ -42,8 +43,8 @@ async function badgeResult({ label, presentation, tone, variant }) {
   return { content: [{ type: 'text', text: label }], structuredContent };
 }
 
-async function loadBadge(directory) {
-  const manifest = z.object({
+async function readManifest(directory) {
+  return z.object({
     catalogId: z.literal(catalog.catalogId),
     packageVersion: z.literal(catalog.packageVersion),
     widgets: z.array(z.object({
@@ -55,26 +56,44 @@ async function loadBadge(directory) {
       }),
     })),
   }).parse(JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')));
-  const badge = manifest.widgets.find(widget => widget.component === badgeName);
-  if (!badge) throw new Error('The artifact directory has no Badge widget. Run pnpm build:widgets.');
+}
+
+// Borderless chat frames already supply the edge, so a Data Grid drops its own outline.
+const gridFrameReset = '<style data-aui-chat-demo>\naui-data-grid::part(root) { border: 0; border-radius: 0; box-shadow: none; }\n</style>\n';
+const withoutGridFrame = html => html.replace('</head>', `${gridFrameReset}</head>`);
+
+async function loadWidget(directory, manifest, component, borderless) {
+  const widget = manifest.widgets.find(entry => entry.component === component);
+  if (!widget) throw new Error(`The artifact directory has no ${component} widget. Run pnpm build:widgets.`);
   return createUiResource({
-    uri: badge.resource.uri,
-    name: badge.resource.name,
-    description: badge.resource.description,
-    text: await readFile(join(directory, badge.file), 'utf8'),
-    prefersBorder: badge.resource._meta?.ui.prefersBorder,
+    uri: widget.resource.uri,
+    name: widget.resource.name,
+    description: widget.resource.description,
+    text: borderless ? withoutGridFrame(await readFile(join(directory, widget.file), 'utf8')) : await readFile(join(directory, widget.file), 'utf8'),
+    prefersBorder: borderless ? false : widget.resource._meta?.ui.prefersBorder,
   });
 }
 
 const directory = process.argv[2];
 if (!directory) throw new Error('Pass the Agent UI Kit artifacts/widgets directory.');
-const { resource, content } = await loadBadge(directory);
+const publishUi = process.argv.slice(3).includes('--publish-ui');
+const chatDemo = process.argv.slice(3).includes('--chat-demo');
+const manifest = await readManifest(directory);
 const server = new McpServer({ name: 'agent-ui-kit-badge', version: catalog.packageVersion });
+const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
-const view = registerAppResource(server, resource.name, resource.uri, resource, async () => ({ contents: [content] }));
-view.disable();
+async function registerWidget(component, name, definition, run) {
+  const { resource, content } = await loadWidget(directory, manifest, component, chatDemo);
+  const view = registerAppResource(server, resource.name, resource.uri, resource, async () => ({ contents: [content] }));
+  view.disable();
+  const tool = server.registerTool(name, { ...definition, annotations: readOnly }, run);
+  return () => {
+    view.enable();
+    tool.update({ _meta: withUiToolMetadata({}, resource.uri, ['model'])._meta });
+  };
+}
 
-const tool = server.registerTool('show_status_badge', {
+const publishBadge = await registerWidget(badgeName, 'show_status_badge', {
   description: 'Show a short status. Select a named Badge presentation or specify its visual style directly.',
   inputSchema: z.strictObject({
     label: z.string().trim().min(1).max(40),
@@ -84,10 +103,20 @@ const tool = server.registerTool('show_status_badge', {
   }),
 }, badgeResult);
 
+const publishFixtures = chatDemo ? await Promise.all(chatWidgets.map(async fixture => {
+  const { component, name, description, text, props } = fixture;
+  const validation = await callTool(source, 'validate_props', { name: component, props });
+  if (!validation.ok || !validation.payload.valid) throw new Error(`Invalid chat fixture for ${component}.`);
+  return registerWidget(component, name, { description, inputSchema: z.strictObject({}) }, async () => ({
+    content: [{ type: 'text', text }],
+    structuredContent: props,
+  }));
+})) : [];
+
 server.server.oninitialized = () => {
-  if (!supportsMcpApps(server.server.getClientCapabilities())) return;
-  view.enable();
-  tool.update({ _meta: withUiToolMetadata({}, resource.uri, ['model'])._meta });
+  if (!publishUi && !supportsMcpApps(server.server.getClientCapabilities())) return;
+  publishBadge();
+  for (const publish of publishFixtures) publish();
 };
 
 await server.connect(new StdioServerTransport());

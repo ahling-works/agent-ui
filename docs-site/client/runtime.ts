@@ -32,6 +32,7 @@ import { html, render, ReactiveElement } from 'lit';
 import { renderHtmlSnippet } from '../lib/html-snippet.mts';
 import { initPalette } from './palette.ts';
 import { controlField, finiteJsonNumber } from './prop-fields.ts';
+import { mountRecipe } from './recipe-preview.ts';
 import { initSearch } from './catalog-filter.ts';
 import { initShowcase, wireShowcaseLauncher } from './showcase.ts';
 import { initConversation, initialConversation, type ResolveComponent, type Target } from './conversation.ts';
@@ -39,6 +40,7 @@ import { characterId, sceneFor, type CharacterId } from '../lib/conversation-sce
 import { wireShowcaseControls, wireSceneActions } from './showcase-controls.ts';
 import { esc } from '../lib/html.mts';
 import { getCatalog, type CatalogEntry } from '../../packages/core/dist/index.js';
+import type { Button } from '../../packages/core/dist/components/button/button.js';
 import type { SplitShell } from '../../packages/core/dist/components/split-shell/split-shell.js';
 import { toTokenOverrides } from '../../packages/tokens/dist/index.js';
 import type { UserPreferences } from '../../packages/tokens/src/personalization.js';
@@ -272,6 +274,7 @@ async function mountComposed(node, entries) {
 }
 
 async function mountExample(node, entries) {
+  if (node.dataset.recipe) return mountRecipe(node, (mounted, stage, previousFocus) => keepOffTopLayer(mounted, node, stage, previousFocus));
   if (node.dataset.compose) return mountComposed(node, entries);
   const entry = entries.get(node.dataset.entry);
   const stage = node.querySelector('[data-example-stage]');
@@ -477,6 +480,26 @@ function demoField(label, value, { type = 'text', placeholder = '' } = {}) {
  * fallback lands on them and on nothing else.
  */
 const NAMED_SLOT_DEMOS = {
+  Toolbar: {
+    children: () => {
+      const actions = document.createDocumentFragment();
+      for (const label of ['Bold', 'Italic', 'Underline']) {
+        const button = document.createElement('aui-button') as Button;
+        button.setAttribute('label', label);
+        button.setAttribute('variant', 'outline');
+        button.setAttribute('state', 'ready');
+        button.pressed = false;
+        button.addEventListener('aui-button-activated', () => {
+          button.pressed = !button.pressed;
+        });
+        actions.append(button);
+      }
+      return actions;
+    },
+  },
+  Disclosure: {
+    children: () => demoPane('Example draft', 'Review the delivery window with Operations.'),
+  },
   ActionCard: {
     children: () =>
       demoPane(null, [
@@ -783,7 +806,11 @@ function slotDemo(entry, slotId, props: ExampleProps = {}) {
   const namedDemo = NAMED_SLOT_DEMOS[entry.name]?.[slotId || 'children'];
   if (namedDemo) {
     const specimen = namedDemo(props);
-    if (specimen) add(specimen);
+    if (specimen instanceof DocumentFragment) {
+      for (const child of Array.from(specimen.children)) add(child);
+    } else if (specimen) {
+      add(specimen);
+    }
     return fragment;
   }
 

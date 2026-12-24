@@ -9,6 +9,7 @@
  * that have produced a blank page in a real host.
  */
 import { catalogComponentDirectory, WIDGET_URI_PREFIX, type CatalogComponentRecord, type CatalogDocument } from '../packages/core/src/mcp-server/catalog-document.ts';
+import { avatarPreviewMeta, avatarPreviewPath, avatarPreviewReference } from '../packages/core/src/components/avatar/preview-image.ts';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -289,6 +290,8 @@ async function main() {
     pathToFileURL(join(REPO_ROOT, 'packages/mcp-apps/dist/server.js')).href
   );
   const { recipes } = JSON.parse(await readFile(join(dirname(catalogPath), 'recipes.json'), 'utf8'));
+  const previewPng = await readFile(join(REPO_ROOT, 'tools/preview-assets', avatarPreviewPath), 'base64');
+  const previewMeta = `<meta name="${avatarPreviewMeta}" content="data:image/png;base64,${previewPng}">`;
 
   const plan = [
     ...artifactDraftApps.map(artifactDraft => ({
@@ -299,6 +302,7 @@ async function main() {
       component: component.name,
       tagName: component.tagName,
       directory: componentDirectory(component),
+      usesAvatarPreview: component.preview?.props.imageUrl === avatarPreviewReference,
     })),
     {
       id: GENERIC_SURFACE_ID,
@@ -330,7 +334,8 @@ async function main() {
   const documents = plan.map((item) => {
     const js = jsById.get(item.id);
     if (js === undefined) throw new Error(`esbuild produced no bundle for ${item.id}`);
-    const html = buildWidgetHtml(js, undefined, { componentTagName: item.tagName });
+    const document = buildWidgetHtml(js, undefined, { componentTagName: item.tagName });
+    const html = item.usesAvatarPreview ? document.replace('</head>', `${previewMeta}\n</head>`) : document;
     assertWidgetDocument(item.id, html);
     return { id: item.id, component: item.component, composition: item.composition, html };
   });

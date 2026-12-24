@@ -67,6 +67,28 @@ export default {
     description: 'Show the measured overage with a full track and the actual reading.',
     props: { value: 112, reading: '112 of 100 GB used · 12 GB over limit' },
   }],
+  Heading: [{
+    name: 'page-title',
+    label: 'Page title',
+    description: 'Name the whole surface with the page rank.',
+    props: { text: 'Document review', headingLevel: 'h1', rank: 'page' },
+  }, {
+    name: 'compact-title',
+    label: 'Compact title',
+    description: 'Name a small group without changing its place in the document outline.',
+    props: { text: 'Review queue', headingLevel: 'h3', rank: 'subsection' },
+  }],
+  Section: [{
+    name: 'named-queue',
+    label: 'Named region',
+    description: 'Give a review queue an accessible region name.',
+    props: { label: 'Review queue' },
+  }, {
+    name: 'unnamed-group',
+    label: 'Unnamed group',
+    description: 'Group related content without adding a landmark.',
+    props: { label: undefined },
+  }],
   NavItem: [{
     name: 'rail-destination',
     label: 'Rail destination',

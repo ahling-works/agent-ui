@@ -42,9 +42,10 @@ describe('MembersTable composes the library', () => {
     const el = await mount();
     expect(rows(el)).toHaveLength(MEMBERS.length);
     expect(el.shadowRoot?.querySelectorAll('aui-avatar')).toHaveLength(3);
-    expect(el.shadowRoot?.querySelectorAll('aui-status-pill')).toHaveLength(3);
-    // Tom has a role, so all three carry a Tag.
-    expect(el.shadowRoot?.querySelectorAll('aui-tag')).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll('.cell-standing aui-status-pill')).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll('.cell-role aui-tag')).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll('.compact-details aui-status-pill')).toHaveLength(3);
+    expect(el.shadowRoot?.querySelectorAll('.compact-details aui-tag')).toHaveLength(3);
   });
 
   it('does not reimplement initials — Avatar is given the name and derives them', async () => {

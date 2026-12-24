@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+}
+
+[part="root"] {
+  margin: 0;
+  font-family: var(--aui-font-display, system-ui);
+  font-weight: var(--aui-weight-strong, 650);
+  font-size: var(--aui-fs-title-lg, 24px);
+  line-height: var(--aui-leading-snug, 1.3);
+  overflow-wrap: anywhere;
+}
+
+:host([rank="page"]) [part="root"] {
+  font-size: var(--aui-fs-heading, 28px);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+:host([rank="subsection"]) [part="root"] {
+  font-size: var(--aui-fs-title, 1.25rem);
+}

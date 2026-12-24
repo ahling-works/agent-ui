@@ -17,6 +17,12 @@
       "path": "./packages/a2ui"
     },
     {
+      "path": "./packages/sdk"
+    },
+    {
+      "path": "./packages/studio"
+    },
+    {
       "path": "./tools"
     },
     {

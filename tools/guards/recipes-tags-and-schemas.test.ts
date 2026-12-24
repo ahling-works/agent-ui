@@ -27,7 +27,7 @@ describe('recipe guard: tags and schemas', () => {
 
   it('has recipes to check — a vacuous sweep passes forever', async () => {
     const recipes = await getRecipes();
-    expect(recipes.length).toBe(34);
+    expect(recipes.length).toBe(35);
   });
 
   it('every shipped recipe uses only registered catalog tags', async () => {

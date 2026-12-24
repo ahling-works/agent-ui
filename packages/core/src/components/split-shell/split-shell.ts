@@ -510,6 +510,10 @@ export const SplitShellEntry = defineComponent({
     },
   },
   acceptsChildren: true,
+  slots: [
+    { name: 'primary', description: 'The list or navigation surface that drives the detail pane.' },
+    { name: 'secondary', description: 'The detail or workspace for the current selection.' },
+  ],
   parts: ['root', 'primary', 'handle', 'secondary', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,

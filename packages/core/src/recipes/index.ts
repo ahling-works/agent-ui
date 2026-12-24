@@ -2,9 +2,26 @@ import type { Recipe } from './define.js';
 
 export { defineRecipe, RECIPE_GROUPS } from './define.js';
 export type { Recipe, RecipeGroup, RecipeVariant, RecipeVariantInput, RecipeInput } from './define.js';
+export { RECIPE_THEME_BASES, isRecipeTokenName, isRecipeTokenValue } from './appearance.js';
+export type { RecipeLook, RecipePage, RecipeTheme, RecipeThemeBase } from './appearance.js';
+export { withSurfaceTheme } from './a2ui.js';
 export type { RecipeA2UIPayload } from './a2ui.js';
 export { parseRecipeMarkup, flattenRecipeMarkup, tagsOf, RECIPE_NAMED_SLOTS } from './markup.js';
 export type { RecipeNode, RecipeNamedSlot } from './markup.js';
+export {
+  COMPOSITION_LIMITS,
+  CUSTOM_RECIPE_SCHEMA_VERSION,
+  compositionFromVariant,
+  flattenComposition,
+  hasErrors,
+  parseComposition,
+  parseCustomRecipe,
+  projectComposition,
+  validateComposition,
+  validateRecipeLook,
+} from './composition.js';
+export type { CompositionNode, CompositionProjection, CustomRecipe, ParseResult } from './composition.js';
+export type { CompositionCatalogEntry, CompositionIssue, CompositionIssueCode, RecipeData } from './tree-issues.js';
 
 type RecipeModule = { readonly recipe: Recipe };
 
@@ -51,6 +68,7 @@ const RECIPE_LOADERS: readonly { readonly path: string; readonly load: () => Pro
   { path: 'application/profile', load: () => import('./application/profile.recipe.js') },
   { path: 'application/quota-usage', load: () => import('./application/quota-usage.recipe.js') },
   { path: 'application/record-detail', load: () => import('./application/record-detail.recipe.js') },
+  { path: 'application/review-queue', load: () => import('./application/review-queue.recipe.js') },
   { path: 'application/sidebar-with-groups', load: () => import('./application/sidebar-with-groups.recipe.js') },
   { path: 'application/split-shell-master-detail', load: () => import('./application/split-shell-master-detail.recipe.js') },
   { path: 'application/step-with-cards', load: () => import('./application/step-with-cards.recipe.js') },

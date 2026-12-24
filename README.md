@@ -3,7 +3,7 @@
   A TypeScript UI catalog for agent applications. Lit renders the components. Effect manages host lifetimes for controlled elements, A2UI surfaces, AG-UI streams and sandboxed MCP apps.
 
 Start with [your first component](docs/components/using-components.md#install).
-The example installs the five coordinated packages and runs a themed review queue in the browser.
+The example installs the coordinated packages and runs a themed review queue in the browser.
 
 | Task | Guide |
 |---|---|
@@ -14,6 +14,7 @@ The example installs the five coordinated packages and runs a themed review queu
 | Serve or host MCP widgets | [MCP Apps](docs/mcp-apps/README.md) |
 | Mount components with Effect | [Host guide](docs/effect/README.md) |
 | Theme a surface | [Token cascade](docs/tokens/cascade.md) |
+| Build surfaces in typed code | [TypeScript SDK](docs/agents/typescript-sdk.md) |
 | Connect a coding agent | [Catalog MCP server and generated agent surfaces](docs/agents/README.md) |
 
 Product composition and host-owned identity, persistence, and consent remain in

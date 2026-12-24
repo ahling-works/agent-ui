@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+}
+
+slot {
+  display: contents;
+}
+
+:host([orientation='vertical']) .root {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sk-row {
+  gap: var(--aui-space-2, 8px);
+}

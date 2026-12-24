@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor controls · Agent UI Kit</title>
+  <link rel="stylesheet" href="./editor.css">
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <h1 class="visually-hidden">Document editor</h1>
+    <aui-disclosure label="Try an example" state="ready">
+      <aui-button id="example" label="Open sample draft" variant="outline" size="lg" state="ready"></aui-button>
+    </aui-disclosure>
+    <section id="editor" class="editor" aria-label="Document editor">
+      <header class="document-bar">
+        <aui-button id="back" label="Back" variant="outline" size="lg" state="ready"></aui-button>
+        <input id="title" aria-label="Document title" value="Untitled document">
+        <aui-button id="save" label="Save" tone="primary" size="lg" state="ready"></aui-button>
+      </header>
+      <div class="format-bar">
+        <aui-select id="style" label="Paragraph style" size="lg" state="ready"></aui-select>
+        <aui-toolbar label="Formatting" state="ready">
+          <aui-button id="bold" label="B" variant="outline" size="lg" state="ready"></aui-button>
+          <aui-button id="italic" label="I" variant="outline" size="lg" state="ready"></aui-button>
+          <aui-separator orientation="vertical" state="ready"></aui-separator>
+          <aui-button id="more" label="More" variant="ghost" size="lg" state="ready"></aui-button>
+        </aui-toolbar>
+      </div>
+      <div class="extra" id="extra" hidden>
+        <aui-button id="clear" label="Clear formatting" variant="outline" size="lg" state="ready"></aui-button>
+      </div>
+      <label for="draft" class="visually-hidden">Document text</label>
+      <textarea id="draft" placeholder="Start writing"></textarea>
+      <output id="status" role="status"></output>
+    </section>
+    <section id="drafts" class="editor drafts" aria-label="Drafts" hidden>
+      <h2>Drafts</h2>
+      <aui-button id="resume" label="Untitled document" variant="outline" size="lg" state="ready"></aui-button>
+    </section>
+  </main>
+</body>
+</html>

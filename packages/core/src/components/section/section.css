@@ -1,0 +1,5 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+}

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
+import { avatarPreviewReference, embeddedAvatarPreview } from './preview-image.js';
 import styles from './avatar.css?inline';
 
 const STATE_COPY = {
@@ -183,7 +184,9 @@ export class Avatar extends SurfaceElement {
       if (source === undefined) {
         this.approvedImageUrl = '';
       } else if (!source.remote) {
-        this.approvedImageUrl = source.url;
+        this.approvedImageUrl = source.url === avatarPreviewReference
+          ? embeddedAvatarPreview(this.ownerDocument) ?? source.url
+          : source.url;
       } else {
         let approved = false;
         const detail: AvatarImageUrlRequest = Object.freeze({
@@ -322,7 +325,7 @@ export const AvatarEntry = defineComponent({
       // site) stages a copy next to it so this resolves rather than 404s —
       // see tools/visual/page.ts's PREVIEW_ASSETS_DIR. The initials remain
       // the visual fallback if that ever fails.
-      imageUrl: './avatar-preview.png',
+      imageUrl: avatarPreviewReference,
       size: 'md',
       shape: 'circle',
       state: 'ready',

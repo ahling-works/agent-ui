@@ -73,3 +73,24 @@ A2UI schema and is accepted by the typed `options` property.
 The native radios still own focus, Space, and arrow-key behavior. The component
 keeps the controlled value and form association unchanged, and forced-colors
 mode reduces samples to platform canvas ink while keeping their borders.
+
+## Combobox
+
+Use `aui-combobox` when the host needs to look up choices as people type.
+The input keeps focus during search and list navigation. Down and Up move
+through available options, Enter requests a choice, and Escape closes the
+list while keeping the query. Use `aui-select` for a complete static list.
+
+Listen for `aui-combobox-query-changed` and echo its `requestId` and `query` in
+the `result` property. Set the result kind to `loading` while searching,
+`ready` with an options array on completion, or `error` if the lookup fails.
+The input stays usable in each of these states. Use an empty options array
+when the search finds no matches.
+
+Keep the most recent request ID in the host. Cancel or discard earlier
+requests before writing `result`. The picker also ignores results for earlier
+edits, even when the person types the same query again.
+
+Listen for `aui-combobox-option-selected` to accept the opaque `value`.
+Set `query` to the option label once you accept it. The host owns data lookup,
+selection, and form submission.

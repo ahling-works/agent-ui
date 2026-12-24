@@ -273,7 +273,7 @@
         },
         "./components/button": {
           "declaration": "dist/components/button/button.d.ts",
-          "sha256": "238bbbc2188055d94a9d774c877ec2a52964a746174a4e37c8d2fc4f77c7e30b",
+          "sha256": "90301e893c6d4590acb12b0a53338613cf5c8bc26ce17d03f5408efb2d4072d0",
           "files": [
             "dist/components/button/button.d.ts",
             "dist/states.d.ts",
@@ -393,9 +393,19 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/combobox": {
+          "declaration": "dist/components/combobox/combobox.d.ts",
+          "sha256": "4fcf7c1ec99a82d05be9720d7a870c197a9fd97eaef6688d1b75841945669b0d",
+          "files": [
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/command-palette": {
           "declaration": "dist/components/command-palette/command-palette.d.ts",
-          "sha256": "4746f8ec002787c9ad6a04cb28eefce318d1a659f4aab9e5a5078ca92f26bf50",
+          "sha256": "f482ed64c0835fb1f9ab06a67a791c2577c384f275e05ff142291f78b4d0a7fd",
           "files": [
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
@@ -489,6 +499,15 @@
             "dist/components/diff-view/diff-view.d.ts"
           ]
         },
+        "./components/disclosure": {
+          "declaration": "dist/components/disclosure/disclosure.d.ts",
+          "sha256": "8eda14e0de8e00d54a2fd6220583486e5b76c53c38639f9b149fd10b4289c66b",
+          "files": [
+            "dist/components/disclosure/disclosure.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/document-builder": {
           "declaration": "dist/components/document-builder/document-builder.d.ts",
           "sha256": "74ef5d37fe4e4b30713b7547b349b05ebe9309b2be2bfdf74f1116270092394f",
@@ -544,6 +563,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/field-group": {
+          "declaration": "dist/components/field-group/field-group.d.ts",
+          "sha256": "dbbe6adfca9352039b6d2bfef066963dec3e9a067415cbc519751fb5f1cacdaa",
+          "files": [
+            "dist/components/field-group/field-group.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/file-upload": {
           "declaration": "dist/components/file-upload/file-upload.d.ts",
           "sha256": "404f840b6ae2c502eadf176b96ac1e40bb96d58ca3ba0da501ce83dab82ae0ec",
@@ -594,6 +622,16 @@
           "sha256": "106b80db44b38add75e463138cd6835f9fd596055d79c6bfd4e0a7dfe98f47e1",
           "files": [
             "dist/components/grid/grid.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/heading": {
+          "declaration": "dist/components/heading/heading.d.ts",
+          "sha256": "f56ba0181e4dc9a5247fd95694bc09dd27ad1254aaef35d6438e208bc76c8d54",
+          "files": [
+            "dist/components/heading/heading.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -752,9 +790,10 @@
         },
         "./components/page-header": {
           "declaration": "dist/components/page-header/page-header.d.ts",
-          "sha256": "78b63ac967caa8adb96c2d880cfdcab525da5daa4d7e08784b43d4aa3ec2a8b3",
+          "sha256": "958974f77bf1672671d8132b32d9b9c199eec80346a1bdbe171784e0cd88a4a0",
           "files": [
             "dist/components/page-header/page-header.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -851,7 +890,7 @@
         },
         "./components/record-header": {
           "declaration": "dist/components/record-header/record-header.d.ts",
-          "sha256": "0c7523a3c0608170a9dc98cd9d0784c4b2617afbeb306d07b9c73c2ec7b8196d",
+          "sha256": "8f038063757d0b3ace67f49cd51d7e09cf5d1f4f04228dd3d53923d0c3d61ea0",
           "files": [
             "dist/components/record-header/record-header.d.ts",
             "dist/states.d.ts",
@@ -909,6 +948,15 @@
           "sha256": "bbc079c59ff5b744016a29c77143c91d8b1fb5b64e73b8d08dafc52cd645b33b",
           "files": [
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/section": {
+          "declaration": "dist/components/section/section.d.ts",
+          "sha256": "fb7ca7c901f53b0c26407e477547e6a0ef4da2d14d0d9797b1cadda2aefe3f4b",
+          "files": [
+            "dist/components/section/section.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1207,6 +1255,16 @@
             "dist/components/tool-call-card/tool-call-card.d.ts"
           ]
         },
+        "./components/toolbar": {
+          "declaration": "dist/components/toolbar/toolbar.d.ts",
+          "sha256": "89aaa84cc36c30fad9547e69a685aa4203053ccd75459a75c3e0521f4c1f7ef2",
+          "files": [
+            "dist/components/toolbar/toolbar.d.ts",
+            "dist/controllers/roving-tabindex-controller.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/tooltip": {
           "declaration": "dist/components/tooltip/tooltip.d.ts",
           "sha256": "805c920acc8d785186f4dba170d73f7a42359011d3131b4dd5339024a79791f3",
@@ -1300,7 +1358,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "5ca27a4f4ed5f9bea1ef8b1d57c2c54e4088367ca030c928acc044ff7a46b9fd",
+          "sha256": "b01b68bf321636ed4096f8e9ca855a0c2299d9f2a6f0c2bd2a5bbb0ba9074268",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1334,6 +1392,8 @@
             "dist/components/citation-chip/citation-chip.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
+            "dist/components/combobox/combobox-model.d.ts",
+            "dist/components/combobox/combobox.d.ts",
             "dist/components/command-palette/command-palette.d.ts",
             "dist/components/command-palette/fuzzy-match.d.ts",
             "dist/components/container/container.d.ts",
@@ -1348,12 +1408,14 @@
             "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
             "dist/components/dialog/dialog.d.ts",
             "dist/components/diff-view/diff-view.d.ts",
+            "dist/components/disclosure/disclosure.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
             "dist/components/document-builder/document-model.d.ts",
             "dist/components/drawer/drawer.d.ts",
             "dist/components/empty-state/empty-state.d.ts",
             "dist/components/eyebrow/eyebrow.d.ts",
             "dist/components/fact-grid/fact-grid.d.ts",
+            "dist/components/field-group/field-group.d.ts",
             "dist/components/field/field.d.ts",
             "dist/components/file-upload/file-upload.d.ts",
             "dist/components/filing-destination/filing-destination.d.ts",
@@ -1361,6 +1423,7 @@
             "dist/components/flex/flex.d.ts",
             "dist/components/flow/flow.d.ts",
             "dist/components/grid/grid.d.ts",
+            "dist/components/heading/heading.d.ts",
             "dist/components/honest-state/honest-state.d.ts",
             "dist/components/inspection-summary/inspection-summary.d.ts",
             "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
@@ -1399,6 +1462,7 @@
             "dist/components/rich-composer/rich-composer.d.ts",
             "dist/components/schedule-grid/schedule-grid.d.ts",
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/components/section/section.d.ts",
             "dist/components/select/select.d.ts",
             "dist/components/send-card/send-card.d.ts",
             "dist/components/send-card/send-model.d.ts",
@@ -1432,6 +1496,7 @@
             "dist/components/toast/toast.d.ts",
             "dist/components/toggle/toggle.d.ts",
             "dist/components/tool-call-card/tool-call-card.d.ts",
+            "dist/components/toolbar/toolbar.d.ts",
             "dist/components/tooltip/tooltip.d.ts",
             "dist/components/transcript-viewer/transcript-viewer.d.ts",
             "dist/components/transcript/transcript.d.ts",
@@ -1444,6 +1509,8 @@
             "dist/components/workbook-builder/workbook-model.d.ts",
             "dist/components/wrap/wrap.d.ts",
             "dist/controlled.d.ts",
+            "dist/controllers/roving-tabindex-controller.d.ts",
+            "dist/heading-level.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1464,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "a8c74b633a210f453dc82b01ab543daf6b8a479565c893e23df59b1ab8a43c06",
+          "sha256": "6662b8f116385567a0651e4cf90bc5e0afbc179ab5f1a5390c8aa22868192424",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1481,18 +1548,31 @@
             "dist/mcp-server/stdio.d.ts",
             "dist/mcp-server/tools.d.ts",
             "dist/mcp-server/types.d.ts",
-            "dist/mcp-server/validation.d.ts"
+            "dist/mcp-server/validation.d.ts",
+            "dist/recipes/appearance.d.ts",
+            "dist/recipes/placement.d.ts"
           ]
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "66bde943ba69d153c79536c3663622c31ec87d137eab9370fcb77ebff622ed6e",
+          "sha256": "65580a9cb4819a9330763c7ed3076fec985bdaae20b6ebd0c15049bdaac773d2",
           "files": [
             "dist/recipes/a2ui.d.ts",
+            "dist/recipes/appearance.d.ts",
+            "dist/recipes/composition.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
             "dist/recipes/markup.d.ts",
+            "dist/recipes/placement.d.ts",
+            "dist/recipes/tree-issues.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./search": {
+          "declaration": "dist/mcp-server/search.d.ts",
+          "sha256": "5bce8d23ab25332f0c88db744975450caa73cebfb2ce98a5690c300acf8bd18a",
+          "files": [
+            "dist/mcp-server/search.d.ts"
           ]
         },
         "./surface-element": {
@@ -1562,6 +1642,46 @@
             "dist/function-rpc.d.ts",
             "dist/protocol.d.ts",
             "dist/runtime.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-sdk",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "4966526e57ce512a14919aa721c05b79354251213a7597261e8d34a27822787a",
+          "files": [
+            "dist/a2ui.d.ts",
+            "dist/agent-ui.d.ts",
+            "dist/components.d.ts",
+            "dist/element.d.ts",
+            "dist/error.d.ts",
+            "dist/generated/components.d.ts",
+            "dist/index.d.ts",
+            "dist/recipes.d.ts",
+            "dist/surface.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-studio",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "8453531f104e06d4ce74dc75f182b3faf2283578d07414d95af54a78967907d9",
+          "files": [
+            "dist/draft/draft.d.ts",
+            "dist/draft/operations.d.ts",
+            "dist/draft/tree.d.ts",
+            "dist/index.d.ts",
+            "dist/server/community.d.ts",
+            "dist/server/github.d.ts",
+            "dist/server/index.d.ts",
+            "dist/server/recipe-store.d.ts",
+            "dist/server/tool-definitions.d.ts"
           ]
         }
       }

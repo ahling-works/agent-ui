@@ -344,7 +344,7 @@ describe('UserCard entry', () => {
   });
 
   it('previews a same-origin relative picture, so no guard sweep makes a remote request', () => {
-    expect(String(UserCardEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png');
+    expect(String(UserCardEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png#aui-catalog-preview');
   });
 
   it('previews every optional part turned on, so no sweep is blind to one', async () => {

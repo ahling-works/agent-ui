@@ -29,7 +29,7 @@ describe('recipe guard: a2ui round trip', () => {
   });
 
   it('has recipes to check — a vacuous sweep passes forever', async () => {
-    expect((await getRecipes()).length).toBe(34);
+    expect((await getRecipes()).length).toBe(35);
   });
 
   it('every shipped recipe’s a2ui payload renders with zero runtime errors', async () => {

@@ -4,7 +4,7 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
-import { formatMessage } from '../../localization.js';
+import { formatMessage, type LocaleContext } from '../../localization.js';
 import { LocaleController } from '../../locale-controller.js';
 // Bare specifiers, NOT relative paths. Each component is bundled separately
 // with @ahling_dev/agent-ui-core/* external, so a relative import is INLINED and
@@ -75,6 +75,10 @@ const memberSchema = z.object({
 });
 
 export type Member = z.infer<typeof memberSchema>;
+
+function defaultCopy(context: LocaleContext, value: string, fallback: string, id: string): string {
+  return value === fallback ? formatMessage(context, id, fallback) : value;
+}
 
 const menuRequestedDetailSchema = z.object({
   id: z.string().describe('The id of the member whose menu was asked for.'),
@@ -158,6 +162,27 @@ export class MembersTable extends SurfaceElement {
     )
       ? (member.standing as MemberStanding)
       : 'active';
+    const roleHtml = member.role
+      ? html`<aui-tag part="role" label=${member.role} state="ready"></aui-tag>`
+      : '';
+    const standingHtml = html`
+      <aui-status-pill
+        part="standing"
+        label=${formatMessage(context, `membersTable.standing.${standing}`, standing)}
+        tone=${this.tone(standing)}
+        state="ready"
+      ></aui-status-pill>
+    `;
+    const compactRoleHtml = roleHtml
+      ? html`<span class="compact-role">
+          <span class=${standing === 'active' ? 'visually-hidden' : 'compact-role-label'}>${defaultCopy(context, this.roleLabel, 'Role', 'membersTable.role')}:</span>
+          ${roleHtml}
+        </span>`
+      : '';
+    const compactStatusHtml = html`
+      <span class="visually-hidden">${defaultCopy(context, this.standingLabel, 'Status', 'membersTable.status')}:</span>
+      ${standingHtml}
+    `;
 
     return html`
       <tr class="row" part="row">
@@ -175,28 +200,15 @@ export class MembersTable extends SurfaceElement {
               ${member.email
                 ? html`<span class="email" part="email">${member.email}</span>`
                 : nothing}
+              <span class="compact-details" data-standing=${standing}>
+                ${standing === 'active' ? [compactRoleHtml, compactStatusHtml] : [compactStatusHtml, compactRoleHtml]}
+              </span>
             </span>
           </span>
         </td>
 
-        <td class="cell cell-role" part="cell">
-          ${member.role
-            ? html`<aui-tag part="role" label=${member.role} state="ready"></aui-tag>`
-            : nothing}
-        </td>
-
-        <td class="cell cell-standing" part="cell">
-          <aui-status-pill
-            part="standing"
-            label=${formatMessage(
-              context,
-              `membersTable.standing.${standing}`,
-              standing,
-            )}
-            tone=${this.tone(standing)}
-            state="ready"
-          ></aui-status-pill>
-        </td>
+        <td class="cell cell-role" part="cell">${roleHtml}</td>
+        <td class="cell cell-standing" part="cell">${standingHtml}</td>
 
         <td class="cell cell-actions" part="cell">
           <button
@@ -287,15 +299,13 @@ export class MembersTable extends SurfaceElement {
     // give readers table navigation while the browser keeps each host-owned
     // row action on its familiar button keyboard path.
     const context = this.locale.context;
-    const defaultCopy = (value: string, fallback: string, id: string): string =>
-      value === fallback ? formatMessage(context, id, fallback) : value;
     return html`
-      <table class="root" part="root" aria-label=${defaultCopy(this.label, 'People with access', 'membersTable.label')}>
+      <table class="root" part="root" aria-label=${defaultCopy(context, this.label, 'People with access', 'membersTable.label')}>
         <thead>
           <tr class="row row-head" part="head">
-            <th class="cell cell-person" scope="col">${defaultCopy(this.nameLabel, 'Name', 'membersTable.name')}</th>
-            <th class="cell cell-role" scope="col">${defaultCopy(this.roleLabel, 'Role', 'membersTable.role')}</th>
-            <th class="cell cell-standing" scope="col">${defaultCopy(this.standingLabel, 'Status', 'membersTable.status')}</th>
+            <th class="cell cell-person" scope="col">${defaultCopy(context, this.nameLabel, 'Name', 'membersTable.name')}</th>
+            <th class="cell cell-role" scope="col">${defaultCopy(context, this.roleLabel, 'Role', 'membersTable.role')}</th>
+            <th class="cell cell-standing" scope="col">${defaultCopy(context, this.standingLabel, 'Status', 'membersTable.status')}</th>
             <th class="cell cell-actions" scope="col">
               <span class="visually-hidden">${formatMessage(context, 'membersTable.actions', 'Actions')}</span>
             </th>

@@ -1,0 +1,103 @@
+@import '@ahling_dev/agent-ui-tokens/root.css';
+
+body {
+  margin: 0;
+  background: var(--aui-surface-base, #060b14);
+  color: var(--aui-text, #f7f9fc);
+  font: var(--aui-fs-body, 16px) / var(--aui-leading-normal, 1.5) var(--aui-font-sans, system-ui);
+}
+
+main {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-inline-size: 44rem;
+  padding: var(--aui-space-3, 12px);
+}
+
+.editor {
+  margin-block-start: var(--aui-space-2, 8px);
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.document-bar, .format-bar, .extra, .drafts {
+  padding: var(--aui-space-3, 12px);
+}
+
+.document-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-2, 8px);
+  align-items: center;
+  border-block-end: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+aui-separator {
+  block-size: 28px;
+}
+
+#bold::part(label) {
+  font-weight: 700;
+}
+
+#italic::part(label) {
+  font-style: italic;
+}
+
+#title, #draft {
+  box-sizing: border-box;
+  inline-size: 100%;
+  background: var(--aui-surface-base, #060b14);
+  color: inherit;
+  border: 1px solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  padding: var(--aui-space-2, 8px);
+  font: inherit;
+}
+
+#title {
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+#draft {
+  display: block;
+  inline-size: calc(100% - 2 * var(--aui-space-3, 12px));
+  min-block-size: 14rem;
+  margin: var(--aui-space-3, 12px);
+  resize: vertical;
+}
+
+#draft.bold { font-weight: 700; }
+#draft.italic { font-style: italic; }
+#draft.heading { font-size: var(--aui-fs-heading, 28px); }
+
+#title:focus-visible, #draft:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+#status {
+  display: block;
+  min-block-size: 1.5em;
+  padding: 0 var(--aui-space-3, 12px) var(--aui-space-3, 12px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+[hidden] { display: none; }

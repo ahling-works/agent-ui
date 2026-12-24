@@ -12,6 +12,8 @@ node ./node_modules/@ahling_dev/agent-ui-core/dist/mcp-server/cli.js
 
 Use the [client configuration](../mcp-apps/catalog-server.md#client-configuration) for your editor or CLI. The catalog server reads its installed files and runs offline.
 
+To also get a cookbook of ready-made screens and a visual builder, run [Agent UI Studio](recipe-builder.md) instead. It includes every catalog tool.
+
 ## Build a surface with the kit
 
 1. **Start with the task.** Call `search_components` for one part of a surface or `search_recipes` for a composition. Read the selection guidance and compare the closest candidates.
@@ -31,9 +33,17 @@ For a document review queue, use **Select** to choose the team and **StatTile** 
 - **AG-UI** carries the events of an agent run. The host can project its tool, text, and state events into kit components as they arrive. [Kit adapter](../ag-ui/quick-start.md) · [AG-UI protocol](https://github.com/ag-ui-protocol/ag-ui)
 - **MCP Apps** displays interactive HTML from a registered `ui://` resource in a supporting application's sandbox. Detect support and return readable text alongside the widget data. [Kit widget example](../mcp-apps/quick-start.md) · [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28)
 
+### Build a surface from Python
+
+A Python agent or backend can build and check the same surfaces without Node. [Python SDK](python-sdk.md)
+
 ### Let the agent propose edits
 
 `generate_usage` returns the imports and usage code for your selected mode. `add_component` defaults to a file change plan. Review that plan before setting `apply: true` in an authorized project. [Catalog tools](../mcp-apps/catalog-server.md#tools)
+
+### Build surfaces in code
+
+Use the [TypeScript SDK](typescript-sdk.md) to compose a surface with typed functions, check it, and export A2UI messages, HTML, Effect code or a saved recipe. SDKs in other languages follow the [SDK contract](sdk-contract.md).
 
 ## Read the catalog without MCP
 

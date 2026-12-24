@@ -1364,6 +1364,45 @@
         "summary"
       ]
     },
+    "Combobox": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "query": {
+          "optional": true
+        },
+        "result": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "OptionSelected": {
+          "browserName": "aui-combobox-option-selected"
+        },
+        "QueryChanged": {
+          "browserName": "aui-combobox-query-changed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "feedback",
+        "input",
+        "label",
+        "list",
+        "option",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "CommandPalette": {
       "props": {
         "filtering": {
@@ -1953,6 +1992,33 @@
         "state-glyph"
       ]
     },
+    "Disclosure": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "open": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Toggled": {
+          "browserName": "aui-disclosure-toggled"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "content",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trigger"
+      ]
+    },
     "DocumentBuilder": {
       "props": {
         "artifactContext": {
@@ -2135,6 +2201,34 @@
         "error",
         "hint",
         "label",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "FieldGroup": {
+      "props": {
+        "error": {
+          "optional": true
+        },
+        "hint": {
+          "optional": true
+        },
+        "legend": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "error",
+        "fields",
+        "hint",
+        "legend",
         "root",
         "state",
         "state-action",
@@ -2411,6 +2505,30 @@
           "optional": true
         },
         "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "Heading": {
+      "props": {
+        "headingLevel": {
+          "optional": true
+        },
+        "rank": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
           "optional": false
         }
       },
@@ -4021,6 +4139,24 @@
         "status"
       ]
     },
+    "Section": {
+      "props": {
+        "label": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "Select": {
       "props": {
         "disabled": {
@@ -4388,7 +4524,10 @@
           "browserName": "aui-split-shell-resized"
         }
       },
-      "slots": [],
+      "slots": [
+        "primary",
+        "secondary"
+      ],
       "parts": [
         "handle",
         "primary",
@@ -5108,6 +5247,27 @@
         "state-action",
         "state-glyph",
         "summary"
+      ]
+    },
+    "Toolbar": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "orientation": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
       ]
     },
     "Tooltip": {

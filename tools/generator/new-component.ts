@@ -25,7 +25,7 @@ export class ${Name} extends LitElement {
   @property({ type: String }) accessor label = '';
 
   override render() {
-    return html\`<div class="root"><slot></slot></div>\`;
+    return html\`<div class="root" part="root"><slot></slot></div>\`;
   }
 }
 
@@ -45,6 +45,8 @@ export const ${Name}Entry = defineComponent({
   // Browser events this element emits, keyed by generated .NET event name.
   // Empty is a legitimate answer for a display-only component.
   events: {},
+  // Every part="..." the element renders, so a host can style it.
+  parts: ['root'],
   // Whether declarative children may be projected into the default slot.
   acceptsChildren: false,
   // Declare an axis schema, or null to opt out explicitly. Never omit.

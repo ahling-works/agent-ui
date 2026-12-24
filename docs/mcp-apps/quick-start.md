@@ -95,10 +95,16 @@ registered `ui://aui/badge` resource. Read that exact URI to load the widget.
 A client without the capability can still call the tool and display
 “Ready for review” from its text result.
 
+Some hosts can render MCP Apps through a provider that omits the capability
+from its stdio handshake. T3's Claude provider is one example. For a host
+you have verified can render the app, add `--publish-ui` after the widgets
+directory. The server advertises the Badge URI on every connection launched
+with that option and still returns the same text result.
+
 ## Next
 
-- Only register UI-enabled tools when the host can render them:
-  `supportsMcpApps(clientCapabilities)`. See [Publishing](publishing.md).
+- Use `supportsMcpApps(clientCapabilities)` to check what the client advertises.
+  See [Publishing](publishing.md).
 - What the widget does with the host's theme, size and locale:
   [Host context](host-context.md).
 - Why the document is built the way it is and what the build refuses to emit:

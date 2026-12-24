@@ -1,5 +1,5 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, hasAriaLabel, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
@@ -17,6 +17,7 @@ export type ButtonIconPlacement = (typeof BUTTON_ICON_PLACEMENTS)[number];
 const MAX_ACCESSIBLE_LABEL_LENGTH = 300;
 const MAX_CONTROLS_LENGTH = 256;
 const ID_REFERENCE_LIST = /^[A-Za-z][\w:.-]*(?:\s+[A-Za-z][\w:.-]*)*$/;
+const lastCanActivate = new WeakMap<Button, boolean>();
 
 const STATE_COPY = {
   loading: { title: 'Loading this control' },
@@ -134,11 +135,14 @@ export class Button extends SurfaceElement {
   /** The words on the button. Read as the control's accessible name. */
   @property({ type: String }) accessor label = '';
 
-  /** An explicit name for the inner native button. The visible label remains mandatory. */
+  /** An explicit name for the inner native button. The fallback label remains mandatory. */
   @property({ type: String }) accessor accessibleLabel = '';
 
   /** Controlled static SVG geometry. Invalid markup leaves the labelled action usable. */
   @property({ attribute: false }) accessor iconSvg = '';
+
+  /** Hide the visible label when the host supplies a valid icon. */
+  @property({ attribute: false }) accessor iconOnly = false;
 
   /** Which side of the visible label holds the decorative icon. */
   @property({ type: String }) accessor iconPlacement: ButtonIconPlacement = 'start';
@@ -185,6 +189,9 @@ export class Button extends SurfaceElement {
 
   /** Whether the control cannot be used at all. */
   @property({ type: Boolean, reflect: true }) accessor disabled = false;
+
+  @state() private accessor toolbarTabStop = true;
+  private toolbarOwner: HTMLElement | undefined;
 
   /** Whether the action this control started is still running. */
   @property({ type: Boolean, reflect: true }) accessor busy = false;
@@ -247,11 +254,38 @@ export class Button extends SurfaceElement {
     // the roles resolve to the inherited defaults, which is the intended
     // fallback (see tools/guards/palette-contract.test.ts).
     this.setAttribute('data-palette', this.tone);
+    const canActivate = this.canActivate;
+    const previousCanActivate = lastCanActivate.get(this);
+    if (
+      previousCanActivate !== undefined &&
+      previousCanActivate !== canActivate &&
+      this.toolbarOwner
+    ) {
+      this.dispatchEvent(new CustomEvent('aui-toolbar-item-availability', { bubbles: true }));
+    }
+    lastCanActivate.set(this, canActivate);
   }
 
   override focus(options?: FocusOptions): void {
     if (this.disabled) return;
     this.renderRoot.querySelector<HTMLButtonElement>('[part~="root"]')?.focus(options);
+  }
+
+  /** Set or release the internal Tab stop for a toolbar that owns this button. */
+  setToolbarTabStop(owner: HTMLElement, tabStop: boolean | null): void {
+    if (tabStop === null) {
+      if (this.toolbarOwner !== owner) return;
+      this.toolbarOwner = undefined;
+      this.toolbarTabStop = true;
+      return;
+    }
+    this.toolbarOwner = owner;
+    this.toolbarTabStop = tabStop;
+  }
+
+  /** Whether an activation can run in the current state. */
+  get canActivate(): boolean {
+    return !this.disabled && !this.busy && this.stateKind === 'ready';
   }
 
   private activate(event: MouseEvent): void {
@@ -263,7 +297,7 @@ export class Button extends SurfaceElement {
     // real button in the tree under `streaming`, focusable and named, and a
     // press on a control whose meaning "is not settled yet" is dropped the
     // same way a busy one's is.
-    if (this.disabled || this.busy || this.stateKind !== 'ready') return;
+    if (!this.canActivate) return;
     this.dispatchEvent(
       new CustomEvent('aui-button-activated', {
         detail: { label: this.label },
@@ -308,6 +342,7 @@ export class Button extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const icon = createButtonIcon(this.iconSvg);
+    const hideLabel = this.iconOnly && icon !== null;
     const iconTemplate = html`<span
       class="icon"
       part="icon"
@@ -324,8 +359,10 @@ export class Button extends SurfaceElement {
       <button
         class="root"
         part="root"
+        ?data-icon-only=${hideLabel}
         .type=${this.type}
         ?disabled=${this.disabled}
+        tabindex=${this.toolbarTabStop ? nothing : '-1'}
         aria-label=${accessibleName}
         aria-busy=${this.busy || this.stateKind === 'streaming' ? 'true' : nothing}
         aria-pressed=${this.pressed === null ? nothing : String(this.pressed)}
@@ -335,7 +372,7 @@ export class Button extends SurfaceElement {
         @click=${(event: MouseEvent) => this.activate(event)}
       >
         ${this.iconPlacement === 'start' ? iconTemplate : nothing}
-        <span class="label" part="label">${this.label}</span>
+        <span class="label" part="label" ?hidden=${hideLabel}>${this.label}</span>
         ${this.iconPlacement === 'end' ? iconTemplate : nothing}
         ${this.opensInBrowser
           ? html`<span id="button-browser-disclosure" class="visually-hidden">Opens in your browser</span>`
@@ -444,6 +481,7 @@ export const ButtonEntry = defineComponent({
     { name: 'label', kind: 'string' },
     { name: 'accessibleLabel', kind: 'string' },
     { name: 'iconSvg', kind: 'string', description: 'Controlled-only static SVG icon (Blazor IconSvg). Accepts at most 8192 characters and 64 SVG shape elements with a positive viewBox, numeric geometry, none/currentColor paint and bounded paths. No scripts, links, nested controls, styles, external resources, text, transforms or event attributes. Invalid markup renders no icon. Not accepted or forwarded by A2UI.' },
+    { name: 'iconOnly', kind: 'boolean', description: 'Controlled-only icon action. Requires a valid static icon. The label still names the button and remains visible if the icon is missing or invalid.' },
     { name: 'iconPlacement', kind: 'string' },
     { name: 'pressed', kind: 'boolean' },
     { name: 'expanded', kind: 'boolean' },

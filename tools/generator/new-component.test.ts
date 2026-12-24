@@ -36,6 +36,14 @@ describe('component generator', () => {
     expect(src).toContain('personalization:');
   });
 
+  it('declares the part it renders, which a catalog entry requires', () => {
+    dir = mkdtempSync(join(tmpdir(), 'aui-gen-'));
+    generateComponent('StatTile', dir);
+    const src = readFileSync(join(dir, 'stat-tile', 'stat-tile.ts'), 'utf8');
+    expect(src).toContain('part="root"');
+    expect(src).toContain("parts: ['root']");
+  });
+
   it('scaffolds styles that use only tokens with literal fallbacks', () => {
     dir = mkdtempSync(join(tmpdir(), 'aui-gen-'));
     generateComponent('StatTile', dir);

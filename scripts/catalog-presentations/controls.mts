@@ -1,6 +1,34 @@
 import { workdayRangeExamples, workdayTimeZones } from '../../examples/mcp-workspace/date-duration-views.mjs';
 
 export default {
+  Combobox: [{
+    name: 'search-projects',
+    label: 'Search projects',
+    description: 'Choose a project from a host-provided result list.',
+    props: { label: 'Project', query: 'des', result: { kind: 'ready', requestId: 0, query: 'des', options: [{ value: 'design', label: 'Design review' }] } },
+  }, {
+    name: 'no-matches',
+    label: 'No matches',
+    description: 'Keep the query available when the host finds no matches.',
+    props: { query: 'unmatched', result: { kind: 'ready', requestId: 0, query: 'unmatched', options: [] } },
+  }],
+  Toolbar: [{
+    name: 'paragraph-actions',
+    label: 'Paragraph actions',
+    description: 'Keep formatting buttons together while a sibling paragraph-style picker keeps its own keyboard controls.',
+    props: { label: 'Paragraph formatting' },
+  }],
+  Disclosure: [{
+    name: 'expanded-example',
+    label: 'Expanded example',
+    description: 'Start with the inline example visible when the reader is following a walkthrough.',
+    props: { label: 'Example draft', open: true },
+  }, {
+    name: 'collapsed-formatting-notes',
+    label: 'Collapsed formatting notes',
+    description: 'Keep notes available while leaving the draft in focus.',
+    props: { label: 'Formatting notes', open: false },
+  }],
   DateDurationInput: [
     {
       name: 'overnight-handoff',
@@ -229,6 +257,20 @@ export default {
       label: 'Required email before inviting',
       description: 'Mark the address as required and explain who receives the invitation before validation runs.',
       props: { label: 'Work email', required: true, hint: 'The invitation goes to this address.', error: '' },
+    },
+  ],
+  FieldGroup: [
+    {
+      name: 'contact-details',
+      label: 'Contact details',
+      description: 'Name the group and explain how the host uses the contact information.',
+      props: { legend: 'Contact details', hint: 'We use these details to coordinate deliveries.' },
+    },
+    {
+      name: 'delivery-window',
+      label: 'Delivery window',
+      description: 'Identify a shared constraint across the start and end times.',
+      props: { legend: 'Delivery window', hint: 'Use local times at the delivery address.', error: 'Choose an end time after the start.' },
     },
   ],
   FileUpload: [

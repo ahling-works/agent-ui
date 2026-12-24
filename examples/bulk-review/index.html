@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk document review · Agent UI Kit</title>
+  <link rel="stylesheet" href="./workspace.css">
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bulk document review</h1>
+      <p>Select documents across pages and mark them reviewed.</p>
+    </header>
+    <section class="selection" aria-labelledby="selection-heading">
+      <div>
+        <h2 id="selection-heading">Selection</h2>
+        <p id="selection-count" role="status" aria-atomic="true"></p>
+      </div>
+      <div class="buttons">
+        <button type="button" id="select-page">Select this page</button>
+        <button type="button" id="clear">Clear selection</button>
+        <button type="button" id="review" class="primary">Mark selected reviewed</button>
+      </div>
+    </section>
+    <div class="result" id="result" hidden>
+      <p id="outcome" tabindex="-1"></p>
+      <button type="button" id="retry" hidden>Retry failed items</button>
+    </div>
+    <p class="visually-hidden" role="status" id="review-status" aria-atomic="true"></p>
+    <aui-data-grid label="Documents" state="ready" selectable row-key="key" display-mode="fullscreen"></aui-data-grid>
+    <nav aria-label="Document pages" class="pages">
+      <button type="button" id="previous">Previous page</button>
+      <span id="page-status" role="status" aria-atomic="true"></span>
+      <button type="button" id="next">Next page</button>
+    </nav>
+  </main>
+</body>
+</html>

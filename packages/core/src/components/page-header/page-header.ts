@@ -1,5 +1,5 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
-import { html as staticHtml, literal, type StaticValue } from 'lit/static-html.js';
+import { html as staticHtml } from 'lit/static-html.js';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
@@ -7,7 +7,10 @@ import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js'
 import { stateStyles } from '../../state-styles.js';
 import { slottedControls } from '../../slotted-controls.js';
 import type { SurfaceState } from '../../states.js';
+import { DEFAULT_HEADING_LEVEL, HEADING_LEVELS, headingTag, type HeadingLevel } from '../../heading-level.js';
 import styles from './page-header.css?inline';
+
+export { HEADING_LEVELS, type HeadingLevel } from '../../heading-level.js';
 
 const STATE_COPY = {
   loading: { title: 'Working out what this page is' },
@@ -32,40 +35,6 @@ const STATE_COPY = {
   },
   ready: { title: 'Page heading' },
 } as const satisfies SurfaceStateCopy;
-
-/** The heading levels a host may put this title at. */
-export const HEADING_LEVELS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
-
-export type HeadingLevel = (typeof HEADING_LEVELS)[number];
-
-/**
- * The six heading tags, as Lit static values.
- *
- * A closed map of `literal` tags rather than `unsafeStatic(this.headingLevel)`:
- * the level arrives as a prop, a prop on this surface can arrive from a model,
- * and `unsafeStatic` parses whatever it is handed straight into HTML. A map
- * cannot produce a tag nobody wrote here, so an unrecognised level is a missing
- * key — which falls back to the default below — rather than markup.
- */
-const HEADING_TAGS: Record<HeadingLevel, StaticValue> = {
-  h1: literal`h1`,
-  h2: literal`h2`,
-  h3: literal`h3`,
-  h4: literal`h4`,
-  h5: literal`h5`,
-  h6: literal`h6`,
-};
-
-/**
- * The level used when the host says nothing, and when it says something this
- * component does not recognise.
- *
- * `h2`, never `h1`. Exactly one `h1` per document is the host's call and the
- * host is the only party that can make it: this component has no way to know
- * whether the page around it already has one, and a component that hardcoded
- * `h1` would silently break the outline of every page that did.
- */
-const DEFAULT_HEADING_LEVEL: HeadingLevel = 'h2';
 
 const MAX_TITLE_LENGTH = 512;
 const MAX_EYEBROW_LENGTH = 160;
@@ -164,13 +133,6 @@ export class PageHeader extends SurfaceElement {
   /** Which heading tag the title is rendered as. The document outline is the host's. */
   @property({ type: String, attribute: 'heading-level' }) accessor headingLevel: HeadingLevel =
     DEFAULT_HEADING_LEVEL;
-
-  /** The level actually rendered. A level nobody defined falls back to the default. */
-  private get levelKind(): HeadingLevel {
-    return Object.hasOwn(HEADING_TAGS, this.headingLevel)
-      ? this.headingLevel
-      : DEFAULT_HEADING_LEVEL;
-  }
 
   /** Badges that are actually words. A blank one would draw an empty pill. */
   private get readableBadges(): readonly string[] {
@@ -274,7 +236,7 @@ export class PageHeader extends SurfaceElement {
     // re-creates the element rather than mutating it, which is exactly right:
     // a heading that changed level in place would leave assistive technology
     // holding the level it was first told.
-    const tag = HEADING_TAGS[this.levelKind];
+    const tag = headingTag(this.headingLevel);
     // `renderReady` also renders as the live spacer under `streaming`
     // (`reservesReadyBox`) with a title that has not arrived yet — the
     // `ready` state itself never reaches here blank, because `stateKind`

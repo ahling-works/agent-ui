@@ -45,6 +45,8 @@
       "import": "./dist/recipes/index.js"
     },
     "./recipes.json": "./dist/recipes.json",
+    "./sdk-contract.json": "./dist/sdk-contract.json",
+    "./sdk-conformance.json": "./dist/sdk-conformance.json",
     "./localization": {
       "types": "./dist/localization.d.ts",
       "import": "./dist/localization.js"
@@ -56,6 +58,10 @@
     "./surface-element": {
       "types": "./dist/surface-element.d.ts",
       "import": "./dist/surface-element.js"
+    },
+    "./search": {
+      "types": "./dist/mcp-server/search.d.ts",
+      "import": "./dist/mcp-server/search.js"
     },
     "./mcp-server": {
       "types": "./dist/mcp-server/index.d.ts",
@@ -209,6 +215,10 @@
       "types": "./dist/components/diff-view/diff-view.d.ts",
       "import": "./dist/components/diff-view/diff-view.js"
     },
+    "./components/disclosure": {
+      "types": "./dist/components/disclosure/disclosure.d.ts",
+      "import": "./dist/components/disclosure/disclosure.js"
+    },
     "./components/drawer": {
       "types": "./dist/components/drawer/drawer.d.ts",
       "import": "./dist/components/drawer/drawer.js"
@@ -229,6 +239,10 @@
       "types": "./dist/components/field/field.d.ts",
       "import": "./dist/components/field/field.js"
     },
+    "./components/field-group": {
+      "types": "./dist/components/field-group/field-group.d.ts",
+      "import": "./dist/components/field-group/field-group.js"
+    },
     "./components/file-upload": {
       "types": "./dist/components/file-upload/file-upload.d.ts",
       "import": "./dist/components/file-upload/file-upload.js"
@@ -248,6 +262,10 @@
     "./components/grid": {
       "types": "./dist/components/grid/grid.d.ts",
       "import": "./dist/components/grid/grid.js"
+    },
+    "./components/heading": {
+      "types": "./dist/components/heading/heading.d.ts",
+      "import": "./dist/components/heading/heading.js"
     },
     "./components/honest-state": {
       "types": "./dist/components/honest-state/honest-state.d.ts",
@@ -368,6 +386,10 @@
     "./components/rendered-page-viewer": {
       "types": "./dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
       "import": "./dist/components/rendered-page-viewer/rendered-page-viewer.js"
+    },
+    "./components/section": {
+      "types": "./dist/components/section/section.d.ts",
+      "import": "./dist/components/section/section.js"
     },
     "./components/select": {
       "types": "./dist/components/select/select.d.ts",
@@ -505,6 +527,10 @@
       "types": "./dist/components/transcript/transcript.d.ts",
       "import": "./dist/components/transcript/transcript.js"
     },
+    "./components/toolbar": {
+      "types": "./dist/components/toolbar/toolbar.d.ts",
+      "import": "./dist/components/toolbar/toolbar.js"
+    },
     "./components/tooltip": {
       "types": "./dist/components/tooltip/tooltip.d.ts",
       "import": "./dist/components/tooltip/tooltip.js"
@@ -520,6 +546,10 @@
     "./components/user-card": {
       "types": "./dist/components/user-card/user-card.d.ts",
       "import": "./dist/components/user-card/user-card.js"
+    },
+    "./components/combobox": {
+      "types": "./dist/components/combobox/combobox.d.ts",
+      "import": "./dist/components/combobox/combobox.js"
     },
     "./components/command-palette": {
       "types": "./dist/components/command-palette/command-palette.d.ts",

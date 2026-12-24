@@ -13,20 +13,29 @@ export const recipe = defineRecipe({
     "aui-chart",
     "aui-data-grid",
     "aui-grid",
+    "aui-heading",
+    "aui-section",
     "aui-stack",
     "aui-stat-tile"
   ],
   variants: [
     {
       name: 'default',
+      fit: { placements: ['pane', 'full-width'], minWidthPx: 560 },
       html: `
 <aui-stack id="root">
+  <aui-heading id="title"></aui-heading>
   <aui-grid id="tiles">
     <aui-stat-tile id="active"></aui-stat-tile>
     <aui-stat-tile id="churn"></aui-stat-tile>
   </aui-grid>
-  <aui-chart id="trend"></aui-chart>
-  <aui-data-grid id="accounts"></aui-data-grid>
+  <aui-section id="activity">
+    <aui-stack id="activity-content">
+      <aui-heading id="activity-title"></aui-heading>
+      <aui-chart id="trend"></aui-chart>
+      <aui-data-grid id="accounts"></aui-data-grid>
+    </aui-stack>
+  </aui-section>
 </aui-stack>
 `.trim(),
       data: {
@@ -35,6 +44,10 @@ export const recipe = defineRecipe({
         "direction": "column",
         "gap": "4"
       },
+      "title": { "text": "Account overview", "headingLevel": "h2", "rank": "page", "state": "ready" },
+      "activity": { "label": "Activity and accounts", "state": "ready" },
+      "activity-content": { "gap": "3", "state": "ready" },
+      "activity-title": { "text": "Activity and accounts", "headingLevel": "h3", "rank": "section", "state": "ready" },
       "tiles": {
         "state": "ready",
         "columns": "2",
@@ -109,12 +122,15 @@ export const recipe = defineRecipe({
     },
     {
       name: 'chat-summary',
+      fit: { placements: ['inline'] },
       html: `<aui-stack id="root">
+  <aui-heading id="title"></aui-heading>
   <aui-stat-tile id="active"></aui-stat-tile>
   <aui-stat-tile id="churn"></aui-stat-tile>
 </aui-stack>`,
       data: {
         root: { state: 'ready', direction: 'column', gap: '3' },
+        title: { text: 'Account summary', headingLevel: 'h2', rank: 'subsection', state: 'ready' },
         active: { label: 'Active accounts', value: '1,204', delta: 3.2, polarity: 'up-is-good', caption: 'Sample data · vs last week', state: 'ready' },
         churn: { label: 'Churn', value: '1.1%', delta: -0.3, polarity: 'up-is-bad', caption: 'Sample data · vs last week', state: 'ready' },
       },

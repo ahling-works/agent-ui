@@ -19,7 +19,7 @@ Start with the MCP tool `prepare_surface` for a headless agent workflow:
   "arguments": {
     "intent": "Show an account dashboard as a narrow inline result",
     "name": "dashboard",
-    "variant": "chat-summary",
+    "context": { "placement": "inline", "widthPx": 360 },
     "mode": "a2ui",
     "surfaceId": "account-summary-1",
     "preferences": { "theme": "dark", "density": "compact" }
@@ -37,6 +37,14 @@ the requested outcome. A `prepared` result still needs its validation calls and
 host integration. Every mode includes prop-validation calls for the selected
 fixture; replace their props with the final data and validate again. A2UI also
 includes wire-message validation. Review `whenToUse`, particularly embedded-only recipes.
+
+Pass `context.placement` as `inline`, `pane`, or `full-width`. Report the
+usable content width in `context.widthPx` after subtracting the surrounding
+chrome. With context, the tool considers variants that declare the placement,
+meet their width requirements, and support the requested delivery mode. It
+returns `needs-selection` if the strongest intent match lacks a fitting
+variant or if more than one choice remains at that rank.
+Omit context to use lexical selection and the preview default.
 
 For individual steps or older servers, call `search_recipes` with the job the person wants to do, then `get_recipe`
 to choose a variant. `render_recipe` accepts that variant in `html`, `a2ui`,
@@ -106,12 +114,23 @@ way to carry an array or object prop at all, since an HTML attribute can only
 ever be a string. A nested child fills its parent's DEFAULT slot; a child that
 should fill one of the generic named slots (`aui-split-shell`'s `primary`
 and `secondary`, for instance) carries a plain `slot="primary"` attribute,
-the same as ordinary light-DOM slot assignment.
+the same as ordinary light-DOM slot assignment. When a parent catalog entry
+declares `slots`, recipe authoring checks each named child slot against that
+list. Use an empty list for a component that accepts default children only.
 
 Only catalog elements — nothing hand-styled, nothing that is not already a
 registered component. A recipe that needs a composition the catalog cannot
 express yet is the signal to promote it to a catalog entry of its own (see
 [Authoring a component](authoring.md)), not to reach outside the catalog.
+
+Use `Heading` to set the native document level independently of the visual
+rank. Use `Section` to group related elements and supply a label if readers
+need a landmark. The dashboard and review queue show both primitives.
+
+Set `fit.placements` on a variant to list its supported placements. Add
+`fit.minWidthPx` when the variant needs a measured minimum content width.
+For example, the dashboard's full variant needs 560 CSS pixels, while
+`chat-summary` declares inline placement.
 
 ### What `defineRecipe` derives
 

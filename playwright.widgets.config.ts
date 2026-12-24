@@ -5,18 +5,15 @@ import { defineConfig } from '@playwright/test';
  *
  * It is a different kind of test with a different input: the visual suite
  * renders components from source through its own harness and compares
- * screenshots against committed baselines, while this one loads a finished
- * `artifacts/widgets/*.html` from `file://` under the real MCP Apps CSP and
- * asks only whether it runs. Folding it into the visual config would make
- * `pnpm visual` depend on `pnpm build:widgets`, and would put a spec that
- * records no baseline inside a config whose entire purpose is baseline
- * comparison.
+ * screenshots against committed baselines. This suite runs the built widgets
+ * under the real MCP Apps CSP and checks MembersTable's responsive layout
+ * and keyboard behavior without comparing screenshots.
  *
  * Run it with `pnpm smoke:widgets`, which builds the artifacts first.
  */
 export default defineConfig({
   testDir: './tools/visual',
-  testMatch: '**/{widget-smoke,app-host}.spec.ts',
+  testMatch: '**/{widget-smoke,app-host,members-table-keyboard}.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

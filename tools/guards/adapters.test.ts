@@ -24,8 +24,37 @@ function findThemeToken(theme: string, token: string): string {
 
 const lightThemePrimary = findThemeToken('light', '--aui-color-primary');
 const darkThemePrimary = findThemeToken('dark', '--aui-color-primary');
+const COLOR = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi;
+
+/**
+ * What an adapter falls back to when the host leaves a variable out. A host
+ * that is showing its light theme needs the light theme's colour there: the
+ * contract default is the dark one, and its amber measures 1.8:1 on white.
+ */
+export function themedFallback(dark: string, light: string | undefined): string {
+  const lightColors = light?.match(COLOR) ?? [];
+  const darkColors = dark.match(COLOR) ?? [];
+  if (dark.includes('light-dark(') || lightColors.length !== darkColors.length) return dark;
+  let index = 0;
+  return dark.replace(COLOR, (color) => {
+    const lightColor = lightColors[index++]!;
+    return lightColor === color ? color : `light-dark(${lightColor}, ${color})`;
+  });
+}
+
+function lightThemeToken(token: string): string | undefined {
+  try {
+    return findThemeToken('light', token);
+  } catch {
+    return undefined;
+  }
+}
+
+const themeDefaults = Object.fromEntries(
+  Object.entries(TOKEN_DEFAULTS).map(([token, value]) => [token, themedFallback(value, lightThemeToken(token))]),
+);
 const a2uiThemeDefaults = {
-  ...TOKEN_DEFAULTS,
+  ...themeDefaults,
   '--aui-color-primary': `light-dark(${lightThemePrimary}, ${darkThemePrimary})`,
 };
 
@@ -220,7 +249,7 @@ describe('host adapters', () => {
   it.each(Object.entries(adapters))(
     '%s fallbacks match the token contract exactly (fix round 1)',
     (name, css) => {
-      const offenders = findFallbackDrift(css, name === 'a2ui' ? a2uiThemeDefaults : TOKEN_DEFAULTS);
+      const offenders = findFallbackDrift(css, name === 'a2ui' ? a2uiThemeDefaults : themeDefaults);
       expect(offenders, `fallback drift from contract:\n${offenders.join('\n')}`).toEqual([]);
     },
   );
@@ -284,6 +313,24 @@ describe('findForeignDeclarations (string inputs)', () => {
     ],
   ])('flags %s', (_label, css, expected) => {
     expect(findForeignDeclarations(css)).toEqual(expected);
+  });
+});
+
+describe('themedFallback (string inputs)', () => {
+  it('pairs the light theme colour with the dark one', () => {
+    expect(themedFallback('#f2b544', '#7d5800')).toBe('light-dark(#7d5800, #f2b544)');
+  });
+
+  it('pairs every colour of a shadow and keeps its lengths', () => {
+    expect(themedFallback('0 1px rgba(0, 0, 0, 0.3), 0 4px #000', '0 1px rgba(9, 9, 9, 0.1), 0 4px #999')).toBe(
+      '0 1px light-dark(rgba(9, 9, 9, 0.1), rgba(0, 0, 0, 0.3)), 0 4px light-dark(#999, #000)',
+    );
+  });
+
+  it('leaves a value the light theme does not change, or that is already a pair', () => {
+    expect(themedFallback('10px', undefined)).toBe('10px');
+    expect(themedFallback('#fff', '#fff')).toBe('#fff');
+    expect(themedFallback('light-dark(#111, #eee)', '#222')).toBe('light-dark(#111, #eee)');
   });
 });
 

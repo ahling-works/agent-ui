@@ -8,7 +8,8 @@ file belongs. Anything generated is rebuilt from source and never committed.
 
 | Path | Owns |
 |---|---|
-| `packages/` | The five published npm packages. One workspace package per directory. |
+| `packages/` | The published npm packages. One workspace package per directory. |
+| `python/` | The Python SDK. Its component functions and bundled data are generated from a core build and committed, so it installs without Node. |
 | `scripts/` | Build, pack, verify and release tooling, plus its own `node --test` suites. |
 | `tools/` | Everything that tests or generates the library rather than shipping in it. |
 | `fixtures/` | Recorded host payloads used as test input. |
@@ -26,6 +27,8 @@ file belongs. Anything generated is rebuilt from source and never committed.
 | `packages/core` | `@ahling_dev/agent-ui-core` | The Lit component catalog. One component is one folder plus one manifest entry. |
 | `packages/ag-ui` | `@ahling_dev/agent-ui-ag-ui` | The versioned AG-UI event boundary, reducer and host state store. |
 | `packages/a2ui` | `@ahling_dev/agent-ui-a2ui` | The declarative A2UI catalog, payload, wire and secure surface runtime. |
+| `packages/sdk` | `@ahling_dev/agent-ui-sdk` | Typed factories, validation, exports and recipes for hosts that build surfaces in code. |
+| `packages/studio` | `@ahling_dev/agent-ui-studio` | The recipe cookbook over MCP and the visual recipe builder. |
 | `packages/mcp-apps` | `@ahling_dev/agent-ui-mcp-apps` | MCP Apps negotiation, the postMessage bridge, and `ui://` resource helpers. |
 
 Each package publishes only `dist` plus its `package.json` and `README.md`.

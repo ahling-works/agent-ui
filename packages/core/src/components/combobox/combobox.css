@@ -1,0 +1,81 @@
+:host {
+  box-sizing: border-box;
+  isolation: isolate;
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+[part="label"] {
+  display: block;
+  margin-block-end: var(--aui-space-2, 8px);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+[part="input"] {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-4, 16px));
+  padding-inline: var(--aui-space-3, 12px);
+  color: inherit;
+  font: inherit;
+  background: var(--aui-surface-sunken, #03070d);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+[part="input"]:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+}
+
+[part="list"] {
+  margin: var(--aui-space-2, 8px) 0 0;
+  padding: var(--aui-space-1, 4px);
+  max-block-size: calc(var(--aui-space-6, 32px) * 6);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+[part="option"] {
+  box-sizing: border-box;
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+[part="option"]:not([aria-disabled="true"]):hover,
+[part="option"][aria-selected="true"] {
+  background: var(--aui-state-selected, color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent));
+}
+
+[part="option"][aria-disabled="true"] {
+  color: var(--aui-text-muted, #7f91a5);
+  cursor: default;
+}
+
+.feedback {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.feedback:not(:empty) {
+  margin-block-start: var(--aui-space-2, 8px);
+}
+
+@media (forced-colors: active) {
+  [part="option"][aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

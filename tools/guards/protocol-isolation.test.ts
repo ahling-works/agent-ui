@@ -75,6 +75,11 @@ describe('protocol isolation guard — adapter package boundaries (P1)', () => {
     ['packages/core/src/mcp-server/resources.ts', true],
     // The prefix covers a subdirectory the server may grow, not just its root.
     ['packages/core/src/mcp-server/resources/catalog.ts', true],
+    ['packages/sdk/src/a2ui.ts', true],
+    ['packages/sdk/src/surface.ts', false],
+    ['packages/studio/src/server/cookbook.ts', true],
+    ['packages/studio/src/draft/operations.ts', false],
+    ['packages/studio/src/app/builder.ts', false],
     ['packages/core/src/components/data-grid/data-grid.ts', false],
   ])('%s is allowed: %s', (path, allowed) => {
     expect(isAllowedPath(path)).toBe(allowed);

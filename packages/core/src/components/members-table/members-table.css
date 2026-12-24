@@ -8,6 +8,11 @@
 
 :host {
   display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  /* Intrinsic tracks need a width contribution when the percentage can't resolve. */
+  contain-intrinsic-inline-size: min(24rem, 100vi);
   font-family: var(--aui-font-sans, system-ui);
   color: var(--aui-text, #f7f9fc);
 }
@@ -70,6 +75,10 @@
   white-space: nowrap;
 }
 
+.compact-details {
+  display: none;
+}
+
 .name {
   font-weight: var(--aui-weight-medium, 500);
 }
@@ -115,6 +124,127 @@
   outline: var(--aui-focus-width, 2px) solid
     var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
   outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@container (max-width: 32rem) {
+  /* Keep the column headers available to assistive technology. */
+  thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cell-role,
+  .cell-standing {
+    display: none;
+  }
+
+  .cell {
+    padding-block: var(--aui-space-2, 8px);
+  }
+
+  .cell-person {
+    padding-inline-end: var(--aui-space-2, 8px);
+  }
+
+  .person-layout {
+    align-items: flex-start;
+    gap: var(--aui-space-2, 8px);
+  }
+
+  .cell-actions {
+    padding-inline-start: 0;
+    vertical-align: top;
+  }
+
+  .person-layout aui-avatar {
+    flex: none;
+  }
+
+  .name,
+  .email,
+  .compact-details aui-tag::part(label),
+  .compact-details aui-status-pill::part(label) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .compact-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+    margin-block-start: var(--aui-space-1, 4px);
+    font-size: var(--aui-fs-caption, 14px);
+  }
+
+  .compact-role {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--aui-space-1, 4px);
+    min-inline-size: 0;
+  }
+
+  .compact-role-label {
+    color: var(--aui-text-muted, #7f91a5);
+  }
+
+  .compact-details aui-status-pill,
+  .compact-role aui-tag {
+    max-inline-size: 100%;
+  }
+
+  .compact-details aui-status-pill::part(root),
+  .compact-role aui-tag::part(root) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--aui-text, #f7f9fc);
+    font-size: var(--aui-fs-caption, 14px);
+  }
+
+  .compact-role aui-tag::part(root) {
+    min-block-size: 0;
+  }
+
+  .compact-details aui-status-pill::part(root) {
+    gap: var(--aui-space-1, 4px);
+    font-weight: var(--aui-weight-strong, 650);
+  }
+
+  .compact-details[data-standing='active'] aui-status-pill::part(root) {
+    color: var(--aui-text-muted, #7f91a5);
+    font-weight: var(--aui-weight-medium, 500);
+  }
+
+  .compact-details[data-standing='active'] aui-status-pill::part(mark) {
+    display: none;
+  }
+
+  .name {
+    font-weight: var(--aui-weight-strong, 650);
+  }
+
+  .menu-button {
+    align-items: flex-start;
+    color: var(--aui-text, #f7f9fc);
+    font-size: var(--aui-fs-title, 20px);
+  }
+
+  .menu-button span {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--aui-space-6, 32px);
+    aspect-ratio: var(--aui-ratio-square, 1 / 1);
+    border: var(--aui-border-width-hairline, 1px) solid
+      var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+    border-radius: var(--aui-radius-md, 10px);
+  }
 }
 
 /* Named, not `display: none` and not `visibility: hidden`: both remove it from

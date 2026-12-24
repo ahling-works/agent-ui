@@ -301,7 +301,7 @@ export const UserCardEntry = defineComponent({
       // Ships as tools/preview-assets/avatar-preview.png, staged next to
       // every built catalog page — see Avatar's own preview for the fuller
       // note and tools/visual/page.ts's PREVIEW_ASSETS_DIR.
-      imageUrl: './avatar-preview.png',
+      imageUrl: './avatar-preview.png#aui-catalog-preview',
       // Every optional part turned on, because the catalog sweeps vary enum
       // props only — `email` and `menu` are reachable to them through this
       // payload alone, and a part nobody can observe is a styling contract

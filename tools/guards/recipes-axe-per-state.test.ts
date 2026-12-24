@@ -44,7 +44,7 @@ function violationsFor(element: HTMLElement): Promise<string[]> {
 
 describe('recipe guard: axe per state', () => {
   it('has recipes to check — a vacuous sweep passes forever', async () => {
-    expect((await getRecipes()).length).toBe(34);
+    expect((await getRecipes()).length).toBe(35);
   });
 
   // One test per recipe, for the reason a11y.test.ts gives: a single sweep

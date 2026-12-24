@@ -1,9 +1,18 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import './avatar.js';
 import { AvatarEntry, initialsFrom, type Avatar } from './avatar.js';
+import { avatarPreviewMeta, avatarPreviewReference } from './preview-image.js';
 
 const PIXEL = './avatar.png';
 const REMOTE_PIXEL = 'https://images.example.test/avatar.png';
+const EMBEDDED_PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZfQAAAAASUVORK5CYII=';
+
+function setPreviewMetadata(content: string): void {
+  const meta = document.createElement('meta');
+  meta.name = avatarPreviewMeta;
+  meta.content = content;
+  document.head.append(meta);
+}
 
 async function mount(props: Partial<Avatar> = {}, approveRemote = false): Promise<Avatar> {
   const el = document.createElement('aui-avatar') as Avatar;
@@ -56,6 +65,30 @@ describe('initialsFrom', () => {
 describe('Avatar element', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
+  });
+
+  describe('catalog preview metadata', () => {
+    afterEach(() => document.head.querySelector(`meta[name="${avatarPreviewMeta}"]`)?.remove());
+
+    it.each([
+      ['missing metadata', undefined],
+      ['an unrelated media type', 'data:text/plain;base64,YXZhdGFy'],
+      ['invalid base64', 'data:image/png;base64,iVBORw0KGgo!'],
+      ['a PNG signature without image data', 'data:image/png;base64,iVBORw0KGgo='],
+    ])('keeps the authored preview URL with %s', async (_label, content) => {
+      if (content !== undefined) setPreviewMetadata(content);
+      expect(image(await mount({ imageUrl: avatarPreviewReference }))?.getAttribute('src')).toBe(avatarPreviewReference);
+    });
+
+    it('uses the embedded PNG only for the catalog marker and keeps the URL policy in force', async () => {
+      setPreviewMetadata(EMBEDDED_PIXEL);
+
+      expect(image(await mount({ imageUrl: avatarPreviewReference }))?.getAttribute('src')).toBe(EMBEDDED_PIXEL);
+      expect(image(await mount({ imageUrl: './avatar-preview.png' }))?.getAttribute('src')).toBe('./avatar-preview.png');
+      expect(image(await mount({ imageUrl: EMBEDDED_PIXEL }))).toBeNull();
+      expect(image(await mount({ imageUrl: REMOTE_PIXEL }))).toBeNull();
+      expect(image(await mount({ imageUrl: REMOTE_PIXEL }, true))?.getAttribute('src')).toBe(REMOTE_PIXEL);
+    });
   });
 
   it('shows the initials derived from the name', async () => {
@@ -266,7 +299,7 @@ describe('Avatar entry', () => {
   });
 
   it('previews a same-origin relative picture, so no guard sweep makes a remote request', () => {
-    expect(String(AvatarEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png');
+    expect(String(AvatarEntry.preview?.props.imageUrl)).toBe('./avatar-preview.png#aui-catalog-preview');
   });
 
   it('emits every declared part from its own preview payload', async () => {

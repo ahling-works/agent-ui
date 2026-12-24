@@ -1,0 +1,4 @@
+src/agent_ui/components/*.py linguist-generated
+src/agent_ui/data/*.json linguist-generated -diff
+src/agent_ui/_generated.py linguist-generated
+tests/fixtures/*.json linguist-generated -diff

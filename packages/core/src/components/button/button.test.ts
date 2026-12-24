@@ -173,6 +173,20 @@ describe('Button element', () => {
     expect(button.querySelectorAll('button, a, input, select, textarea')).toHaveLength(0);
   });
 
+  it('keeps the visible label when icon-only mode has no icon', async () => {
+    const el = await mount({
+      label: 'Back',
+      accessibleLabel: 'Back to drafts',
+      iconOnly: true,
+    });
+    const button = control(el)!;
+    const label = button.querySelector<HTMLElement>('[part="label"]');
+    expect(button.getAttribute('aria-label')).toBe('Back to drafts');
+    expect(button.querySelector('svg')).toBeNull();
+    expect(label?.hidden).toBe(false);
+    expect(label?.textContent).toBe('Back');
+  });
+
   it('drops executable rich markup and leaves the labelled native action intact', async () => {
     const el = await mount({
       label: 'Continue',

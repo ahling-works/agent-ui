@@ -20,7 +20,8 @@ const ASSET_REF = /^\.\/.+\.(?:png|jpe?g|svg|webp|gif)$/i;
  */
 function collectAssetRefs(value: unknown, refs: Set<string>): void {
   if (typeof value === 'string') {
-    if (ASSET_REF.test(value)) refs.add(value);
+    const path = value.split('#', 1)[0] ?? value;
+    if (ASSET_REF.test(path)) refs.add(path);
     return;
   }
   if (Array.isArray(value)) {

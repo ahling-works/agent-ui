@@ -467,7 +467,7 @@ export const PersonProfileEntry = defineComponent({
       jobTitle: 'Operations Lead',
       department: 'Client Services',
       email: 'dana@example.com',
-      imageUrl: './avatar-preview.png',
+      imageUrl: './avatar-preview.png#aui-catalog-preview',
       presence: 'available',
       variant: 'expanded',
       contactActions: [

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "26e61ab",
+  "commit": "102ac6d",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -569,6 +569,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Combobox": {
+      "tagName": "aui-combobox",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "CommandPalette": {
       "tagName": "aui-command-palette",
       "states": [
@@ -734,6 +749,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Disclosure": {
+      "tagName": "aui-disclosure",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "DocumentBuilder": {
       "tagName": "aui-document-builder",
       "states": [
@@ -811,6 +841,21 @@
     },
     "Field": {
       "tagName": "aui-field",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "FieldGroup": {
+      "tagName": "aui-field-group",
       "states": [
         "loading",
         "streaming",
@@ -911,6 +956,21 @@
       ],
       "variants": 24,
       "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Heading": {
+      "tagName": "aui-heading",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 18,
+      "surfaces": 108,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1439,6 +1499,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "Section": {
+      "tagName": "aui-section",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Select": {
       "tagName": "aui-select",
       "states": [
@@ -1871,6 +1946,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Toolbar": {
+      "tagName": "aui-toolbar",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

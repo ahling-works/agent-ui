@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+summary {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  align-content: center;
+  padding-inline: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  overflow-wrap: anywhere;
+}
+
+summary:hover {
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+summary:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.content {
+  min-inline-size: 0;
+  padding: var(--aui-space-2, 8px);
+}

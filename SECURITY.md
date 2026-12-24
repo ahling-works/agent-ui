@@ -19,4 +19,4 @@ Include, where known:
 
 ## Package integrity
 
-The five published packages share a version. Run `pnpm verify:packages` from the checkout to check their contents, licenses, API contracts and isolated consumers.
+The published packages share a version. Run `pnpm verify:packages` from the checkout to check their contents, licenses, API contracts and isolated consumers.

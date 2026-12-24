@@ -1,5 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
+import { SDK_EXAMPLES, verifySdk, writeSdkExamples } from './consumer/verify-sdk.mts';
 import { verifyStarter } from './consumer/verify-starter.mts';
+import { verifyStudio } from './consumer/verify-studio.mts';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import { Effect } from 'effect';
 import { constants as FS, existsSync, readdirSync } from 'node:fs';
@@ -18,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import type { RecipesDocument } from '../packages/core/src/mcp-server/recipes-document.js';
 import { spawnCliSync } from './run-cli.mts';
 import { readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, verifyRepackedTarball } from './pack-pin.mts';
 import {
@@ -312,6 +315,13 @@ if (
   fail('a2ui does not depend on the exact coordinated core version');
 }
 if (
+  JSON.parse(await readFile(join(REPO_ROOT, 'packages/sdk/package.json'), 'utf8')).dependencies[
+    '@ahling_dev/agent-ui-core'
+  ] !== PACKAGE_VERSION
+) {
+  fail('sdk does not depend on the exact coordinated core version');
+}
+if (
   JSON.parse(await readFile(join(REPO_ROOT, 'packages/ag-ui/package.json'), 'utf8')).dependencies[
     '@ag-ui/core'
   ] !== officialAgUiVersion
@@ -490,11 +500,13 @@ try {
     ].join('\n'),
     'utf8',
   );
+  await writeSdkExamples(consumerDir);
   for (const resolution of ['Bundler', 'NodeNext']) {
     const configName = `tsconfig.${resolution.toLowerCase()}.json`;
+    const config = consumerTsconfig(resolution);
     await writeFile(
       join(consumerDir, configName),
-      `${JSON.stringify(consumerTsconfig(resolution), null, 2)}\n`,
+      `${JSON.stringify({ ...config, files: [...config.files, ...SDK_EXAMPLES] }, null, 2)}\n`,
       'utf8',
     );
     runTypeScript(configName, consumerDir);
@@ -512,6 +524,7 @@ try {
       "import { Effect } from 'effect';",
       "import * as a2ui from '@ahling_dev/agent-ui-a2ui';",
       "import * as mcpApps from '@ahling_dev/agent-ui-mcp-apps';",
+      "import * as studio from '@ahling_dev/agent-ui-studio';",
       "import '@ahling_dev/agent-ui-core/browser/agent-ui-elements';",
       "import { readFile } from 'node:fs/promises';",
       "if (tokens.PACKAGE_NAME !== '@ahling_dev/agent-ui-tokens') throw new Error('tokens name mismatch');",
@@ -519,6 +532,7 @@ try {
       "if (agui.PACKAGE_NAME !== '@ahling_dev/agent-ui-ag-ui') throw new Error('ag-ui name mismatch');",
       "if (a2ui.PACKAGE_NAME !== '@ahling_dev/agent-ui-a2ui') throw new Error('a2ui name mismatch');",
       "if (mcpApps.PACKAGE_NAME !== '@ahling_dev/agent-ui-mcp-apps') throw new Error('mcp-apps name mismatch');",
+      "if (typeof studio.createStudioMcpServer !== 'function') throw new Error('studio export mismatch');",
       "const css = await readFile(new URL(import.meta.resolve('@ahling_dev/agent-ui-tokens/root.css')), 'utf8');",
       "if (!css.includes('--aui-surface-base')) throw new Error('root.css export mismatch');",
       "if (typeof mountEffectSurface !== 'function') throw new Error('Effect surface export mismatch');",
@@ -584,11 +598,16 @@ try {
   // the count including host-supported run controls -- and the package's separate
   // "./recipes" export (data plus the a2ui payload, no Lit/DOM import) loads
   // as an isolated npm consumer would load it, not just from the working tree.
-  const packedRecipes = JSON.parse(
+  const packedRecipes: RecipesDocument = JSON.parse(
     await readFile(join(installedCoreRoot, 'dist', 'recipes.json'), 'utf8'),
   );
-  if (packedRecipes.count !== 34 || packedRecipes.recipes.length !== 34) {
-    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected 34`);
+  const expectedRecipeCount = 35;
+  if (packedRecipes.count !== expectedRecipeCount || packedRecipes.recipes.length !== expectedRecipeCount) {
+    fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected ${expectedRecipeCount}`);
+  }
+  const reviewQueue = packedRecipes.recipes.find((recipe) => recipe.name === 'review-queue');
+  if (!reviewQueue?.variants[0]?.fit?.placements.includes('inline')) {
+    fail('installed review-queue recipe is missing its inline placement');
   }
   if (packedRecipes.catalogId !== packedCatalog.catalogId) {
     fail('installed recipes.json catalogId does not match catalog.json');
@@ -600,8 +619,8 @@ try {
       "import * as recipes from '@ahling_dev/agent-ui-core/recipes';",
       "if (typeof recipes.defineRecipe !== 'function') throw new Error('recipes export is missing defineRecipe');",
       "if (typeof recipes.getRecipes !== 'function') throw new Error('recipes export is missing getRecipes');",
-      "if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== 34) {",
-      "  throw new Error('recipes export RECIPE_MODULES does not list 34 recipes');",
+      `if (!Array.isArray(recipes.RECIPE_MODULES) || recipes.RECIPE_MODULES.length !== ${expectedRecipeCount}) {`,
+      `  throw new Error('recipes export RECIPE_MODULES does not list ${expectedRecipeCount} recipes');`,
       '}',
     ].join('\n'),
     'utf8',
@@ -736,6 +755,10 @@ try {
       `tools=${mcpToolNames.length} entries=${listed.count}`,
   );
 
+  await verifySdk(consumerDir);
+  console.log('VERIFIED packed SDK runs its README in Node and Chromium');
+
+  await verifyStudio(consumerDir, PACKAGE_VERSION);
   await verifyHosts(consumerDir);
   console.log("VERIFIED packed Effect hosts and sandboxed widget in Chromium");
 

@@ -1,6 +1,6 @@
 # Verification
 
-Run `pnpm gate` for type checking, public API fingerprints, guard and integration suites, package CLI and documentation checks, and a clean package build. Use `pnpm verify:packages` to install and exercise the five tarballs in a fresh consumer.
+Run `pnpm gate` for type checking, public API fingerprints, guard and integration suites, package CLI and documentation checks, and a clean package build. Use `pnpm verify:packages` to install and exercise the packed tarballs in a fresh consumer.
 
 `pnpm smoke:widgets` runs the browser sandbox and capability checks. `pnpm visual:linux` compares the catalog with its visual baselines using the pinned Playwright container.
 
@@ -15,6 +15,8 @@ For the first release, an npm maintainer with access to `@ahling_dev` publishes 
 3. `@ahling_dev/agent-ui-core`
 4. `@ahling_dev/agent-ui-ag-ui`
 5. `@ahling_dev/agent-ui-a2ui`
+6. `@ahling_dev/agent-ui-sdk`
+7. `@ahling_dev/agent-ui-studio`
 
 Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/markus41/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
 

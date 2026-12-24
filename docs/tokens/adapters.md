@@ -40,7 +40,7 @@ both stylesheets and fails the gate on any of these:
 |---|---|
 | An adapter declares only `--aui-*` names. | An adapter that declares its own property is inventing vocabulary outside the contract. |
 | Every mapping is `--aui-x: var(--host-y, <fallback>)`. | Hosts may pass some variables and not others; a token's definition must never come only from a host. |
-| The fallback is byte-identical to `TOKEN_DEFAULTS`. | A truncated fallback — a font stack cut to its first family — degrades to something the contract never chose. |
+| The fallback is the contract's own value: `TOKEN_DEFAULTS`, or for a color `light-dark()` of the light theme's value and that default. | A truncated fallback — a font stack cut to its first family — degrades to something the contract never chose. |
 | A token whose default carries `--aui-density` or `--aui-text-scale` keeps that multiplier in the mapped value. | Otherwise the personalization axis silently stops applying under that host. |
 | The selector reaches `[data-theme]` or `[data-host]`, not `:root` alone. | Custom-property `var()` references resolve where they are declared. |
 

@@ -8,8 +8,8 @@
     "node": "24.18.1"
   },
   "scripts": {
-    "test": "pnpm verify:api-contract && pnpm verify:third-party-notices && vitest run && pnpm test:package-cli && pnpm verify:clean-visual",
-    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/pack-pin.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
+    "test": "pnpm verify:package-boundaries && pnpm verify:api-contract && pnpm verify:third-party-notices && vitest run && pnpm test:package-cli && pnpm verify:clean-visual",
+    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/pack-pin.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./scripts/package-boundaries.test.mts ./scripts/sdk-contract.test.mts ./scripts/sdk-types.test.mts ./scripts/studio-server.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "new:component": "tsx tools/generator/cli.ts",
@@ -30,8 +30,10 @@
     "docs:showcase": "pnpm docs:build --showcase && pnpm docs:program && node tools/dojo/build.mts && node scripts/assemble-docs.mts && node ./docs-site/serve-showcase.mts _site",
     "pack:dry-run": "node ./scripts/pack-packages.mts --dry-run",
     "pack:packages": "node ./scripts/pack-packages.mts",
+    "verify:package-boundaries": "node ./scripts/package-boundaries.mts",
     "verify:api-contract": "pnpm build:packages && node ./scripts/typescript-api-contract.mts",
     "verify:third-party-notices": "node ./scripts/third-party-notices.mts --check",
+    "snapshot:sdk-types": "pnpm build:packages && node ./scripts/sdk-types.mts --write",
     "snapshot:api-contract": "pnpm build:packages && node ./scripts/typescript-api-contract.mts --write",
     "verify:packages": "pnpm verify:api-contract && pnpm pack:dry-run && pnpm pack:packages && node ./scripts/verify-packages.mts",
     "release:readiness": "node ./scripts/release-readiness.mts",
@@ -54,10 +56,11 @@
     "marked": "18.0.11",
     "mermaid": "11.17.2",
     "npm": "11.16.0",
-    "pnpm": "10.17.1",
+    "pnpm": "10.34.5",
     "tsx": "4.23.12",
     "typescript": "5.9.3",
-    "vitest": "2.1.9"
+    "vitest": "2.1.9",
+    "zod-to-json-schema": "3.25.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

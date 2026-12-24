@@ -38,7 +38,7 @@ describe('recipe guard: determinism', () => {
   });
 
   it('has recipes to check — a vacuous sweep passes forever', async () => {
-    expect((await getRecipes()).length).toBe(34);
+    expect((await getRecipes()).length).toBe(35);
   });
 
   it('the committed recipe index matches the recipes/<group>/*.recipe.ts files on disk', () => {
@@ -60,7 +60,7 @@ describe('recipe guard: determinism', () => {
     const names = recipes.map((r) => r.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     expect(new Set(names).size).toBe(names.length);
-    expect(names.length).toBe(34);
+    expect(names.length).toBe(35);
   });
 
   // Planted violations — RED PROOF, against constructed path lists held only

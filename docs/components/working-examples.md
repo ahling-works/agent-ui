@@ -9,6 +9,7 @@ Start with the [working examples](../../catalog/recipes/) when you have a task t
 
 | Task | Start here |
 | --- | --- |
+| Build a narrow editor action bar | [Editor controls](editor-controls.md). Combine a toolbar, formatting toggles, a style picker, and an inline disclosure. |
 | Choose a component and run a copied example | [Installation and imports](using-components.md), then [the usage system](usage-system.md) |
 | Answer a decision request | [Decision inbox](../../catalog/decision-inbox/). Switch status filters, compare consequences, and return to the request after answering. |
 | Review evidence, a plan, or a cited question | Open **Review and approve** in the working examples. Try keeping one hunk, changing the assembly delivery service, or reopening a saved question. |
@@ -31,6 +32,7 @@ Start with the [working examples](../../catalog/recipes/) when you have a task t
 | Reuse the visual system | Open **Theme colors** on the [tokens page](../../catalog/tokens.html). Copy the CSS after you check ordinary borders, focus, and warning states. |
 | Find a demo or its source | Open **Watch or open a demo**. Filter by format to find the live example, captioned video, stills, comparison, architecture, or starter. |
 | Run the same task through two kinds of host | [Review queue in A2UI and Effect](../effect/review-queue-hosts.md) |
+| Keep document selections across pages and retry failed items | [Bulk review across pages](bulk-review.md) |
 | Deliver a sandboxed, interactive app to an MCP host | [MCP Apps quick start](../mcp-apps/quick-start.md) |
 
 Any approval or send receipt you see in these examples belongs to a fixture. A consumer owns its actual authorization, send, execute, and persistence paths.

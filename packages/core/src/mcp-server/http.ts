@@ -34,6 +34,24 @@ function readBody(request: IncomingMessage): Promise<string> {
   });
 }
 
+const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * A browser names the page behind every POST in `Origin`, and will send a
+ * simple cross-origin POST without asking first. Some tools here write files,
+ * so a page on any other site must not be able to call them, through DNS
+ * rebinding or directly. MCP clients send no `Origin` at all.
+ */
+function isTrustedOrigin(origin: string | undefined): boolean {
+  if (origin === undefined) return true;
+  try {
+    return LOOPBACK_HOSTS.has(new URL(origin).hostname);
+  } catch {
+    // "null", which is what a sandboxed frame or a local file sends.
+    return false;
+  }
+}
+
 function sendJson(response: ServerResponse, status: number, body: unknown): void {
   const text = JSON.stringify(body);
   response.writeHead(status, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) });
@@ -41,6 +59,14 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
 }
 
 async function handleRequest(server: CatalogMcpServer, request: IncomingMessage, response: ServerResponse): Promise<void> {
+  if (!isTrustedOrigin(request.headers.origin)) {
+    sendJson(response, 403, {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: JSON_RPC_ERROR.invalidRequest, message: 'Requests from other websites are refused.' },
+    });
+    return;
+  }
   if (request.method === 'GET') {
     sendJson(response, 405, {
       jsonrpc: '2.0',

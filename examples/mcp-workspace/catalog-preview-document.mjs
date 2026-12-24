@@ -47,10 +47,6 @@ aui-surface-shell[data-catalog-preview] > * { max-inline-size: 100%; }
 .preview-trigger { color: var(--aui-text); background: var(--aui-surface-base); border: 1px solid var(--aui-line-strong); border-radius: var(--aui-radius-sm); padding: .55rem .85rem; font: inherit; }
 .preview-anchor { margin: 0 0 .35rem; }
 aui-surface-shell[data-catalog-preview] > aui-resize-handle { min-block-size: 72px; margin-inline: 6px; }
-.preview-scroll { display: block; inline-size: 100%; contain: inline-size paint; overflow-x: auto; }
-.preview-scroll::part(root) { min-inline-size: 24rem; }
-.preview-scroll::part(cell) { padding-inline: .4rem; }
-.preview-scroll:focus-visible { outline: var(--aui-focus-width) solid var(--aui-focus-ring); outline-offset: calc(-1 * var(--aui-focus-width)); }
 aui-surface-shell[data-catalog-preview="aui-canvas"], aui-surface-shell[data-catalog-preview="aui-command-palette"],
 aui-surface-shell[data-catalog-preview="aui-dialog"], aui-surface-shell[data-catalog-preview="aui-drawer"] { min-block-size: 29rem; }
 aui-surface-shell[data-catalog-preview="aui-menu"], aui-surface-shell[data-catalog-preview="aui-popover"],
@@ -73,8 +69,5 @@ export function catalogPreviewDocument(source, tag) {
   const surface = `<${tag}></${tag}>`;
   if (!document.includes(surface)) throw new Error(`Widget document is missing ${tag}`);
   if (tag === 'aui-tooltip') return document.replace(surface, () => `<${tag}><span class="preview-trigger">View context</span></${tag}>`);
-  if (tag === 'aui-members-table') {
-    return document.replace(surface, () => `<${tag} class="preview-scroll" tabindex="0" role="region" aria-label="Members table, scroll for more columns"></${tag}>`);
-  }
   return document.replace(surface, () => `${before[tag] ?? ''}<${tag}>${slots[tag] ?? ''}</${tag}>`);
 }

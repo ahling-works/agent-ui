@@ -148,27 +148,56 @@
    --aui-density moves all three together rather than stranding one.
    --------------------------------------------------------------------------- */
 :host([size='sm']) .root {
+  --_button-control-size: var(--aui-space-6, 32px);
   font-size: var(--aui-fs-caption, 14px);
-  min-block-size: var(--aui-space-6, 32px);
+  min-block-size: var(--_button-control-size, 32px);
   padding-block: var(--aui-space-1, 4px);
   padding-inline: var(--aui-space-3, 12px);
   gap: var(--aui-space-1, 4px);
 }
 
 :host([size='md']) .root {
+  --_button-control-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
   font-size: var(--aui-fs-body, 16px);
-  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-2, 8px));
+  min-block-size: var(--_button-control-size, 40px);
   padding-block: var(--aui-space-2, 8px);
   padding-inline: var(--aui-space-4, 16px);
   gap: var(--aui-space-2, 8px);
 }
 
 :host([size='lg']) .root {
+  --_button-control-size: calc(var(--aui-space-6, 32px) + var(--aui-space-4, 16px));
   font-size: var(--aui-fs-body, 16px);
-  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-4, 16px));
+  min-block-size: var(--_button-control-size, 48px);
   padding-block: var(--aui-space-3, 12px);
   padding-inline: var(--aui-space-5, 24px);
   gap: var(--aui-space-3, 12px);
+}
+
+:host(:not([block])) .root[data-icon-only] {
+  inline-size: var(--_button-control-size, 40px);
+  padding-inline: 0;
+}
+
+.root[aria-pressed='true']:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--aui-border-width-hairline, 1px) currentColor;
+}
+
+:host([variant='outline']) .root[aria-pressed='true']:not(:disabled),
+:host([variant='ghost']) .root[aria-pressed='true']:not(:disabled) {
+  background: var(--aui-state-selected, color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 14%, transparent));
+  border-color: var(--aui-color-primary, #3dd6d0);
+}
+
+@media (forced-colors: active) {
+  .root[aria-pressed='true']:not(:disabled) {
+    border-color: Highlight;
+  }
+
+  :host([variant='outline']) .root[aria-pressed='true']:not(:disabled),
+  :host([variant='ghost']) .root[aria-pressed='true']:not(:disabled) {
+    border-color: Highlight;
+  }
 }
 
 /* Disabled fades the FILL and the label, never the boundary. `opacity` on the

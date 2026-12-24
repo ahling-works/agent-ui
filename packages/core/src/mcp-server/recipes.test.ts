@@ -10,10 +10,10 @@ import type { RecipesDocument } from './recipes-document.js';
  *
  * The conformance describe block below runs over the REAL `dist/recipes.json`
  * (built by a separate group, U-164, against the RECIPES.JSON CONTRACT in
- * `recipes-document.ts`) — count 34, a known recipe renders in all three
+ * `recipes-document.ts`) — count 35, a known recipe renders in all three
  * modes, an obvious intent ranks the obvious recipe first. A separate FIXTURE
  * `recipes.json` (two entries) still drives the invalid-params checks: those
- * only need a shape that satisfies the contract, not the specific 34 names,
+ * only need a shape that satisfies the contract, not the specific recipe names,
  * and stay independent of whatever the recipes group renames or adds next.
  */
 
@@ -50,10 +50,10 @@ function serverFor(source: CatalogSource) {
 describe('recipe tools — against the real dist/recipes.json', () => {
   const { call, structured } = serverFor(realSource());
 
-  it('list_recipes returns all 34 real recipes, filterable by group and category', () => {
+  it('list_recipes returns all 35 real recipes, filterable by group and category', () => {
     const all = structured(call('list_recipes'));
-    expect(all['count']).toBe(34);
-    expect((all['recipes'] as unknown[]).length).toBe(34);
+    expect(all['count']).toBe(35);
+    expect((all['recipes'] as unknown[]).length).toBe(35);
 
     const approvals = structured(call('list_recipes', { category: 'approvals' }));
     expect((approvals['recipes'] as { name: string }[]).map((r) => r.name).sort()).toEqual([
@@ -131,6 +131,79 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     expect(call('render_recipe', { name: 'dashboard', mode: 'html', surfaceId: 'a' }).error?.code).toBe(-32602);
   });
 
+  it.each([
+    ['inline', 320, 'chat-summary'],
+    ['pane', 560, 'default'],
+    ['full-width', 960, 'default'],
+  ])('chooses the dashboard variant for %s at %ipx', (placement, widthPx, variant) => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'dashboard', mode: 'a2ui', context: { placement, widthPx },
+    }));
+    expect(payload).toMatchObject({
+      status: 'prepared',
+      selection: { name: 'dashboard', variant, strategy: 'placement-and-intent' },
+      usage: { variant },
+    });
+  });
+
+  it.each([undefined, 559])('asks for selection when the dashboard pane lacks a suitable width (%s)', (widthPx) => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'dashboard', name: 'dashboard', mode: 'html',
+      context: { placement: 'pane', ...(widthPx === undefined ? {} : { widthPx }) },
+    }));
+    expect(payload).toMatchObject({
+      status: 'needs-selection',
+      candidates: [],
+      excluded: expect.arrayContaining([expect.objectContaining({ variants: ['default'], why: expect.stringContaining('560') })]),
+    });
+  });
+
+  it('checks explicit variants against the supplied host context', () => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'dashboard', name: 'dashboard', mode: 'html', variant: 'default',
+      context: { placement: 'inline', widthPx: 320 },
+    }));
+    expect(payload).toMatchObject({ status: 'needs-selection', excluded: [{ name: 'dashboard', variants: ['default'] }] });
+    expect(call('prepare_surface', {
+      intent: 'dashboard', mode: 'html', context: { placement: 'inline', widthPx: 0 },
+    }).error?.code).toBe(-32602);
+  });
+
+  it.each([
+    { name: 'missing-recipe' },
+    { name: 'dashboard', variant: 'missing-variant' },
+    { variant: 'missing-variant' },
+  ])('keeps the selector error for an unknown explicit choice (%j)', (choice) => {
+    const args = { intent: 'dashboard', mode: 'html', ...choice };
+    const legacy = call('prepare_surface', args);
+    const contextual = call('prepare_surface', { ...args, context: { placement: 'inline' } });
+    expect(legacy.result?.['isError']).toBe(true);
+    expect(contextual.result).toEqual(legacy.result);
+  });
+
+  it('asks for selection when only a weaker intent match fits the placement', () => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'dashboard summary review chart trend', mode: 'html', context: { placement: 'pane', widthPx: 400 },
+    }));
+    expect(payload).toMatchObject({
+      status: 'needs-selection',
+      candidates: [expect.objectContaining({ name: 'review-queue', variants: ['default'] })],
+      excluded: expect.arrayContaining([expect.objectContaining({ name: 'dashboard', variants: ['default'] })]),
+    });
+  });
+
+  it('returns the review queue with the host team change event', () => {
+    const payload = structured(call('prepare_surface', {
+      intent: 'document review queue', mode: 'html', context: { placement: 'inline', widthPx: 320 },
+    }));
+    expect(payload).toMatchObject({
+      status: 'prepared',
+      selection: { name: 'review-queue', variant: 'default' },
+      events: expect.arrayContaining([expect.objectContaining({ tag: 'aui-select' })]),
+      usage: { data: { team: { value: 'operations' }, count: { value: 12 } } },
+    });
+  });
+
   it('prepares versioned usage, styles and host contracts from intent in one call', () => {
     const prepared = structured(call('prepare_surface', {
       intent: 'dashboard', mode: 'a2ui', variant: 'chat-summary', surfaceId: 'brief-1',
@@ -148,7 +221,10 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     expect(usage['createSurface']).toMatchObject({ createSurface: { surfaceId: 'brief-1' } });
     expect(JSON.stringify(usage['updateComponents'])).not.toContain('Chart');
     const validationCalls = (prepared['validation'] as { calls: { name: string }[] }).calls;
-    expect(validationCalls.filter((entry) => entry.name === 'validate_props')).toHaveLength(3);
+    expect(validationCalls.filter((entry) => entry.name === 'validate_props')).toHaveLength(4);
+    expect(validationCalls).toContainEqual({
+      name: 'validate_props', arguments: { tag: 'aui-heading', props: { text: 'Account summary', headingLevel: 'h2', rank: 'subsection', state: 'ready' } },
+    });
     expect(validationCalls.filter((entry) => entry.name === 'validate_a2ui_payload')).toHaveLength(2);
     expect(prepared['dependencies']).toEqual(expect.arrayContaining([
       { name: '@ahling_dev/agent-ui-a2ui', version: realSource().catalog.packageVersion },
@@ -162,7 +238,7 @@ describe('recipe tools — against the real dist/recipes.json', () => {
       },
     });
     expect((effect['validation'] as { calls: { name: string }[] }).calls.map((entry) => entry.name))
-      .toEqual(['validate_props', 'validate_props', 'validate_props']);
+      .toEqual(['validate_props', 'validate_props', 'validate_props', 'validate_props']);
   });
 
   it('requests a choice when no recipe matches and rejects unsupported preferences or modes', () => {
