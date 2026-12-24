@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { RecipeDraft } from '../draft/draft.js';
 import type { DraftOperation } from '../draft/operations.js';
+import { onEnter } from './enter-key.js';
 import { icon } from './icons.js';
 
 /** The three small panels that open from the top bar: open, save and code. */
@@ -57,34 +58,43 @@ export function openSheet({ recipes, unsaved, close, open }: OpenSheetProps): Te
     </div>`);
 }
 
-export type SaveSheetProps = {
+export type DetailsProps = {
   readonly draft: RecipeDraft;
   readonly savedName: string | undefined;
+  readonly change: (details: DetailsEdit) => void;
+};
+
+/** What a recipe is called and when to reach for it. The same fields open beside the canvas and when saving. */
+export function detailsFields(idPrefix: string, { draft, savedName, change }: DetailsProps): TemplateResult {
+  // The name is the file, so renaming a saved recipe keeps the file it already has.
+  const retitle = (event: Event) => change({ title: typed(event), ...(savedName ? {} : { name: fileName(typed(event)) }) });
+  return html`<div class="fields">
+    <div class="field"><label for="${idPrefix}-title">Name</label><input class="input" id="${idPrefix}-title" maxlength="120" required .value=${draft.title} @input=${retitle}></div>
+    <div class="field"><label for="${idPrefix}-summary">What it shows</label><input class="input" id="${idPrefix}-summary" maxlength="300" required .value=${draft.summary} @input=${(event: Event) => change({ summary: typed(event) })}></div>
+    <div class="field"><label for="${idPrefix}-when">When to use it</label><textarea class="input" id="${idPrefix}-when" rows="3" maxlength="500" required .value=${draft.whenToUse[0] ?? ''}
+      @input=${(event: Event) => change({ whenToUse: [typed(event), ...draft.whenToUse.slice(1)] })}></textarea></div>
+  </div>`;
+}
+
+export type SaveSheetProps = DetailsProps & {
   readonly errors: number;
   readonly saving: boolean;
   readonly message: string | undefined;
   readonly close: () => void;
-  readonly change: (details: DetailsEdit) => void;
   readonly save: () => void;
 };
 
 export function saveSheet({ draft, savedName, errors, saving, message, close, change, save }: SaveSheetProps): TemplateResult {
   const complete = draft.title.trim() !== '' && draft.name !== '' && draft.summary.trim() !== '' && draft.whenToUse.some((use) => use.trim() !== '');
-  // The name is the file, so renaming a saved recipe keeps the file it already has.
-  const retitle = (event: Event) => change({ title: typed(event), ...(savedName ? {} : { name: fileName(typed(event)) }) });
-  const submit = (event: Event) => { event.preventDefault(); save(); };
-  return sheet('Save recipe', close, html`<form @submit=${submit}>
-    <div class="fields">
-      <div class="field"><label for="save-title">Name</label><input class="input" id="save-title" maxlength="120" required .value=${draft.title} @input=${retitle}></div>
-      <div class="field"><label for="save-summary">What it shows</label><input class="input" id="save-summary" maxlength="300" required .value=${draft.summary} @input=${(event: Event) => change({ summary: typed(event) })}></div>
-      <div class="field"><label for="save-when">When to use it</label><textarea class="input" id="save-when" rows="2" maxlength="500" required .value=${draft.whenToUse[0] ?? ''}
-        @input=${(event: Event) => change({ whenToUse: [typed(event), ...draft.whenToUse.slice(1)] })}></textarea></div>
-    </div>
+  const ready = complete && errors === 0 && !saving;
+  const saveOnEnter = onEnter(() => { if (ready) save(); });
+  return sheet('Save recipe', close, html`<div @keydown=${(event: KeyboardEvent) => { if (event.target instanceof HTMLInputElement) saveOnEnter(event); }}>
+    ${detailsFields('save', { draft, savedName, change })}
     ${errors > 0 ? html`<p class="sheet-note">${errors === 1 ? 'One part needs' : `${errors} parts need`} attention before this can be saved. The outline marks where.</p>` : nothing}
     ${message ? html`<p class="sheet-note" role="alert">${message}</p>` : nothing}
     <footer><span class="file-name">${draft.name ? `${draft.name}.recipe.json` : ''}</span>
-      <button class="button primary" type="submit" ?disabled=${!complete || errors > 0 || saving}>${saving ? 'Saving…' : 'Save'}</button></footer>
-  </form>`);
+      <button class="button primary" type="button" ?disabled=${!ready} @click=${save}>${saving ? 'Saving…' : 'Save'}</button></footer>
+  </div>`);
 }
 
 export type CodeSheetProps = {

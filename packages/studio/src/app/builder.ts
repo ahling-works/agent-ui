@@ -1,10 +1,8 @@
 import { html, nothing, render, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import type { CompositionCatalogEntry, CompositionIssue, CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
-import { validateComposition } from '@ahling_dev/agent-ui-core/recipes';
+import { flattenComposition, validateComposition, type CompositionCatalogEntry, type CompositionIssue, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
 import type { DraftOperation } from '../draft/operations.js';
 import { findNode, findParent } from '../draft/tree.js';
-import { flattenComposition } from '@ahling_dev/agent-ui-core/recipes';
 import { ask, askHint, type AskStatus } from './ask.js';
 import { CanvasView, suspendTopLayer } from './canvas-view.js';
 import { copyText } from './clipboard.js';
@@ -12,13 +10,14 @@ import { duplicate, insertAt, moveTo, nudge, placeForNew, type Place } from './c
 import { installDrag, type DragSource, type DropArea } from './drag.js';
 import type { DropTarget } from './drop-target.js';
 import { DraftStore, type BuilderState } from './draft-store.js';
+import { onEnter } from './enter-key.js';
 import { fieldsOf, type Field } from './fields.js';
 import { callHostTool, type BuilderHost } from './host.js';
 import { icon } from './icons.js';
 import { nodeTitle, outlineView, outlineZones } from './outline-view.js';
 import { groupParts, partLabel, searchParts, starterProps, suggestParts, type PartEntry, type PartGroup } from './parts.js';
 import { fieldList } from './settings-view.js';
-import { codeSheet, openSheet, saveSheet, type CodeLanguage, type RecipeSummary } from './sheets.js';
+import { codeSheet, detailsFields, openSheet, saveSheet, type CodeLanguage, type RecipeSummary } from './sheets.js';
 import { Thumbnails } from './thumbnail.js';
 
 export type BuilderEntry = PartEntry & CompositionCatalogEntry & { readonly props: Parameters<typeof fieldsOf>[0] };
@@ -33,8 +32,9 @@ type Panel = 'parts' | 'outline' | 'settings';
 type Drag = { readonly source: DragSource; readonly x: number; readonly y: number; readonly target: DropTarget | undefined };
 
 type Ui = {
-  /** What the left panel shows. In a narrow window it also takes the settings. */
+  /** What the left panel shows. Without room for a second panel it also takes the settings. */
   readonly panel: Panel;
+  readonly wide: boolean;
   readonly query: string;
   readonly sheet: 'open' | 'save' | 'code' | undefined;
   readonly trying: boolean;
@@ -54,10 +54,13 @@ type Ui = {
 };
 
 const START: Ui = {
-  panel: 'parts', query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
+  panel: 'parts', wide: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
   saving: false, saveMessage: undefined, language: 'typescript', code: undefined, codeMessage: undefined, copied: false, drag: undefined, spoken: '', allSettings: false,
 };
 
+/** From this width the settings get their own panel. Below it the recipe would be squeezed to a strip. */
+const WIDE = 900;
+const OPEN_SETTINGS = 6;
 const REFRESH_MS = 1500;
 const QUIET_REFRESH_MS = 5000;
 const QUIET_AFTER_MS = 60_000;
@@ -108,6 +111,10 @@ export class RecipeBuilder {
     const opened = this.#store.open(payload);
     if (opened && this.#ui.recipes === undefined) void this.#loadRecipes();
     return opened;
+  }
+
+  setExpanded(expanded: boolean): void {
+    if (expanded !== this.#ui.expanded) this.#set({ expanded });
   }
 
   // --- State -------------------------------------------------------------
@@ -196,8 +203,8 @@ export class RecipeBuilder {
 
   #select(id: string | undefined): void {
     this.#store.select(id);
-    // In a narrow window the settings share the left panel, so show them.
-    if (id && this.#ui.panel === 'parts') this.#set({ panel: 'settings' });
+    // Without their own panel the settings share the left one, so show them.
+    if (id && !this.#ui.wide && this.#ui.panel === 'parts') this.#set({ panel: 'settings' });
   }
 
   #changeSetting(node: CompositionNode, name: string, value: unknown): void {
@@ -238,7 +245,7 @@ export class RecipeBuilder {
       ? { ok: false as const, message: 'The recipe server did not answer. Your work is still here; try again.' }
       : await callHostTool(this.#host, 'save_recipe', { draftId });
     if (!answer.ok) {
-      this.#set({ saving: false, saveMessage: answer.message });
+      this.#set({ saving: false, sheet: 'save', saveMessage: answer.message });
       return;
     }
     this.#store.markSaved({ name: String(answer.value['name']), revision: String(answer.value['revision']) });
@@ -261,8 +268,8 @@ export class RecipeBuilder {
   }
 
   async #ask(): Promise<void> {
-    const { request } = this.#ui;
-    if (!request.trim()) return;
+    const { request, askStatus: { kind } } = this.#ui;
+    if (!request.trim() || kind === 'sending') return;
     this.#set({ askStatus: { kind: 'sending' } });
     await this.#store.flush();
     const { draftId, draft, selectedId, revision } = this.#store.state;
@@ -302,7 +309,15 @@ export class RecipeBuilder {
       onEnd: (source, target) => this.#drop(source, target),
     });
     this.#root.addEventListener('keydown', (event) => this.#onKey(event), { signal });
-    new ResizeObserver(() => this.#placeBoxes()).observe(this.#root);
+    const sized = new ResizeObserver(() => this.#onResize());
+    sized.observe(this.#root);
+    signal.addEventListener('abort', () => sized.disconnect(), { once: true });
+  }
+
+  #onResize(): void {
+    const wide = this.#root.clientWidth >= WIDE;
+    if (wide !== this.#ui.wide) this.#set({ wide, ...(wide && this.#ui.panel === 'settings' ? { panel: 'parts' } : {}) });
+    this.#placeBoxes();
   }
 
   #dragSource(event: PointerEvent): DragSource | undefined {
@@ -411,13 +426,13 @@ export class RecipeBuilder {
   }
 
   #view(): TemplateResult {
-    const { panel, trying, drag, spoken } = this.#ui;
-    return html`<div class="builder" data-panel=${panel} ?data-trying=${trying} ?data-dragging=${drag !== undefined}>
+    const { wide, trying, drag, spoken } = this.#ui;
+    return html`<div class="builder" ?data-wide=${wide} ?data-trying=${trying} ?data-dragging=${drag !== undefined}>
       ${this.#topBar()}
       <div class="bench">
         ${this.#leftPanel()}
         ${this.#center()}
-        <aside class="settings-panel" aria-label="Settings" ?inert=${trying}>${this.#settings()}</aside>
+        ${wide ? html`<aside class="settings-panel" aria-label="Settings" ?inert=${trying}>${this.#settings()}</aside>` : nothing}
       </div>
       ${this.#sheet()}
       ${this.#dragLayer()}
@@ -427,7 +442,7 @@ export class RecipeBuilder {
 
   #topBar(): TemplateResult {
     const { draft, canUndo, canRedo } = this.#store.state;
-    const { sheet, trying, expanded } = this.#ui;
+    const { sheet, trying, expanded, saving } = this.#ui;
     const toggle = (name: Ui['sheet']) => this.#set({ sheet: sheet === name ? undefined : name, saveMessage: undefined });
     const canResize = this.#host.canShow(expanded ? 'inline' : 'fullscreen');
     return html`<header class="top-bar">
@@ -439,8 +454,14 @@ export class RecipeBuilder {
       ${canResize ? html`<button class="icon-button" type="button" aria-label=${expanded ? 'Smaller' : 'Full screen'} title=${expanded ? 'Smaller' : 'Full screen'} @click=${() => this.#toggleSize()}>${icon(expanded ? 'collapse' : 'expand')}</button>` : nothing}
       <button class="button" type="button" aria-pressed=${trying} @click=${() => this.#toggleTry()}>${trying ? 'Keep editing' : 'Try it'}</button>
       <button class="button" type="button" aria-expanded=${sheet === 'code'} @click=${() => (sheet === 'code' ? toggle('code') : this.#writeCode(this.#ui.language))}>Get code</button>
-      <button class="button primary" type="button" aria-expanded=${sheet === 'save'} @click=${() => toggle('save')}>Save recipe</button>
+      <button class="button primary" type="button" aria-expanded=${sheet === 'save'} ?disabled=${saving} @click=${() => (this.#canSaveAgain() ? this.#save() : toggle('save'))}>${saving && sheet !== 'save' ? 'Saving…' : 'Save recipe'}</button>
     </header>`;
+  }
+
+  /** A recipe that already has its file saves straight to it. */
+  #canSaveAgain(): boolean {
+    const { saved, issues } = this.#store.state;
+    return saved !== undefined && this.#ui.sheet !== 'save' && !issues.some((issue) => issue.severity === 'error');
   }
 
   #saveState(): string {
@@ -451,13 +472,13 @@ export class RecipeBuilder {
   }
 
   #leftPanel(): TemplateResult {
-    const { panel, trying } = this.#ui;
+    const { panel, wide, trying } = this.#ui;
     const tab = (name: Panel, label: string) => html`<button type="button" role="tab" data-tab=${name} aria-selected=${panel === name} @click=${() => this.#set({ panel: name })}>${label}</button>`;
     return html`<aside class="left-panel" aria-label="Parts and outline" ?inert=${trying}>
-      <div class="tabs" role="tablist">${tab('parts', 'Parts')}${tab('outline', 'Outline')}${tab('settings', 'Settings')}</div>
-      <div class="panel-body" data-shows="parts">${this.#parts()}</div>
-      <div class="panel-body" data-shows="outline">${this.#outline()}</div>
-      <div class="panel-body" data-shows="settings">${this.#settings()}</div>
+      <div class="tabs" role="tablist">${tab('parts', 'Parts')}${tab('outline', 'Outline')}${wide ? nothing : tab('settings', 'Settings')}</div>
+      <div class="panel-body parts" ?hidden=${panel !== 'parts'}>${this.#parts()}</div>
+      ${panel === 'outline' ? html`<div class="panel-body">${this.#outline()}</div>` : nothing}
+      ${panel === 'settings' && !wide ? html`<div class="panel-body">${this.#settings()}</div>` : nothing}
     </aside>`;
   }
 
@@ -496,15 +517,15 @@ export class RecipeBuilder {
     const selected = selectedId ? findNode(draft.root, selectedId) : undefined;
     const empty = !draft.root.children?.length && draft.root.component === 'Stack';
     return html`<section class="center" aria-label="Recipe">
-      <div class="canvas" tabindex=${trying ? -1 : 0} aria-label="Recipe canvas. Arrow keys move between parts." @scroll=${() => this.#placeBoxes()}>
+      <div class="canvas" ?data-empty=${empty} tabindex=${trying ? -1 : 0} aria-label="Recipe canvas. Arrow keys move between parts." @scroll=${() => this.#placeBoxes()}>
         <div class="canvas-page">
           <div class="stage" ?inert=${!trying}></div>
           <div class="canvas-hit" ?hidden=${trying} @click=${(event: MouseEvent) => this.#select(this.#canvas?.idAt(event.clientX, event.clientY))}
             @pointermove=${(event: PointerEvent) => this.#hover(this.#canvas?.idAt(event.clientX, event.clientY))} @pointerleave=${() => this.#hover(undefined)}></div>
           <div class="hover" hidden></div>
+          ${empty && !trying ? html`<p class="canvas-hint">Drag a part here, or ask for what you need below.<br><button class="link" type="button" @click=${() => this.#set({ sheet: 'open' })}>Start from a recipe</button></p>` : nothing}
           <div class="selection" hidden>${selected && selected.id !== 'root' ? html`<span class="name-tag" data-move=${selected.id}><i class="grip"></i>${partLabel(selected.component)}</span>` : nothing}</div>
         </div>
-        ${empty && !trying ? html`<p class="canvas-hint">Drag a part here, or <button class="link" type="button" @click=${() => this.#set({ sheet: 'open' })}>start from a recipe</button>.</p>` : nothing}
       </div>
       ${this.#notice()}
       ${this.#askBox()}
@@ -526,12 +547,12 @@ export class RecipeBuilder {
     const { request, askStatus, trying } = this.#ui;
     const { assistantChange } = this.#store.state;
     const hint = askHint(askStatus) ?? (assistantChange?.summary ? `Assistant: ${assistantChange.summary}` : undefined);
-    const submit = (event: Event) => { event.preventDefault(); void this.#ask(); };
-    return html`<form class="ask" ?hidden=${trying} @submit=${submit}>
+    const send = () => void this.#ask();
+    return html`<div class="ask" ?hidden=${trying}>
       ${hint ? html`<p class="ask-hint" role="status">${hint}${askStatus.kind === 'idle' ? html`<button class="link" type="button" @click=${() => this.#store.undo()}>Undo</button>` : nothing}</p>` : nothing}
-      <div class="ask-row"><input placeholder="Ask for a change" aria-label="Ask for a change" .value=${request} @input=${(event: Event) => this.#set({ request: (event.target as HTMLInputElement).value })}>
-      <button class="send" type="submit" aria-label="Send" ?disabled=${!request.trim() || askStatus.kind === 'sending'}>${icon('send')}</button></div>
-    </form>`;
+      <div class="ask-row"><input placeholder="Ask for a change" aria-label="Ask for a change" .value=${request} @keydown=${onEnter(send)} @input=${(event: Event) => this.#set({ request: (event.target as HTMLInputElement).value })}>
+      <button class="send" type="button" aria-label="Send" ?disabled=${!request.trim() || askStatus.kind === 'sending'} @click=${send}>${icon('send')}</button></div>
+    </div>`;
   }
 
   #fieldsFor(component: string): readonly Field[] {
@@ -546,11 +567,11 @@ export class RecipeBuilder {
   #settings(): TemplateResult {
     const { draft, selectedId, issues } = this.#store.state;
     const node = selectedId ? findNode(draft.root, selectedId) : undefined;
-    if (!node) return html`<p class="quiet">Select a part to change it.</p>`;
+    if (!node) return this.#about();
     const own = issues.filter((issue) => issue.nodeId === node.id);
     const fields = this.#fieldsFor(node.component);
-    // Settings nobody has touched stay folded, so a part never opens as one long form.
-    const main = fields.filter((field) => field.required || node.props[field.name] !== undefined);
+    // Only what this part already uses is open, so a part never starts as one long form.
+    const main = fields.filter((field) => field.required || (node.props[field.name] !== undefined && node.props[field.name] !== false)).slice(0, OPEN_SETTINGS);
     const rest = fields.filter((field) => !main.includes(field));
     const list = (shown: readonly Field[]) => fieldList({ idPrefix: `set-${node.id}`, fields: shown, values: node.props, issues: own, change: (name, value) => this.#changeSetting(node, name, value) });
     return html`<header class="settings-head"><h2>${partLabel(node.component)}</h2>${node.id === 'root' ? nothing : this.#partActions(node.id)}</header>
@@ -561,6 +582,18 @@ export class RecipeBuilder {
           <summary>${rest.length === 1 ? '1 more setting' : `${rest.length} more settings`}</summary>${list(rest)}</details>` : nothing}
       </div>`;
   }
+
+  /** With no part selected, the settings are the recipe's own. */
+  #about(): TemplateResult {
+    const { draft, saved } = this.#store.state;
+    return html`<header class="settings-head"><h2>About this recipe</h2></header>
+      <div class="settings-scroll">${detailsFields('about', { draft, savedName: saved?.name, change: this.#changeDetails })}
+        <p class="quiet">Select a part to change it.</p></div>`;
+  }
+
+  #changeDetails = (details: Omit<Extract<DraftOperation, { op: 'set-details' }>, 'op'>): void => {
+    this.#store.edit([{ op: 'set-details', ...details }], { group: `details.${Object.keys(details)[0]}` });
+  };
 
   #generalIssues(issues: readonly CompositionIssue[]): TemplateResult | typeof nothing {
     const general = issues.filter((issue) => !issue.path || issue.path === '<root>');
@@ -588,7 +621,7 @@ export class RecipeBuilder {
     const errors = new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.nodeId)).size;
     return saveSheet({
       draft, savedName: saved?.name, errors, saving, message: saveMessage, close,
-      change: (details) => this.#store.edit([{ op: 'set-details', ...details }], { group: `details.${Object.keys(details)[0]}` }),
+      change: this.#changeDetails,
       save: () => void this.#save(),
     });
   }

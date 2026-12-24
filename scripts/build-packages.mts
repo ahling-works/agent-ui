@@ -24,6 +24,7 @@ import {
   readTokenNotes,
   stableEditorCustomDataJson,
 } from './editor-custom-data.mts';
+import { buildStudioApp } from './build-studio-app.mts';
 import { agentSkillMarkdown, agentsFragmentMarkdown, llmsTxt } from './llm-surfaces.mts';
 import { stableRecipesJson } from './recipes-json.mts';
 import { sdkConformance, sdkContract, stableSdkJson } from './sdk-contract.mts';
@@ -323,6 +324,7 @@ async function buildProtocols() {
 async function buildStudio() {
   const modules = (await packageModules('studio')).filter((module) => !module.startsWith('app/'));
   await transpilePackageModules('studio', modules);
+  await buildStudioApp();
 }
 
 async function buildDeclarations() {
