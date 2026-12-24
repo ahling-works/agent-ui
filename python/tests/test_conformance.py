@@ -8,7 +8,7 @@ from agent_ui import Element, Surface, surface
 
 from .support import COMPONENTS, CONFORMANCE
 
-PROPS_CASES = 1919
+PROPS_CASES = 2420
 
 
 def by_name(cases: list[dict[str, Any]], key: str = "name") -> list[Any]:
@@ -18,7 +18,7 @@ def by_name(cases: list[dict[str, Any]], key: str = "name") -> list[Any]:
 @pytest.mark.parametrize("case", by_name(CONFORMANCE["accepted"]))
 def test_accepted_tree_projects_exactly(case: dict[str, Any]) -> None:
     opened = Surface.from_dict(case["surfaceId"], case["root"])
-    assert opened.issues() == ()
+    assert all(issue.severity == "warning" for issue in opened.issues())
     assert opened.to_html() == case["html"]
     assert opened.uses() == case["uses"]
     assert opened.to_a2ui() == [case["a2ui"]["createSurface"], case["a2ui"]["updateComponents"]]

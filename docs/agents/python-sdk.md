@@ -53,7 +53,7 @@ Leave an optional prop out, or pass `None`, to omit it.
 
 `s.issues()` returns every problem with a `code`, `severity`, `node_id`, `path` and `message`. The codes are in the [SDK contract](sdk-contract.md#issue-codes). An `unknown-prop` warning means the prop is left out of the output, because the runtime rejects a message that carries one.
 
-`s.unchecked()` lists the props Python cannot fully check: those with a rule JSON Schema cannot express, such as "option values are unique", and text that is only whitespace, which some props refuse. **An empty `issues()` does not cover those.** Run the `validate_props` tool of the [catalog server](../mcp-apps/catalog-server.md) when they matter.
+`s.unchecked()` lists the props Python cannot fully check: those with a rule JSON Schema cannot express, such as "option values are unique". **An empty `issues()` does not cover those.** Run the `validate_props` tool of the [catalog server](../mcp-apps/catalog-server.md) when they matter.
 
 ```python
 menu = surface(

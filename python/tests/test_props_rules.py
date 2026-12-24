@@ -24,6 +24,8 @@ def paths(opened: Surface) -> list[str | None]:
         (r"^a\s+b$", "a\u00a0b", True),
         (r"^a[\s,]b$", "a\u2003b", True),
         (r"^[$]\$$", "$$", True),
+        (r"\S", " \u00a0\ufeff", False),
+        (r"\S", "\u00a0a", True),
     ],
 )
 def test_patterns_match_as_javascript_does(pattern: str, text: str, matches: bool) -> None:
@@ -82,8 +84,8 @@ def test_a_wrong_type_is_reported_once_and_never_echoes_the_value() -> None:
     assert issue.message == 'Badge (id="root"): "state" must be string, found object.'
 
 
-def test_text_that_is_only_whitespace_is_listed_as_unchecked() -> None:
-    items = [{"id": "a", "name": name, "state": "ready"} for name in ("Kept", " \u00a0 ")]
+def test_text_that_is_only_whitespace_is_refused() -> None:
+    items = [{"id": "a", "name": name, "status": "ready"} for name in ("Kept", " \u00a0 ")]
     opened = surface(
         "s",
         ui.Stack(
@@ -95,10 +97,16 @@ def test_text_that_is_only_whitespace_is_listed_as_unchecked() -> None:
             ],
         ),
     )
-    assert [(item.node_id, item.path) for item in opened.unchecked()] == [
+    assert [(issue.node_id, issue.path) for issue in opened.issues()] == [
         ("badge", "label"),
-        ("capability-checklist", "items[].name"),
+        ("capability-checklist", "items.1.name"),
     ]
+    assert opened.unchecked() == ()
+
+
+def test_empty_text_is_reported_once() -> None:
+    (issue,) = surface("s", ui.Badge(label="", state="ready")).issues()
+    assert issue.message == 'Badge (id="root"): "label" must not be blank.'
 
 
 def test_unchecked_lists_only_the_refined_props_in_use() -> None:

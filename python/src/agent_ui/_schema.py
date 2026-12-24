@@ -10,8 +10,8 @@ from jsonschema.exceptions import ValidationError
 from jsonschema.protocols import Validator
 
 from ._catalog import Entry, contract
-from ._schema_messages import describe
-from ._schema_rules import BlankTextValidator, PropsValidator
+from ._schema_messages import describe, is_blank
+from ._schema_rules import PropsValidator
 
 
 class PropsProblem(NamedTuple):
@@ -24,11 +24,6 @@ class PropsProblem(NamedTuple):
 @cache
 def _validator(component: str) -> Validator:
     return PropsValidator(contract().entries[component].props_schema)
-
-
-@cache
-def _blank_text_validator(component: str) -> Validator:
-    return BlankTextValidator(contract().entries[component].props_schema)
 
 
 def _discriminator(branches: list[dict[str, Any]]) -> str | None:
@@ -85,14 +80,18 @@ def _leaves(error: ValidationError) -> Iterator[ValidationError]:
 
 
 def _without_echoes(errors: Iterable[ValidationError]) -> list[ValidationError]:
-    """Drop what else failed on a value of the wrong type, as in "not a string, not in the enum"."""
+    """Keep one failure for a value of the wrong type, and one for a value that is empty."""
     found = list(errors)
     mistyped = {tuple(error.absolute_path) for error in found if error.validator == "type"}
-    return [
-        error
-        for error in found
-        if error.validator == "type" or tuple(error.absolute_path) not in mistyped
-    ]
+    blank = {tuple(error.absolute_path) for error in found if is_blank(error)}
+
+    def echoes(error: ValidationError) -> bool:
+        path = tuple(error.absolute_path)
+        if path in mistyped:
+            return error.validator != "type"
+        return path in blank and not is_blank(error)
+
+    return [error for error in found if not echoes(error)]
 
 
 def props_problems(entry: Entry, props: Mapping[str, object]) -> list[PropsProblem]:
@@ -108,24 +107,3 @@ def props_problems(entry: Entry, props: Mapping[str, object]) -> list[PropsProbl
         PropsProblem(".".join(map(str, error.absolute_path)), describe(error))
         for error in sorted(_without_echoes(leaves), key=position)
     ]
-
-
-def _pattern_path(error: ValidationError) -> str:
-    parts = ("[]" if isinstance(part, int) else f".{part}" for part in error.absolute_path)
-    return "".join(parts).removeprefix(".")
-
-
-def _is_blank(leaf: ValidationError) -> bool:
-    return any(error.validator == "minLength" for error in (leaf, *(leaf.context or ())))
-
-
-def blank_paths(entry: Entry, props: Mapping[str, object]) -> list[str]:
-    """Return the text that is long enough only because of the whitespace around it.
-
-    The TypeScript catalog trims some props before measuring them, and the
-    contract does not say which, so nothing here can tell whether it will pass.
-    """
-    failures = _blank_text_validator(entry.name).iter_errors(cast("Any", props))
-    leaves = (leaf for failure in failures for leaf in _leaves(failure))
-    found = (_pattern_path(leaf) for leaf in leaves if _is_blank(leaf))
-    return list(dict.fromkeys(found))

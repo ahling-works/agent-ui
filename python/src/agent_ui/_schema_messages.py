@@ -45,6 +45,15 @@ def _undeclared_keys(error: ValidationError) -> str:
     return f"has undeclared keys: {_choices(extra[:_SHOWN_KEYS])}"
 
 
+def is_blank(error: ValidationError) -> bool:
+    r"""Whether the text is empty once trimmed, which the contract writes as `\S`."""
+    return error.validator == "pattern" and error.validator_value == r"\S"
+
+
+def _wrong_text(error: ValidationError) -> str:
+    return "must not be blank" if is_blank(error) else f"must match {error.validator_value}"
+
+
 _MESSAGES: dict[str, Callable[[ValidationError], str]] = {
     "type": _wrong_type,
     "required": lambda _: "is required",
@@ -58,9 +67,10 @@ _MESSAGES: dict[str, Callable[[ValidationError], str]] = {
     "minimum": lambda error: f"must be at least {error.validator_value}",
     "maximum": lambda error: f"must be at most {error.validator_value}",
     "exclusiveMinimum": lambda error: f"must be more than {error.validator_value}",
-    "pattern": lambda error: f"must match {error.validator_value}",
+    "pattern": _wrong_text,
     "format": lambda _: "must be an ISO 8601 instant with an offset, such as 2026-01-31T09:00:00Z",
     "anyOf": lambda _: "matches none of the accepted shapes",
+    "allOf": lambda _: "breaks one of its rules",
 }
 
 # Every keyword that can fail. The generator refuses a contract that uses another.

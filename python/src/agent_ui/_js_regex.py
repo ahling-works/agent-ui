@@ -19,6 +19,8 @@ _SPACE = "".join(f"\\u{ord(character):04x}" for character in JS_WHITESPACE)
 def _translate(token: str, in_class: bool) -> str:
     if token == r"\s":
         return _SPACE if in_class else f"[{_SPACE}]"
+    if token == r"\S" and not in_class:
+        return f"[^{_SPACE}]"
     if token == "$" and not in_class:
         return r"\Z"
     return token

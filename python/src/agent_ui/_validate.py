@@ -8,7 +8,7 @@ from ._catalog import Entry, contract
 from ._element import Element
 from ._issues import Issue, Unchecked, error
 from ._refined import carries
-from ._schema import blank_paths, props_problems
+from ._schema import props_problems
 from ._tree import ROOT_ID, walk
 
 
@@ -69,18 +69,15 @@ def find_issues(root: Element) -> Iterator[Issue]:
         yield from _element_issues(element)
 
 
-def _unchecked_paths(element: Element, entry: Entry) -> Iterator[tuple[str, str]]:
-    for path in entry.refined_paths:
-        if carries(element.props, path):
-            yield path, "has a rule JSON Schema cannot express"
-    for path in blank_paths(entry, element.props):
-        yield path, "is blank once trimmed, which some props refuse"
-
-
 def find_unchecked(root: Element) -> Iterator[Unchecked]:
     """Yield each prop in the tree that this SDK cannot fully check."""
     for element in walk(root):
         entry = contract().entries.get(element.component)
-        for path, reason in _unchecked_paths(element, entry) if entry else ():
-            message = f'{_label(element)}: "{path}" {reason}. Check it with validate_props.'
+        for path in entry.refined_paths if entry else ():
+            if not carries(element.props, path):
+                continue
+            message = (
+                f'{_label(element)}: "{path}" has a rule JSON Schema cannot express. '
+                "Check it with validate_props."
+            )
             yield Unchecked(element.id or "", element.component, path, message)

@@ -11,7 +11,7 @@ from jsonschema.protocols import Validator
 from jsonschema.validators import extend
 
 from ._js_regex import compile_js
-from ._json import JS_WHITESPACE, js_length
+from ._json import js_length
 
 _DATE = (
     r"((\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29"
@@ -53,13 +53,6 @@ def _required(_: Validator, names: list[str], instance: object, __: object) -> _
             yield ValidationError("missing", path=(name,))
 
 
-def _shorter_once_trimmed(_: Validator, limit: int, instance: object, __: object) -> _Errors:
-    if not isinstance(instance, str):
-        return
-    if js_length(instance.strip(JS_WHITESPACE)) < limit <= js_length(instance):
-        yield ValidationError("too short once trimmed")
-
-
 PropsValidator: type[Validator] = extend(  # type: ignore[no-untyped-call]
     Draft7Validator,
     {
@@ -69,9 +62,4 @@ PropsValidator: type[Validator] = extend(  # type: ignore[no-untyped-call]
         "format": _format,
         "required": _required,
     },
-)
-
-# Fails only on text that trimming would make too short. See `blank_paths`.
-BlankTextValidator: type[Validator] = extend(  # type: ignore[no-untyped-call]
-    Draft7Validator, {"minLength": _shorter_once_trimmed}
 )
