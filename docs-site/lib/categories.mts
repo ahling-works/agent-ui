@@ -13,7 +13,7 @@ export const CATEGORIES = [
     id: 'agent',
     label: 'Agent surfaces',
     blurb: 'What an agent run looks like while it happens: transcript, streamed text, reasoning, tool calls, approvals, interrupts, tasks, sources, artifacts.',
-    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback'],
+    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'QuoteCard', 'MemoryPrompt', 'FlipCard'],
   },
   {
     id: 'layout',
@@ -31,7 +31,7 @@ export const CATEGORIES = [
     id: 'data',
     label: 'Data display',
     blurb: 'Records, figures and comparisons: grids, lists, facts, tiles, charts, timelines, diffs.',
-    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'FactGrid', 'StatTile', 'Chart', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text'],
+    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'FactGrid', 'StatTile', 'Chart', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text', 'RadialMap'],
   },
   {
     id: 'forms',

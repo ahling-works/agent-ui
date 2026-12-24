@@ -39,8 +39,16 @@ function emittedParts(root: ShadowRoot): Set<string> {
   return found;
 }
 
+/** Each component's published example props, read from the built catalog. */
+function publishedPresentations(): ReadonlyMap<string, readonly Record<string, unknown>[]> {
+  const built = JSON.parse(readText('packages/core/dist/catalog.json')) as {
+    components: { name: string; presentations?: { props: Record<string, unknown> }[] }[];
+  };
+  return new Map(built.components.map((component) => [component.name, (component.presentations ?? []).map(({ props }) => props)]));
+}
+
 /**
- * Union across states AND prop variants.
+ * Union across states, prop variants AND authored catalog presentations.
  *
  * Both axes are required, and the first version of this guard got it wrong by
  * sweeping states alone. `root` renders only in `ready` while `state` renders
@@ -52,6 +60,12 @@ function emittedParts(root: ShadowRoot): Set<string> {
  *
  * `entryVariants` is the same sweep a11y and keyboard already use, so a part
  * reachable in ANY designed configuration counts as delivered.
+ *
+ * Some configurations are data rather than an enum, and one preview cannot hold
+ * two of them: RadialMap has a single `selected`, so a chosen dot and chosen
+ * artwork never render together. The presentations published in the catalog
+ * are the other designed configurations, so they are mounted too, and the
+ * undeclared-part check covers them as well.
  */
 async function observedParts(entry: ReturnType<typeof getCatalog>[number]): Promise<{
   parts: Set<string>;
@@ -59,8 +73,9 @@ async function observedParts(entry: ReturnType<typeof getCatalog>[number]): Prom
 }> {
   const seen = new Set<string>();
   const { variants, uncovered } = entryVariants(entry, { exclude: ['state'] });
+  const designed = publishedPresentations().get(entry.name) ?? [];
   for (const state of SURFACE_STATES) {
-    for (const props of variants) {
+    for (const props of [...variants, ...designed]) {
       const surface = await mountEntry(entry, state, props);
       try {
         for (const part of emittedParts(surface.root)) seen.add(part);
