@@ -9,17 +9,17 @@
 [data-host='a2ui'],
 [data-host='a2ui'][data-theme] {
   --aui-color-primary: var(--a2ui-color-primary, light-dark(#d96c2c, #e8823f));
-  --aui-color-on-primary: var(--a2ui-color-on-primary, #000000);
+  --aui-color-on-primary: var(--a2ui-color-on-primary, light-dark(#161c27, #000000));
   /* Raw primary is a background/brand colour, not a safe text or outline
      colour. Hosts that expose their own derived pair may provide the explicit
      primary-text/focus variables; otherwise the library's theme-aware safe
      pair wins. Never fall back to --a2ui-color-primary here. */
   --aui-color-primary-text: var(--a2ui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
   --aui-focus-ring: var(--a2ui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
-  --aui-surface-base: var(--a2ui-color-surface, #060b14);
-  --aui-surface-raised: var(--a2ui-color-surface-container, #0b1521);
-  --aui-text: var(--a2ui-color-on-surface, #f7f9fc);
-  --aui-line-subtle: var(--a2ui-color-border, rgba(255, 255, 255, 0.38));
+  --aui-surface-base: var(--a2ui-color-surface, light-dark(#faf6ef, #060b14));
+  --aui-surface-raised: var(--a2ui-color-surface-container, light-dark(#ffffff, #0b1521));
+  --aui-text: var(--a2ui-color-on-surface, light-dark(#1d2a3a, #f7f9fc));
+  --aui-line-subtle: var(--a2ui-color-border, light-dark(#867a5e, rgba(255, 255, 255, 0.38)));
   --aui-radius-md: var(--a2ui-button-border-radius, 10px);
   /*
    * Wrapped in calc() so the host's spacing value stays authoritative while the

@@ -16,13 +16,13 @@
 
 [data-host='mcp-apps'],
 [data-host='mcp-apps'][data-theme] {
-  --aui-surface-base: var(--color-background-primary, #060b14);
-  --aui-surface-raised: var(--color-background-secondary, #0b1521);
-  --aui-text: var(--color-text-primary, #f7f9fc);
-  --aui-text-soft: var(--color-text-secondary, #b9c5d2);
-  --aui-text-muted: var(--color-text-tertiary, #7f91a5);
-  --aui-line-subtle: var(--color-border-primary, rgba(255, 255, 255, 0.38));
-  --aui-line-strong: var(--color-border-secondary, rgba(255, 255, 255, 0.50));
+  --aui-surface-base: var(--color-background-primary, light-dark(#faf6ef, #060b14));
+  --aui-surface-raised: var(--color-background-secondary, light-dark(#ffffff, #0b1521));
+  --aui-text: var(--color-text-primary, light-dark(#1d2a3a, #f7f9fc));
+  --aui-text-soft: var(--color-text-secondary, light-dark(#4a4336, #b9c5d2));
+  --aui-text-muted: var(--color-text-tertiary, light-dark(#586878, #7f91a5));
+  --aui-line-subtle: var(--color-border-primary, light-dark(#867a5e, rgba(255, 255, 255, 0.38)));
+  --aui-line-strong: var(--color-border-secondary, light-dark(rgba(29, 42, 58, 0.66), rgba(255, 255, 255, 0.50)));
   --aui-focus-ring: var(--color-ring-primary, light-dark(#0d6f6a, #3dd6d0));
   --aui-font-sans: var(--font-sans, "Public Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif);
   --aui-font-mono: var(--font-mono, "Cascadia Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -37,9 +37,9 @@
   --aui-radius-md: var(--border-radius-md, 10px);
   --aui-radius-lg: var(--border-radius-lg, 14px);
   --aui-border-width-hairline: var(--border-width-regular, 1px);
-  --aui-shadow-sm: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
-  --aui-shadow-md: var(--shadow-md, 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 34px rgba(0, 0, 0, 0.36));
-  --aui-shadow-lg: var(--shadow-lg, 0 1px 3px rgba(0, 0, 0, 0.40), 0 24px 60px rgba(0, 0, 0, 0.48));
+  --aui-shadow-sm: var(--shadow-sm, 0 1px 2px light-dark(rgba(28, 39, 58, 0.08), rgba(0, 0, 0, 0.32)), 0 4px 12px light-dark(rgba(28, 39, 58, 0.08), rgba(0, 0, 0, 0.38)));
+  --aui-shadow-md: var(--shadow-md, 0 1px 2px light-dark(rgba(28, 39, 58, 0.10), rgba(0, 0, 0, 0.34)), 0 14px 34px light-dark(rgba(28, 39, 58, 0.13), rgba(0, 0, 0, 0.36)));
+  --aui-shadow-lg: var(--shadow-lg, 0 1px 3px light-dark(rgba(28, 39, 58, 0.12), rgba(0, 0, 0, 0.40)), 0 24px 60px light-dark(rgba(28, 39, 58, 0.18), rgba(0, 0, 0, 0.48)));
 
   /*
    * Semantic colours. The spec's --color-background-{danger,success,warning,info}
@@ -60,11 +60,11 @@
    * variable outside the standardized set, or one with no corresponding
    * --aui-* token, must never be read here (see file header).
    */
-  --aui-color-success: var(--color-background-success, #48c78e);
-  --aui-color-danger: var(--color-background-danger, #ea8270);
-  --aui-color-warning: var(--color-background-warning, #f2b544);
-  --aui-color-info: var(--color-background-info, #9c91ff);
-  --aui-color-warning-text: var(--color-text-warning, #f2b544);
+  --aui-color-success: var(--color-background-success, light-dark(#2c6e49, #48c78e));
+  --aui-color-danger: var(--color-background-danger, light-dark(#a84516, #ea8270));
+  --aui-color-warning: var(--color-background-warning, light-dark(#ffb27d, #f2b544));
+  --aui-color-info: var(--color-background-info, light-dark(#2e5f8a, #9c91ff));
+  --aui-color-warning-text: var(--color-text-warning, light-dark(#7d5800, #f2b544));
 
   /*
    * Type scale. The contract's five --aui-fs-* rungs (eyebrow/caption/body/
