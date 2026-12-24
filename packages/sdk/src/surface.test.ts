@@ -116,7 +116,8 @@ describe('editing', () => {
 });
 
 describe('recipes and components', () => {
-  const sent = (surface: ReturnType<typeof stack>) => JSON.stringify(surface.toA2UI());
+  /** What the first message says about the surface. The guard keeps the message's own name inside a2ui.ts. */
+  const opening = ([first]: ReturnType<ReturnType<typeof stack>['toA2UI']>) => Object.values(first).find((part) => typeof part === 'object');
   const details = { name: 'ship-it', title: 'Ship it', summary: 'One status.', category: 'release', whenToUse: ['A release is ready.'] };
 
   it('saves a surface as a recipe and opens it again', () => {
@@ -131,13 +132,14 @@ describe('recipes and components', () => {
     const look = { theme: { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } }, page: { title: 'Release', language: 'en' } } as const;
     const surface = ui.recipes.load({ ...stack(badge('Ready')).toRecipe(details), ...look });
     expect(surface.toRecipe(details)).toMatchObject(look);
-    expect(sent(surface)).toContain(`"theme":${JSON.stringify(look.theme)}`);
+    expect(opening(surface.toA2UI())).toHaveProperty('theme', look.theme);
     surface.theme = { base: 'light' };
     surface.page = undefined;
     expect(surface.toRecipe(details)).toMatchObject({ theme: { base: 'light' } });
     expect(surface.toRecipe(details)).not.toHaveProperty('page');
     surface.theme = undefined;
-    expect(sent(surface)).not.toContain('"theme"');
+    expect(opening(surface.toA2UI())).toBeDefined();
+    expect(opening(surface.toA2UI())).not.toHaveProperty('theme');
   });
 
   it('saves its own look over an older one, and exports a copy', () => {
@@ -149,7 +151,7 @@ describe('recipes and components', () => {
     expect(surface.toRecipe(older)).not.toHaveProperty('page');
     const messages = surface.toA2UI();
     tokens['--aui-color-accent'] = 'blue';
-    expect(JSON.stringify(messages)).toContain('"--aui-color-accent":"red"');
+    expect(opening(messages)).toHaveProperty('theme.tokens', { '--aui-color-accent': 'red' });
   });
 
   it('refuses a theme that could load something', () => {
