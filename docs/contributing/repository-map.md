@@ -9,6 +9,7 @@ file belongs. Anything generated is rebuilt from source and never committed.
 | Path | Owns |
 |---|---|
 | `packages/` | The published npm packages. One workspace package per directory. |
+| `python/` | The Python SDK. Its component functions and bundled data are generated from a core build and committed, so it installs without Node. |
 | `scripts/` | Build, pack, verify and release tooling, plus its own `node --test` suites. |
 | `tools/` | Everything that tests or generates the library rather than shipping in it. |
 | `fixtures/` | Recorded host payloads used as test input. |
