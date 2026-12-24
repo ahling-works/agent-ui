@@ -29,6 +29,17 @@ function saveLabel({ saving, sheet, narrow }: TopBarProps): string {
   return narrow ? 'Save' : 'Save recipe';
 }
 
+/**
+ * A phone has no room for a button that does nothing, so Redo shows up there
+ * only when it can be used, before Undo: the button under a thumb stays put.
+ */
+function history({ narrow, trying, canUndo, canRedo, undo, redo }: TopBarProps): TemplateResult {
+  const back = iconButton('undo', 'Undo', undo, !canUndo || trying);
+  const forward = iconButton('redo', 'Redo', redo, !canRedo || trying);
+  if (!narrow) return html`${back}${forward}`;
+  return html`${canRedo && !trying ? forward : nothing}${back}`;
+}
+
 export function topBar(props: TopBarProps): TemplateResult {
   const { title, saveState, narrow, sheet, trying, saving, resize } = props;
   return html`<header class="top-bar">
@@ -36,8 +47,7 @@ export function topBar(props: TopBarProps): TemplateResult {
       <span class="recipe-name"><strong>${title || 'Untitled recipe'}</strong>${icon('open')}</span><span class="save-state">${saveState}</span>
     </button>
     <span class="spring"></span>
-    ${iconButton('undo', 'Undo', props.undo, !props.canUndo || trying)}
-    ${iconButton('redo', 'Redo', props.redo, !props.canRedo || trying)}
+    ${history(props)}
     ${resize ? iconButton(resize.expanded ? 'collapse' : 'expand', resize.expanded ? 'Smaller' : 'Full screen', resize.toggle) : nothing}
     ${narrow
       ? iconButton('export', 'Export', props.showExport)
