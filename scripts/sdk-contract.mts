@@ -251,7 +251,7 @@ export function sdkConformance(
     const parsed = composition.parseCustomRecipe(document);
     if (!parsed.ok) return { name, document, valid: false };
     const { a2ui } = composition.projectComposition(parsed.value.root, entries, parsed.value.name);
-    return { name, document, valid: true, saved: parsed.value, createSurface: composition.withSurfaceTheme(a2ui, parsed.value.theme).createSurface };
+    return { name, document, valid: true, saved: parsed.value, a2ui: composition.withSurfaceTheme(a2ui, parsed.value.theme) };
   };
   return {
     schemaVersion: SDK_CONTRACT_SCHEMA_VERSION,

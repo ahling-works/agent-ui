@@ -87,6 +87,6 @@ Load `sdk-conformance.json` and check four things:
 1. Each `accepted` tree produces the same `html`, `uses` and `a2ui`.
 2. Each `rejected` tree produces the same `code`, `severity` and `nodeId` list.
 3. Each `recipes` document that is `valid` saves back as `saved` and opens with
-   the same `createSurface`. The others are refused.
+   the same `a2ui`. The others are refused.
 4. Each `props` case gets the same `valid` verdict. A case is the entry's
    `preview` with `set` applied and `omit` removed.

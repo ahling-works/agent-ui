@@ -56,7 +56,7 @@ def test_recipe_is_kept_whole_or_refused(case: dict[str, Any]) -> None:
     loaded = load_recipe(case["document"])
     assert loaded.to_dict() == saved
     opened = loaded.open()
-    assert opened.to_a2ui()[0] == case["createSurface"]
+    assert opened.to_a2ui() == [case["a2ui"]["createSurface"], case["a2ui"]["updateComponents"]]
     words = {key: saved[key] for key in ("name", "title", "summary", "category")}
     assert opened.to_recipe(**words, when_to_use=saved["whenToUse"]) == saved
 

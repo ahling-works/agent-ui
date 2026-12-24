@@ -12,7 +12,7 @@ type Conformance = {
   readonly rejected: readonly { name: string; root: CompositionNode; issues: Pick<CompositionIssue, 'code' | 'severity' | 'nodeId'>[] }[];
   readonly recipes: readonly (
     | { name: string; document: unknown; valid: false }
-    | { name: string; document: unknown; valid: true; saved: CustomRecipe; createSurface: Record<string, unknown> }
+    | { name: string; document: unknown; valid: true; saved: CustomRecipe; a2ui: Record<string, unknown> }
   )[];
   readonly props: readonly { component: string; cases: PropsCase[] }[];
 };
@@ -63,7 +63,7 @@ describe('sdk-conformance.json', () => {
     }
     const { name, title, summary, category, whenToUse } = fixture.saved;
     const surface = ui.recipes.load(fixture.document);
-    expect(surface.toA2UI()[0]).toEqual(fixture.createSurface);
+    expect(surface.toA2UI()).toEqual(Object.values(fixture.a2ui));
     expect(surface.toRecipe({ name, title, summary, category, whenToUse })).toEqual(fixture.saved);
   });
 

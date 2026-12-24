@@ -72,7 +72,7 @@ test('each recipe look is kept or refused as its name says', () => {
   ]);
   assert.equal(conformance.recipes.length - kept.length, 33);
   const themed = conformance.recipes.find((entry) => entry.name === 'theme-base-and-tokens');
-  assert.deepEqual(themed.createSurface.createSurface.theme, themed.document.theme);
+  assert.deepEqual(themed.a2ui.createSurface.createSurface.theme, themed.document.theme);
 });
 
 test('props fixtures carry both verdicts for almost every entry', () => {
