@@ -33,9 +33,9 @@ in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 
 | Host variable (spec) | `--aui-*` token | Note |
 |---|---|---|
-| `--color-background-primary`, `-secondary` | `--aui-surface-base`, `-raised` | |
+| `--color-background-primary`, `-secondary` | `--aui-surface-base` and `-sunken`, `-raised` | Turned round for a host that sends its lightest dark background as primary. See [Hosts whose scales run the other way](#hosts-whose-scales-run-the-other-way). |
 | `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
-| `--color-border-primary`, `-secondary` | `--aui-line-subtle`, `-strong` | |
+| `--color-border-tertiary`, `-primary`, `-secondary` | `--aui-line-hairline`, `-subtle`, `-strong` | Turned round for a host whose primary border is its strongest. See [Hosts whose scales run the other way](#hosts-whose-scales-run-the-other-way). |
 | `--color-ring-primary` | `--aui-focus-ring` | |
 | `--color-text-{success,danger,info}` | `--aui-color-{success,danger,info}` | Components paint these as words, icons and borders, which a host's background tints are too pale for. |
 | `--color-border-warning`, `--color-text-warning` | `--aui-color-warning`, `--aui-color-warning-text` | Warning is the one status with a separate color for words. |
@@ -43,12 +43,33 @@ in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 | `--font-sans`, `--font-mono` | `--aui-font-sans`, `--aui-font-mono` | Full fallback stacks preserved. |
 | `--font-weight-normal`, `-medium`, `-semibold` | `--aui-weight-regular`, `-medium`, `-strong` | |
 | `--font-text-xs\|sm\|md\|lg-size` | `--aui-fs-eyebrow\|caption\|body\|title` | Wrapped in `calc(… * var(--aui-text-scale, 1))` so the personalization axis keeps applying under a host. |
-| `--font-heading-md-size` | `--aui-fs-display` | Same multiplier; the mid heading step, because a widget is embedded chrome, not a page. |
+| `--font-heading-xl\|2xl\|3xl-size` | `--aui-fs-title-lg\|heading\|display` | Same multiplier. None grows past the kit's own size, because a widget is embedded chrome, not a page. The lower heading steps are no larger than body text in Claude. |
 | `--border-radius-sm\|md\|lg` | `--aui-radius-sm\|md\|lg` | |
 | `--border-width-regular` | `--aui-border-width-hairline` | |
 | `--shadow-sm\|md\|lg` | `--aui-shadow-sm\|md\|lg` | |
 
-## What the recorded fixtures prove (U-100)
+## Hosts whose scales run the other way
+
+The spec names a primary, secondary and tertiary background and border and gives
+them no order. The spec's reference host makes primary the page and secondary a
+step lighter in the dark, with secondary its stronger border. Claude's dark theme
+makes primary its lightest background, and in both themes its primary border is
+the strongest.
+
+The widget measures the order from the values in `styles.variables` and marks
+the shell. The adapter reads the marks:
+
+| Attribute on the shell | Set when | What changes |
+|---|---|---|
+| `data-host-surfaces="primary-lightest"` | In a dark theme, the primary background is lighter than the secondary | The page takes the tertiary background, or the secondary when the host sends no tertiary. A card takes the primary, and an input the secondary. |
+| `data-host-lines="primary-strongest"` | The primary border stands out more than the secondary | A card's edge takes the tertiary border, and an input's the primary. |
+
+It reads hex and `rgb()` values, alone or in `light-dark()`. For any other
+notation, a see-through background, or a value the host leaves out, the
+reference order stays. A
+page that loads the adapter without the widget sets the attributes itself.
+
+## What the host fixtures prove (U-100)
 
 `packages/mcp-apps/src/host-style-variables.fixture.test.ts` is manifest-driven
 over the three fixtures below: for each, it proves `styles.variables` survives
@@ -57,20 +78,16 @@ notification, that `McpAppBridge.hostContext.styles.variables` reflects the
 merged current values afterward (including a wholesale-replace override), and
 cross-checks every variable name each fixture sends against this adapter.
 
-Every variable the three fixtures send is mapped by the table above, with one
-documented exception:
+Every variable a fixture sends is either mapped by the table above or listed in
+that test's `KEEP_LIST` with the reason it is not, such as a line height, which
+follows `--aui-leading-*`. Every variable the adapter reads is one a fixture
+sends or a name in `fixtures/mcp-apps/style-variable-keys.json`, the spec's own
+`McpUiStyleVariableKey` union.
 
-| Fixture variable | Why it's not mapped |
-|---|---|
-| `--aui-surface` (installer fixture) | Not a standardized `McpUiStyleVariableKey`; `--aui-*` is the adapter's *output* namespace, not a name it reads from a host, so there is nothing to map it onto. |
-
-Conversely, thirteen variables this adapter reads (`--color-text-{success,
-danger,info,warning}`, `--color-background-{success,danger,info}`,
-`--color-border-warning`, `--font-text-{xs,sm,md,lg}-size`,
-`--font-heading-md-size`) are not sent by any of the three fixtures. Each is
-still standardized (checked against `fixtures/mcp-apps/style-variable-keys.json`,
-the spec's own `McpUiStyleVariableKey` union) — no fixture host happens to
-send them, but a conformant host is free to.
+`tools/guards/adapters.test.ts` also resolves the adapter for each host. In the
+dark a card has to be lighter than the page and an input darker than the card,
+also for a host that sends one background or none. Under Claude, the lines and
+the type scale have to be in order, up to the headline number.
 
 ## What a host cannot do
 
@@ -79,16 +96,16 @@ properties and nothing else, so `display`, `position` or any other
 property name is dropped at the parser. A host that sends no variables at all
 gets the Agent UI Kit theme for the `data-theme` it declared.
 
-## Three hosts, recorded
+## Three host fixtures, one recorded
 
-`fixtures/mcp-apps/` holds the host context each known host sends, parsed by
-the test suite on every gate:
+`fixtures/mcp-apps/` holds a host context for each host, parsed by the test
+suite on every gate. Only a recorded one shows how a widget looks there:
 
-| Fixture | Host |
-|---|---|
-| `installer-host-context.json` | Desktop host |
-| `claude-desktop-host-context.json` | Claude Desktop |
-| `openai-host-context.json` | ChatGPT |
+| Fixture | Host | Where the values come from |
+|---|---|---|
+| `claude-desktop-host-context.json` | Claude Desktop | Recorded from the app |
+| `openai-host-context.json` | ChatGPT | Written from its public documentation, not recorded |
+| `installer-host-context.json` | Desktop host | Written for the tests |
 
 ## Related
 

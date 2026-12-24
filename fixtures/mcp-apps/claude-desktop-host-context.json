@@ -1,59 +1,136 @@
 {
-  "$comment": "Authored from the MCP Apps 2026-01-26 spec's own ui/initialize example (hostInfo.name: \"claude-desktop\") and public Claude Desktop documentation. Not recorded from a live host; values are a plausible, shape-faithful reconstruction for interop testing. hostCapabilities.message and hostCapabilities.updateModelContext are Agent UI Kit extensions this package negotiates; SEP-1865 HostCapabilities defines only experimental, openLinks, serverTools, serverResources, logging, and sandbox.",
+  "$comment": "Recorded from Claude for Linux 19.56994.1 on 2026-12-24, in its dark theme: the ui/initialize result it sends an app shown in a chat. Left out: hostContext.userAgent, hostContext.toolInfo, the experimental openai/modelContext entries, and styles.css.fonts (the @font-face rules for its own fonts). hostContextChanged is authored, not recorded.",
   "initializeResult": {
     "jsonrpc": "2.0",
     "id": 1,
     "result": {
       "protocolVersion": "2026-01-26",
       "hostInfo": {
-        "name": "claude-desktop",
+        "name": "Claude",
         "version": "1.0.0"
       },
       "hostCapabilities": {
         "openLinks": {},
-        "serverTools": { "listChanged": true },
-        "serverResources": { "listChanged": true },
+        "downloadFile": {},
+        "updateModelContext": {
+          "text": {},
+          "image": {},
+          "resource": {},
+          "resourceLink": {},
+          "structuredContent": {}
+        },
+        "message": {
+          "text": {}
+        },
+        "serverTools": {},
+        "serverResources": {},
         "logging": {},
-        "message": { "text": {}, "image": {} },
-        "updateModelContext": { "text": {}, "structuredContent": {} },
-        "sandbox": {
-          "csp": { "connectDomains": ["https://api.anthropic.com"] }
-        }
+        "sandbox": {}
       },
       "hostContext": {
         "theme": "dark",
         "styles": {
           "variables": {
-            "--color-background-primary": "light-dark(#ffffff, #191919)",
-            "--color-background-secondary": "light-dark(#f4f3ee, #262625)",
-            "--color-text-primary": "light-dark(#1a1a19, #f2f0e9)",
-            "--color-text-secondary": "light-dark(#5e5c57, #b8b6ad)",
-            "--color-text-tertiary": "light-dark(#8a877e, #86837a)",
-            "--color-border-primary": "light-dark(#e4e2da, #3a3936)",
-            "--color-border-secondary": "light-dark(#d3d0c6, #4a4844)",
-            "--color-ring-primary": "light-dark(#b45309, #d4915f)",
-            "--font-sans": "\"Styrene A\", ui-sans-serif, system-ui, sans-serif",
-            "--font-mono": "\"Berkeley Mono\", ui-monospace, SFMono-Regular, monospace",
+            "--color-background-primary": "light-dark(rgba(255, 255, 255, 1), rgba(48, 48, 48, 1))",
+            "--color-background-secondary": "light-dark(rgba(243, 243, 243, 1), rgba(38, 38, 38, 1))",
+            "--color-background-tertiary": "light-dark(rgba(249, 249, 249, 1), rgba(21, 21, 21, 1))",
+            "--color-background-inverse": "light-dark(rgba(21, 21, 21, 1), rgba(249, 249, 249, 1))",
+            "--color-background-ghost": "light-dark(rgba(255, 255, 255, 0), rgba(48, 48, 48, 0))",
+            "--color-background-info": "light-dark(rgba(214, 228, 246, 1), rgba(37, 62, 95, 1))",
+            "--color-background-danger": "light-dark(rgba(247, 236, 236, 1), rgba(96, 42, 40, 1))",
+            "--color-background-success": "light-dark(rgba(233, 241, 220, 1), rgba(27, 70, 20, 1))",
+            "--color-background-warning": "light-dark(rgba(246, 238, 223, 1), rgba(72, 58, 15, 1))",
+            "--color-background-disabled": "light-dark(rgba(255, 255, 255, 0.5), rgba(48, 48, 48, 0.5))",
+            "--color-text-primary": "light-dark(rgba(21, 21, 21, 1), rgba(249, 249, 249, 1))",
+            "--color-text-secondary": "light-dark(rgba(56, 56, 56, 1), rgba(194, 194, 194, 1))",
+            "--color-text-tertiary": "light-dark(rgba(107, 107, 107, 1), rgba(164, 164, 164, 1))",
+            "--color-text-inverse": "light-dark(rgba(255, 255, 255, 1), rgba(21, 21, 21, 1))",
+            "--color-text-info": "light-dark(rgba(50, 102, 173, 1), rgba(128, 170, 221, 1))",
+            "--color-text-danger": "light-dark(rgba(127, 44, 40, 1), rgba(238, 136, 132, 1))",
+            "--color-text-success": "light-dark(rgba(38, 91, 25, 1), rgba(122, 185, 72, 1))",
+            "--color-text-warning": "light-dark(rgba(90, 72, 21, 1), rgba(209, 160, 65, 1))",
+            "--color-text-disabled": "light-dark(rgba(21, 21, 21, 0.5), rgba(249, 249, 249, 0.5))",
+            "--color-text-ghost": "light-dark(rgba(107, 107, 107, 0.5), rgba(164, 164, 164, 0.5))",
+            "--color-border-primary": "light-dark(rgba(30, 30, 30, 0.4), rgba(224, 224, 224, 0.4))",
+            "--color-border-secondary": "light-dark(rgba(30, 30, 30, 0.3), rgba(224, 224, 224, 0.3))",
+            "--color-border-tertiary": "light-dark(rgba(30, 30, 30, 0.15), rgba(224, 224, 224, 0.15))",
+            "--color-border-inverse": "light-dark(rgba(255, 255, 255, 0.3), rgba(21, 21, 21, 0.15))",
+            "--color-border-ghost": "light-dark(rgba(30, 30, 30, 0), rgba(224, 224, 224, 0))",
+            "--color-border-info": "light-dark(rgba(70, 130, 213, 1), rgba(70, 130, 213, 1))",
+            "--color-border-danger": "light-dark(rgba(167, 61, 57, 1), rgba(205, 92, 88, 1))",
+            "--color-border-success": "light-dark(rgba(67, 116, 38, 1), rgba(89, 145, 48, 1))",
+            "--color-border-warning": "light-dark(rgba(128, 92, 31, 1), rgba(168, 120, 41, 1))",
+            "--color-border-disabled": "light-dark(rgba(30, 30, 30, 0.1), rgba(224, 224, 224, 0.1))",
+            "--color-ring-primary": "light-dark(rgba(21, 21, 21, 0.7), rgba(249, 249, 249, 0.7))",
+            "--color-ring-secondary": "light-dark(rgba(56, 56, 56, 0.7), rgba(194, 194, 194, 0.7))",
+            "--color-ring-inverse": "light-dark(rgba(255, 255, 255, 0.7), rgba(21, 21, 21, 0.7))",
+            "--color-ring-info": "light-dark(rgba(50, 102, 173, 0.5), rgba(128, 170, 221, 0.5))",
+            "--color-ring-danger": "light-dark(rgba(167, 61, 57, 0.5), rgba(205, 92, 88, 0.5))",
+            "--color-ring-success": "light-dark(rgba(67, 116, 38, 0.5), rgba(89, 145, 48, 0.5))",
+            "--color-ring-warning": "light-dark(rgba(128, 92, 31, 0.5), rgba(168, 120, 41, 0.5))",
+            "--font-sans": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+            "--font-mono": "\"anthropic-mono\", \"SF Mono\", ui-monospace, Menlo, Consolas, monospace",
             "--font-weight-normal": "400",
             "--font-weight-medium": "500",
             "--font-weight-semibold": "600",
-            "--border-radius-sm": "4px",
+            "--font-weight-bold": "700",
+            "--font-text-xs-size": "12px",
+            "--font-text-sm-size": "14px",
+            "--font-text-md-size": "15px",
+            "--font-text-lg-size": "18.75px",
+            "--font-heading-xs-size": "12px",
+            "--font-heading-sm-size": "14px",
+            "--font-heading-md-size": "15px",
+            "--font-heading-lg-size": "18.75px",
+            "--font-heading-xl-size": "22.5px",
+            "--font-heading-2xl-size": "26.25px",
+            "--font-heading-3xl-size": "33.75px",
+            "--font-text-xs-line-height": "1.4",
+            "--font-text-sm-line-height": "1.4",
+            "--font-text-md-line-height": "1.4",
+            "--font-text-lg-line-height": "1.25",
+            "--font-heading-xs-line-height": "1.4",
+            "--font-heading-sm-line-height": "1.4",
+            "--font-heading-md-line-height": "1.4",
+            "--font-heading-lg-line-height": "1.25",
+            "--font-heading-xl-line-height": "1.25",
+            "--font-heading-2xl-line-height": "1.1",
+            "--font-heading-3xl-line-height": "1",
+            "--border-radius-xs": "4px",
+            "--border-radius-sm": "6px",
             "--border-radius-md": "8px",
-            "--border-radius-lg": "16px",
-            "--border-width-regular": "1px",
-            "--shadow-sm": "0 1px 2px rgba(0,0,0,0.20)",
-            "--shadow-md": "0 8px 24px rgba(0,0,0,0.24)",
-            "--shadow-lg": "0 24px 48px rgba(0,0,0,0.28)"
+            "--border-radius-lg": "10px",
+            "--border-radius-xl": "12px",
+            "--border-radius-full": "9999px",
+            "--border-width-regular": "0.5px",
+            "--shadow-hairline": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+            "--shadow-sm": "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+            "--shadow-md": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1)",
+            "--shadow-lg": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)"
           }
         },
-        "displayMode": "inline",
-        "availableDisplayModes": ["inline", "fullscreen", "pip"],
-        "containerDimensions": { "maxWidth": 800, "maxHeight": 600 },
         "locale": "en-US",
         "timeZone": "America/Los_Angeles",
         "platform": "desktop",
-        "deviceCapabilities": { "touch": false, "hover": true },
-        "safeAreaInsets": { "top": 0, "right": 0, "bottom": 0, "left": 0 }
+        "deviceCapabilities": {
+          "touch": false,
+          "hover": true
+        },
+        "availableDisplayModes": [
+          "inline",
+          "fullscreen"
+        ],
+        "displayMode": "inline",
+        "safeAreaInsets": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "containerDimensions": {
+          "width": 736,
+          "maxHeight": 5000
+        }
       }
     }
   },

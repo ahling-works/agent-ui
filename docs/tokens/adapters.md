@@ -80,26 +80,22 @@ token through an unstandardized key.
 
 | Host variable | Token | Note |
 |---|---|---|
-| `--color-background-primary`, `-secondary` | `--aui-surface-base`, `--aui-surface-raised` | |
+| `--color-background-primary`, `-secondary` | `--aui-surface-base` and `-sunken`, `-raised` | Turned round for a host that sends its lightest dark background as primary. See [Theming under a host](../mcp-apps/theming.md#hosts-whose-scales-run-the-other-way). |
 | `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
-| `--color-border-primary`, `-secondary` | `--aui-line-subtle`, `--aui-line-strong` | |
+| `--color-border-tertiary`, `-primary`, `-secondary` | `--aui-line-hairline`, `-subtle`, `-strong` | Turned round for a host whose primary border is its strongest. See [Theming under a host](../mcp-apps/theming.md#hosts-whose-scales-run-the-other-way). |
 | `--color-ring-primary` | `--aui-focus-ring` | |
-| `--color-background-{success,danger,warning,info}` | `--aui-color-{success,danger,warning,info}` | Fill roles map to fill roles. |
+| `--color-text-{success,danger,info}` | `--aui-color-{success,danger,info}` | Components paint these as words, icons and borders, which a host's background tints are too pale for. |
+| `--color-border-warning` | `--aui-color-warning` | A dot, a border or a fill, never words. |
+| `--color-background-{success,danger,info}` | `--aui-palette-contrast` | The words on a solid status fill. |
 | `--color-text-warning` | `--aui-color-warning-text` | The one contract token with its own text role. |
 | `--font-sans`, `--font-mono` | `--aui-font-sans`, `--aui-font-mono` | Full fallback stacks preserved. |
 | `--font-sans` | `--aui-font-display` | No `--font-display` in the MCP Apps standardized set, so this reuses the host's `--font-sans`, same as above. |
 | `--font-weight-normal`, `-medium`, `-semibold` | `--aui-weight-regular`, `-medium`, `-strong` | |
 | `--font-text-xs\|sm\|md\|lg-size` | `--aui-fs-eyebrow\|caption\|body\|title` | Wrapped in `calc(… * var(--aui-text-scale, 1))`. |
-| `--font-heading-md-size` | `--aui-fs-display` | The mid heading step: a widget is embedded chrome, not a page. |
+| `--font-heading-xl\|2xl\|3xl-size` | `--aui-fs-title-lg\|heading\|display` | None grows past the kit's own size: a widget is embedded chrome, not a page. |
 | `--border-radius-sm\|md\|lg` | `--aui-radius-sm\|md\|lg` | |
 | `--border-width-regular` | `--aui-border-width-hairline` | |
 | `--shadow-sm\|md\|lg` | `--aui-shadow-sm\|md\|lg` | |
-
-The host's `--color-text-{success,danger,info}` variables are deliberately
-never read. Those three contract tokens are fill roles whose values already
-clear AA as text on every shipped ground, so there is nothing for a host text
-variable to override, and a host variable with no corresponding token must not
-be read at all.
 
 Host fonts declared in `styles.css.fonts` are not a token concern. The embedded
 widget injects them at document level, because `@font-face` does not cross a
