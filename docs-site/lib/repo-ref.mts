@@ -5,7 +5,7 @@
  * The library ships from a private repo, but the documentation site itself
  * is a public preview (2026-09-03 ruling: keep it public, be honest about
  * what's behind it). Until a build sets `PUBLIC_REPO=1`, every
- * github.com/markus41/* reference this site would otherwise emit resolves
+ * github.com/ahling-works/* reference this site would otherwise emit resolves
  * to a dead end for an anonymous visitor -- an "honest private preview"
  * renders those as plain, non-linked text instead of a broken promise of a
  * link. See site-audit finding B (repo-link audit) alongside A-P0#1 /
@@ -21,8 +21,8 @@
 
 import { esc } from './html.mts';
 
-export const REPO_URL = 'https://github.com/markus41/agent-ui';
-export const ORG_URL = 'https://github.com/markus41';
+export const REPO_URL = 'https://github.com/ahling-works/agent-ui';
+export const ORG_URL = 'https://github.com/ahling-works';
 
 /** True once a build declares the repository publicly readable. */
 export function repoIsPublic(env = process.env) {

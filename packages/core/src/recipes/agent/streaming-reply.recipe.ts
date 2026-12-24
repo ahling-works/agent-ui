@@ -40,7 +40,7 @@ export const recipe = defineRecipe({
             "id": "doc-1",
             "kind": "document",
             "label": "UPGRADING.md",
-            "url": "https://github.com/markus41/agent-ui/blob/main/UPGRADING.md"
+            "url": "https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md"
           }
         ],
         "label": "Read from",

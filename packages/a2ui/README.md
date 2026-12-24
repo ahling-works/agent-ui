@@ -39,8 +39,8 @@ registered actions.
 `ListRow` is eligible because its model-supplied actions are inert plain data;
 the host receives intent events and remains the only execution authority.
 
-The documentation, one topic per page, is under [`docs/a2ui/`](https://github.com/markus41/agent-ui/blob/main/docs/a2ui/README.md).
+The documentation, one topic per page, is under [`docs/a2ui/`](https://github.com/ahling-works/agent-ui/blob/main/docs/a2ui/README.md).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).

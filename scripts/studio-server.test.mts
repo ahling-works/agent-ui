@@ -288,14 +288,14 @@ describe('community recipes', () => {
     const file = 'community/recipes/octocat/ship-check.recipe.json';
     const { code, ...review } = (await call('share_recipe', { draftId })).structuredContent;
     assert.deepEqual(review, {
-      step: 'review', route: 'github', login: 'octocat', file, repository: 'markus41/agent-ui', title: 'Add community recipe: Ship check',
+      step: 'review', route: 'github', login: 'octocat', file, repository: 'ahling-works/agent-ui', title: 'Add community recipe: Ship check',
     });
     assert.equal((await call('share_recipe', { draftId, confirm: 'made-up' })).structuredContent.step, 'review');
     assert.deepEqual(github.writes(), []);
     assert.deepEqual((await call('share_recipe', { draftId, confirm: code })).structuredContent, {
-      step: 'done', url: 'https://github.com/markus41/agent-ui/pull/40', number: 40, updated: false,
+      step: 'done', url: 'https://github.com/ahling-works/agent-ui/pull/40', number: 40, updated: false,
     });
-    const shared = github.repositories.get('markus41/agent-ui').get('community/octocat/ship-check').get(file);
+    const shared = github.repositories.get('ahling-works/agent-ui').get('community/octocat/ship-check').get(file);
     assert.equal(shared, readFileSync(join(directory, 'ship-check.recipe.json'), 'utf8'));
   });
 

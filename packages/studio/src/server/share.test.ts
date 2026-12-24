@@ -9,7 +9,7 @@ import { plainMarkdown } from './share-text.js';
 const FILE = 'community/recipes/octocat/release-check.recipe.json';
 const BRANCH = 'community/octocat/release-check';
 const FORK = 'octocat/agent-ui';
-const REAL = 'markus41/agent-ui';
+const REAL = 'ahling-works/agent-ui';
 
 const recipe: CustomRecipe = {
   schemaVersion: 1, name: 'release-check', title: 'Release check', summary: 'Is it ready?', category: 'approvals',
@@ -61,7 +61,7 @@ describe('reviewing before sharing', () => {
       const { url, ...rest } = result.answer;
       expect(rest).toEqual({ step: 'review', route: 'browser', repository: REAL, complete: true, file: 'community/recipes/YOUR_GITHUB_NAME/release-check.recipe.json' });
       const page = new URL(String(url));
-      expect(page.origin + page.pathname).toBe('https://github.com/markus41/agent-ui/new/main/community/recipes');
+      expect(page.origin + page.pathname).toBe('https://github.com/ahling-works/agent-ui/new/main/community/recipes');
       expect(page.searchParams.get('filename')).toBe('YOUR_GITHUB_NAME/release-check.recipe.json');
       expect(page.searchParams.get('value')).toBe(recipeFileText(recipe));
     }
@@ -73,7 +73,7 @@ describe('reviewing before sharing', () => {
     const result = await sharer(run).share(long);
     if (!result.ok) throw new Error(result.message);
     expect(result.answer['complete']).toBe(false);
-    expect(String(result.answer['url'])).toBe('https://github.com/markus41/agent-ui/new/main/community/recipes?filename=YOUR_GITHUB_NAME%2Frelease-check.recipe.json');
+    expect(String(result.answer['url'])).toBe('https://github.com/ahling-works/agent-ui/new/main/community/recipes?filename=YOUR_GITHUB_NAME%2Frelease-check.recipe.json');
   });
 
   it('holds a recipe to the community rules first', async () => {
@@ -91,7 +91,7 @@ describe('sharing as someone who can push', () => {
     expect(github.writes()).toEqual([`POST repos/${REAL}/git/refs`, `PUT repos/${REAL}/contents/${FILE}`, `POST repos/${REAL}/pulls`]);
     expect([...github.repositories.get(REAL)!.get(BRANCH)!]).toEqual([[FILE, recipeFileText(recipe)]]);
     expect(github.repositories.get(REAL)!.get('main')!.size).toBe(0);
-    expect(github.pulls[0]!.head.label).toBe(`markus41:${BRANCH}`);
+    expect(github.pulls[0]!.head.label).toBe(`ahling-works:${BRANCH}`);
     expect(github.pulls[0]!.body).toBe([
       '**Release check**', '', `Adds \`${FILE}\`.`, '', '### What it shows', '', 'Is it ready?', '',
       '### When to use it', '', '- Use before a release.', '', '### Components', '', 'Badge, Stack', '', 'Shared from Agent UI Studio.',

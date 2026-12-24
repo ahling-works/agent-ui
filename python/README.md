@@ -1,13 +1,13 @@
 # Agent UI for Python
 
-Build an [Agent UI](https://github.com/markus41/agent-ui) surface in typed Python, check it offline, and send it to a host that renders it. It needs Python 3.11 or newer and no Node.
+Build an [Agent UI](https://github.com/ahling-works/agent-ui) surface in typed Python, check it offline, and send it to a host that renders it. It needs Python 3.11 or newer and no Node.
 
 ## Install
 
 The package is not on PyPI yet. Install it from the repository:
 
 ```sh
-uv add "ahling-agent-ui @ git+https://github.com/markus41/agent-ui#subdirectory=python"
+uv add "ahling-agent-ui @ git+https://github.com/ahling-works/agent-ui#subdirectory=python"
 ```
 
 ## Build a surface
@@ -38,7 +38,7 @@ sys.stdout.write(s.to_jsonl())  # one A2UI message per line
 
 Your type checker knows every component, prop and enum value, so `tone="green"` fails before you run it. `s.issues()` runs the same schemas without a network call.
 
-The host applies the messages with the [A2UI runtime](https://github.com/markus41/agent-ui/blob/main/docs/a2ui/quick-start.md).
+The host applies the messages with the [A2UI runtime](https://github.com/ahling-works/agent-ui/blob/main/docs/a2ui/quick-start.md).
 
 ## Start from a recipe
 
@@ -54,7 +54,7 @@ print([element.id for element in draft.elements()])
 
 ## Learn more
 
-The [Python SDK guide](https://github.com/markus41/agent-ui/blob/main/docs/agents/python-sdk.md) covers editing, custom recipes, naming and what validation cannot check.
+The [Python SDK guide](https://github.com/ahling-works/agent-ui/blob/main/docs/agents/python-sdk.md) covers editing, custom recipes, naming and what validation cannot check.
 
 ## Work on this package
 
