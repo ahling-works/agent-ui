@@ -21,7 +21,8 @@ export type FlipCardDetail = { readonly turned: boolean };
 
 const safeImage = (value: string): string | null => {
   try {
-    const url = new URL(value, globalThis.location?.href ?? 'https://invalid.example');
+    const base = typeof location === 'undefined' ? 'https://invalid.example' : location.href;
+    const url = new URL(value, base);
     return ['https:', 'http:', 'blob:'].includes(url.protocol) ? value : null;
   } catch {
     return null;
@@ -76,7 +77,7 @@ export class FlipCard extends SurfaceElement {
       ? formatMessage(context, 'flipCard.turnBack', '{heading}, face up. Turn it back', { heading: this.heading })
       : formatMessage(context, 'flipCard.turn', '{heading}, face down. Turn it over', { heading: this.heading });
     return html`<div class="root" part="root">
-      <button type="button" class="card" part="card" aria-label=${name} aria-describedby=${this.turned ? 'said' : nothing} @click=${this.turn}>
+      <button type="button" class="card" part="card" aria-label=${name} aria-describedby=${this.turned ? 'said' : nothing} @click=${() => { this.turn(); }}>
         <span class="face back" part="back" aria-hidden="true"></span>${this.renderFace()}
       </button>
       <span id="said" class="said" aria-live="polite">${this.turned ? this.text || this.imageAlt : ''}</span>

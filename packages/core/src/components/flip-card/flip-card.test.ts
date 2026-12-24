@@ -8,15 +8,24 @@ async function mount<T extends HTMLElement>(tag: string, props: Partial<T>): Pro
   return element;
 }
 const settle = (element: HTMLElement) => (element as unknown as { updateComplete: Promise<boolean> }).updateComplete;
-const kind = (element: HTMLElement) => (element as unknown as { stateKind: string }).stateKind;
+function shadow(element: HTMLElement): ShadowRoot {
+  const root = element.shadowRoot;
+  if (root === null) throw new Error('The element has no shadow root.');
+  return root;
+}
+function find<T extends Element = HTMLElement>(element: HTMLElement, selector: string): T {
+  const match = shadow(element).querySelector<T>(selector);
+  if (match === null) throw new Error(`Nothing matches ${selector}.`);
+  return match;
+}
 
 afterEach(() => { document.body.replaceChildren(); });
 
 describe('FlipCard', () => {
   it('keeps the answer from a screen reader until it is turned', async () => {
     const card = await mount<FlipCard>('aui-flip-card', { heading: 'Today', text: 'Begin again.' });
-    const face = () => card.shadowRoot!.querySelector('.front')!;
-    const said = () => card.shadowRoot!.querySelector('.said')!.textContent;
+    const face = () => find(card, '.front');
+    const said = () => find(card, '.said').textContent;
     expect(face().getAttribute('aria-hidden')).toBe('true');
     expect(said()).toBe('');
     card.turned = true;
@@ -29,7 +38,7 @@ describe('FlipCard', () => {
     const card = await mount<FlipCard>('aui-flip-card', { heading: 'Today', text: 'Begin again.' });
     const heard = vi.fn();
     card.addEventListener('aui-flip-requested', (event) => heard((event as CustomEvent).detail));
-    card.shadowRoot!.querySelector('button')!.click();
+    find(card, 'button').click();
     expect(heard).toHaveBeenCalledWith({ turned: true });
     expect(card.turned).toBe(false);
   });

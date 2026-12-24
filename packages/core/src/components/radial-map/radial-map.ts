@@ -126,8 +126,10 @@ export class RadialMap extends SurfaceElement {
     if (step === undefined) return;
     event.preventDefault();
     const next = (index + step + this.points.length) % this.points.length;
-    this.renderRoot.querySelectorAll<HTMLButtonElement>('button.point')[next]?.focus();
-    this.select(this.points[next]!.id);
+    const point = this.points.at(next);
+    if (point === undefined) return;
+    [...this.renderRoot.querySelectorAll<HTMLButtonElement>('button.point')].at(next)?.focus();
+    this.select(point.id);
   }
 
   /** One path for every tick: the drawing stays three elements however many divisions there are. */
@@ -149,25 +151,39 @@ export class RadialMap extends SurfaceElement {
     return `${outward}L${this.place(to, inner).join(' ')}A${inner} ${inner} 0 ${large} ${1 - sweep} ${this.place(from, inner).join(' ')}Z`;
   }
 
-  private renderPoint(point: RadialPoint, index: number, lane: number): TemplateResult {
-    const on = point.id === this.selected;
+  private pointStyle(point: RadialPoint, index: number, lane: number): string {
     const art = point.imageSrc !== undefined;
-    const [x, y] = art && on ? [CENTER, CENTER] : this.place(point.angle, (art ? ART_TRACK : TRACK) - lane * LANE);
-    const position = `left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%;animation-delay:calc(${index} * var(--aui-dur-fast, 140ms))`;
-    const dot = art
-      ? html`<img class="art" part=${on ? 'art art-selected' : 'art'} src=${point.imageSrc} alt="" draggable="false" />`
-      : html`<span class="dot" part=${on ? 'point point-selected' : 'point'} data-size=${point.size ?? 1}></span>`;
-    if (!this.selectable) {
-      return html`<span class="point" role="img" aria-label=${point.label} style=${position} data-on=${on ? '' : nothing} data-art=${art ? '' : nothing}>${dot}</span>`;
+    const [x, y] = art && point.id === this.selected ? [CENTER, CENTER] : this.place(point.angle, (art ? ART_TRACK : TRACK) - lane * LANE);
+    return `left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%;animation-delay:calc(${index} * var(--aui-dur-fast, 140ms))`;
+  }
+
+  /** The point's artwork when it has any, otherwise a dot sized by its weight. */
+  private renderMark(point: RadialPoint): TemplateResult {
+    const on = point.id === this.selected;
+    if (point.imageSrc === undefined) {
+      return html`<span class="dot" part=${on ? 'point point-selected' : 'point'} data-size=${point.size ?? 1}></span>`;
     }
+    return html`<img class="art" part=${on ? 'art art-selected' : 'art'} src=${point.imageSrc} alt="" draggable="false" />`;
+  }
+
+  private renderChoice(point: RadialPoint, index: number, lane: number): TemplateResult {
+    const on = point.id === this.selected;
     const stop = on || (index === 0 && !this.points.some(({ id }) => id === this.selected));
-    return html`<button type="button" class="point" role="radio" style=${position} data-on=${on ? '' : nothing} data-art=${art ? '' : nothing}
+    return html`<button type="button" class="point" role="radio" style=${this.pointStyle(point, index, lane)}
+      data-on=${on ? '' : nothing} data-art=${point.imageSrc === undefined ? nothing : ''}
       aria-checked=${on ? 'true' : 'false'} aria-label=${point.label} tabindex=${stop ? 0 : -1}
-      @click=${() => this.select(point.id)} @keydown=${(event: KeyboardEvent) => this.onKeyDown(event, index)}>${dot}</button>`;
+      @click=${() => { this.select(point.id); }}
+      @keydown=${(event: KeyboardEvent) => { this.onKeyDown(event, index); }}>${this.renderMark(point)}</button>`;
+  }
+
+  private renderPoint(point: RadialPoint, index: number, lane: number): TemplateResult {
+    if (this.selectable) return this.renderChoice(point, index, lane);
+    return html`<span class="point" role="img" aria-label=${point.label} style=${this.pointStyle(point, index, lane)}
+      data-on=${point.id === this.selected ? '' : nothing} data-art=${point.imageSrc === undefined ? nothing : ''}>${this.renderMark(point)}</span>`;
   }
 
   /** Where the chosen artwork came from, so moving it to the middle never loses its position. */
-  private renderSeat(point: RadialPoint | undefined): TemplateResult | typeof nothing {
+  private renderSeat(point: RadialPoint | undefined) {
     if (point?.imageSrc === undefined) return nothing;
     const [x, y] = this.place(point.angle, RING);
     return html`<span class="seat" part="seat" style=${`left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%`}></span>`;
@@ -279,7 +295,7 @@ export const RadialMapEntry = defineComponent({
   render: ({ props, dispatch }) => html`
     <aui-radial-map
       label=${String(props.label ?? '')}
-      .points=${(props.points as RadialPoint[]) ?? []}
+      .points=${(props.points as RadialPoint[] | undefined) ?? []}
       .divisions=${Number(props.divisions ?? 12)}
       .highlight=${(props.highlight as RadialHighlight | undefined) ?? null}
       .backdropSrc=${String(props.backdropSrc ?? '')}

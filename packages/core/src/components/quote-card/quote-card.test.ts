@@ -9,15 +9,25 @@ async function mount<T extends HTMLElement>(tag: string, props: Partial<T>): Pro
 }
 const settle = (element: HTMLElement) => (element as unknown as { updateComplete: Promise<boolean> }).updateComplete;
 const kind = (element: HTMLElement) => (element as unknown as { stateKind: string }).stateKind;
+function shadow(element: HTMLElement): ShadowRoot {
+  const root = element.shadowRoot;
+  if (root === null) throw new Error('The element has no shadow root.');
+  return root;
+}
+function find<T extends Element = HTMLElement>(element: HTMLElement, selector: string): T {
+  const match = shadow(element).querySelector<T>(selector);
+  if (match === null) throw new Error(`Nothing matches ${selector}.`);
+  return match;
+}
 
 afterEach(() => { document.body.replaceChildren(); });
 
 const base = { quoteKey: 'q', quote: 'Exact words.', source: 'A book', note: 'For you.', views: [{ label: 'A critic', text: 'Or not.' }] };
 const press = async (card: QuoteCard, part: string) => {
-  card.shadowRoot!.querySelector<HTMLButtonElement>(`[part="${part}"]`)!.click();
+  find(card, `[part="${part}"]`).click();
   await settle(card);
 };
-const view = (card: QuoteCard) => card.shadowRoot!.querySelector('.view')!.textContent!.trim();
+const view = (card: QuoteCard) => find(card, '.view').textContent.trim();
 
 describe('QuoteCard', () => {
   it('replaces the commentary in place and comes back round', async () => {
@@ -25,7 +35,7 @@ describe('QuoteCard', () => {
     expect(view(card)).toBe('For you.');
     await press(card, 'deeper');
     expect(view(card)).toBe('A critic. Or not.');
-    expect(card.shadowRoot!.querySelectorAll('.view')).toHaveLength(1);
+    expect(shadow(card).querySelectorAll('.view')).toHaveLength(1);
     await press(card, 'deeper');
     expect(view(card)).toBe('For you.');
   });
@@ -41,8 +51,8 @@ describe('QuoteCard', () => {
 
   it('never links an unsafe address', async () => {
     const card = await mount<QuoteCard>('aui-quote-card', { ...base, href: 'javascript:alert(1)' });
-    expect(card.shadowRoot!.querySelector('a')).toBeNull();
-    expect(card.shadowRoot!.querySelector('cite')!.textContent).toBe('A book');
+    expect(shadow(card).querySelector('a')).toBeNull();
+    expect(find(card, 'cite').textContent).toBe('A book');
   });
 
   it('refuses words without a source', async () => {

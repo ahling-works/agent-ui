@@ -16,6 +16,13 @@ export default {
       description: 'Use to say where in a repeating cycle something falls.',
       props: { label: 'Where we are in the year', divisions: 12, points: [], highlight: { from: 330, to: 360, label: 'December' } },
     },
+    {
+      name: 'chosen-artwork',
+      label: 'Artwork on the ring, one chosen',
+      description: 'Use when each point has its own picture. The chosen one moves to the middle and a mark keeps its place.',
+      props: { label: 'Four seasons', divisions: 4, selectable: true, selected: 'summer', highlight: undefined,
+        points: [{ id: 'spring', label: 'Spring', angle: 45, imageSrc: './avatar-preview.png' }, { id: 'summer', label: 'Summer', angle: 135, imageSrc: './avatar-preview.png' }, { id: 'autumn', label: 'Autumn', angle: 225, imageSrc: './avatar-preview.png' }, { id: 'winter', label: 'Winter', angle: 315, imageSrc: './avatar-preview.png' }] },
+    },
   ],
   QuoteCard: [
     {

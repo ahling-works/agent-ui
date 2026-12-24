@@ -1,4 +1,4 @@
-import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { z } from 'zod';
@@ -53,8 +53,8 @@ export class MemoryPrompt extends SurfaceElement {
     const context = getLocaleContext(this);
     return html`<p class="ask" part="ask">${formatMessage(context, 'memoryPrompt.ask', 'Should I remember this?')}</p>
       <div class="actions" part="actions">
-        <button type="button" part="keep" @click=${() => this.answer(true)}>${formatMessage(context, 'memoryPrompt.keep', 'Yes, remember')}</button>
-        <button type="button" part="drop" @click=${() => this.answer(false)}>${formatMessage(context, 'memoryPrompt.drop', 'No')}</button>
+        <button type="button" part="keep" @click=${() => { this.answer(true); }}>${formatMessage(context, 'memoryPrompt.keep', 'Yes, remember')}</button>
+        <button type="button" part="drop" @click=${() => { this.answer(false); }}>${formatMessage(context, 'memoryPrompt.drop', 'No')}</button>
       </div>`;
   }
 

@@ -76,7 +76,7 @@ export class QuoteCard extends SurfaceElement {
       : this.source}</cite>`;
   }
 
-  private renderDeeper(count: number, at: number): TemplateResult | typeof nothing {
+  private renderDeeper(count: number, at: number) {
     if (count < 2) return nothing;
     const context = getLocaleContext(this);
     const name = at === count - 1
@@ -85,11 +85,11 @@ export class QuoteCard extends SurfaceElement {
     return html`<button type="button" part="deeper" @click=${() => { this.depth = (at + 1) % count; }}>${name}</button>`;
   }
 
-  private renderSave(): TemplateResult | typeof nothing {
+  private renderSave() {
     if (!this.savable) return nothing;
     const context = getLocaleContext(this);
     const name = this.saved ? formatMessage(context, 'quoteCard.saved', 'Saved') : formatMessage(context, 'quoteCard.save', 'Save this');
-    return html`<button type="button" part="save" aria-pressed=${this.saved ? 'true' : 'false'} @click=${this.save}>${name}</button>`;
+    return html`<button type="button" part="save" aria-pressed=${this.saved ? 'true' : 'false'} @click=${() => { this.save(); }}>${name}</button>`;
   }
 
   protected override renderLoading(): TemplateResult {
@@ -99,7 +99,7 @@ export class QuoteCard extends SurfaceElement {
   protected override renderReady(): TemplateResult {
     const layers = this.layers;
     const at = Math.min(this.depth, Math.max(0, layers.length - 1));
-    const layer = layers[at];
+    const layer = layers.at(at);
     return html`<figure class="root" part="root">
       <blockquote class="quote" part="quote">${this.quote}</blockquote>
       <figcaption>${this.renderSource()}</figcaption>
@@ -180,7 +180,7 @@ export const QuoteCardEntry = defineComponent({
       .source=${String(props.source ?? '')}
       .href=${String(props.href ?? '')}
       .note=${String(props.note ?? '')}
-      .views=${(props.views as QuoteView[]) ?? []}
+      .views=${(props.views as QuoteView[] | undefined) ?? []}
       ?savable=${props.savable === true}
       ?saved=${props.saved === true}
       state=${String(props.state ?? 'ready')}
