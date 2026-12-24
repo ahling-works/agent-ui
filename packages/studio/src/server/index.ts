@@ -10,8 +10,8 @@ import {
 } from '@ahling_dev/agent-ui-core/mcp-server';
 import { createUiResource, supportsMcpApps } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { readCommunityRecipes, type CommunityRecipe } from './community.js';
-import { createDraftFiles } from './draft-files.js';
-import { MAX_DRAFTS, createDraftMemory, createDraftSessions } from './draft-sessions.js';
+import { createDraftDatabase } from './draft-database.js';
+import { MAX_DRAFTS, createDraftMemory, createDraftSessions, type DraftStorage } from './draft-sessions.js';
 import type { GhRunner } from './github.js';
 import { callStudioTool, type StudioContext } from './handlers.js';
 import { createRecipeLibrary } from './library.js';
@@ -93,8 +93,19 @@ function builderExtension(context: StudioContext, htmlPath: string, onInitialize
   };
 }
 
+function openDraftStorage(directory: string | undefined): DraftStorage {
+  if (directory === undefined) return createDraftMemory();
+  try {
+    return createDraftDatabase(directory, MAX_DRAFTS);
+  } catch (error) {
+    process.stderr.write(`agent-ui-studio keeps open drafts in memory, because it could not use ${directory}: ${error instanceof Error ? error.message : String(error)}\n`);
+    return createDraftMemory();
+  }
+}
+
 export async function createStudioMcpServer(options: StudioServerOptions): Promise<CatalogMcpServer> {
-  const store = createRecipeStore(options.recipesDirectory);
+  const drafts = openDraftStorage(options.draftsDirectory);
+  const store = createRecipeStore(options.recipesDirectory, drafts.exclusive);
   const dist = join(import.meta.dirname, '..');
   const community = options.community ?? readCommunityRecipes(dist);
   const library = await createRecipeLibrary(options.source ?? readCatalogSource(), store, community);
@@ -103,7 +114,7 @@ export async function createStudioMcpServer(options: StudioServerOptions): Promi
   let mayUseSignIn = false;
   const context: StudioContext = {
     library, store,
-    sessions: createDraftSessions(options.draftsDirectory === undefined ? createDraftMemory() : createDraftFiles(options.draftsDirectory, MAX_DRAFTS)),
+    sessions: createDraftSessions(drafts),
     project: createProjectFiles(options.projectDirectory ?? process.cwd()),
     pageParts: () => readPageParts(dist),
     share: (recipe, reviewCode) => (mayUseSignIn ? signedIn : byLink)(recipe, reviewCode),

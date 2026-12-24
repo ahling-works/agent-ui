@@ -47,8 +47,10 @@ export interface DraftSessions {
 /** Where open drafts are kept. `version` counts the writes to one draft, starting at 1. */
 export interface DraftStorage {
   readonly read: (id: string) => { readonly session: DraftSession; readonly version: number } | undefined;
-  /** Returns false, and stores nothing, unless version `replaces` is still the current one. */
+  /** Returns false, and stores nothing, unless version `replaces` is still the current one. 0 stores a new draft. */
   readonly write: (session: DraftSession, replaces: number) => boolean;
+  /** Runs work that no other copy of the server may run at the same time. */
+  readonly exclusive: <T>(work: () => T) => T;
 }
 
 export const MAX_DRAFTS = 32;
@@ -76,6 +78,7 @@ export function createDraftMemory(limit = MAX_DRAFTS): DraftStorage {
       put(session, replaces + 1);
       return true;
     },
+    exclusive: (work) => work(),
   };
 }
 

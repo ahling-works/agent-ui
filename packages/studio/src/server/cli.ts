@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -25,16 +24,9 @@ function readOptions() {
 }
 
 /** The app may run a second copy of this server for the builder on screen, so both need to find the same open drafts. */
-function sharedDrafts(): string | undefined {
+function sharedDrafts(): string {
   const state = process.env['XDG_STATE_HOME'] || process.env['LOCALAPPDATA'] || join(homedir(), '.local', 'state');
-  const directory = join(state, 'agent-ui-studio', 'drafts');
-  try {
-    mkdirSync(directory, { recursive: true, mode: 0o700 });
-    return directory;
-  } catch (error) {
-    process.stderr.write(`agent-ui-studio keeps open drafts in memory, because it could not use ${directory}: ${error instanceof Error ? error.message : String(error)}\n`);
-    return undefined;
-  }
+  return join(state, 'agent-ui-studio');
 }
 
 async function main(): Promise<void> {
@@ -43,11 +35,10 @@ async function main(): Promise<void> {
     process.stderr.write(`${USAGE}\n`);
     return;
   }
-  // Over HTTP every client already reaches this one process.
-  const draftsDirectory = port === undefined ? sharedDrafts() : undefined;
   const server = await createStudioMcpServer({
     projectDirectory, recipesDirectory,
-    ...(draftsDirectory === undefined ? {} : { draftsDirectory }),
+    // Over HTTP every client already reaches this one process.
+    ...(port === undefined ? { draftsDirectory: sharedDrafts() } : {}),
     // Anyone who can reach the port could share under this person's name, so over HTTP they finish on github.com.
     githubSignIn: port === undefined,
   });

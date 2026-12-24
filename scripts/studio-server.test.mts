@@ -130,6 +130,18 @@ describe('studio server', () => {
     }
   });
 
+  it('names the file after the title when the assistant gives only a title', async () => {
+    const described = { op: 'set-details', summary: 'Is it ready?', whenToUse: ['Use before a release.'] };
+    const { draftId, recipe } = (await call('open_recipe_builder', { root: TREE, title: 'Weekly sales report' })).structuredContent;
+    assert.equal(recipe.name, 'weekly-sales-report');
+    await call('edit_recipe_draft', { draftId, operations: [{ ...described, title: 'Sales this week' }], summary: 'Described it' });
+    assert.equal((await call('save_recipe', { draftId })).structuredContent.name, 'weekly-sales-report');
+
+    const blank = (await call('open_recipe_builder', { root: TREE })).structuredContent.draftId;
+    await call('edit_recipe_draft', { draftId: blank, operations: [{ ...described, title: 'Ship check' }], summary: 'Titled it' });
+    assert.equal((await call('save_recipe', { draftId: blank })).structuredContent.name, 'ship-check');
+  });
+
   it('refuses to save over a recipe that changed on disk', async () => {
     const { draftId } = await openAndSave();
     const path = join(directory, 'ship-check.recipe.json');
