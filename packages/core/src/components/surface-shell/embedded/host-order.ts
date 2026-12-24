@@ -34,20 +34,32 @@ function readHex(value: string): Color | undefined {
   return color(red!, green!, blue!, alpha / 255);
 }
 
+/** One part of `rgb()`: a number, or a percentage of the most it can be. */
+function readPart(part: string | undefined, most: number): number | undefined {
+  if (part === undefined) return undefined;
+  return part.endsWith('%') ? (Number(part.slice(0, -1)) / 100) * most : Number(part);
+}
+
 /** A color this can compare, or nothing for a notation it does not read. */
 function readColor(value: string | undefined, theme: Theme): Color | undefined {
   const text = value?.trim() ?? '';
   const pair = THEME_PAIR.exec(text);
   const own = (pair ? pair[theme === 'light' ? 1 : 2]! : text).trim();
   if (HEX.test(own)) return readHex(own);
-  const [red, green, blue, alpha] = RGB.exec(own)?.[1]?.split(/[\s,/]+/).filter(Boolean).map(Number) ?? [];
-  return color(red!, green!, blue!, alpha);
+  const parts = RGB.exec(own)?.[1]?.split(/[\s,/]+/).filter(Boolean) ?? [];
+  const [red, green, blue] = parts.map((part) => readPart(part, 255));
+  return color(red!, green!, blue!, readPart(parts[3], 1));
+}
+
+/** A background to compare by. A see-through one shows whatever is behind it, so it says nothing. */
+function opaque(background: Color | undefined): Color | undefined {
+  return background?.alpha === 1 ? background : undefined;
 }
 
 export function readHostOrder(variables: Variables, theme: Theme): HostOrder {
   const read = (name: string): Color | undefined => readColor(variables[`--color-${name}`], theme);
-  const page = read('background-primary');
-  const card = read('background-secondary');
+  const page = opaque(read('background-primary'));
+  const card = opaque(read('background-secondary'));
   const ground = page?.brightness ?? (theme === 'light' ? 255 : 0);
   const strength = (line: Color | undefined): number => (line ? line.alpha * Math.abs(line.brightness - ground) : 0);
   const [primary, secondary] = [read('border-primary'), read('border-secondary')];

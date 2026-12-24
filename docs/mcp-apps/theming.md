@@ -61,11 +61,12 @@ the shell. The adapter reads the marks:
 
 | Attribute on the shell | Set when | What changes |
 |---|---|---|
-| `data-host-surfaces="primary-lightest"` | In a dark theme, the primary background is lighter than the secondary | The page takes the tertiary background, a card the primary, and an input the secondary. |
+| `data-host-surfaces="primary-lightest"` | In a dark theme, the primary background is lighter than the secondary | The page takes the tertiary background, or the secondary when the host sends no tertiary. A card takes the primary, and an input the secondary. |
 | `data-host-lines="primary-strongest"` | The primary border stands out more than the secondary | A card's edge takes the tertiary border, and an input's the primary. |
 
 It reads hex and `rgb()` values, alone or in `light-dark()`. For any other
-notation, and for a host that leaves a value out, the reference order stays. A
+notation, a see-through background, or a value the host leaves out, the
+reference order stays. A
 page that loads the adapter without the widget sets the attributes itself.
 
 ## What the host fixtures prove (U-100)

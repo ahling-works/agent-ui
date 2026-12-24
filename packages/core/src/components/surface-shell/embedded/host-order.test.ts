@@ -35,6 +35,7 @@ describe('readHostOrder', () => {
     ['hex with alpha', '#333333ff', '#222222ff'],
     ['commas', 'rgb(51, 51, 51)', 'rgb(34, 34, 34)'],
     ['spaces and a slash', 'rgb(51 51 51 / 1)', 'rgb(34 34 34 / 1)'],
+    ['percentages', 'rgb(20% 20% 20% / 100%)', 'rgb(13% 13% 13%)'],
   ])('reads %s', (_label, primary, secondary) => {
     const variables = { '--color-background-primary': primary, '--color-background-secondary': secondary };
     expect(readHostOrder(variables, 'dark')).toEqual({ surfaces: 'primary-lightest' });
@@ -44,6 +45,7 @@ describe('readHostOrder', () => {
     ['nothing', {}],
     ['one background', { '--color-background-primary': '#333333' }],
     ['a notation it does not read', { '--color-background-primary': 'oklch(0.4 0 0)', '--color-background-secondary': 'var(--other)' }],
+    ['a see-through background', { '--color-background-primary': 'rgb(255 255 255 / 5%)', '--color-background-secondary': '#222222' }],
     ['a broken color', { '--color-background-primary': 'rgb(a, b, c)', '--color-background-secondary': '#22' }],
   ])('keeps the usual order for %s', (_label, variables) => {
     expect(readHostOrder(variables as Variables, 'dark')).toEqual({});
