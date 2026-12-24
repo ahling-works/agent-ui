@@ -1,7 +1,8 @@
-import { CATALOG_TOOLS, callTool, oversizedArguments, type JsonObject, type ToolDefinition, type ToolOutcome } from './tools.js';
+import { CATALOG_TOOLS, callTool, type JsonObject, type ToolDefinition, type ToolOutcome } from './tools.js';
 import { listResources, readResource, type ResourceContents, type ResourceDescriptor } from './resources.js';
 import { MCP_PROMPTS, renderPrompt, type PromptDefinition } from './prompts.js';
 import type { CatalogSource } from './source.js';
+import { oversizedArguments } from './validation.js';
 
 /**
  * A read-only Model Context Protocol server over the installed catalog.

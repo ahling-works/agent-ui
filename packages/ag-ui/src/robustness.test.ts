@@ -36,6 +36,14 @@ describe('AG-UI hostile-input and lifecycle invariants', () => {
     expect(safeParseAgUiEvent({ type: 'STATE_SNAPSHOT', snapshot })).toMatchObject({ success: true, event: { snapshot: [1] } });
   });
 
+  it('refuses an oversized patch value for its size, before listing what is wrong in it', () => {
+    const value = Array(AG_UI_LIMITS.maxJsonNodes).fill(undefined);
+    expect(safeApplyJsonPatch({}, [{ op: 'add', path: '/x', value }])).toMatchObject({
+      success: false,
+      error: { name: 'JsonPatchError', message: 'JSON payload is too large.', operationIndex: -1 },
+    });
+  });
+
   it('names a patch operation that throws while it is read as invalid', () => {
     const operation = Object.defineProperty({ path: '/x' }, 'op', { enumerable: true, get: () => { throw new Error('ran the getter'); } });
     const result = safeApplyJsonPatch({}, [operation] as never);

@@ -7,6 +7,7 @@ import {
   RunAgentInputSchema,
 } from '@ag-ui/core/schemas';
 import * as z from 'zod';
+import { exceedsNodeLimit, held } from './node-limit.js';
 import { validationMessage } from './validation-messages.js';
 
 /**
@@ -481,11 +482,6 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
   };
 }
 
-/** What an own key holds, without running a getter. */
-function held(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, key)?.value : undefined;
-}
-
 const MESSAGE_LIST = { limit: AG_UI_LIMITS.maxMessages, message: 'AG-UI message collection exceeds its supported limit.', path: 'messages' };
 const PATCH_LIST = { limit: AG_UI_LIMITS.maxPatchOperations, message: 'AG-UI patch exceeds its supported operation limit.', path: 'delta' };
 /** The list each event type may fill from outside. */
@@ -498,7 +494,7 @@ const MAIN_LISTS: Readonly<Record<string, typeof MESSAGE_LIST & { readonly read:
 
 /** Why an event is too large for a schema to read. A schema describes every bad item, which costs far more than sending one. */
 function sizeProblem(event: unknown): { readonly message: string; readonly path?: string } | undefined {
-  if (exceedsNodeLimit(event)) return { message: 'AG-UI event exceeds its supported node limit.' };
+  if (exceedsNodeLimit(event, AG_UI_LIMITS.maxJsonNodes)) return { message: 'AG-UI event exceeds its supported node limit.' };
   const type = held(event, 'type');
   const main = typeof type === 'string' && Object.hasOwn(MAIN_LISTS, type) ? MAIN_LISTS[type] : undefined;
   const list = main?.read(event);
@@ -550,27 +546,6 @@ function enforceEventLimits(event: AgUiEvent): void {
     throw new JsonValueError('AG-UI streaming delta exceeds its supported limit.', ['delta']);
   }
   enforceWireBudget(event);
-}
-
-/**
- * Whether an event holds more values than any accepted one may, however they
- * are nested. It runs no getter, because the reader takes each value once.
- */
-function exceedsNodeLimit(event: unknown): boolean {
-  const pending: unknown[] = [event];
-  const seen = new WeakSet<object>();
-  let nodes = 1;
-  while (pending.length > 0) {
-    const value = pending.pop();
-    if (typeof value !== 'object' || value === null || seen.has(value)) continue;
-    seen.add(value);
-    if (Array.isArray(value) && value.length > AG_UI_LIMITS.maxJsonNodes) return true;
-    const keys = Object.keys(value);
-    nodes += Array.isArray(value) ? value.length : keys.length;
-    if (nodes > AG_UI_LIMITS.maxJsonNodes) return true;
-    for (const key of keys) pending.push(held(value, key));
-  }
-  return false;
 }
 
 function enforceWireBudget(event: unknown): void {

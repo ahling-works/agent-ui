@@ -14,9 +14,10 @@ export function exceedsJsonValues(value: unknown, limit: number = MAX_JSON_VALUE
   while (pending.length > 0) {
     const next = pending.pop();
     if (typeof next !== 'object' || next === null) continue;
-    if (Array.isArray(next) && next.length > limit) return true;
+    const length = Array.isArray(next) ? next.length : 0;
+    if (length > limit) return true;
     const keys = Object.keys(next);
-    values += Array.isArray(next) ? next.length : keys.length;
+    values += Math.max(length, keys.length);
     if (values > limit) return true;
     // Read from the descriptor, so a getter counts as one value and is not run.
     for (const key of keys) pending.push(Object.getOwnPropertyDescriptor(next, key)?.value);

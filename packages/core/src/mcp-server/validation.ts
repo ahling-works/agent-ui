@@ -1,4 +1,5 @@
 import { checkValue } from '../check-value.js';
+import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
 import type { validationMessage } from '../validation-messages.js';
 import type { CatalogComponentRecord } from './catalog-document.js';
 import { findComponent } from './lookup.js';
@@ -96,6 +97,13 @@ function isOutcome(value: CatalogComponentRecord | ToolOutcome): value is ToolOu
   return 'ok' in value;
 }
 
+/** A model writes the arguments, so their size is settled before any schema reads them. */
+export function oversizedArguments(args: JsonObject): ToolOutcome | undefined {
+  return exceedsJsonValues(args)
+    ? { ok: false, invalidParams: true, message: `Tool arguments hold at most ${MAX_JSON_VALUES} values.` }
+    : undefined;
+}
+
 async function validateProps(source: CatalogSource, args: JsonObject): Promise<ToolOutcome> {
   const found = selectComponent(source, args);
   if (isOutcome(found)) return found;
@@ -167,6 +175,8 @@ export async function validateA2uiPayload(
   if (!Object.hasOwn(args, 'payload')) {
     return { ok: false, invalidParams: true, message: '"payload" is required.' };
   }
+  const oversized = oversizedArguments(args);
+  if (oversized) return oversized;
   let a2ui: A2uiRuntimeModule;
   try {
     a2ui = await loadA2ui();

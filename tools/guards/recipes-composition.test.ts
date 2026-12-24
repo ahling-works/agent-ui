@@ -93,6 +93,8 @@ describe('an oversized recipe', () => {
 
   it('is refused for its size alone', () => {
     expect(messages(recipe({ theme: theme(300_000) }))).toEqual(['A recipe holds at most 100000 values.']);
+    const composition = parseComposition(stack([], { rows: Array(300_000).fill(0) }));
+    expect(composition.ok ? [] : composition.issues.map((issue) => issue.message)).toEqual(['A recipe holds at most 100000 values.']);
     expect(messages({ root: stack([], { rows: Array(300_000).fill(0) }) })).toEqual(['A recipe holds at most 100000 values.']);
     expect(validateRecipeLook({ theme: theme(300_000) } as never).map((issue) => issue.message)).toEqual(['A recipe holds at most 100000 values.']);
   });

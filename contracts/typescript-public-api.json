@@ -1535,7 +1535,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "c7c85d2dd4afbb0c0df45cec562b8a8bd46ad91102326e1ded7931ce85a3f3af",
+          "sha256": "4a1d222a0bd5646e42370f0f132349ff823a539fdd179be7b0a0b3c1f71bfed1",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",

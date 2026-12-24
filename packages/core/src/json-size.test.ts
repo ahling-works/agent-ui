@@ -8,6 +8,10 @@ describe('exceedsJsonValues', () => {
     expect(exceedsJsonValues(value, 5)).toBe(true);
   });
 
+  it('counts keys a list carries besides its items', () => {
+    expect(exceedsJsonValues(Object.assign([], { a: 1, b: 2 }), 2)).toBe(true);
+  });
+
   it('allows exactly the limit', () => {
     expect(exceedsJsonValues(Array(MAX_JSON_VALUES - 1).fill(0))).toBe(false);
     expect(exceedsJsonValues(Array(MAX_JSON_VALUES).fill(0))).toBe(true);

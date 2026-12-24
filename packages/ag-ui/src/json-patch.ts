@@ -1,5 +1,7 @@
 import * as z from 'zod';
+import { exceedsNodeLimit, held } from './node-limit.js';
 import {
+  AG_UI_LIMITS,
   cloneJsonValue,
   JsonPatchOperationSchema,
   type JsonPatchOperation,
@@ -187,9 +189,15 @@ function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, opera
   throw new JsonPatchError(read.error.issues[0]?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
 }
 
+/** A schema describes every bad value it finds, so what an operation holds is measured first. */
+function readOperation(operation: unknown, index: number): JsonPatchOperation {
+  if (exceedsNodeLimit(held(operation, 'value'), AG_UI_LIMITS.maxJsonNodes)) throw new JsonPatchError('JSON payload is too large.', -1, '');
+  return checked(JsonPatchOperationSchema, operation, index);
+}
+
 /** Applies RFC 6902 operations atomically and never mutates the input document. */
 export function applyJsonPatch<T = unknown>(document: T, operations: readonly JsonPatchOperation[]): T {
-  const validated = checked(operationList, operations, -1).map((operation, index) => checked(JsonPatchOperationSchema, operation, index));
+  const validated = checked(operationList, operations, -1).map(readOperation);
   let next: unknown;
   try {
     next = cloneJsonValue(document);

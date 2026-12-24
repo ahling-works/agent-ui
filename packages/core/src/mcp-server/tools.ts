@@ -4,7 +4,6 @@ import {
   type CatalogComponentRecord,
   type CatalogPropertyRecord,
 } from './catalog-document.js';
-import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
 import { findComponent } from './lookup.js';
 import { componentPresentations } from './presentations.js';
 import { DEFAULT_SEARCH_LIMIT, searchComponents } from './search.js';
@@ -13,7 +12,7 @@ import type { CatalogSource } from './source.js';
 import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
 import { RECIPE_TOOLS, RECIPE_HANDLERS } from './recipes.js';
 import { SCAFFOLDING_TOOLS, SCAFFOLDING_HANDLERS } from './scaffolding.js';
-import { VALIDATION_TOOLS, VALIDATION_HANDLERS } from './validation.js';
+import { VALIDATION_TOOLS, VALIDATION_HANDLERS, oversizedArguments } from './validation.js';
 import { THEMING_TOOLS, THEMING_HANDLERS } from './theming.js';
 import { EMBED_TOOLS, EMBED_HANDLERS } from './embed.js';
 
@@ -418,13 +417,6 @@ const ASYNC_HANDLERS: Readonly<Record<string, AsyncHandler>> = {
   ...SCAFFOLDING_HANDLERS,
   ...VALIDATION_HANDLERS,
 };
-
-/** A model writes the arguments, so their size is settled before any schema reads them. */
-export function oversizedArguments(args: JsonObject): ToolOutcome | undefined {
-  return exceedsJsonValues(args)
-    ? { ok: false, invalidParams: true, message: `Tool arguments hold at most ${MAX_JSON_VALUES} values.` }
-    : undefined;
-}
 
 /**
  * Almost every tool answers synchronously — a projection of artifacts already

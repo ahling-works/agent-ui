@@ -122,7 +122,7 @@ function parseWith<T>(schema: z.ZodType<T>, value: unknown): ParseResult<T> {
 
 /** Reads an untrusted composition tree. Checks its shape, not the catalog. */
 export function parseComposition(value: unknown): ParseResult<CompositionNode> {
-  const tooLarge = sizeIssue(value);
+  const tooLarge = sizeIssue(value) ?? valuesIssue(value);
   return tooLarge ? { ok: false, issues: [tooLarge] } : parseWith(nodeSchema, value);
 }
 
