@@ -90,7 +90,7 @@ function shareSection(id: string, title: string): string {
     `<h2 id="${id}">${title}</h2>`,
     '<div class="prose">',
     '<ol>',
-    '<li>Set up Agent UI Studio in your project: <code>claude mcp add agent-ui -- npx -y @ahling_dev/agent-ui-studio@latest</code></li>',
+    '<li>Set up Agent UI Studio in your project: <code>claude mcp add agent-ui -- npx <span class="keep-together">-y</span> @ahling_dev/agent-ui-studio@latest</code></li>',
     '<li>Ask your assistant to open the recipe builder, and make your recipe.</li>',
     '<li>Press <strong>Export</strong>, then <strong>Share with the community</strong>, and check what will be shared. The next press opens a pull request on GitHub.</li>',
     '</ol>',
