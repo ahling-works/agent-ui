@@ -91,7 +91,7 @@ describe('sharing as someone who can push', () => {
     expect(github.writes()).toEqual([`POST repos/${REAL}/git/refs`, `PUT repos/${REAL}/contents/${FILE}`, `POST repos/${REAL}/pulls`]);
     expect([...github.repositories.get(REAL)!.get(BRANCH)!]).toEqual([[FILE, recipeFileText(recipe)]]);
     expect(github.repositories.get(REAL)!.get('main')!.size).toBe(0);
-    expect(github.pulls[0]!.head.label).toBe(`markus41:${BRANCH}`);
+    expect(github.pulls[0]!.head.label).toBe(`ahling-works:${BRANCH}`);
     expect(github.pulls[0]!.body).toBe([
       '**Release check**', '', `Adds \`${FILE}\`.`, '', '### What it shows', '', 'Is it ready?', '',
       '### When to use it', '', '- Use before a release.', '', '### Components', '', 'Badge, Stack', '', 'Shared from Agent UI Studio.',
