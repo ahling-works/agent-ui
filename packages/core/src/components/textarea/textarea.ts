@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -276,17 +277,13 @@ export const TextareaEntry = defineComponent({
       .string()
       .optional()
       .describe('Optional example input. Never use it instead of a label.'),
-    rows: z
-      .number()
-      .int()
+    rows: wholeNumber()
       .min(MIN_ROWS)
       .max(MAX_ROWS)
       .optional()
       .describe('Visible rows from 2 through 20. Defaults to 4.'),
     required: z.boolean().optional().describe('Whether the host requires a non-empty response.'),
-    maxlength: z
-      .number()
-      .int()
+    maxlength: wholeNumber()
       .nonnegative()
       .max(MAX_TEXTAREA_LENGTH)
       .optional()

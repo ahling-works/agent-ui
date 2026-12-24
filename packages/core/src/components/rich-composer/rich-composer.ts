@@ -5,7 +5,8 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import styles from './rich-composer.css?inline';
 
 const STATE_COPY = {
@@ -675,9 +676,7 @@ export const RichComposerEntry = defineComponent({
       .optional()
       .describe('Whether what was last submitted is still being worked on. Ctrl+Enter is ignored ' +
         'while true; the draft stays editable. Defaults to false.'),
-    maxVisibleLength: z
-      .number()
-      .int()
+    maxVisibleLength: wholeNumber()
       .nonnegative()
       .optional()
       .describe(
@@ -719,7 +718,7 @@ export const RichComposerEntry = defineComponent({
         'source"s OnChanged fires.',
       detail: z.object({
         html: z.string().describe('The draft as sanitized HTML after this edit.'),
-        visibleLength: z.number().int().nonnegative().describe('The visible (non-markup) character count.'),
+        visibleLength: wholeNumber().nonnegative().describe('The visible (non-markup) character count.'),
       }),
     },
     Submitted: {
@@ -728,7 +727,7 @@ export const RichComposerEntry = defineComponent({
         '— the host owns "html" and clears it by setting a new value.',
       detail: z.object({
         html: z.string().describe('The draft as sanitized HTML at the moment of submission.'),
-        visibleLength: z.number().int().nonnegative().describe('The visible (non-markup) character count.'),
+        visibleLength: wholeNumber().nonnegative().describe('The visible (non-markup) character count.'),
       }),
     },
   },

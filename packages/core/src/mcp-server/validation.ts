@@ -1,3 +1,5 @@
+import { checkValue } from '../check-value.js';
+import type { validationMessage } from '../validation-messages.js';
 import type { CatalogComponentRecord } from './catalog-document.js';
 import { findComponent } from './lookup.js';
 import { loadRuntimeCatalog } from './runtime-catalog.js';
@@ -109,14 +111,14 @@ async function validateProps(source: CatalogSource, args: JsonObject): Promise<T
       message: `"${found.name}" is in the published catalog but its built module could not be loaded for validation.`,
     };
   }
-  const result = entry.props.safeParse(args['props']);
+  const result = checkValue(entry.props, args['props']);
   if (result.success) return { ok: true, payload: { tag: found.tagName, valid: true } };
   return {
     ok: true,
     payload: {
       tag: found.tagName,
       valid: false,
-      issues: result.error.issues.map((issue) => ({
+      issues: result.issues.map((issue) => ({
         path: issue.path.join('.') || '<root>',
         message: issue.message,
       })),
@@ -135,11 +137,11 @@ async function validateProps(source: CatalogSource, args: JsonObject): Promise<T
  */
 export interface A2uiRuntimeModule {
   readonly a2uiAgentMessageSchema: {
-    readonly safeParse: (value: unknown) =>
+    readonly safeParse: (value: unknown, options?: { readonly error: typeof validationMessage }) =>
       | { readonly success: true }
       | {
           readonly success: false;
-          readonly error: { readonly issues: readonly { readonly path: readonly (string | number)[]; readonly message: string }[] };
+          readonly error: { readonly issues: readonly { readonly path: readonly PropertyKey[]; readonly message: string }[] };
         };
   };
 }
@@ -177,13 +179,13 @@ export async function validateA2uiPayload(
         `@ahling_dev/agent-ui-core and retry. (${error instanceof Error ? error.message : String(error)})`,
     };
   }
-  const result = a2ui.a2uiAgentMessageSchema.safeParse(args['payload']);
+  const result = checkValue(a2ui.a2uiAgentMessageSchema, args['payload']);
   if (result.success) return { ok: true, payload: { valid: true } };
   return {
     ok: true,
     payload: {
       valid: false,
-      issues: result.error.issues.map((issue) => ({
+      issues: result.issues.map((issue) => ({
         path: issue.path.join('.') || '<root>',
         message: issue.message,
       })),

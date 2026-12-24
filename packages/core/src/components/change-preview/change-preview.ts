@@ -3,7 +3,8 @@ import { customElement, property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/diff-view';
 import '@ahling_dev/agent-ui-core/components/data-grid';
 import '@ahling_dev/agent-ui-core/components/select';
@@ -27,37 +28,37 @@ export const CHANGE_PREVIEW_MODES = ['text', 'columns', 'sheet'] as const;
 export type ChangePreviewMode = (typeof CHANGE_PREVIEW_MODES)[number];
 export type HunkDecision = 'pending' | 'accepted' | 'skipped';
 
-const key = z.string().min(1).max(200);
-const cellValue = z.union([z.string().max(2_000), z.number(), z.null()]);
+const key = limitedText().min(1).max(200);
+const cellValue = z.union([limitedText().max(2_000), z.number(), z.null()]);
 
 const hunkSchema = z.object({
   key: key.describe('Opaque host key for this hunk.'),
-  label: z.string().max(200).optional().describe('Where the hunk sits, such as a line range.'),
-  before: z.string().max(20_000).describe('Text being replaced.'),
-  after: z.string().max(20_000).describe('Replacement text.'),
+  label: limitedText().max(200).optional().describe('Where the hunk sits, such as a line range.'),
+  before: limitedText().max(20_000).describe('Text being replaced.'),
+  after: limitedText().max(20_000).describe('Replacement text.'),
   decision: z.enum(['pending', 'accepted', 'skipped']).optional().describe('Host-accepted decision. Defaults to pending.'),
 });
 const sourceColumnSchema = z.object({
   key: key.describe('Opaque source column key.'),
-  label: z.string().min(1).max(200).describe('Source column header.'),
-  samples: z.array(z.string().max(200)).max(5).optional().describe('A few sample values.'),
-  targetKey: z.string().max(200).describe('Mapped target column key, or blank when unmapped.'),
+  label: limitedText().min(1).max(200).describe('Source column header.'),
+  samples: z.array(limitedText().max(200)).max(5).optional().describe('A few sample values.'),
+  targetKey: limitedText().max(200).describe('Mapped target column key, or blank when unmapped.'),
   ambiguous: z.boolean().optional().describe('The host could not choose one target with confidence.'),
 });
 const targetColumnSchema = z.object({
   key: key.describe('Opaque target column key.'),
-  label: z.string().min(1).max(200).describe('Target column name.'),
+  label: limitedText().min(1).max(200).describe('Target column name.'),
   required: z.boolean().optional().describe('The change cannot apply until a source maps here.'),
 });
 const sheetColumnSchema = z.object({
   key: key.describe('Opaque sheet column key.'),
-  label: z.string().min(1).max(200).describe('Sheet column header.'),
+  label: limitedText().min(1).max(200).describe('Sheet column header.'),
 });
 const sheetRowSchema = z.object({
   key: key.describe('Opaque row key.'),
-  label: z.string().min(1).max(200).describe('Row header, such as a row number.'),
-  before: z.record(cellValue).describe('Cell values before, keyed by column key.'),
-  after: z.record(cellValue).describe('Cell values after, keyed by column key.'),
+  label: limitedText().min(1).max(200).describe('Row header, such as a row number.'),
+  before: z.record(z.string(), cellValue).describe('Cell values before, keyed by column key.'),
+  after: z.record(z.string(), cellValue).describe('Cell values after, keyed by column key.'),
 });
 
 export type ChangeHunk = z.infer<typeof hunkSchema>;
@@ -310,15 +311,15 @@ export const ChangePreviewEntry = defineComponent({
   tagName: 'aui-change-preview',
   description: 'Review a proposed data change before applying it. text: replacement hunks with before and after and per-hunk accept or skip. columns: map incoming columns to target columns with sample values and unmapped, ambiguous, and required-missing warnings. sheet: a cell grid with changed cells marked. A summary header counts the change. Apply and discard are requests; the host applies nothing until it receives aui-change-preview-apply-requested.',
   props: z.object({
-    label: z.string().min(1).max(200).describe('Name of the change under review.'),
+    label: limitedText().min(1).max(200).describe('Name of the change under review.'),
     mode: z.enum(CHANGE_PREVIEW_MODES).describe('text, columns, or sheet.'),
     hunks: z.array(hunkSchema).max(100).optional().describe('Text mode hunks.'),
     sourceColumns: z.array(sourceColumnSchema).max(100).optional().describe('Columns mode incoming columns.'),
     targetColumns: z.array(targetColumnSchema).max(100).optional().describe('Columns mode target columns.'),
     sheetColumns: z.array(sheetColumnSchema).max(50).optional().describe('Sheet mode columns.'),
     sheetRows: z.array(sheetRowSchema).max(200).optional().describe('Sheet mode rows.'),
-    applyLabel: z.string().max(60).optional().describe('Apply button words.'),
-    discardLabel: z.string().max(60).optional().describe('Discard button words.'),
+    applyLabel: limitedText().max(60).optional().describe('Apply button words.'),
+    discardLabel: limitedText().max(60).optional().describe('Discard button words.'),
     disabled: z.boolean().optional().describe('Keep the change readable while refusing requests.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),
@@ -346,7 +347,7 @@ export const ChangePreviewEntry = defineComponent({
         mode: z.enum(CHANGE_PREVIEW_MODES).describe('Mode that was reviewed.'),
         acceptedHunkKeys: z.array(z.string()).describe('Text mode: accepted hunk keys.'),
         mappings: z.array(z.object({ sourceKey: z.string().describe('Source key.'), targetKey: z.string().describe('Target key.') })).describe('Columns mode: mapped pairs.'),
-        changedCellCount: z.number().int().describe('Sheet mode: changed cells shown.'),
+        changedCellCount: wholeNumber().describe('Sheet mode: changed cells shown.'),
       }),
     },
     Discard: {

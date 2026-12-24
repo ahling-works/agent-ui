@@ -39,7 +39,7 @@ import { initConversation, initialConversation, type ResolveComponent, type Targ
 import { characterId, sceneFor, type CharacterId } from '../lib/conversation-scenes.mts';
 import { wireShowcaseControls, wireSceneActions } from './showcase-controls.ts';
 import { esc } from '../lib/html.mts';
-import { getCatalog, type CatalogEntry } from '../../packages/core/dist/index.js';
+import { type CatalogEntry, checkValue, getCatalog } from '../../packages/core/dist/index.js';
 import type { Button } from '../../packages/core/dist/components/button/button.js';
 import type { SplitShell } from '../../packages/core/dist/components/split-shell/split-shell.js';
 import { toTokenOverrides } from '../../packages/tokens/dist/index.js';
@@ -1505,9 +1505,9 @@ function encodeSharedExample(entry: CatalogEntry | undefined, original: Record<s
 }
 
 function propIssue(schema: CatalogEntry['props']['shape'][string] | undefined, value: unknown) {
-  const result = schema?.safeParse(value);
+  const result = schema && checkValue(schema, value);
   if (result?.success !== false) return;
-  return result.error.issues[0];
+  return result.issues[0];
 }
 
 function sameExampleProps(left: Record<string, unknown>, right: Record<string, unknown>) {

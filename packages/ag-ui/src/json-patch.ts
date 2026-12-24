@@ -1,9 +1,11 @@
 import {
+  AG_UI_LIMITS,
   cloneJsonValue,
   JsonPatchOperationSchema,
   type JsonPatchOperation,
   type JsonValue,
 } from './protocol.js';
+import { validationMessage } from './validation-messages.js';
 
 export class JsonPatchError extends Error {
   readonly operationIndex: number;
@@ -174,7 +176,7 @@ function replaceAt(
 export function applyJsonPatch<T = unknown>(document: T, operations: readonly JsonPatchOperation[]): T {
   let validated: JsonPatchOperation[];
   try {
-    validated = JsonPatchOperationSchema.array().parse(operations);
+    validated = JsonPatchOperationSchema.array().max(AG_UI_LIMITS.maxJsonNodes).parse(operations, { error: validationMessage });
   } catch (error) {
     const candidate = error as { issues?: { path?: (string | number)[]; message?: string }[] };
     const first = candidate.issues?.[0];

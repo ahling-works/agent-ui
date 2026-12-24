@@ -1,4 +1,7 @@
-import { z } from 'zod';
+import { checkValue, exceedsJsonValues, MAX_JSON_VALUES, validationMessage } from '@ahling_dev/agent-ui-core';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
+import * as z from 'zod';
+import { $constructor, util, type ParsePayload } from 'zod/v4/core';
 
 /** The production protocol line. The v1 candidate is opt-in until it stabilizes. */
 export const DEFAULT_A2UI_PROTOCOL_VERSION = 'v0.9' as const;
@@ -6,20 +9,17 @@ export const SUPPORTED_A2UI_PROTOCOL_VERSIONS = ['v0.9', 'v0.9.1', 'v1.0', '1.0'
 
 export type A2UIProtocolVersion = (typeof SUPPORTED_A2UI_PROTOCOL_VERSIONS)[number];
 
-const identifier = z
-  .string()
+const identifier = limitedText()
   .min(1)
   .max(256)
   .refine((value) => !/[\u0000-\u001f\u007f]/u.test(value), 'must not contain control characters');
 
-const componentIdentifier = z
-  .string()
+const componentIdentifier = limitedText()
   .min(1)
   .max(128)
   .regex(/^(?:_|\p{ID_Start})(?:_|\p{ID_Continue})*$/u, 'must be a valid component identifier');
 
-const functionIdentifier = z
-  .string()
+const functionIdentifier = limitedText()
   .min(1)
   .max(128)
   .refine(
@@ -34,16 +34,16 @@ const jsonValueSchema: z.ZodType<unknown> = z.lazy(() =>
     z.number().finite(),
     z.boolean(),
     z.array(jsonValueSchema),
-    z.record(jsonValueSchema),
+    z.record(z.string(), jsonValueSchema),
   ]),
 );
 
-const jsonObjectSchema = z.record(jsonValueSchema);
+const jsonObjectSchema = z.record(z.string(), jsonValueSchema);
 
 const functionCallSchema = z
   .object({
     call: functionIdentifier,
-    catalogId: z.string().min(1).max(2048).optional(),
+    catalogId: limitedText().min(1).max(2048).optional(),
     args: jsonObjectSchema.optional(),
     returnType: z.enum(['string', 'number', 'boolean', 'array', 'object', 'any', 'void']).optional(),
   })
@@ -51,28 +51,59 @@ const functionCallSchema = z
 
 const v09VersionSchema = z.union([z.literal('v0.9'), z.literal('v0.9.1')]);
 
+/** An undeclared key set to `undefined` says nothing, and JSON cannot carry one. */
+function withoutUndefined<Value extends object>(value: Value): Value {
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined)) as Value;
+}
+
 const componentSchema = z
   .object({
     id: identifier,
     component: componentIdentifier.refine((value) => value !== 'Surface', 'Surface is reserved'),
-    catalogId: z.string().min(1).max(2048).optional(),
+    catalogId: limitedText().min(1).max(2048).optional(),
     accessibility: jsonObjectSchema.optional(),
   })
   .passthrough()
   .superRefine((value, context) => {
     for (const [key, entry] of Object.entries(value)) {
-      const result = jsonValueSchema.safeParse(entry);
-      if (!result.success) {
+      if (entry !== undefined && !jsonValueSchema.safeParse(entry).success) {
         context.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: [key],
           message: 'component values must be JSON',
         });
       }
     }
-  });
+  })
+  .transform(withoutUndefined);
 
-const componentsSchema = z.array(componentSchema).min(1);
+/** Enough to fix a message by. Past this the rest of its components go unread. */
+const MAX_COMPONENT_ISSUES = 256;
+
+/**
+ * `z.array()` that stops at `MAX_COMPONENT_ISSUES`. Zod reads every item, and
+ * describing a bad one takes hundreds of times the room it took to send.
+ */
+const ComponentList = $constructor<z.ZodArray<typeof componentSchema>>('A2uiComponentList', (inst, def) => {
+  z.ZodArray.init(inst, def);
+  inst._zod.parse = (payload, context) => {
+    const input: unknown = payload.value;
+    if (!Array.isArray(input)) {
+      payload.issues.push({ code: 'invalid_type', expected: 'array', input, inst });
+      return payload;
+    }
+    const components: z.infer<typeof componentSchema>[] = [];
+    for (const [index, value] of input.entries()) {
+      const read = def.element._zod.run({ value, issues: [] }, context) as ParsePayload<z.infer<typeof componentSchema>>;
+      payload.issues.push(...util.prefixIssues(index, read.issues));
+      if (payload.issues.length >= MAX_COMPONENT_ISSUES) break;
+      components.push(read.value);
+    }
+    payload.value = components;
+    return payload;
+  };
+});
+const componentsSchema = new ComponentList({ type: 'array', element: componentSchema }).min(1);
 
 const createV09Schema = z
   .object({
@@ -80,7 +111,7 @@ const createV09Schema = z
     createSurface: z
       .object({
         surfaceId: identifier,
-        catalogId: z.string().min(1).max(2048),
+        catalogId: limitedText().min(1).max(2048),
         theme: jsonValueSchema.optional(),
         sendDataModel: z.boolean().optional(),
       })
@@ -94,7 +125,7 @@ const createV10Schema = z
     createSurface: z
       .object({
         surfaceId: identifier,
-        catalogId: z.string().min(1).max(2048).optional(),
+        catalogId: limitedText().min(1).max(2048).optional(),
         sendDataModel: z.boolean().optional(),
         components: componentsSchema.optional(),
         dataModel: jsonObjectSchema.optional(),
@@ -121,7 +152,7 @@ const updateDataModelV09Schema = z
   .object({
     version: v09VersionSchema,
     updateDataModel: z
-      .object({ surfaceId: identifier, path: z.string().max(4096).optional(), value: jsonValueSchema.optional() })
+      .object({ surfaceId: identifier, path: limitedText().max(4096).optional(), value: jsonValueSchema.optional() })
       .strict(),
   })
   .strict();
@@ -130,7 +161,7 @@ const updateDataModelV10Schema = z
   .object({
     version: z.literal('v1.0'),
     updateDataModel: z
-      .object({ surfaceId: identifier, path: z.string().max(4096).optional(), value: jsonValueSchema.optional() })
+      .object({ surfaceId: identifier, path: limitedText().max(4096).optional(), value: jsonValueSchema.optional() })
       .strict()
       .refine((value) => Object.hasOwn(value, 'value'), {
         path: ['value'],
@@ -333,10 +364,10 @@ function normalizeFinalNode(value: z.infer<typeof componentSchema>): A2UIRuntime
     ...Object.fromEntries(Object.entries(node).map(([key, entry]) => [key, normalizeFinalExpressions(entry)])),
     ...(catalog === undefined ? {} : { catalogId: catalog }),
     ...(accessibility === undefined ? {} : { accessibility: normalizeFinalExpressions(accessibility) }),
-  });
+  }, { error: validationMessage });
   // This renderer has no extension handlers. Validate the shape and leave the
   // contents out of both the live props and the data model.
-  if (metadata !== undefined) finalMetadata.parse(metadata);
+  if (metadata !== undefined) finalMetadata.parse(metadata, { error: validationMessage });
   return normalizeNode(normalized);
 }
 
@@ -360,8 +391,8 @@ function normalizeNode(value: z.infer<typeof componentSchema>): A2UIRuntimeNodeI
   };
 }
 
-function problems(error: z.ZodError): readonly A2UIProtocolProblem[] {
-  return error.issues.map((issue) => ({
+function problems(issues: readonly { readonly path: readonly PropertyKey[]; readonly message: string }[]): readonly A2UIProtocolProblem[] {
+  return issues.map((issue) => ({
     path: `/${issue.path.map((part) => String(part).replaceAll('~', '~0').replaceAll('/', '~1')).join('/')}`,
     message: issue.message,
   }));
@@ -397,9 +428,13 @@ export function parseA2UIMessage(
     DEFAULT_A2UI_PROTOCOL_VERSION,
     'v0.9.1',
   ],
+  maxValues: number = MAX_JSON_VALUES,
 ): A2UIProtocolParseResult {
-  const parsed = a2uiAgentMessageSchema.safeParse(input);
-  if (!parsed.success) return { success: false, problems: problems(parsed.error) };
+  if (exceedsJsonValues(input, maxValues)) {
+    return { success: false, problems: [{ path: '/', message: `message holds more than ${maxValues} values` }] };
+  }
+  const parsed = checkValue(a2uiAgentMessageSchema, input);
+  if (!parsed.success) return { success: false, problems: problems(parsed.issues) };
 
   const message = parsed.data;
   if (!acceptedVersions.includes(message.version)) {
@@ -413,7 +448,7 @@ export function parseA2UIMessage(
     return { success: true, operation: normalizeMessage(message) };
   } catch (error) {
     if (!(error instanceof z.ZodError)) throw error;
-    return { success: false, problems: problems(error) };
+    return { success: false, problems: problems(error.issues) };
   }
 }
 

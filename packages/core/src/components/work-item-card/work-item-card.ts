@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -22,9 +23,9 @@ const TEXT_LIMITS = Object.freeze({
 });
 
 const factSchema = z.object({
-  id: z.string().trim().min(1).max(TEXT_LIMITS.factId).describe('Stable identity unique within this item.'),
-  label: z.string().trim().min(1).max(TEXT_LIMITS.factLabel).describe('What this fact is, such as Plan or Priority.'),
-  value: z.string().trim().min(1).max(TEXT_LIMITS.factValue).describe('The retrieved value in words a person can read.'),
+  id: limitedText().trim().min(1).max(TEXT_LIMITS.factId).describe('Stable identity unique within this item.'),
+  label: limitedText().trim().min(1).max(TEXT_LIMITS.factLabel).describe('What this fact is, such as Plan or Priority.'),
+  value: limitedText().trim().min(1).max(TEXT_LIMITS.factValue).describe('The retrieved value in words a person can read.'),
 });
 
 /** One retrieved label/value fact shown on a work item. */
@@ -138,13 +139,13 @@ export const WorkItemCardEntry = defineComponent({
     'status, retrieved facts, note, unavailable fields and verified open action. Use it for read results ' +
     'such as a Planner task. Use TaskEditor for proposed changes and ToolCallCard for call diagnostics.',
   props: z.object({
-    label: z.string().trim().min(1).max(TEXT_LIMITS.label).describe('Connected system and record kind, such as "Planner task".'),
-    title: z.string().trim().min(1).max(TEXT_LIMITS.title).describe('Human-readable work-item title.'),
-    statusLabel: z.string().max(TEXT_LIMITS.status).optional().describe('Short source status, such as "Not started".'),
+    label: limitedText().trim().min(1).max(TEXT_LIMITS.label).describe('Connected system and record kind, such as "Planner task".'),
+    title: limitedText().trim().min(1).max(TEXT_LIMITS.title).describe('Human-readable work-item title.'),
+    statusLabel: limitedText().max(TEXT_LIMITS.status).optional().describe('Short source status, such as "Not started".'),
     facts: z.array(factSchema).max(100).describe('Retrieved facts in the order a person should read them.'),
-    note: z.string().max(TEXT_LIMITS.note).optional().describe('Optional source note or description.'),
-    unavailableFields: z.array(z.string().trim().min(1).max(TEXT_LIMITS.unavailable)).max(100).optional().describe('Field names the source could not establish.'),
-    actionLabel: z.string().max(TEXT_LIMITS.action).optional().describe('Verified destination action text. Omit it when there is no verified destination.'),
+    note: limitedText().max(TEXT_LIMITS.note).optional().describe('Optional source note or description.'),
+    unavailableFields: z.array(limitedText().trim().min(1).max(TEXT_LIMITS.unavailable)).max(100).optional().describe('Field names the source could not establish.'),
+    actionLabel: limitedText().max(TEXT_LIMITS.action).optional().describe('Verified destination action text. Omit it when there is no verified destination.'),
     actionDisabled: z.boolean().optional().describe('Whether the verified destination action is currently unavailable.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Use ready for a complete retrieved item.'),
   }),

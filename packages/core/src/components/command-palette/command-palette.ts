@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -55,21 +56,21 @@ export const COMMAND_PALETTE_LIMITS = Object.freeze({
 });
 
 const itemSchema = z.object({
-  id: z.string().min(1).max(COMMAND_PALETTE_LIMITS.id).describe('Stable identity reported when the item is chosen.'),
-  label: z.string().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('What a person reads and what the search matches.'),
-  description: z.string().max(COMMAND_PALETTE_LIMITS.text).optional().describe('One quiet line of context, such as where the item lives.'),
+  id: limitedText().min(1).max(COMMAND_PALETTE_LIMITS.id).describe('Stable identity reported when the item is chosen.'),
+  label: limitedText().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('What a person reads and what the search matches.'),
+  description: limitedText().max(COMMAND_PALETTE_LIMITS.text).optional().describe('One quiet line of context, such as where the item lives.'),
   keywords: z
-    .array(z.string().max(COMMAND_PALETTE_LIMITS.text))
+    .array(limitedText().max(COMMAND_PALETTE_LIMITS.text))
     .max(COMMAND_PALETTE_LIMITS.keywords)
     .optional()
     .describe('Other words that should find this item without being shown.'),
-  shortcut: z.string().max(64).optional().describe('A keyboard shortcut that runs this item directly, shown as a hint.'),
+  shortcut: limitedText().max(64).optional().describe('A keyboard shortcut that runs this item directly, shown as a hint.'),
   disabled: z.boolean().optional().describe('Shown but not choosable, for an action that does not apply right now.'),
 });
 
 const groupSchema = z.object({
-  id: z.string().min(1).max(COMMAND_PALETTE_LIMITS.id).describe('Stable identity reported with a chosen item.'),
-  label: z.string().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('The group heading, such as Projects or People.'),
+  id: limitedText().min(1).max(COMMAND_PALETTE_LIMITS.id).describe('Stable identity reported with a chosen item.'),
+  label: limitedText().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('The group heading, such as Projects or People.'),
   items: z.array(itemSchema).max(COMMAND_PALETTE_LIMITS.itemsPerGroup).describe('The items in this group, in the host order.'),
 });
 
@@ -473,13 +474,13 @@ export const CommandPaletteEntry = defineComponent({
   alternatives: ['Select', 'Menu', 'Dialog'],
   props: z.object({
     open: z.boolean().describe('Whether the palette is on screen. The host owns this; the palette never closes itself.'),
-    label: z.string().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('Accessible name of the palette and its list, such as "Search and commands".'),
-    placeholder: z.string().max(COMMAND_PALETTE_LIMITS.text).optional().describe('Hint text in the empty search box, such as "Search or run a command".'),
-    query: z.string().max(COMMAND_PALETTE_LIMITS.text).optional().describe('The words in the search box. Typing replaces it and reports Query.'),
+    label: limitedText().min(1).max(COMMAND_PALETTE_LIMITS.text).describe('Accessible name of the palette and its list, such as "Search and commands".'),
+    placeholder: limitedText().max(COMMAND_PALETTE_LIMITS.text).optional().describe('Hint text in the empty search box, such as "Search or run a command".'),
+    query: limitedText().max(COMMAND_PALETTE_LIMITS.text).optional().describe('The words in the search box. Typing replaces it and reports Query.'),
     groups: z.array(groupSchema).max(COMMAND_PALETTE_LIMITS.groups).describe('Labelled groups of results in display order. Empty groups are not shown.'),
     recent: z.array(itemSchema).max(COMMAND_PALETTE_LIMITS.recent).optional().describe('Recently chosen items, shown first while the search box is empty. The host stores them.'),
-    recentLabel: z.string().max(COMMAND_PALETTE_LIMITS.text).optional().describe('Heading for the recent items. Defaults to "Recent".'),
-    shortcut: z.string().max(64).optional().describe('The shortcut that opens the palette, such as "Ctrl+K", shown as a hint.'),
+    recentLabel: limitedText().max(COMMAND_PALETTE_LIMITS.text).optional().describe('Heading for the recent items. Defaults to "Recent".'),
+    shortcut: limitedText().max(64).optional().describe('The shortcut that opens the palette, such as "Ctrl+K", shown as a hint.'),
     filtering: z.enum(COMMAND_PALETTE_FILTERING).optional().describe('"local" narrows and ranks groups with the built-in fuzzy matcher; "host" shows groups exactly as supplied and only highlights matches. Defaults to "local".'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state the results area shows. Use loading while the host fetches results for the current query.'),
   }),

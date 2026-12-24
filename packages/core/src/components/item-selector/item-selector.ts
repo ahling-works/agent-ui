@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -23,12 +24,12 @@ const MAX_LABEL_LENGTH = 300;
 const MAX_DETAIL_LENGTH = 500;
 const MAX_NOUN_LENGTH = 100;
 
-const keySchema = z.string().trim().min(1).max(MAX_KEY_LENGTH).describe('Opaque host-owned key for this item. Never a displayed index.');
+const keySchema = limitedText().trim().min(1).max(MAX_KEY_LENGTH).describe('Opaque host-owned key for this item. Never a displayed index.');
 
 const itemSchema = z.object({
   key: keySchema,
-  label: z.string().trim().min(1).max(MAX_LABEL_LENGTH).describe('What a person reads for this item.'),
-  detail: z.string().max(MAX_DETAIL_LENGTH).optional().describe('A short second line under the label, e.g. a date or a path.'),
+  label: limitedText().trim().min(1).max(MAX_LABEL_LENGTH).describe('What a person reads for this item.'),
+  detail: limitedText().max(MAX_DETAIL_LENGTH).optional().describe('A short second line under the label, e.g. a date or a path.'),
   disabled: z.boolean().optional().describe('Whether this item cannot be toggled through this selector right now.'),
 });
 
@@ -205,12 +206,12 @@ export const ItemSelectorEntry = defineComponent({
   tagName: 'aui-item-selector',
   description: 'Choose among a bounded, host-offered list of opaque-keyed items by checkbox, with select-all and clear shortcuts and an exact selected count. Reports every interaction as a request — toggle one item, select all, or clear — and never mutates selectedKeys itself; the host recomputes the next selection, including any rule about retaining disabled items through a clear. Distinct from destination-batch-picker (which requires a destination and pagination) and choice-row (single value): this is the bare bounded multi-select primitive.',
   props: z.object({
-    label: z.string().trim().min(1).max(200).describe('Accessible name for the whole selection group.'),
+    label: limitedText().trim().min(1).max(200).describe('Accessible name for the whole selection group.'),
     items: z.array(itemSchema).max(MAX_ITEMS).describe('The bounded, host-offered items. Keys must be unique and non-blank.'),
     selectedKeys: z.array(keySchema).max(MAX_ITEMS).describe('Accepted selected keys, entirely host-controlled.'),
-    itemSingular: z.string().max(MAX_NOUN_LENGTH).optional().describe('Singular noun for one item, e.g. "meeting".'),
-    itemPlural: z.string().max(MAX_NOUN_LENGTH).optional().describe('Plural noun for items, e.g. "meetings".'),
-    actionLabel: z.string().max(200).optional().describe('What selected items are described as about to have happen, e.g. "will be included".'),
+    itemSingular: limitedText().max(MAX_NOUN_LENGTH).optional().describe('Singular noun for one item, e.g. "meeting".'),
+    itemPlural: limitedText().max(MAX_NOUN_LENGTH).optional().describe('Plural noun for items, e.g. "meetings".'),
+    actionLabel: limitedText().max(200).optional().describe('What selected items are described as about to have happen, e.g. "will be included".'),
     disabled: z.boolean().optional().describe('Whether every control in this selector is unavailable.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),

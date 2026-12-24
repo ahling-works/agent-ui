@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, hasAriaLabel, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { slottedControls } from '../../slotted-controls.js';
@@ -67,9 +68,8 @@ function safeIdrefs(value: string): string {
     : '';
 }
 
-const idSchema = z.string().max(MAX_ID_LENGTH).refine((value) => value === '' || safeId(value) !== '');
-const idrefsSchema = z
-  .string()
+const idSchema = limitedText().max(MAX_ID_LENGTH).refine((value) => value === '' || safeId(value) !== '');
+const idrefsSchema = limitedText()
   .max(MAX_IDREFS_LENGTH)
   .refine((value) => value === '' || safeIdrefs(value) !== '');
 
@@ -452,14 +452,12 @@ export const DialogEntry = defineComponent({
         'Whether the dialog is on screen. The host owns this value; the dialog reports a ' +
           'dismissal request and never flips it itself.',
       ),
-    heading: z
-      .string()
+    heading: limitedText()
       .max(MAX_HEADING_LENGTH)
       .describe(
         'What this dialog is about, read as its accessible name, e.g. "Rename this workspace".',
       ),
-    description: z
-      .string()
+    description: limitedText()
       .max(MAX_DESCRIPTION_LENGTH)
       .optional()
       .describe('One line under the heading, when the heading alone is not enough.'),

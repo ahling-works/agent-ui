@@ -6,7 +6,8 @@ import {
   registerComponent,
   warnDev,
 } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { formatMessage, getLocaleContext, subscribeLocaleContext } from '../../localization.js';
 import styles from './action-card.css?inline';
 import { stateStyles } from '../../state-styles.js';
@@ -289,14 +290,12 @@ export const ActionCardEntry = defineComponent({
       .describe(
         'Where the action has got to: offered, working, succeeded, failed, or declined.',
       ),
-    summary: z
-      .string()
+    summary: limitedText()
       .trim()
       .min(1)
       .max(MAX_SUMMARY_LENGTH)
       .describe('One plain-language line naming what this action will do or did.'),
-    statusCopy: z
-      .string()
+    statusCopy: limitedText()
       .trim()
       .max(MAX_STATUS_LENGTH)
       .optional()

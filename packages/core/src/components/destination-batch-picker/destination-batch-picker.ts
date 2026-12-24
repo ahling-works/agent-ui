@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/breadcrumb';
 import '@ahling_dev/agent-ui-core/components/checkbox';
 import '@ahling_dev/agent-ui-core/components/choice-row';
@@ -24,21 +25,21 @@ const STATE_COPY = {
   ready: { title: 'Choose destination and items' },
 } as const satisfies SurfaceStateCopy;
 
-const keySchema = z.string().trim().min(1).max(200);
+const keySchema = limitedText().trim().min(1).max(200);
 const destinationSchema = z.object({
   key: keySchema.describe('Opaque host-owned key for this destination. Never use a displayed row index as authority.'),
-  title: z.string().trim().min(1).max(512).describe('Destination name shown to the person.'),
-  detail: z.string().max(1_024).optional().describe('Short path or provider context shown under the destination name.'),
+  title: limitedText().trim().min(1).max(512).describe('Destination name shown to the person.'),
+  detail: limitedText().max(1_024).optional().describe('Short path or provider context shown under the destination name.'),
 });
 const itemSchema = z.object({
   key: keySchema.describe('Opaque host-owned key for this item. Never use a displayed row index as authority.'),
-  title: z.string().trim().min(1).max(512).describe('File or meeting name shown to the person.'),
+  title: limitedText().trim().min(1).max(512).describe('File or meeting name shown to the person.'),
   kind: z.enum(['file', 'meeting']).describe('The business kind shown beside the item.'),
-  detail: z.string().max(1_024).optional().describe('Short date, folder, or meeting context shown under the title.'),
+  detail: limitedText().max(1_024).optional().describe('Short date, folder, or meeting context shown under the title.'),
 });
 const crumbSchema = z.object({
   id: keySchema.describe('Opaque host-owned key for this place.'),
-  label: z.string().trim().min(1).max(512).describe('Place name shown in the destination trail.'),
+  label: limitedText().trim().min(1).max(512).describe('Place name shown in the destination trail.'),
 });
 
 export type DestinationBatchDestination = z.infer<typeof destinationSchema>;
@@ -158,18 +159,18 @@ export class DestinationBatchPicker extends SurfaceElement {
 }
 
 const propsSchema = z.object({
-  label: z.string().trim().min(1).max(200).describe('Accessible name for the destination and batch editor.'),
+  label: limitedText().trim().min(1).max(200).describe('Accessible name for the destination and batch editor.'),
   destinations: z.array(destinationSchema).min(1).max(100).describe('Bounded destination proposals prepared by the host. Keys must be unique.'),
   destinationKey: keySchema.or(z.literal('')).describe('Opaque key for the destination currently accepted by the host, or blank until chosen.'),
   path: z.array(crumbSchema).max(20).describe('Accepted destination trail from the provider root to the current folder.'),
   items: z.array(itemSchema).max(100).describe('One bounded page of files or meetings prepared by the host. Keys must be unique.'),
   selectedKeys: z.array(keySchema).max(100).describe('Accepted keys selected on the visible page. Keys must be unique.'),
-  selectedItemCount: z.number().int().min(0).describe('Exact accepted selected-item count across all pages.'),
-  totalItemCount: z.number().int().min(0).describe('Exact prepared-item count across all pages.'),
+  selectedItemCount: wholeNumber().min(0).describe('Exact accepted selected-item count across all pages.'),
+  totalItemCount: wholeNumber().min(0).describe('Exact prepared-item count across all pages.'),
   selectionMode: z.enum(['all', 'review']).describe('Whether all prepared items are included or each visible item can be reviewed.'),
-  page: z.number().int().min(1).describe('One-based page currently accepted and shown by the host.'),
-  pageCount: z.number().int().min(1).describe('Known total page count.'),
-  actionLabel: z.string().trim().min(1).max(100).describe('Explicit action words shown beside the exact selected count.'),
+  page: wholeNumber().min(1).describe('One-based page currently accepted and shown by the host.'),
+  pageCount: wholeNumber().min(1).describe('Known total page count.'),
+  actionLabel: limitedText().trim().min(1).max(100).describe('Explicit action words shown beside the exact selected count.'),
   disabled: z.boolean().optional().describe('Keep the accepted proposal visible but prevent changes and execution.'),
   state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
 });
@@ -189,8 +190,8 @@ export const DestinationBatchPickerEntry = defineComponent({
     DestinationPathRequested: { browserName: 'aui-destination-path-requested', description: 'Request an accepted ancestor in the destination trail.', detail: z.object({ pathKey: keySchema.describe('Opaque host-owned path key requested by the person.') }) },
     SelectionModeRequested: { browserName: 'aui-batch-selection-mode-requested', description: 'Request all items or individual review.', detail: z.object({ mode: z.enum(['all', 'review']).describe('Requested inclusion mode.') }) },
     ItemSelectionRequested: { browserName: 'aui-batch-item-selection-requested', description: 'Request inclusion or exclusion of one opaque host-owned item key.', detail: z.object({ itemKey: keySchema.describe('Opaque host-owned item key requested by the person.'), included: z.boolean().describe('Whether the item should remain in the batch.') }) },
-    PageRequested: { browserName: 'aui-batch-page-requested', description: 'Request another one-based page from the host.', detail: z.object({ page: z.number().int().min(1).describe('One-based page requested by the person.') }) },
-    ActionRequested: { browserName: 'aui-batch-action-requested', description: 'Request the visible action against the host accepted destination and selection.', detail: z.object({ destinationKey: keySchema.describe('Opaque accepted destination key.'), selectedItemCount: z.number().int().min(1).describe('Exact accepted selected-item count shown with the action.') }) },
+    PageRequested: { browserName: 'aui-batch-page-requested', description: 'Request another one-based page from the host.', detail: z.object({ page: wholeNumber().min(1).describe('One-based page requested by the person.') }) },
+    ActionRequested: { browserName: 'aui-batch-action-requested', description: 'Request the visible action against the host accepted destination and selection.', detail: z.object({ destinationKey: keySchema.describe('Opaque accepted destination key.'), selectedItemCount: wholeNumber().min(1).describe('Exact accepted selected-item count shown with the action.') }) },
   },
   acceptsChildren: false, parts: ['root', 'destination', 'batch', 'items', 'item', 'state', 'state-glyph', 'state-action'], personalization: null, states: STATE_COPY,
   preview: { props: {

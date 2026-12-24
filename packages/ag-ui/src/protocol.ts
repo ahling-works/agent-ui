@@ -6,7 +6,8 @@ import {
   ResumeEntrySchema,
   RunAgentInputSchema,
 } from '@ag-ui/core/schemas';
-import { z } from 'zod';
+import * as z from 'zod';
+import { validationMessage } from './validation-messages.js';
 
 /**
  * The one protocol boundary in this package. The official SDK is intentionally
@@ -203,13 +204,30 @@ export type AgUiEvent =
   | E<'SUBAGENT_ERROR', { readonly subagentRunId: string; readonly message: string; readonly code?: string | undefined }>
   | E<'REASONING_ENCRYPTED_VALUE', { readonly subtype: 'tool-call' | 'message'; readonly entityId: string; readonly encryptedValue: string }>;
 
+const MESSAGES = { error: validationMessage };
+
+/** Zod names every event type there is when the type is unknown. The path already says which value is wrong. */
+function shortUnionMessage(issue: z.core.$ZodRawIssue): string | undefined {
+  return issue.code === 'invalid_union' ? 'Invalid input' : undefined;
+}
+
+/** Zod's own paths may hold a symbol. JSON has none, so a wire path never does. */
+function wirePath(path: readonly PropertyKey[]): (string | number)[] {
+  return path.map((segment) => (typeof segment === 'symbol' ? String(segment) : segment));
+}
+
 export const AgUiEventSchema = z.unknown().transform((input, context): AgUiEvent => {
+  const tooLarge = sizeProblem(input);
+  if (tooLarge) {
+    context.addIssue({ code: 'custom', message: tooLarge.message, path: tooLarge.path === undefined ? [] : [tooLarge.path] });
+    return z.NEVER;
+  }
   const legacy = legacyThinkingSchema.safeParse(input);
   if (legacy.success) return legacy.data;
-  const result = EventSchema.safeParse(normalizeLegacyToolParent(input));
+  const result = EventSchema.safeParse(normalizeLegacyToolParent(input), { error: shortUnionMessage });
   if (result.success) return normalizeSdkEvent(result.data);
   for (const issue of result.error.issues) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: issue.path.map(segment => typeof segment === 'symbol' ? String(segment) : segment) });
+    context.addIssue({ code: 'custom', message: issue.message, path: wirePath(issue.path) });
   }
   return z.NEVER;
 });
@@ -255,7 +273,7 @@ export const JsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
     z.number().finite(),
     z.string(),
     z.array(JsonValueSchema),
-    z.record(JsonValueSchema),
+    z.record(z.string(), JsonValueSchema),
   ]),
 );
 
@@ -372,12 +390,12 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
       normalized = { ...event, snapshot: cloneJsonValue(event.snapshot, ['snapshot']) };
       break;
     case 'STATE_DELTA': {
-      const parsed = z.array(JsonPatchOperationSchema).parse(event.delta);
+      const parsed = z.array(JsonPatchOperationSchema).parse(event.delta, MESSAGES);
       normalized = { ...event, delta: parsed };
       break;
     }
     case 'ACTIVITY_DELTA': {
-      const parsed = z.array(JsonPatchOperationSchema).parse(event.patch);
+      const parsed = z.array(JsonPatchOperationSchema).parse(event.patch, MESSAGES);
       normalized = { ...event, patch: parsed };
       break;
     }
@@ -477,6 +495,30 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
   };
 }
 
+/** What an own key holds, without running a getter. */
+function held(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null ? Object.getOwnPropertyDescriptor(value, key)?.value : undefined;
+}
+
+const MESSAGE_LIST = { limit: AG_UI_LIMITS.maxMessages, message: 'AG-UI message collection exceeds its supported limit.', path: 'messages' };
+const PATCH_LIST = { limit: AG_UI_LIMITS.maxPatchOperations, message: 'AG-UI patch exceeds its supported operation limit.', path: 'delta' };
+/** The list each event type may fill from outside. */
+const MAIN_LISTS: Readonly<Record<string, typeof MESSAGE_LIST & { readonly read: (event: unknown) => unknown }>> = {
+  MESSAGES_SNAPSHOT: { ...MESSAGE_LIST, read: (event) => held(event, 'messages') },
+  RUN_STARTED: { ...MESSAGE_LIST, read: (event) => held(held(event, 'input'), 'messages') },
+  STATE_DELTA: { ...PATCH_LIST, read: (event) => held(event, 'delta') },
+  ACTIVITY_DELTA: { ...PATCH_LIST, read: (event) => held(event, 'patch') },
+};
+
+/** Why an event is too large for a schema to read. A schema describes every bad item, which costs far more than sending one. */
+function sizeProblem(event: unknown): { readonly message: string; readonly path?: string } | undefined {
+  if (exceedsNodeLimit(event)) return { message: 'AG-UI event exceeds its supported node limit.' };
+  const type = held(event, 'type');
+  const main = typeof type === 'string' && Object.hasOwn(MAIN_LISTS, type) ? MAIN_LISTS[type] : undefined;
+  const list = main?.read(event);
+  return main && Array.isArray(list) && list.length > main.limit ? main : undefined;
+}
+
 function enforceEventLimits(event: AgUiEvent): void {
   const messages =
     event.type === 'MESSAGES_SNAPSHOT'
@@ -522,6 +564,29 @@ function enforceEventLimits(event: AgUiEvent): void {
     throw new JsonValueError('AG-UI streaming delta exceeds its supported limit.', ['delta']);
   }
   enforceWireBudget(event);
+}
+
+/** What an object holds without running a getter, because the reader takes each value from it once. */
+function heldValues(value: object): readonly unknown[] {
+  if (Array.isArray(value)) return value;
+  return Object.values(Object.getOwnPropertyDescriptors(value)).map((property) => property.value);
+}
+
+/** Whether an event holds more values than any accepted one may, however they are nested. */
+function exceedsNodeLimit(event: unknown): boolean {
+  const pending: unknown[] = [event];
+  const seen = new WeakSet<object>();
+  let nodes = 1;
+  while (pending.length > 0) {
+    const value = pending.pop();
+    if (typeof value !== 'object' || value === null || seen.has(value)) continue;
+    seen.add(value);
+    const children = heldValues(value);
+    nodes += children.length;
+    if (nodes > AG_UI_LIMITS.maxJsonNodes) return true;
+    for (const child of children) pending.push(child);
+  }
+  return false;
 }
 
 function enforceWireBudget(event: unknown): void {
@@ -588,7 +653,7 @@ export function safeParseAgUiEvent(input: unknown): AgUiParseResult {
             ? zodError.issues.map((issue) => ({
                 code: 'invalid-event' as const,
                 message: issue.message,
-                path: issue.path,
+                path: wirePath(issue.path),
                 eventType: result.data.type,
               }))
             : [
@@ -619,7 +684,7 @@ export function safeParseAgUiEvent(input: unknown): AgUiParseResult {
       issues: result.error.issues.map((issue) => ({
         code: 'invalid-event',
         message: issue.message,
-        path: issue.path,
+        path: wirePath(issue.path),
         ...(eventType === undefined ? {} : { eventType }),
       })),
     };

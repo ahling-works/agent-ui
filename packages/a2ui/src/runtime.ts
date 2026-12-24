@@ -1,4 +1,4 @@
-import { CATALOG_ID } from '@ahling_dev/agent-ui-core';
+import { CATALOG_ID, checkValue } from '@ahling_dev/agent-ui-core';
 import type { A2UIComponentDefinition, A2UIRenderContext } from './catalog.js';
 import { validateA2UICatalog } from './wire.js';
 import {
@@ -941,7 +941,7 @@ export class A2UIRuntime {
       this.#recordErrors(errors);
       return { ok: false, snapshot: this.getSnapshot(), errors };
     }
-    const parsed = parseA2UIMessage(safeInput, this.#acceptedVersions);
+    const parsed = parseA2UIMessage(safeInput, this.#acceptedVersions, this.#limits.jsonValues);
     if (!parsed.success) {
       const errors = sortedErrors(
         parsed.problems.map((problem) =>
@@ -1207,9 +1207,9 @@ export class A2UIRuntime {
             );
           }
         } else {
-          const result = this.#catalogs[node.catalog ?? surface.catalog]![node.type]!.props.safeParse(resolved);
+          const result = checkValue(this.#catalogs[node.catalog ?? surface.catalog]![node.type]!.props, resolved);
           if (!result.success) {
-            for (const validation of result.error.issues) {
+            for (const validation of result.issues) {
               errors.push(
                 issue(
                   new RuntimeFault(

@@ -14,7 +14,7 @@ const source = defineComponent({
         z.object({
           id: z.string(),
           label: z.string(),
-          metadata: z.record(z.string()).optional(),
+          metadata: z.record(z.string(), z.string()).optional(),
         }),
       )
       .describe('The cards to render.'),

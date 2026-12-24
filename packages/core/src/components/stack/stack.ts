@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -209,7 +209,7 @@ export const StackEntry = defineComponent({
           '"column".',
       ),
     gap: z
-      .enum(STACK_GAPS)
+      .literal(STACK_GAPS)
       .optional()
       .describe(
         'How far apart, as a step on the space scale: "1" (4px) through "6" (32px), or ' +

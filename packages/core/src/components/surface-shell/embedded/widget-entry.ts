@@ -1,3 +1,4 @@
+import './strict-policy.js';
 import '../surface-shell.js';
 import {
   DEFAULT_LOCALE_CONTEXT,

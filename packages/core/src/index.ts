@@ -2,6 +2,9 @@ export const PACKAGE_NAME = '@ahling_dev/agent-ui-core';
 export * from './states.js';
 export * from './manifest.js';
 export * from './localization.js';
+export { checkValue } from './check-value.js';
+export { MAX_JSON_VALUES, exceedsJsonValues } from './json-size.js';
+export { validationMessage } from './validation-messages.js';
 export { createCatalogResolver } from './resolver/index.js';
 export type {
   CatalogResolution,

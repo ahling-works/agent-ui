@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -17,12 +18,12 @@ const stateCopy = {
 } as const satisfies SurfaceStateCopy;
 
 const stepSchema = z.object({
-  id: z.string().trim().min(1).max(128).describe('Stable step identifier within the process.'),
-  label: z.string().trim().min(1).max(160).describe('Short step title in reading order.'),
-  description: z.string().trim().min(1).max(480).optional().describe('What happens at this step.'),
+  id: limitedText().trim().min(1).max(128).describe('Stable step identifier within the process.'),
+  label: limitedText().trim().min(1).max(160).describe('Short step title in reading order.'),
+  description: limitedText().trim().min(1).max(480).optional().describe('What happens at this step.'),
   source: z.object({
-    id: z.string().trim().min(1).max(128).describe('Source identifier resolved by the host.'),
-    label: z.string().trim().min(1).max(120).describe('Readable source name or timestamp.'),
+    id: limitedText().trim().min(1).max(128).describe('Source identifier resolved by the host.'),
+    label: limitedText().trim().min(1).max(120).describe('Readable source name or timestamp.'),
   }).optional().describe('Evidence behind this step.'),
 });
 
@@ -108,7 +109,7 @@ export const ProcessMapEntry = defineComponent({
   tagName: 'aui-process-map',
   description: 'Show an ordered process as a compact diagram that becomes a readable outline in a narrow pane. Attach a source label per step and enable source requests only when the host can open them. The component never navigates or executes steps.',
   props: z.object({
-    label: z.string().trim().min(1).max(160).describe('Accessible process name.'),
+    label: limitedText().trim().min(1).max(160).describe('Accessible process name.'),
     steps: stepsSchema.describe('Steps in reading order with unique identifiers.'),
     interactive: z.boolean().optional().describe('Offer buttons that request opening the evidence in the host. Defaults to false.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),

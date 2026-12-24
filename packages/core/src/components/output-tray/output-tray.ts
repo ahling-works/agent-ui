@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { formatMessage } from '../../localization.js';
@@ -45,8 +46,7 @@ export const OUTPUT_TRAY_TEXT_LIMITS = Object.freeze({
 });
 
 const outputArtifactSchema = z.object({
-  key: z
-    .string()
+  key: limitedText()
     .trim()
     .min(1)
     .max(OUTPUT_TRAY_TEXT_LIMITS.key)
@@ -55,25 +55,21 @@ const outputArtifactSchema = z.object({
         'Handed back verbatim on open — never a displayed position, and never a URL this ' +
         'element resolves itself.',
     ),
-  title: z
-    .string()
+  title: limitedText()
     .trim()
     .min(1)
     .max(OUTPUT_TRAY_TEXT_LIMITS.title)
     .describe('The file’s display name.'),
-  artifactType: z
-    .string()
+  artifactType: limitedText()
     .trim()
     .min(1)
     .max(OUTPUT_TRAY_TEXT_LIMITS.artifactType)
     .describe('Plain-text file or artifact type, such as PPTX, Workbook, or Document.'),
-  createdLabel: z
-    .string()
+  createdLabel: limitedText()
     .max(OUTPUT_TRAY_TEXT_LIMITS.createdLabel)
     .optional()
     .describe('Optional host-formatted plain-text creation time, such as "Created 3:45 PM".'),
-  note: z
-    .string()
+  note: limitedText()
     .max(OUTPUT_TRAY_TEXT_LIMITS.note)
     .optional()
     .describe(
@@ -309,9 +305,7 @@ export const OutputTrayEntry = defineComponent({
     items: z
       .array(outputArtifactSchema)
       .describe('The files this run has produced, in the order they should be offered. keys must be unique.'),
-    max: z
-      .number()
-      .int()
+    max: wholeNumber()
       .nonnegative()
       .optional()
       .describe('How many chips to show before the rest collapse into "+N more". Omit to show all.'),
@@ -330,7 +324,7 @@ export const OutputTrayEntry = defineComponent({
       browserName: 'aui-output-item-open-requested',
       description: 'Ask the host to open one produced file. The host navigates; the chip never does.',
       detail: z.object({
-        key: z.string().max(OUTPUT_TRAY_TEXT_LIMITS.key).describe('The opaque key of the file whose chip was activated.'),
+        key: limitedText().max(OUTPUT_TRAY_TEXT_LIMITS.key).describe('The opaque key of the file whose chip was activated.'),
       }),
     },
   },

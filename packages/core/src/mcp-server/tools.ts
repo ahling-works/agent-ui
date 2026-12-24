@@ -4,6 +4,7 @@ import {
   type CatalogComponentRecord,
   type CatalogPropertyRecord,
 } from './catalog-document.js';
+import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
 import { findComponent } from './lookup.js';
 import { componentPresentations } from './presentations.js';
 import { DEFAULT_SEARCH_LIMIT, searchComponents } from './search.js';
@@ -418,6 +419,13 @@ const ASYNC_HANDLERS: Readonly<Record<string, AsyncHandler>> = {
   ...VALIDATION_HANDLERS,
 };
 
+/** A model writes the arguments, so their size is settled before any schema reads them. */
+export function oversizedArguments(args: JsonObject): ToolOutcome | undefined {
+  return exceedsJsonValues(args)
+    ? { ok: false, invalidParams: true, message: `Tool arguments hold at most ${MAX_JSON_VALUES} values.` }
+    : undefined;
+}
+
 /**
  * Almost every tool answers synchronously — a projection of artifacts already
  * read into memory at start-up. `validate_props` and `validate_a2ui_payload`
@@ -427,6 +435,8 @@ const ASYNC_HANDLERS: Readonly<Record<string, AsyncHandler>> = {
  * `server.ts`'s `tools/call` handler passes either shape straight through.
  */
 export function callTool(source: CatalogSource, name: string, args: JsonObject): ToolOutcome | Promise<ToolOutcome> {
+  const oversized = oversizedArguments(args);
+  if (oversized) return oversized;
   const asyncHandler = ASYNC_HANDLERS[name];
   if (asyncHandler) return asyncHandler(source, args);
   const handler = SYNC_HANDLERS[name];

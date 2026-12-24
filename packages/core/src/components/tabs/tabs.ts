@@ -2,7 +2,8 @@ import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -320,20 +321,17 @@ export class Tabs extends SurfaceElement {
 }
 
 const tabSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(MAX_TAB_ID_LENGTH)
     .describe('A stable id for this view, matched against current.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_TAB_LABEL_LENGTH)
     .describe('The words on the tab, naming the view it shows.'),
-  badge: z
-    .string()
+  badge: limitedText()
     .max(MAX_TAB_BADGE_LENGTH)
     .optional()
     .describe('A short count or word carried beside the label, e.g. "12" or "New".'),
@@ -370,8 +368,7 @@ export const TabsEntry = defineComponent({
         }
       })
       .describe('At most 100 views, in reading order. ids must be unique.'),
-    current: z
-      .string()
+    current: limitedText()
       .max(MAX_TAB_ID_LENGTH)
       .describe('The id of the view currently on screen. An unknown id falls back to the first.'),
     variant: z

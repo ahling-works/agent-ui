@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { instant, limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -29,22 +30,21 @@ export type AttendeeResponse = (typeof ATTENDEE_RESPONSES)[number];
 const RESPONSE_TONE = { accepted: 'success', tentative: 'warning', declined: 'danger', none: 'neutral' } as const;
 const RESPONSE_COPY = { accepted: 'Accepted', tentative: 'Tentative', declined: 'Declined', none: 'No response' } as const;
 
-const text = (max: number, description: string) => z.string().trim().min(1).max(max).describe(description);
+const text = (max: number, description: string) => limitedText().trim().min(1).max(max).describe(description);
 const id = () => text(128, 'Stable host id, handed back in events.');
-const instant = (description: string) => z.string().datetime({ offset: true }).describe(description);
 
 const agendaItemSchema = z.object({
   id: id(),
   title: text(300, 'What this agenda item covers.'),
-  owner: z.string().trim().max(160).optional().describe('Who leads this item.'),
-  minutes: z.number().int().min(1).max(600).optional().describe('Time set aside for this item, in minutes.'),
+  owner: limitedText().trim().max(160).optional().describe('Who leads this item.'),
+  minutes: wholeNumber().min(1).max(600).optional().describe('Time set aside for this item, in minutes.'),
   openable: z.boolean().optional().describe('Whether activating the item asks the host to open it.'),
 });
 
 const attendeeSchema = z.object({
   id: id(),
   name: text(160, 'Display name. Also the avatar initials and accessible name.'),
-  imageUrl: z.string().max(2048).optional().describe('Optional picture; remote pictures follow aui-avatar host approval.'),
+  imageUrl: limitedText().max(2048).optional().describe('Optional picture; remote pictures follow aui-avatar host approval.'),
   response: z.enum(ATTENDEE_RESPONSES).describe('Invitation response: accepted, tentative, declined, or none.'),
   organizer: z.boolean().optional().describe('Whether this attendee organises the meeting.'),
   optional: z.boolean().optional().describe('Whether attendance is optional.'),
@@ -54,14 +54,14 @@ const relatedSchema = z.object({
   id: id(),
   label: text(300, 'What a person reads on the chip, e.g. a file name or mail subject.'),
   kind: text(60, 'What sort of item this is, in a person\'s words: mail, file, link.'),
-  note: z.string().trim().max(160).optional().describe('Short qualifier after the label.'),
+  note: limitedText().trim().max(160).optional().describe('Short qualifier after the label.'),
 });
 
 const followUpSchema = z.object({
   id: id(),
   text: text(500, 'The follow-up, as a person would say it.'),
-  owner: z.string().trim().max(160).optional().describe('Who owns the follow-up.'),
-  due: z.string().trim().max(80).optional().describe('Host-formatted due date, e.g. "Fri 19 Sep".'),
+  owner: limitedText().trim().max(160).optional().describe('Who owns the follow-up.'),
+  due: limitedText().trim().max(80).optional().describe('Host-formatted due date, e.g. "Fri 19 Sep".'),
   done: z.boolean().describe('Whether the host records the follow-up as done.'),
   openable: z.boolean().optional().describe('Whether activating the text asks the host to open it.'),
 });
@@ -73,7 +73,7 @@ export const meetingBriefSchema = z.object({
   start: instant('Meeting start as an ISO 8601 instant with an offset.'),
   end: instant('Meeting end as an ISO 8601 instant with an offset.'),
   timeZone: text(100, 'IANA time zone the times are shown in, e.g. Europe/London.'),
-  location: z.string().trim().max(300).optional().describe('Room, address, or "Online meeting".'),
+  location: limitedText().trim().max(300).optional().describe('Room, address, or "Online meeting".'),
   agenda: z.array(agendaItemSchema).max(50).describe('Agenda items in running order.'),
   attendees: z.array(attendeeSchema).max(200).describe('Invited people with their response.'),
   related: z.array(relatedSchema).max(50).describe('Mail, files and links related to the meeting.'),

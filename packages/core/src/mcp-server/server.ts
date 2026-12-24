@@ -1,4 +1,4 @@
-import { CATALOG_TOOLS, callTool, type JsonObject, type ToolDefinition, type ToolOutcome } from './tools.js';
+import { CATALOG_TOOLS, callTool, oversizedArguments, type JsonObject, type ToolDefinition, type ToolOutcome } from './tools.js';
 import { listResources, readResource, type ResourceContents, type ResourceDescriptor } from './resources.js';
 import { MCP_PROMPTS, renderPrompt, type PromptDefinition } from './prompts.js';
 import type { CatalogSource } from './source.js';
@@ -180,7 +180,7 @@ export function createCatalogMcpServer(
         : {};
 
     const outcome = extension && extensionToolNames.has(name)
-      ? extension.callTool(name, args)
+      ? oversizedArguments(args) ?? extension.callTool(name, args)
       : callTool(currentSource(), name, args);
     if (outcome instanceof Promise) return outcome.then((resolved) => toolCallResponse(id, resolved));
     return toolCallResponse(id, outcome);

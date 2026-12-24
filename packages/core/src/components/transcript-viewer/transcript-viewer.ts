@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -22,17 +23,17 @@ const STATE_COPY = {
 export const TRANSCRIPT_SELECTION_TEXT_LIMIT = 4_096;
 
 const turnSchema = z.object({
-  id: z.string().trim().min(1).max(128).describe('Stable turn id, handed back in selection and seek events.'),
-  speaker: z.string().trim().min(1).max(160).describe('Who spoke. Also the avatar initials and accessible name.'),
-  speakerImageUrl: z.string().max(2048).optional().describe('Optional speaker picture; remote pictures follow aui-avatar host approval.'),
+  id: limitedText().trim().min(1).max(128).describe('Stable turn id, handed back in selection and seek events.'),
+  speaker: limitedText().trim().min(1).max(160).describe('Who spoke. Also the avatar initials and accessible name.'),
+  speakerImageUrl: limitedText().max(2048).optional().describe('Optional speaker picture; remote pictures follow aui-avatar host approval.'),
   start: z.number().min(0).describe('Seconds from the start of the media where the turn begins.'),
   end: z.number().min(0).optional().describe('Seconds from the start of the media where the turn ends.'),
-  text: z.string().min(1).max(20_000).describe('What was said, as plain text.'),
+  text: limitedText().min(1).max(20_000).describe('What was said, as plain text.'),
 });
 
 const actionSchema = z.object({
-  id: z.string().trim().min(1).max(64).describe('Host action id handed back when chosen.'),
-  label: z.string().trim().min(1).max(60).describe('Verb a person reads, e.g. "Create task".'),
+  id: limitedText().trim().min(1).max(64).describe('Host action id handed back when chosen.'),
+  label: limitedText().trim().min(1).max(60).describe('Verb a person reads, e.g. "Create task".'),
 });
 
 export type TranscriptTurn = z.infer<typeof turnSchema>;
@@ -385,7 +386,7 @@ export const TranscriptViewerEntry = defineComponent({
     turns: z.array(turnSchema).max(20_000).describe('Turns ordered by start time. ids unique; start never decreases.'),
     currentTime: z.number().optional().describe('Host playback position in seconds. Omit or pass -1 when nothing is playing.'),
     actions: z.array(actionSchema).max(6).optional().describe('Host actions offered for a selected passage.'),
-    query: z.string().max(200).optional().describe('Search term to open the transcript with, e.g. from a search result.'),
+    query: limitedText().max(200).optional().describe('Search term to open the transcript with, e.g. from a search result.'),
     followPlayback: z.boolean().optional().describe('Scroll the playing turn into view as currentTime moves.'),
     disabled: z.boolean().optional().describe('Make seek, selection and action controls inert.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Loading and streaming keep the transcript box under a state notice; offline keeps known turns readable.'),

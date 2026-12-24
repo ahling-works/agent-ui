@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { instant, limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -25,36 +26,35 @@ export type SlotAvailability = (typeof SLOT_AVAILABILITY)[number];
 const AVAILABILITY_COPY = { free: 'Free', busy: 'Busy', tentative: 'Tentative', oof: 'Out of office', unknown: 'Unknown' } as const;
 
 const MAX_SLOTS = 336;
-const instant = (description: string) => z.string().datetime({ offset: true }).describe(description);
 
 const attendeeSchema = z.object({
-  id: z.string().trim().min(1).max(128).describe('Stable attendee id.'),
-  name: z.string().trim().min(1).max(160).describe('Display name; also the avatar initials and row header.'),
-  imageUrl: z.string().max(2048).optional().describe('Optional picture; remote pictures follow aui-avatar host approval.'),
+  id: limitedText().trim().min(1).max(128).describe('Stable attendee id.'),
+  name: limitedText().trim().min(1).max(160).describe('Display name; also the avatar initials and row header.'),
+  imageUrl: limitedText().max(2048).optional().describe('Optional picture; remote pictures follow aui-avatar host approval.'),
   availability: z.array(z.enum(SLOT_AVAILABILITY)).min(1).max(MAX_SLOTS).describe('One value per slot from start: free, busy, tentative, oof, or unknown. Every row has the same length.'),
   workingHours: z.object({
-    startMinute: z.number().int().min(0).max(1_439).describe('Start of the working day in minutes after midnight in timeZone, e.g. 540 for 09:00.'),
-    endMinute: z.number().int().min(1).max(1_440).describe('End of the working day in minutes after midnight in timeZone, e.g. 1020 for 17:00.'),
+    startMinute: wholeNumber().min(0).max(1_439).describe('Start of the working day in minutes after midnight in timeZone, e.g. 540 for 09:00.'),
+    endMinute: wholeNumber().min(1).max(1_440).describe('End of the working day in minutes after midnight in timeZone, e.g. 1020 for 17:00.'),
   }).optional().describe('Working hours in the grid time zone. Slots outside them are shaded. An end before the start is an overnight shift.'),
 });
 
 const suggestionSchema = z.object({
-  id: z.string().trim().min(1).max(128).describe('Stable suggestion id.'),
+  id: limitedText().trim().min(1).max(128).describe('Stable suggestion id.'),
   start: instant('Suggested start as an ISO 8601 instant with an offset.'),
   end: instant('Suggested end as an ISO 8601 instant with an offset.'),
-  conflictCount: z.number().int().min(0).max(1_000).describe('How many attendees are not free for this time.'),
+  conflictCount: wholeNumber().min(0).max(1_000).describe('How many attendees are not free for this time.'),
   confidence: z.number().min(0).max(1).optional().describe('Host confidence from 0 to 1 that everyone can attend.'),
-  statusDetail: z.string().trim().max(240).optional().describe('Short explanation, e.g. "Sam is tentative".'),
+  statusDetail: limitedText().trim().max(240).optional().describe('Short explanation, e.g. "Sam is tentative".'),
 });
 
 export const scheduleSchema = z.object({
-  timeZone: z.string().trim().min(1).max(100).describe('IANA time zone for every time shown, e.g. Europe/London.'),
+  timeZone: limitedText().trim().min(1).max(100).describe('IANA time zone for every time shown, e.g. Europe/London.'),
   start: instant('Start of the first slot as an ISO 8601 instant with an offset.'),
   slotMinutes: z.union([z.literal(15), z.literal(30), z.literal(60)]).describe('Length of one slot: 15, 30 or 60 minutes.'),
-  durationMinutes: z.number().int().min(5).max(480).describe('Meeting length used when a person picks a slot in the grid.'),
+  durationMinutes: wholeNumber().min(5).max(480).describe('Meeting length used when a person picks a slot in the grid.'),
   attendees: z.array(attendeeSchema).max(50).describe('People to compare, one row each.'),
   suggestions: z.array(suggestionSchema).max(12).describe('Host-ranked suggested times, best first.'),
-  selectedSuggestionId: z.string().max(128).optional().describe('The suggestion the host has recorded as chosen.'),
+  selectedSuggestionId: limitedText().max(128).optional().describe('The suggestion the host has recorded as chosen.'),
 }).superRefine((schedule, context) => {
   const lengths = new Set(schedule.attendees.map((attendee) => attendee.availability.length));
   if (lengths.size > 1) context.addIssue({ code: z.ZodIssueCode.custom, path: ['attendees'], message: 'Every availability row must have the same length.' });

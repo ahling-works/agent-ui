@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import { slottedControls } from '../../slotted-controls.js';
@@ -393,7 +394,7 @@ export const SendCardEntry = defineComponent({
       .describe('The immutable thread this message replies to, or null for a new message. Locks To, Cc and the subject.'),
     bodyFormat: z.enum(['plain', 'formatted']).describe('Whether the host authored the body as plain or formatted source. Always rendered as text.'),
     body: z.string().describe('The message body. Editable while editing or refused.'),
-    bodyMaxLength: z.number().int().positive().optional().describe('The most characters the body may carry.'),
+    bodyMaxLength: wholeNumber().positive().optional().describe('The most characters the body may carry.'),
     attachments: z.array(sendCardAttachmentSchema).describe('Host-owned, read-only attachment metadata. Always empty outside mail.'),
     banner: sendCardBannerSchema.nullable().describe('A warning or blocking notice shown above the footer, or null for none.'),
     statusCopy: z.string().describe('Status text carried through the lifecycle, such as "Sent". Empty string for none.'),

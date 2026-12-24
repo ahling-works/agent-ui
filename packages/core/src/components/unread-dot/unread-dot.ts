@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -200,8 +201,7 @@ export const UnreadDotEntry = defineComponent({
     'in the label. It sits over the top corner of whatever it marks, which must be ' +
     'position: relative; it never takes up room of its own.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_LENGTH)
@@ -209,9 +209,7 @@ export const UnreadDotEntry = defineComponent({
         'What the mark means in words, e.g. "3 unread". It is the accessible name, and the ' +
           'only part of the mark that is not visual.',
       ),
-    count: z
-      .number()
-      .int()
+    count: wholeNumber()
       .min(0)
       .max(Number.MAX_SAFE_INTEGER)
       .optional()

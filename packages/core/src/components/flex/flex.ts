@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -147,7 +147,7 @@ export const FlexEntry = defineComponent({
         'Item flow: "row" (default), "row-reverse", "column", or "column-reverse".',
       ),
     gap: z
-      .enum(FLEX_GAPS)
+      .literal(FLEX_GAPS)
       .optional()
       .describe(
         'Token-scaled space between items: "none", or "1" (4px) through "6" (32px). ' +

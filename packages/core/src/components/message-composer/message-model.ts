@@ -1,6 +1,7 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 
-const plainText = (maximum: number) => z.string().max(maximum).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
+const plainText = (maximum: number) => limitedText().max(maximum).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
 
 export const messageAttachmentSchema = z.object({
   id: plainText(128).min(1).describe('Stable host-owned attachment identifier.'),

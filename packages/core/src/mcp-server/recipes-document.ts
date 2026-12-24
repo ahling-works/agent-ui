@@ -1,6 +1,8 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { recipeThemeSchema, type RecipeTheme } from '../recipes/appearance.js';
 import { recipeFitSchema, type RecipeFit } from '../recipes/placement.js';
+import { checkValue } from '../check-value.js';
 
 /**
  * The shape of `dist/recipes.json`, shared verbatim between the recipes
@@ -72,15 +74,15 @@ export interface RecipesDocument {
  * actually read.
  */
 const recipeA2uiSchema = z.object({
-  createSurface: z.record(z.unknown()),
-  updateComponents: z.record(z.unknown()),
+  createSurface: z.record(z.string(), z.unknown()),
+  updateComponents: z.record(z.string(), z.unknown()),
 });
 
 const recipeVariantSchema = z.object({
   name: z.string(),
   html: z.string(),
   fit: recipeFitSchema.optional(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
   a2ui: recipeA2uiSchema.optional(),
   effect: z.string().optional(),
   theme: recipeThemeSchema.optional(),
@@ -108,7 +110,7 @@ const recipeRecordSchema = z.object({
 export const recipesDocumentSchema = z.object({
   catalogId: z.string(),
   packageVersion: z.string(),
-  count: z.number().int(),
+  count: wholeNumber(),
   recipes: z.array(recipeRecordSchema),
 });
 
@@ -119,9 +121,9 @@ export const recipesDocumentSchema = z.object({
  * right until a specific field is touched.
  */
 export function parseRecipesDocument(value: unknown, sourceDescription: string): RecipesDocument {
-  const result = recipesDocumentSchema.safeParse(value);
+  const result = checkValue(recipesDocumentSchema, value);
   if (!result.success) {
-    const issues = result.error.issues
+    const issues = result.issues
       .map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`)
       .join('; ');
     throw new Error(`${sourceDescription} does not match the recipes.json contract (${issues}).`);

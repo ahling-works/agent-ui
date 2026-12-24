@@ -1,5 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import type { validationMessage } from '../validation-messages.js';
 import type { CatalogSource } from './source.js';
 
 /**
@@ -22,11 +23,11 @@ import type { CatalogSource } from './source.js';
  * catalog; nothing new is asked of Lit or of Node here.
  */
 export interface RuntimePropsSchema {
-  readonly safeParse: (value: unknown) =>
+  readonly safeParse: (value: unknown, options?: { readonly error: typeof validationMessage }) =>
     | { readonly success: true; readonly data: unknown }
     | {
         readonly success: false;
-        readonly error: { readonly issues: readonly { readonly path: readonly (string | number)[]; readonly message: string }[] };
+        readonly error: { readonly issues: readonly { readonly path: readonly PropertyKey[]; readonly message: string }[] };
       };
 }
 

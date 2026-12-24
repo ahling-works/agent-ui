@@ -172,48 +172,45 @@ async function readOptionalA11yReport(repoRoot) {
  * playground offers exactly the values the schema accepts: an enum becomes a
  * select over its members, a boolean a checkbox, a number or string an input,
  * anything structured a JSON editor. Wrappers (optional, default, nullable,
- * effects) are seen through; a wrapper this does not know falls back to the
+ * pipes) are seen through; a wrapper this does not know falls back to the
  * JSON editor rather than hiding the prop.
  */
+const defOf = (schema) => schema?._zod?.def;
+const WRAPPERS = new Set(['optional', 'nullable', 'default', 'catch']);
+
 function unwrapZod(schema) {
   let current = schema;
   for (;;) {
-    const kind = current?._def?.typeName;
-    if (kind === 'ZodOptional' || kind === 'ZodNullable' || kind === 'ZodDefault') current = current._def.innerType;
-    else if (kind === 'ZodEffects') current = current._def.schema;
-    else if (kind === 'ZodBranded' || kind === 'ZodCatch') current = current._def.type ?? current._def.innerType;
-    else if (kind === 'ZodPipeline') current = current._def.in;
+    const def = defOf(current);
+    if (WRAPPERS.has(def?.type)) current = def.innerType;
+    else if (def?.type === 'pipe') current = def.in;
     else return current;
   }
 }
 
-function controlFor(name, schema, source) {
-  const inner = unwrapZod(schema);
-  const kind = inner?._def?.typeName;
-  let control = 'json';
-  let options;
-  if (kind === 'ZodEnum') {
-    control = 'enum';
-    options = [...inner._def.values];
-  } else if (kind === 'ZodNativeEnum') {
-    control = 'enum';
-    options = Object.values(inner._def.values).filter((v) => typeof v === 'string');
-  } else if (kind === 'ZodLiteral') {
-    control = 'enum';
-    options = [inner._def.value];
-  } else if (kind === 'ZodBoolean') control = 'boolean';
-  else if (kind === 'ZodNumber') control = 'number';
-  else if (kind === 'ZodString') control = 'string';
-  else if (kind === 'ZodUnion') {
-    const members = inner._def.options.map(unwrapZod);
-    if (members.every((m) => m?._def?.typeName === 'ZodLiteral')) {
-      control = 'enum';
-      options = members.map((m) => m._def.value);
-    } else if (members.some((m) => ['ZodString', 'ZodNumber'].includes(m?._def?.typeName))) control = 'string';
+function unionControl(options) {
+  const members = options.map((option) => defOf(unwrapZod(option)));
+  if (members.every((member) => member?.type === 'literal')) {
+    return { control: 'enum', options: members.map((member) => member.values[0]) };
   }
-  const outer = schema?._def?.typeName;
-  const required = !(outer === 'ZodOptional' || outer === 'ZodDefault' || outer === 'ZodNullable');
-  return { name, source, control, ...(options ? { options } : {}), required };
+  return { control: members.some((member) => member?.type === 'string' || member?.type === 'number') ? 'string' : 'json' };
+}
+
+function controlOf(def) {
+  switch (def?.type) {
+    case 'enum': return { control: 'enum', options: Object.values(def.entries) };
+    case 'literal': return { control: 'enum', options: [...def.values] };
+    case 'union': return unionControl(def.options);
+    case 'boolean':
+    case 'number':
+    case 'string': return { control: def.type };
+    default: return { control: 'json' };
+  }
+}
+
+function controlFor(name, schema, source) {
+  const required = !['optional', 'default', 'nullable'].includes(defOf(schema)?.type);
+  return { name, source, ...controlOf(defOf(unwrapZod(schema))), required };
 }
 
 function controlsOf(entry) {

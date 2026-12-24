@@ -3,7 +3,8 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -49,9 +50,9 @@ const SAMPLE_SCALES = ['sm', 'md', 'lg', 'xl'] as const;
 const SAMPLE_FONTS = ['system', 'humanist', 'geometric', 'serif', 'mono'] as const;
 
 const colorChannelsSchema = z.object({
-  red: z.number().int().min(0).max(255),
-  green: z.number().int().min(0).max(255),
-  blue: z.number().int().min(0).max(255),
+  red: wholeNumber().min(0).max(255),
+  green: wholeNumber().min(0).max(255),
+  blue: wholeNumber().min(0).max(255),
 }).strict();
 
 const optionVisualSchema = z.union([
@@ -65,7 +66,7 @@ const optionVisualSchema = z.union([
   }).strict(),
   z.object({
     kind: z.literal('text'),
-    text: z.string().trim().min(1).max(MAX_SAMPLE_TEXT_LENGTH),
+    text: limitedText().trim().min(1).max(MAX_SAMPLE_TEXT_LENGTH),
     scale: z.enum(SAMPLE_SCALES).optional(),
     font: z.enum(SAMPLE_FONTS).optional(),
   }).strict(),
@@ -75,20 +76,17 @@ const optionVisualSchema = z.union([
 export type RadioOptionVisual = z.infer<typeof optionVisualSchema>;
 
 const optionSchema = z.object({
-  value: z
-    .string()
+  value: limitedText()
     .trim()
     .min(1)
     .max(MAX_OPTION_VALUE_LENGTH)
     .describe('The value reported when this option is picked.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_OPTION_LABEL_LENGTH)
     .describe('The words a person reads for this option.'),
-  description: z
-    .string()
+  description: limitedText()
     .max(MAX_OPTION_DESCRIPTION_LENGTH)
     .optional()
     .describe('A second line under the label, for when the label alone is ambiguous.'),
@@ -512,16 +510,14 @@ export const RadioGroupEntry = defineComponent({
     'Form-associated: inside a form it submits the picked option value under the element ' +
     'name attribute, which is separate from the name prop that groups the inner radios.',
   props: z.object({
-    name: z
-      .string()
+    name: limitedText()
       .trim()
       .min(1)
       .max(MAX_GROUP_NAME_LENGTH)
       .describe(
         'The shared form name that binds these options into one group, e.g. "briefing-depth".',
       ),
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_GROUP_LABEL_LENGTH)
@@ -545,8 +541,7 @@ export const RadioGroupEntry = defineComponent({
         }
       })
       .describe('At most 100 options, in reading order. Values must be unique.'),
-    value: z
-      .string()
+    value: limitedText()
       .max(MAX_OPTION_VALUE_LENGTH)
       .describe('The picked value. Empty until a person has answered.'),
     orientation: z

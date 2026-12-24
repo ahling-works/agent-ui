@@ -1,4 +1,4 @@
-type PropIssue = { readonly path: readonly (string | number)[]; readonly message: string };
+type PropIssue = { readonly path: readonly PropertyKey[]; readonly message: string };
 type Validate = (value: unknown) => PropIssue | undefined;
 
 export function finiteJsonNumber(_key: string, value: unknown): unknown {
@@ -10,7 +10,7 @@ export function finiteJsonNumber(_key: string, value: unknown): unknown {
 
 function issueText(name: string, issue: PropIssue): string {
   const path = issue.path.reduce<string>((field, part) =>
-    typeof part === 'number' ? `${field}[${part}]` : `${field}.${part}`, name);
+    typeof part === 'number' ? `${field}[${part}]` : `${field}.${String(part)}`, name);
   const message = issue.message === 'Required' ? 'This field is required' : issue.message;
   return `${path}: ${message.replace(/[.!?]$/u, '')}.`;
 }

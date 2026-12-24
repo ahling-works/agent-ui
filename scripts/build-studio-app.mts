@@ -23,6 +23,7 @@ import { loadTokenModel } from '../docs-site/lib/tokens.mts';
 import { assertWidgetDocument } from './build-widgets.mts';
 import { componentCssLayerPlugin } from './css-layer.mts';
 import { COMPONENTS, REPO_ROOT } from './package-config.mts';
+import { withoutZodAddresses } from './without-zod-addresses.mts';
 
 const CORE_SOURCE = join(REPO_ROOT, 'packages/core/src');
 const CORE_COMPONENTS = join(CORE_SOURCE, 'components');
@@ -70,6 +71,7 @@ async function builderSource(): Promise<string> {
   const themes = await themeSource();
   const groups = CATEGORIES.map(({ id, label, members }) => ({ id, label, members }));
   return [
+    `import '${CORE_COMPONENTS}/surface-shell/embedded/strict-policy.ts';`,
     ...allComponents(),
     `import { getCatalog } from '@ahling_dev/agent-ui-core';`,
     `import { startWidget } from '${CORE_COMPONENTS}/surface-shell/embedded/widget-entry.ts';`,
@@ -98,7 +100,7 @@ async function bundle(contents: string): Promise<string> {
     charset: 'ascii',
     supported: { 'template-literal': false },
     loader: { '.css': 'text' },
-    plugins: [coreFromSource, componentCssLayerPlugin()],
+    plugins: [coreFromSource, componentCssLayerPlugin(), withoutZodAddresses],
     legalComments: 'none',
     logLevel: 'warning',
     write: false,

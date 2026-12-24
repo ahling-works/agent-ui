@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { build } from 'esbuild';
 import { join } from 'node:path';
 import { componentCssLayerPlugin } from '../../scripts/css-layer.mts';
+import { withoutZodAddresses } from '../../scripts/without-zod-addresses.mts';
 import { buildWidgetHtml, WIDGET_MIME } from '../../packages/core/src/components/surface-shell/embedded/build-widget.js';
 import { REPO_ROOT } from './source-scan.js';
 
@@ -32,7 +33,7 @@ async function bundleWidgetEntry(): Promise<string> {
     loader: { '.css': 'text' },
     // The widget document ships the same layered component CSS the packages
     // do; measuring it without the wrapper would measure a bundle nobody gets.
-    plugins: [componentCssLayerPlugin()],
+    plugins: [componentCssLayerPlugin(), withoutZodAddresses],
   });
   const output = result.outputFiles?.[0];
   if (!output) throw new Error(`esbuild produced no output for ${WIDGET_ENTRY}`);
