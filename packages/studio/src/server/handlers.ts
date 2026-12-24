@@ -10,12 +10,14 @@ import { EMPTY_DRAFT, type RecipeDraft } from '../draft/draft.js';
 import { EXPORT_FORMATS, exportEnding, exportFileName, type ExportFormat } from '../draft/export-format.js';
 import { applyOperations, parseOperations } from '../draft/operations.js';
 import { outline } from '../draft/tree.js';
+import { COMMUNITY_NOTICE } from './community.js';
 import { codeFor, cookbookGuide, cookbookIndex } from './cookbook.js';
 import type { DraftSession, DraftSessions, SessionResult } from './draft-sessions.js';
-import type { RecipeLibrary } from './library.js';
+import type { CommunityCredit, RecipeLibrary } from './library.js';
 import { recipePage, type PageParts } from './page.js';
 import type { ProjectFiles } from './project-files.js';
 import type { RecipeStore } from './recipe-store.js';
+import type { RecipeSharer } from './share.js';
 import { COOKBOOK_LANGUAGES, type CookbookLanguage } from './tool-definitions.js';
 
 export type StudioContext = {
@@ -24,9 +26,12 @@ export type StudioContext = {
   readonly sessions: DraftSessions;
   readonly project: ProjectFiles;
   readonly pageParts: () => PageParts;
+  readonly share: RecipeSharer;
+  /** Drafts that started from a community recipe, by draft id, so their text keeps its label. */
+  readonly communityDrafts: Map<string, CommunityCredit>;
 };
 
-type Handler = (context: StudioContext, args: JsonObject) => ToolOutcome;
+type Handler = (context: StudioContext, args: JsonObject) => ToolOutcome | Promise<ToolOutcome>;
 
 function ok(payload: JsonObject): ToolOutcome {
   return { ok: true, payload };
@@ -52,6 +57,7 @@ function language(args: JsonObject): CookbookLanguage | undefined {
 
 function describeDraft(context: StudioContext, session: DraftSession): JsonObject {
   const issues = context.library.validate(session.draft.root);
+  const community = context.communityDrafts.get(session.id);
   return {
     draftId: session.id,
     revision: session.revision,
@@ -59,6 +65,7 @@ function describeDraft(context: StudioContext, session: DraftSession): JsonObjec
     outline: outline(session.draft.root),
     issues,
     ready: !hasErrors(issues),
+    ...(community ? { community } : {}),
     ...(session.saved ? { saved: session.saved } : {}),
     ...(session.lastChange ? { lastChange: session.lastChange } : {}),
   };
@@ -80,7 +87,11 @@ const cookbook: Handler = ({ library }, args) => {
   const name = text(args, 'recipe');
   const source = library.source();
   const recipes = source.recipes?.recipes ?? [];
-  if (!name) return ok({ guide: cookbookIndex(recipes) });
+  const community = library.community();
+  if (!name) {
+    const contributed = new Set(community.map(({ recipe }) => recipe.name));
+    return ok({ guide: cookbookIndex(recipes.filter((recipe) => !contributed.has(recipe.name)), community) });
+  }
   const record = recipes.find((recipe) => recipe.name === name);
   if (!record) return refuse(`No recipe is named "${name}". Call cookbook without arguments to see them all.`);
   const variantName = text(args, 'variant');
@@ -92,6 +103,7 @@ const cookbook: Handler = ({ library }, args) => {
     root,
     projection: library.project(root, record.name),
     language: language(args) ?? 'typescript',
+    community: community.find(({ recipe }) => recipe.name === name)?.record.community,
     summaryOf(tag) {
       const component = source.catalog.components.find((entry) => entry.tagName === tag);
       return component && { name: component.name, whenToUse: component.whenToUse ?? summarize(component.description) };
@@ -101,7 +113,7 @@ const cookbook: Handler = ({ library }, args) => {
 };
 
 function startingDraft({ library }: StudioContext, args: JsonObject):
-  | { readonly ok: true; readonly draft: RecipeDraft; readonly saved?: DraftSession['saved'] }
+  | { readonly ok: true; readonly draft: RecipeDraft; readonly saved?: DraftSession['saved']; readonly community?: CommunityCredit | undefined }
   | { readonly ok: false; readonly message: string } {
   const title = text(args, 'title');
   const titled = (draft: RecipeDraft): RecipeDraft => (title ? { ...draft, title } : draft);
@@ -110,7 +122,7 @@ function startingDraft({ library }: StudioContext, args: JsonObject):
     const opened = library.open(name, text(args, 'variant'));
     if (!opened.ok) return opened;
     const saved = opened.saved && { name: opened.saved.recipe.name, revision: opened.saved.revision };
-    return { ok: true, draft: titled(opened.draft), ...(saved ? { saved } : {}) };
+    return { ok: true, draft: titled(opened.draft), community: opened.community, ...(saved ? { saved } : {}) };
   }
   if (args['root'] === undefined) return { ok: true, draft: titled(EMPTY_DRAFT) };
   const root = readRoot(args['root']);
@@ -122,7 +134,9 @@ const openBuilder: Handler = (context, args) => {
   if (draftId) return sessionOutcome(context, context.sessions.read(draftId));
   const start = startingDraft(context, args);
   if (!start.ok) return refuse(start.message);
-  return ok(describeDraft(context, context.sessions.open(start.draft, start.saved)));
+  const session = context.sessions.open(start.draft, start.saved);
+  if (start.community) context.communityDrafts.set(session.id, start.community);
+  return ok(describeDraft(context, session));
 };
 
 const editDraft: Handler = (context, args) => {
@@ -186,25 +200,44 @@ function missingDetails(draft: RecipeDraft): readonly string[] {
   ];
 }
 
+/** A draft as a recipe that is complete and renders, or what to fix first. */
+function finishedRecipe(library: RecipeLibrary, draft: RecipeDraft, purpose: 'saving' | 'sharing'):
+  | { readonly ok: true; readonly recipe: CustomRecipe }
+  | { readonly ok: false; readonly message: string } {
+  const missing = missingDetails(draft);
+  if (missing.length > 0) return { ok: false, message: `Add ${missing.join(', ')} before ${purpose}.` };
+  if (library.isShipped(draft.name)) return { ok: false, message: `"${draft.name}" is the name of a recipe that ships with the kit. Pick another name.` };
+  const errors = library.validate(draft.root).filter((issue) => issue.severity === 'error');
+  if (errors.length > 0) return { ok: false, message: `Fix ${errors.length === 1 ? 'this problem' : `these ${errors.length} problems`} before ${purpose}: ${errors.map((issue) => issue.message).join(' ')}` };
+  return { ok: true, recipe: {
+    schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, ...draft, whenToUse: draft.whenToUse.filter((entry) => entry.trim()),
+  } };
+}
+
 const saveRecipe: Handler = ({ library, store, sessions }, args) => {
   const draftId = text(args, 'draftId');
   if (!draftId) return invalid('"draftId" is required.');
   const found = sessions.read(draftId);
   if (!found.ok) return refuse(found.message);
   const { draft, saved } = found.session;
-  const missing = missingDetails(draft);
-  if (missing.length > 0) return refuse(`Add ${missing.join(', ')} before saving.`);
-  if (library.isShipped(draft.name)) return refuse(`"${draft.name}" is the name of a recipe that ships with the kit. Pick another name.`);
-  const errors = library.validate(draft.root).filter((issue) => issue.severity === 'error');
-  if (errors.length > 0) return refuse(`Fix ${errors.length === 1 ? 'this problem' : `these ${errors.length} problems`} before saving: ${errors.map((issue) => issue.message).join(' ')}`);
-  const recipe: CustomRecipe = {
-    schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, ...draft, whenToUse: draft.whenToUse.filter((entry) => entry.trim()),
-  };
-  const result = store.save(recipe, saved?.name === draft.name ? saved.revision : undefined);
+  const finished = finishedRecipe(library, draft, 'saving');
+  if (!finished.ok) return refuse(finished.message);
+  const result = store.save(finished.recipe, saved?.name === draft.name ? saved.revision : undefined);
   if (!result.ok) return refuse(result.message);
   const { path, revision } = result.value;
   sessions.markSaved(draftId, { name: draft.name, revision });
   return ok({ name: draft.name, path, revision });
+};
+
+const shareRecipe: Handler = async ({ library, sessions, share }, args) => {
+  const draftId = text(args, 'draftId');
+  if (!draftId) return invalid('"draftId" is required.');
+  const found = sessions.read(draftId);
+  if (!found.ok) return refuse(found.message);
+  const finished = finishedRecipe(library, found.session.draft, 'sharing');
+  if (!finished.ok) return refuse(finished.message);
+  const result = await share(finished.recipe, args['confirm'] === true);
+  return result.ok ? ok(result.answer) : refuse(result.message);
 };
 
 /** A draft that is open, or any recipe by name. */
@@ -257,6 +290,11 @@ const listSaved: Handler = ({ store, library, project }) => {
   });
 };
 
+const listCommunity: Handler = ({ library }) => ok({
+  notice: COMMUNITY_NOTICE,
+  recipes: library.community().map(({ author, recipe: { name, title, summary } }) => ({ name, title, summary, author })),
+});
+
 const deleteSaved: Handler = ({ store }, args) => {
   const name = text(args, 'name');
   const revision = text(args, 'revision');
@@ -276,9 +314,11 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
   export_recipe: exportRecipe,
   list_saved_recipes: listSaved,
   delete_saved_recipe: deleteSaved,
+  list_community_recipes: listCommunity,
+  share_recipe: shareRecipe,
 };
 
-export function callStudioTool(context: StudioContext, name: string, args: JsonObject): ToolOutcome {
+export function callStudioTool(context: StudioContext, name: string, args: JsonObject): ToolOutcome | Promise<ToolOutcome> {
   const handler = HANDLERS[name];
   return handler ? handler(context, args) : invalid(`Unknown tool "${name}".`);
 }
