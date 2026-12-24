@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import json
 import re
@@ -10,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from ._element import Element
 from ._issues import CompositionError, Issue, Unchecked
 from ._json import copy_object, js_length
+from ._look import Look, Page, Theme, look_document, read_look
 from ._parse import read_composition
 from ._project import a2ui_messages, declared_props, html, tags
 from ._recipe_document import SCHEMA_VERSION, read_header, recipe_document
@@ -40,13 +42,25 @@ class Surface:
 
     Every element gets an id when it joins the surface, and keeps it. Editing
     never changes the id of an element that is already there.
+
+    `theme` and `page` can be set at any time. `to_a2ui` sends the theme, and
+    `to_recipe` saves both.
     """
 
-    def __init__(self, surface_id: str, root: Element) -> None:
+    def __init__(
+        self,
+        surface_id: str,
+        root: Element,
+        *,
+        theme: Theme | None = None,
+        page: Page | None = None,
+    ) -> None:
         if not 1 <= js_length(surface_id) <= _MAX_SURFACE_ID or _CONTROL.search(surface_id):
             raise ValueError("A surface id has 1 to 256 characters and no control characters.")
         self._id = surface_id
         self._root = settle(root)
+        self.theme = copy.deepcopy(theme)
+        self.page = copy.deepcopy(page)
 
     @classmethod
     def from_dict(cls, surface_id: str, composition: Mapping[str, object]) -> Surface:
@@ -126,11 +140,16 @@ class Surface:
         An empty result means the props pass their JSON Schemas. See `unchecked`
         for the props a schema alone cannot settle.
         """
-        return tuple(find_issues(self._root))
+        found: list[Issue] = []
+        self._read_look(found)
+        return (*find_issues(self._root), *found)
 
     def unchecked(self) -> tuple[Unchecked, ...]:
         """Return each prop this SDK cannot fully check, such as "option values are unique"."""
         return tuple(find_unchecked(self._root))
+
+    def _read_look(self, issues: list[Issue]) -> Look:
+        return read_look(look_document(Look(self.theme, self.page)), issues)
 
     def _checked_root(self) -> Element:
         errors = [issue for issue in self.issues() if issue.severity == "error"]
@@ -144,7 +163,7 @@ class Surface:
         Undeclared props are left out. Raises `CompositionError` when `issues`
         holds an error, as does every output below.
         """
-        return a2ui_messages(self._id, self._checked_root())
+        return a2ui_messages(self._id, self._checked_root(), self._read_look([]).theme)
 
     def to_jsonl(self) -> str:
         """Return the A2UI messages as JSON Lines, one message per line."""
@@ -171,9 +190,10 @@ class Surface:
     def to_recipe(
         self, *, name: str, title: str, summary: str, category: str, when_to_use: Sequence[str]
     ) -> dict[str, object]:
-        """Return a custom recipe document, ready for `json.dump`.
+        """Return a custom recipe document with this surface's theme and page details.
 
-        The TypeScript SDK, the recipe builder and `load_recipe` all read it.
+        It is ready for `json.dump`. The TypeScript SDK, the recipe builder and
+        `load_recipe` all read it.
         """
         root = element_document(self._checked_root())
         issues: list[Issue] = []
@@ -190,7 +210,7 @@ class Surface:
         )
         if issues:
             raise CompositionError(issues)
-        return recipe_document(header, root)
+        return recipe_document(header, self._read_look([]), root)
 
 
 def surface(surface_id: str, root: Element) -> Surface:

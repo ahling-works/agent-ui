@@ -7,12 +7,19 @@ from collections.abc import Mapping
 from typing import Any, NamedTuple
 
 from ._issues import Issue, shape_issue
-from ._json import JS_WHITESPACE, js_length
+from ._look import LOOK_KEYS, Look, look_document
+from ._parse import read_text
 
 SCHEMA_VERSION = 1
-RECIPE_KEYS = frozenset(
-    {"schemaVersion", "name", "title", "summary", "category", "whenToUse", "root"}
-)
+RECIPE_KEYS = LOOK_KEYS | {
+    "schemaVersion",
+    "name",
+    "title",
+    "summary",
+    "category",
+    "whenToUse",
+    "root",
+}
 
 _KEBAB = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 _MAX_NAME = 64
@@ -23,7 +30,7 @@ _MAX_USES = 10
 
 
 class RecipeHeader(NamedTuple):
-    """Everything in a recipe document except its tree."""
+    """The words in a recipe document that let it be found again."""
 
     name: str
     title: str
@@ -40,19 +47,12 @@ def _read_kebab(document: Mapping[Any, object], key: str, issues: list[Issue]) -
     return ""
 
 
-def _read_text(value: object, limit: int, path: str, issues: list[Issue]) -> str:
-    text = value.strip(JS_WHITESPACE) if isinstance(value, str) else ""
-    if not 1 <= js_length(text) <= limit:
-        issues.append(shape_issue(f"must be text of 1 to {limit} characters", path))
-    return text
-
-
 def _read_uses(value: object, issues: list[Issue]) -> tuple[str, ...]:
     if not isinstance(value, list | tuple) or not 1 <= len(value) <= _MAX_USES:
         issues.append(shape_issue(f"must list 1 to {_MAX_USES} uses", "whenToUse"))
         return ()
     return tuple(
-        _read_text(use, _MAX_USE, f"whenToUse.{index}", issues) for index, use in enumerate(value)
+        read_text(use, _MAX_USE, f"whenToUse.{index}", issues) for index, use in enumerate(value)
     )
 
 
@@ -63,14 +63,14 @@ def read_header(document: Mapping[Any, object], issues: list[Issue]) -> RecipeHe
         issues.append(shape_issue(f"must be {SCHEMA_VERSION}", "schemaVersion"))
     return RecipeHeader(
         name=_read_kebab(document, "name", issues),
-        title=_read_text(document.get("title"), _MAX_TITLE, "title", issues),
-        summary=_read_text(document.get("summary"), _MAX_SUMMARY, "summary", issues),
+        title=read_text(document.get("title"), _MAX_TITLE, "title", issues),
+        summary=read_text(document.get("summary"), _MAX_SUMMARY, "summary", issues),
         category=_read_kebab(document, "category", issues),
         when_to_use=_read_uses(document.get("whenToUse"), issues),
     )
 
 
-def recipe_document(header: RecipeHeader, root: dict[str, object]) -> dict[str, object]:
+def recipe_document(header: RecipeHeader, look: Look, root: dict[str, object]) -> dict[str, object]:
     """Return the JSON form the TypeScript SDK and the recipe builder read."""
     return {
         "schemaVersion": SCHEMA_VERSION,
@@ -79,5 +79,6 @@ def recipe_document(header: RecipeHeader, root: dict[str, object]) -> dict[str, 
         "summary": header.summary,
         "category": header.category,
         "whenToUse": list(header.when_to_use),
+        **look_document(look),
         "root": root,
     }

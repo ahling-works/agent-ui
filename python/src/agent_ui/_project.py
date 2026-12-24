@@ -5,6 +5,7 @@ from __future__ import annotations
 from ._catalog import Entry, contract
 from ._element import Element
 from ._json import copy_object
+from ._look import Theme
 from ._tree import walk
 
 
@@ -54,14 +55,20 @@ def _wire_component(element: Element) -> dict[str, object]:
     }
 
 
-def a2ui_messages(surface_id: str, root: Element) -> list[dict[str, object]]:
+def a2ui_messages(
+    surface_id: str, root: Element, theme: Theme | None = None
+) -> list[dict[str, object]]:
     """Return the createSurface and updateComponents messages."""
     version, catalog_id = contract().a2ui_version, contract().catalog_id
     components = [_wire_component(element) for element in walk(root)]
     return [
         {
             "version": version,
-            "createSurface": {"surfaceId": surface_id, "catalogId": catalog_id},
+            "createSurface": {
+                "surfaceId": surface_id,
+                "catalogId": catalog_id,
+                **({} if theme is None else {"theme": theme}),
+            },
         },
         {
             "version": version,

@@ -1,14 +1,15 @@
-"""The three checks docs/agents/sdk-contract.md asks of every SDK."""
+"""The four checks docs/agents/sdk-contract.md asks of every SDK."""
 
 from typing import Any
 
 import pytest
 
-from agent_ui import Element, Surface, surface
+from agent_ui import CompositionError, Element, Surface, load_recipe, surface
 
 from .support import COMPONENTS, CONFORMANCE
 
 PROPS_CASES = 2420
+RECIPE_CASES = 43
 
 
 def by_name(cases: list[dict[str, Any]], key: str = "name") -> list[Any]:
@@ -43,6 +44,25 @@ def test_props_get_the_same_verdict(group: dict[str, Any]) -> None:
         props.pop(case.get("omit"), None)
         issues = surface("case", Element(component, props)).issues()
         assert all(issue.severity != "error" for issue in issues) == case["valid"], case
+
+
+@pytest.mark.parametrize("case", by_name(CONFORMANCE["recipes"]))
+def test_recipe_is_kept_whole_or_refused(case: dict[str, Any]) -> None:
+    if not case["valid"]:
+        with pytest.raises(CompositionError):
+            load_recipe(case["document"])
+        return
+    saved = case["saved"]
+    loaded = load_recipe(case["document"])
+    assert loaded.to_dict() == saved
+    opened = loaded.open()
+    assert opened.to_a2ui()[0] == case["createSurface"]
+    words = {key: saved[key] for key in ("name", "title", "summary", "category")}
+    assert opened.to_recipe(**words, when_to_use=saved["whenToUse"]) == saved
+
+
+def test_no_recipe_case_was_skipped() -> None:
+    assert len(CONFORMANCE["recipes"]) == RECIPE_CASES
 
 
 def test_no_props_case_was_skipped() -> None:

@@ -2,7 +2,17 @@
 
 from typing import assert_type
 
-from agent_ui import CustomRecipe, Element, Issue, Surface, load_recipe, recipes, surface
+from agent_ui import (
+    CustomRecipe,
+    Element,
+    Issue,
+    Page,
+    Surface,
+    Theme,
+    load_recipe,
+    recipes,
+    surface,
+)
 from agent_ui import components as ui
 from agent_ui.components.combobox import ComboboxResultReady
 
@@ -32,6 +42,9 @@ assert_type(release.issues(), tuple[Issue, ...])
 assert_type(release.to_jsonl(), str)
 assert_type(recipes.open("dashboard", "chat-summary"), Surface)
 assert_type(recipes.search("approve")[0].recipe.name, str)
+release.theme = {"base": "dark", "tokens": {"--aui-color-accent": "#6d28d9"}}
+release.page = Page(title="Release", direction="ltr")
+assert_type(release.theme, Theme)
 document = release.to_recipe(
     name="release", title="Release", summary="One.", category="custom", when_to_use=["Use it."]
 )

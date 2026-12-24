@@ -80,6 +80,15 @@ s.remove(note)
 
 The top element is always `root`. Other elements get a readable id, such as `badge` and `badge-2`, unless you pass `id`. An id never changes once the element is on the surface.
 
+## Theme a surface
+
+```python
+s.theme = {"base": "dark", "tokens": {"--aui-color-accent": "#6d28d9"}}
+s.page = {"title": "Release", "language": "en"}
+```
+
+`to_a2ui()` sends the theme when it creates the surface, and `to_recipe(...)` saves both. A recipe from the [visual builder](recipe-builder.md) opens with the theme and page details it was saved with. `issues()` reports a token value that could load something, such as `url()`. [What a theme can hold](sdk-contract.md#the-composition-format)
+
 ## Use and save recipes
 
 ```python

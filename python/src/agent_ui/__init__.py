@@ -14,6 +14,7 @@ from ._custom_recipe import CustomRecipe, load_recipe
 from ._element import Element
 from ._generated import NamedSlot, __version__
 from ._issues import CompositionError, Issue, IssueCode, Unchecked
+from ._look import Page, Theme
 from ._surface import Surface, surface
 
 __all__ = [
@@ -23,7 +24,9 @@ __all__ = [
     "Issue",
     "IssueCode",
     "NamedSlot",
+    "Page",
     "Surface",
+    "Theme",
     "Unchecked",
     "__version__",
     "components",

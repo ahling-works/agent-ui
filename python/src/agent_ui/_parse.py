@@ -8,7 +8,7 @@ from typing import Any, cast
 from ._element import Element, component_problem, id_problem, slot_problem
 from ._generated import NamedSlot
 from ._issues import CompositionError, Issue, shape_issue
-from ._json import copy_object, join_path
+from ._json import JS_WHITESPACE, copy_object, join_path, js_length
 from ._tree import size_issue
 
 _NODE_KEYS = frozenset({"id", "component", "slot", "props", "children"})
@@ -18,6 +18,14 @@ def undeclared_keys(value: Mapping[Any, object], known: frozenset[str], path: st
     """Return an issue when an object carries a key its format does not have."""
     extra = [str(key)[:40] for key in value if key not in known]
     return [shape_issue(f"has undeclared keys: {', '.join(extra[:5])}", path)] if extra else []
+
+
+def read_text(value: object, limit: int, path: str, issues: list[Issue]) -> str:
+    """Return trimmed text, adding an issue when it is blank, too long or not text."""
+    text = value.strip(JS_WHITESPACE) if isinstance(value, str) else ""
+    if not 1 <= js_length(text) <= limit:
+        issues.append(shape_issue(f"must be text of 1 to {limit} characters", path))
+    return text
 
 
 def _field_issues(node: Mapping[Any, object], path: str) -> list[Issue]:

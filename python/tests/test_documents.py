@@ -93,6 +93,16 @@ def test_a_file_that_is_not_a_recipe_raises_one_kind_of_error(tmp_path: Path, te
         ({"whenToUse": []}, "whenToUse"),
         ({"whenToUse": ["ok", " "]}, "whenToUse.1"),
         ({"extra": 1}, "<root>"),
+        ({"theme": None}, "theme"),
+        ({"theme": {"base": "sepia"}}, "theme.base"),
+        ({"theme": {"css": "x"}}, "theme"),
+        ({"theme": {"tokens": []}}, "theme.tokens"),
+        ({"theme": {"tokens": {"--host-a": "red"}}}, "theme.tokens.--host-a"),
+        ({"theme": {"tokens": {"--aui-a": "url(x)"}}}, "theme.tokens.--aui-a"),
+        ({"page": {"title": " "}}, "page.title"),
+        ({"page": {"language": "en\n"}}, "page.language"),
+        ({"page": {"direction": "up"}}, "page.direction"),
+        ({"page": {"image": "http://example.com/a.png"}}, "page.image"),
         ({"root": []}, "root"),
         ({"root": {**ROOT, "id": 'a"><script>'}}, "root.id"),
         ({"root": {**ROOT, "slot": None}}, "root.slot"),
@@ -122,6 +132,32 @@ def test_a_recipe_survives_a_round_trip(tmp_path: Path) -> None:
     assert loaded.to_dict() == document
     assert loaded.open().id == "my-dashboard"
     assert loaded.open("dashboard").to_a2ui() == opened.to_a2ui()
+
+
+def test_a_surface_carries_its_look_and_can_change_it() -> None:
+    look: dict[str, Any] = {
+        "theme": {"base": "dark", "tokens": {"--aui-color-accent": "#6d28d9"}},
+        "page": {"title": "Release", "language": "en"},
+    }
+    saved = agent_ui.load_recipe({**RECIPE, **look})
+    opened = saved.open()
+    assert (opened.theme, opened.page) == (look["theme"], look["page"])
+    opened.theme = {"base": "light"}
+    opened.page = None
+    document = opened.to_recipe(
+        name="mine", title="Mine", summary="One.", category="custom", when_to_use=["Use it."]
+    )
+    assert document["theme"] == {"base": "light"}
+    assert "page" not in document
+    assert saved.theme == look["theme"]
+
+
+def test_a_look_that_could_load_something_stops_every_output() -> None:
+    opened = surface("s", ui.Stack(state="ready"))
+    opened.theme = {"tokens": {"--aui-color-accent": "url(https://example.com/a.png)"}}
+    assert [issue.path for issue in opened.issues()] == ["theme.tokens.--aui-color-accent"]
+    with pytest.raises(CompositionError, match="without url"):
+        opened.to_a2ui()
 
 
 def test_saving_a_recipe_checks_the_words_and_the_tree() -> None:

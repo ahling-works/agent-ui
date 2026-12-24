@@ -11,6 +11,7 @@ from typing import NoReturn
 
 from ._element import Element
 from ._issues import CompositionError, Issue, shape_issue
+from ._look import Look, Page, Theme, read_look
 from ._parse import read_composition, undeclared_keys
 from ._recipe_document import RECIPE_KEYS, RecipeHeader, read_header, recipe_document
 from ._surface import Surface, element_document
@@ -26,15 +27,17 @@ class CustomRecipe:
     category: str
     when_to_use: tuple[str, ...]
     root: Element
+    theme: Theme | None = None
+    page: Page | None = None
 
     def open(self, surface_id: str | None = None) -> Surface:
         """Return an editable surface. Its id is the recipe's name unless you pass one."""
-        return Surface(surface_id or self.name, self.root)
+        return Surface(surface_id or self.name, self.root, theme=self.theme, page=self.page)
 
     def to_dict(self) -> dict[str, object]:
         """Return the recipe document, ready for `json.dump`."""
         header = RecipeHeader(self.name, self.title, self.summary, self.category, self.when_to_use)
-        return recipe_document(header, element_document(self.root))
+        return recipe_document(header, Look(self.theme, self.page), element_document(self.root))
 
 
 def _reject_constant(name: str) -> NoReturn:
@@ -68,8 +71,9 @@ def load_recipe(source: str | PathLike[str] | Mapping[str, object]) -> CustomRec
         raise CompositionError([shape_issue("a recipe must be an object")])
     issues: list[Issue] = []
     header = read_header(document, issues)
+    look = read_look(document, issues)
     root = _read_root(document.get("root"), issues)
     issues += undeclared_keys(document, RECIPE_KEYS, "<root>")
     if issues or root is None:
         raise CompositionError(issues)
-    return CustomRecipe(*header, root)
+    return CustomRecipe(*header, root, *look)
