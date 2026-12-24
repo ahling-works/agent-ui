@@ -15,6 +15,20 @@ function resultPayload(event: Event): unknown {
   return detail?.result?.structuredContent;
 }
 
+const INLINE_HEIGHT = 680;
+
+/**
+ * The app decides the height when it gives a fixed one, and in full screen.
+ * Otherwise the builder asks for its own, up to the app's limit. It cannot use
+ * the window's height then, because the app sizes the window from the builder.
+ */
+function fitHeight(shell: HTMLElement, root: HTMLElement): void {
+  const { height, maxHeight } = document.documentElement.style;
+  const fills = height !== '' || shell.getAttribute('display-mode') === 'fullscreen';
+  const limit = Number.parseFloat(maxHeight);
+  root.style.setProperty('--builder-height', fills ? '100dvh' : `${Math.min(INLINE_HEIGHT, Number.isFinite(limit) ? limit : INLINE_HEIGHT)}px`);
+}
+
 export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entries, groups, styles }: MountOptions): RecipeBuilder {
   const style = document.createElement('style');
   style.textContent = styles;
@@ -31,9 +45,13 @@ export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entr
   }, { signal });
 
   // The person can also leave full screen with the app's own button.
-  const followSize = () => builder.setExpanded(shell.getAttribute('display-mode') === 'fullscreen');
+  const followSize = () => {
+    fitHeight(shell, root);
+    builder.setExpanded(shell.getAttribute('display-mode') === 'fullscreen');
+  };
   const modes = new MutationObserver(followSize);
   modes.observe(shell, { attributes: true, attributeFilter: ['display-mode'] });
+  modes.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
   signal.addEventListener('abort', () => { modes.disconnect(); style.remove(); root.remove(); }, { once: true });
   followSize();
   return builder;

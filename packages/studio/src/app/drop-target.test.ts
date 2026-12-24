@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findDropTarget, type DropZone, type Rect } from './drop-target.js';
+import { clipMarker, findDropTarget, type DropZone, type Rect } from './drop-target.js';
 
 const rect = (left: number, top: number, width: number, height: number): Rect => ({ left, top, right: left + width, bottom: top + height });
 const ROW: DropZone = { parentId: 'row', depth: 1, end: 2, rect: rect(0, 60, 400, 100), children: [{ index: 0, rect: rect(10, 70, 180, 80) }, { index: 1, rect: rect(210, 70, 180, 80) }] };
@@ -35,5 +35,11 @@ describe('findDropTarget', () => {
     const empty: DropZone = { parentId: 'card', depth: 1, end: 0, rect: rect(0, 60, 400, 100), children: [] };
     expect(at(200, 100, [ROOT, empty])).toMatchObject({ parentId: 'card', index: 0, shape: 'box' });
     expect(at(900, 900)?.parentId).toBe('root');
+  });
+
+  it('keeps the marker inside the scrolling area', () => {
+    const tall: DropZone = { parentId: 'card', depth: 1, end: 0, rect: rect(0, -300, 400, 900), children: [] };
+    const target = clipMarker(at(200, 100, [ROOT, tall])!, { left: 0, top: 50, right: 400, bottom: 500 });
+    expect(target).toMatchObject({ parentId: 'card', marker: { top: 50, bottom: 500 } });
   });
 });

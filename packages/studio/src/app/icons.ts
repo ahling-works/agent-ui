@@ -15,6 +15,11 @@ const PATHS = {
   open: 'M4 6l4 4 4-4',
   close: 'M4 4l8 8M12 4l-8 8',
   send: 'M8 13V3M4 7l4-4 4 4',
+  parts: 'M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z',
+  outline: 'M2.5 4h11M5.5 8h8M5.5 12h8',
+  settings: 'M2.5 5H8M11.5 5h2M11.5 5A1.75 1.75 0 1 1 8 5a1.75 1.75 0 0 1 3.5 0ZM13.5 11H8M4.5 11h-2M8 11a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 8 11Z',
+  try: 'M5 3l7.5 5L5 13z',
+  export: 'M8 10V2.5M5 5.5l3-3 3 3M3 9.5v4h10v-4',
   attention: 'M8 5v4M8 11.5v.01M8 2 1.5 13.5h13z',
 } as const;
 

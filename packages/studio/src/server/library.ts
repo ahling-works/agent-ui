@@ -85,7 +85,7 @@ export async function createRecipeLibrary(source: CatalogSource, store: RecipeSt
 
   function openFailure(failure: StoreFailure, name: string) {
     const message = failure.reason === 'not-found'
-      ? `No recipe is named "${name}". Call search_recipes or list_recipes to find one.`
+      ? `There is no recipe called "${name}". Use list_recipes to see them all.`
       : failure.message;
     return { ok: false, message } as const;
   }

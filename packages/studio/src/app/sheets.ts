@@ -81,7 +81,7 @@ export function saveSheet({ draft, savedName, errors, saving, message, close, ch
   const complete = draft.title.trim() !== '' && draft.name !== '' && draft.summary.trim() !== '' && draft.whenToUse.some((use) => use.trim() !== '');
   const ready = complete && errors === 0 && !saving;
   const saveOnEnter = onEnter(() => { if (ready) save(); });
-  return sheet('Save recipe', close, html`<div @keydown=${(event: KeyboardEvent) => { if (event.target instanceof HTMLInputElement) saveOnEnter(event); }}>
+  return sheet('Save recipe', close, html`<div class="sheet-stack" @keydown=${(event: KeyboardEvent) => { if (event.target instanceof HTMLInputElement) saveOnEnter(event); }}>
     ${detailsFields('save', { draft, savedName, change })}
     ${errors > 0 ? html`<p class="sheet-note">${errors === 1 ? 'One part needs' : `${errors} parts need`} attention before this can be saved. The outline marks where.</p>` : nothing}
     ${message ? html`<p class="sheet-note" role="alert">${message}</p>` : nothing}

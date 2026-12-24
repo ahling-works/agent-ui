@@ -81,3 +81,11 @@ export function findDropTarget(point: Point, zones: readonly DropZone[]): DropTa
   const after = sideways ? point.x > (child.left + child.right) / 2 : point.y > (child.top + child.bottom) / 2;
   return { ...place, index: index + (after ? 1 : 0), ...markerFor(zone, child, sideways, after) };
 }
+
+/** The same target with its marker kept inside the scrolling area, so it is never drawn over what surrounds it. */
+export function clipMarker(target: DropTarget, bounds: Rect): DropTarget {
+  const { marker } = target;
+  const across = (x: number) => Math.min(Math.max(x, bounds.left), bounds.right);
+  const down = (y: number) => Math.min(Math.max(y, bounds.top), bounds.bottom);
+  return { ...target, marker: { left: across(marker.left), right: across(marker.right), top: down(marker.top), bottom: down(marker.bottom) } };
+}

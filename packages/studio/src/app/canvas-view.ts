@@ -1,5 +1,6 @@
 import { RECIPE_NAMED_SLOTS, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
-import type { DropZone, Rect } from './drop-target.js';
+import type { DropTarget, DropZone, Rect } from './drop-target.js';
+import type { Opening } from './motion.js';
 
 /**
  * The recipe, drawn with the real components. An element keeps its identity
@@ -78,6 +79,7 @@ export class CanvasView {
 
   /** Throws every element away, so the next render builds them again. */
   clear(): void {
+    this.#root = undefined;
     this.#mounted.clear();
     this.#stage.replaceChildren();
   }
@@ -86,6 +88,25 @@ export class CanvasView {
   async settled(): Promise<void> {
     const pending = [...this.#mounted.values()].map(({ element }) => (element as { updateComplete?: Promise<unknown> }).updateComplete);
     await Promise.all(pending);
+  }
+
+  get root(): CompositionNode | undefined {
+    return this.#root;
+  }
+
+  elementOf(id: string): HTMLElement | undefined {
+    return this.#mounted.get(id)?.outer;
+  }
+
+  /** The parts on either side of a drop, which step aside for it. */
+  openingAt({ parentId, slot, index, shape }: DropTarget, draggedId: string | undefined): Opening {
+    const siblings = (this.#mounted.get(parentId)?.node.children ?? []).filter((child) => child.id !== draggedId);
+    const neighbour = (at: number): readonly HTMLElement[] => {
+      const node = siblings[at];
+      const element = node && (node.slot ?? DEFAULT_SLOT) === (slot ?? DEFAULT_SLOT) ? this.elementOf(node.id) : undefined;
+      return element ? [element] : [];
+    };
+    return { before: neighbour(index - 1), after: neighbour(index), sideways: shape === 'vertical' };
   }
 
   rectOf(id: string): Rect | undefined {

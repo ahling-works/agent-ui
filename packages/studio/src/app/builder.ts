@@ -1,26 +1,31 @@
 import { html, nothing, render, type TemplateResult } from 'lit';
-import { ref } from 'lit/directives/ref.js';
-import { flattenComposition, validateComposition, type CompositionCatalogEntry, type CompositionIssue, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
-import type { ExportFormat } from '../draft/export-format.js';
+import { flattenComposition, validateComposition, type CompositionCatalogEntry, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
 import type { DraftOperation } from '../draft/operations.js';
 import { findNode, findParent } from '../draft/tree.js';
-import { ask, askHint, type AskStatus } from './ask.js';
-import { CanvasView, suspendTopLayer } from './canvas-view.js';
-import { copyText } from './clipboard.js';
+import { askBox } from './ask-box.js';
+import { ask, type AskStatus } from './ask.js';
+import { suspendTopLayer } from './canvas-view.js';
 import { duplicate, insertAt, moveTo, nudge, placeForNew, type Place } from './commands.js';
+import { DragLayer } from './drag-layer.js';
 import { installDrag, type DragSource, type DropArea } from './drag.js';
+import { installDrawer } from './drawer.js';
 import type { DropTarget } from './drop-target.js';
 import { DraftStore, type BuilderState } from './draft-store.js';
-import { onEnter } from './enter-key.js';
 import { fieldsOf, type Field } from './fields.js';
 import { callHostTool, type BuilderHost } from './host.js';
-import { START_EXPORT, exportPath, exportSheet, readCode, writeExport, type ExportState } from './export-view.js';
+import { Exporter } from './export-view.js';
 import { icon } from './icons.js';
 import { nodeTitle, outlineView, outlineZones } from './outline-view.js';
-import { groupParts, partLabel, searchParts, starterProps, suggestParts, type PartEntry, type PartGroup } from './parts.js';
-import { fieldList } from './settings-view.js';
+import { bottomBar, panelTabs, type Panel } from './panels.js';
+import { partSettings, type PartAction } from './part-settings.js';
+import { PartsPanel } from './parts-panel.js';
+import { loadRecipes } from './recipe-list.js';
+import { partLabel, starterProps, type PartEntry, type PartGroup } from './parts.js';
 import { detailsFields, openSheet, saveSheet, type RecipeSummary } from './sheets.js';
-import { Thumbnails } from './thumbnail.js';
+import { shortcutFor } from './shortcuts.js';
+import { sizeFor, type Size } from './size.js';
+import { Stage } from './stage.js';
+import { topBar } from './top-bar.js';
 
 export type BuilderEntry = PartEntry & CompositionCatalogEntry & { readonly props: Parameters<typeof fieldsOf>[0] };
 
@@ -30,13 +35,15 @@ export type BuilderOptions = {
   readonly groups: readonly PartGroup[];
 };
 
-type Panel = 'parts' | 'outline' | 'settings';
-type Drag = { readonly source: DragSource; readonly x: number; readonly y: number; readonly target: DropTarget | undefined };
+/** Where a drag began. One from the outline keeps the outline in view, because that is where it will end. */
+type DragOrigin = 'parts' | 'outline' | 'canvas';
 
 type Ui = {
   /** What the left panel shows. Without room for a second panel it also takes the settings. */
   readonly panel: Panel;
-  readonly wide: boolean;
+  readonly size: Size;
+  /** Whether the panel is slid up over the recipe. Only the narrow layout has a drawer. */
+  readonly drawer: boolean;
   readonly query: string;
   readonly sheet: 'open' | 'save' | 'export' | undefined;
   readonly trying: boolean;
@@ -48,50 +55,44 @@ type Ui = {
   readonly saveMessage: string | undefined;
   /** The folder exported files go into, as the server names it. */
   readonly project: string | undefined;
-  readonly export: ExportState;
-  readonly drag: Drag | undefined;
+  readonly dragging: DragOrigin | undefined;
   readonly spoken: string;
   readonly allSettings: boolean;
 };
 
 const START: Ui = {
-  panel: 'parts', wide: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
-  saving: false, saveMessage: undefined, project: undefined, export: START_EXPORT, drag: undefined, spoken: '', allSettings: false,
+  panel: 'parts', size: 'narrow', drawer: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
+  saving: false, saveMessage: undefined, project: undefined, dragging: undefined, spoken: '', allSettings: false,
 };
 
-/** From this width the settings get their own panel. Below it the recipe would be squeezed to a strip. */
-const WIDE = 900;
-const OPEN_SETTINGS = 6;
 const REFRESH_MS = 1500;
 const QUIET_REFRESH_MS = 5000;
 const QUIET_AFTER_MS = 60_000;
 const CONTEXT_DELAY_MS = 1200;
 /** The state every component shares. The recipe is always shown ready. */
 const HIDDEN_FIELDS: ReadonlySet<string> = new Set(['state']);
-
-type Fields = Readonly<Record<string, unknown>>;
-
-function records(value: unknown): readonly Fields[] {
-  return Array.isArray(value) ? value.filter((item): item is Fields => typeof item === 'object' && item !== null) : [];
-}
-
-function strings(value: unknown): readonly string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
-}
+const PANELS: Readonly<Record<Size, readonly Panel[]>> = {
+  narrow: ['parts', 'outline', 'settings'],
+  medium: ['parts', 'outline', 'settings'],
+  wide: ['parts', 'outline'],
+};
 
 export class RecipeBuilder {
   readonly #host: BuilderHost;
   readonly #entries: ReadonlyMap<string, BuilderEntry>;
-  readonly #groups: readonly PartGroup[];
   readonly #root: HTMLElement;
-  readonly #thumbnails: Thumbnails;
+  readonly #parts: PartsPanel;
+  readonly #stage: Stage;
+  readonly #dragLayer = new DragLayer();
+  readonly #exporter: Exporter;
   readonly #fields = new Map<string, readonly Field[]>();
   readonly #store: DraftStore;
-  #canvas: CanvasView | undefined;
   #ui: Ui = START;
   #frame = 0;
   #restoreTopLayer: (() => void) | undefined;
-  #hovered: string | undefined;
+  /** The part being dragged, and the place its neighbours are open for. */
+  #dragged: string | undefined;
+  #dropPlace: string | undefined;
   #lastActivity = Date.now();
   #contextTimer = 0;
 
@@ -99,14 +100,16 @@ export class RecipeBuilder {
     this.#root = root;
     this.#host = host;
     this.#entries = new Map(entries.map((entry) => [entry.name, entry]));
-    this.#groups = groups;
-    this.#thumbnails = new Thumbnails(host.signal);
+    this.#stage = new Stage(root, this.#entries, host.signal);
+    this.#parts = new PartsPanel({ entries, groups, signal: host.signal, add: (component) => this.#add(component), search: (query) => this.#set({ query }) });
     this.#store = new DraftStore({
       host,
       validate: (tree) => validateComposition(tree, entries),
       onChange: (state) => this.#onDraft(state),
     });
+    this.#exporter = new Exporter({ host, store: this.#store, onChange: () => this.#schedule() });
     this.#restoreTopLayer = suspendTopLayer();
+    this.#ui = { ...START, size: sizeFor(root.clientWidth) };
     host.signal.addEventListener('abort', () => this.#close(), { once: true });
     this.#paint();
     this.#installInput();
@@ -183,15 +186,14 @@ export class RecipeBuilder {
     if (this.#store.edit([operation], select === undefined ? {} : { select })) this.#set({ spoken });
   }
 
-  #slotsOf = (id: string): readonly string[] => this.#canvas?.slotsOf(id) ?? [];
-
   #add(component: string, place?: Place): void {
     const entry = this.#entries.get(component);
     if (!entry) return;
     const { draft, selectedId } = this.#store.state;
     const before = new Set(flattenComposition(draft.root).map((node) => node.id));
-    const operation = insertAt({ component, props: starterProps(entry) }, place ?? placeForNew(draft.root, selectedId, this.#slotsOf));
+    const operation = insertAt({ component, props: starterProps(entry) }, place ?? placeForNew(draft.root, selectedId, this.#stage.slotsOf));
     if (!this.#store.edit([operation])) return;
+    this.#stage.revealSelected();
     this.#store.select(flattenComposition(this.#store.state.draft.root).find((node) => !before.has(node.id))?.id);
     this.#set({ spoken: `Added ${partLabel(component).toLowerCase()}.` });
   }
@@ -208,10 +210,26 @@ export class RecipeBuilder {
     if (id !== 'root') this.#run({ op: 'remove', id }, 'Removed. Undo brings it back.');
   }
 
+  /** Selecting in the canvas also shows the settings, wherever this layout keeps them. */
   #select(id: string | undefined): void {
+    const { size, panel } = this.#ui;
+    this.#stage.revealSelected();
     this.#store.select(id);
-    // Without their own panel the settings share the left one, so show them.
-    if (id && !this.#ui.wide && this.#ui.panel === 'parts') this.#set({ panel: 'settings' });
+    if (size === 'narrow') {
+      this.#set(id ? { panel: 'settings', drawer: true } : { drawer: false });
+    } else if (id && size === 'medium' && panel === 'parts') this.#set({ panel: 'settings' });
+  }
+
+  #showPanel(panel: Panel): void {
+    const { size, drawer, panel: current } = this.#ui;
+    if (panel !== 'parts' || drawer) this.#parts.release();
+    if (panel === 'settings') this.#stage.revealSelected();
+    this.#set({ panel, drawer: size === 'narrow' && !(drawer && panel === current) });
+  }
+
+  #closeDrawer(): void {
+    this.#parts.release();
+    this.#set({ drawer: false });
   }
 
   #changeSetting(node: CompositionNode, name: string, value: unknown): void {
@@ -224,27 +242,18 @@ export class RecipeBuilder {
   // --- Server ------------------------------------------------------------
 
   async #loadRecipes(): Promise<void> {
-    const [all, saved] = await Promise.all([callHostTool(this.#host, 'list_recipes', {}), callHostTool(this.#host, 'list_saved_recipes', {})]);
-    const own = saved.ok ? records(saved.value['recipes']) : [];
-    if (saved.ok && typeof saved.value['project'] === 'string') this.#set({ project: saved.value['project'] });
-    if (!all.ok) return;
-    const byTag = new Map([...this.#entries.values()].map((entry) => [entry.tagName, entry.name]));
-    const listed = records(all.value['recipes']);
-    const ownNames = new Set(own.map((recipe) => recipe['name']));
-    const summary = (recipe: Fields) => ({
-      name: String(recipe['name']), title: String(recipe['title']), summary: String(recipe['summary']), saved: ownNames.has(recipe['name']),
-      problems: Number(recipe['problems'] ?? 0), uses: strings(recipe['uses']).map((tag) => byTag.get(tag) ?? tag),
-    });
-    // A saved recipe that no longer fits the catalog is only in the second list, and still has to be found to be fixed.
-    const saves = own.map((recipe) => summary({ ...listed.find(({ name }) => name === recipe['name']), ...recipe }));
-    this.#set({ recipes: [...saves, ...listed.filter(({ name }) => !ownNames.has(name)).map(summary)] });
+    const list = await loadRecipes(this.#host, [...this.#entries.values()]);
+    if (list) this.#set(list);
   }
 
   async #openRecipe(name: string | undefined): Promise<void> {
     await this.#store.flush();
     const answer = await callHostTool(this.#host, 'open_recipe_builder', name ? { recipe: name } : {});
-    if (answer.ok && this.open(answer.value)) this.#set({ sheet: undefined, panel: 'parts', spoken: 'Opened.' });
-    else if (!answer.ok) this.#set({ spoken: answer.message });
+    if (answer.ok && this.open(answer.value)) {
+      this.#parts.release();
+      this.#set({ sheet: undefined, panel: 'parts', drawer: false, spoken: 'Opened.' });
+    }
+    if (!answer.ok) this.#set({ spoken: answer.message });
   }
 
   async #save(): Promise<void> {
@@ -261,35 +270,6 @@ export class RecipeBuilder {
     this.#store.markSaved({ name: String(answer.value['name']), revision: String(answer.value['revision']) });
     this.#set({ saving: false, sheet: undefined, spoken: `Saved as ${String(answer.value['path'])}.` });
     void this.#loadRecipes();
-  }
-
-  #setExport(change: Partial<ExportState>): void {
-    this.#set({ export: { ...this.#ui.export, ...change } });
-  }
-
-  async #showExport(format: ExportFormat): Promise<void> {
-    this.#set({ sheet: 'export' });
-    this.#setExport({ format, file: format === this.#ui.export.format ? this.#ui.export.file : undefined, code: undefined, problem: undefined, copied: false, status: { kind: 'idle' } });
-    const read = await readCode(this.#host, this.#store.state.draft.root, format);
-    if (this.#ui.export.format === format) this.#setExport(read);
-  }
-
-  async #copyCode(): Promise<void> {
-    const { code } = this.#ui.export;
-    if (code !== undefined) this.#setExport({ copied: await copyText(code) });
-  }
-
-  async #export(replace: boolean): Promise<void> {
-    this.#setExport({ status: { kind: 'writing' } });
-    await this.#store.flush();
-    const { draft, draftId, sync } = this.#store.state;
-    const { format } = this.#ui.export;
-    const file = exportPath(this.#ui.export, draft.name).trim();
-    this.#setExport({
-      status: sync === 'offline'
-        ? { kind: 'failed', message: 'The recipe server did not answer. Your work is still here; try again.' }
-        : await writeExport(this.#host, draftId, format, file, replace),
-    });
   }
 
   async #ask(): Promise<void> {
@@ -313,9 +293,8 @@ export class RecipeBuilder {
     const trying = !this.#ui.trying;
     this.#restoreTopLayer?.();
     this.#restoreTopLayer = trying ? undefined : suspendTopLayer();
-    // Built again so each component picks up the other way of opening overlays.
-    this.#canvas?.clear();
-    this.#set({ trying, sheet: undefined });
+    this.#stage.rebuild();
+    this.#set({ trying, sheet: undefined, drawer: false });
   }
 
   // --- Input -------------------------------------------------------------
@@ -326,13 +305,14 @@ export class RecipeBuilder {
       signal,
       sourceFor: (event) => this.#dragSource(event),
       areaAt: (x, y) => this.#dropArea(x, y),
-      onStart: (source, x, y) => {
-        if (source.kind === 'existing') this.#store.select(source.id);
-        this.#set({ drag: { source, x, y, target: undefined } });
+      onStart: (source, x, y) => this.#startDrag(source, x, y),
+      onMove: (x, y, target) => {
+        this.#dragLayer.move(x, y, target);
+        this.#partFor(target);
       },
-      onMove: (x, y, target) => { if (this.#ui.drag) this.#set({ drag: { ...this.#ui.drag, x, y, target } }); },
-      onEnd: (source, target) => this.#drop(source, target),
+      onEnd: (source, target) => this.#endDrag(source, target),
     });
+    installDrawer(this.#root, { signal, drawer: () => this.#root.querySelector<HTMLElement>('.left-panel'), close: () => this.#closeDrawer() });
     this.#root.addEventListener('keydown', (event) => this.#onKey(event), { signal });
     const sized = new ResizeObserver(() => this.#onResize());
     sized.observe(this.#root);
@@ -340,9 +320,9 @@ export class RecipeBuilder {
   }
 
   #onResize(): void {
-    const wide = this.#root.clientWidth >= WIDE;
-    if (wide !== this.#ui.wide) this.#set({ wide, ...(wide && this.#ui.panel === 'settings' ? { panel: 'parts' } : {}) });
-    this.#placeBoxes();
+    const size = sizeFor(this.#root.clientWidth);
+    if (size === this.#ui.size) return this.#stage.placeBoxes();
+    this.#set({ size, drawer: false, ...(size === 'wide' && this.#ui.panel === 'settings' ? { panel: 'parts' } : {}) });
   }
 
   #dragSource(event: PointerEvent): DragSource | undefined {
@@ -350,62 +330,84 @@ export class RecipeBuilder {
     const part = target.closest<HTMLElement>('[data-part]')?.dataset['part'];
     if (part) return { kind: 'new', component: part, label: partLabel(part) };
     const overCanvas = target.closest('.canvas-hit') !== null;
-    const id = target.closest<HTMLElement>('[data-move]')?.dataset['move'] ?? (overCanvas ? this.#canvas?.idAt(event.clientX, event.clientY) : undefined);
+    const id = target.closest<HTMLElement>('[data-move]')?.dataset['move'] ?? (overCanvas ? this.#stage.idAt(event.clientX, event.clientY) : undefined);
     const node = id && id !== 'root' ? findNode(this.#store.state.draft.root, id) : undefined;
     return node && { kind: 'existing', id: node.id, label: nodeTitle(node) };
   }
 
   #dropArea(x: number, y: number): DropArea | undefined {
     const dragged = (source: DragSource) => (source.kind === 'existing' ? source.id : undefined);
-    for (const selector of ['.canvas', '.outline'] as const) {
+    // The outline first: in the narrow layout it lies over the canvas.
+    for (const selector of ['.outline', '.canvas'] as const) {
       const scroller = this.#root.querySelector<HTMLElement>(selector);
       const box = scroller?.getBoundingClientRect();
       if (!scroller || !box || x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
       return {
         scroller,
         zones: (source) => (selector === '.canvas'
-          ? this.#canvas?.zones(dragged(source)) ?? []
-          : outlineZones(scroller, this.#store.state.draft.root, dragged(source), this.#slotsOf)),
+          ? this.#stage.zones(dragged(source))
+          : outlineZones(scroller, this.#store.state.draft.root, dragged(source), this.#stage.slotsOf)),
       };
     }
     return undefined;
   }
 
-  #drop(source: DragSource, target: DropTarget | undefined): void {
-    this.#set({ drag: undefined });
-    if (!target) return;
-    if (source.kind === 'new') this.#add(source.component, target);
-    else this.#run(moveTo(this.#store.state.draft.root, source.id, target), `Moved ${source.label}.`, source.id);
+  #startDrag(source: DragSource, x: number, y: number): void {
+    const outline = this.#root.querySelector('.outline')?.getBoundingClientRect();
+    const inOutline = outline !== undefined && y >= outline.top && x >= outline.left && x <= outline.right && y <= outline.bottom;
+    if (source.kind === 'existing') {
+      this.#dragged = source.id;
+      this.#store.select(source.id);
+      this.#stage.lift(source.id);
+    }
+    this.#stage.hover(undefined);
+    this.#dragLayer.start(source.label, x, y);
+    this.#set({ dragging: source.kind === 'new' ? 'parts' : inOutline ? 'outline' : 'canvas' });
+  }
+
+  /** Neighbours step aside once per place, not once per frame. */
+  #partFor(target: DropTarget | undefined): void {
+    const place = target && `${target.parentId}/${target.slot ?? ''}/${target.index}`;
+    if (place === this.#dropPlace) return;
+    this.#dropPlace = place;
+    this.#stage.openFor(target, this.#dragged);
+  }
+
+  #endDrag(source: DragSource, target: DropTarget | undefined): void {
+    const { dragging, drawer } = this.#ui;
+    this.#dragLayer.end();
+    this.#dragged = undefined;
+    this.#dropPlace = undefined;
+    if (target && source.kind === 'new') this.#add(source.component, target);
+    else if (target && source.kind === 'existing') this.#run(moveTo(this.#store.state.draft.root, source.id, target), `Moved ${source.label}.`, source.id);
+    this.#stage.lift(undefined);
+    // After a drop on the recipe, the recipe is what there is to see.
+    this.#set({ dragging: undefined, drawer: drawer && (dragging === 'outline' || !target) });
   }
 
   #onKey(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.#ui.sheet) return this.#set({ sheet: undefined });
-    const target = event.target as Element;
-    if (target.closest('input, textarea, select')) return;
-    const command = event.metaKey || event.ctrlKey;
-    if (command && this.#onCommandKey(event)) return event.preventDefault();
-    if (command || !target.closest('.canvas, .outline')) return;
-    if (this.#onPartKey(event)) event.preventDefault();
+    if (event.key === 'Escape' && this.#ui.drawer) return this.#closeDrawer();
+    const run = this.#commandFor(event);
+    if (!run) return;
+    event.preventDefault();
+    run();
   }
 
-  #onCommandKey(event: KeyboardEvent): boolean {
-    const key = event.key.toLowerCase();
-    const { selectedId } = this.#store.state;
-    if (key === 'z') return event.shiftKey ? this.#store.redo() : this.#store.undo(), true;
-    if (key === 'y') return this.#store.redo(), true;
-    if (key === 'd' && selectedId) return this.#duplicate(selectedId), true;
-    return false;
-  }
-
-  #onPartKey(event: KeyboardEvent): boolean {
-    const { selectedId, draft } = this.#store.state;
-    const step = ({ ArrowUp: -1, ArrowDown: 1 } as const)[event.key as 'ArrowUp' | 'ArrowDown'];
-    if (step && event.altKey && selectedId) return this.#nudge(selectedId, step), true;
-    if (step) return this.#step(step), true;
-    if (!selectedId) return false;
-    if (event.key === 'Delete' || event.key === 'Backspace') return this.#remove(selectedId), true;
-    if (event.key === 'Escape') return this.#select(findParent(draft.root, selectedId)?.id), true;
-    return false;
+  #commandFor(event: KeyboardEvent): (() => void) | undefined {
+    const { selectedId: id, draft } = this.#store.state;
+    switch (shortcutFor(event)) {
+      case 'undo': return () => this.#store.undo();
+      case 'redo': return () => this.#store.redo();
+      case 'next': return () => this.#step(1);
+      case 'previous': return () => this.#step(-1);
+      case 'duplicate': return id ? () => this.#duplicate(id) : undefined;
+      case 'move-up': return id ? () => this.#nudge(id, -1) : undefined;
+      case 'move-down': return id ? () => this.#nudge(id, 1) : undefined;
+      case 'remove': return id ? () => this.#remove(id) : undefined;
+      case 'select-parent': return id ? () => this.#select(findParent(draft.root, id)?.id) : undefined;
+      case undefined: return undefined;
+    }
   }
 
   /** Walks the parts in reading order, and keeps the focus on the outline row when it started there. */
@@ -413,6 +415,7 @@ export class RecipeBuilder {
     const order = flattenComposition(this.#store.state.draft.root).map((node) => node.id);
     const at = order.indexOf(this.#store.state.selectedId ?? '');
     const next = order[Math.min(order.length - 1, Math.max(0, at + by))];
+    this.#stage.revealSelected();
     this.#store.select(next);
     if (!document.activeElement?.closest('.outline')) return;
     requestAnimationFrame(() => this.#root.querySelector<HTMLElement>(`[data-outline="${next}"]`)?.focus());
@@ -421,66 +424,51 @@ export class RecipeBuilder {
   // --- View --------------------------------------------------------------
 
   #paint(): void {
-    render(this.#view(), this.#root);
-    if (!this.#canvas) {
-      const stage = this.#root.querySelector<HTMLElement>('.stage')!;
-      this.#canvas = new CanvasView(stage, this.#entries);
-      new ResizeObserver(() => this.#placeBoxes()).observe(stage);
-    }
-    this.#canvas.render(this.#store.state.draft.root);
-    void this.#canvas.settled().then(() => this.#placeBoxes());
-  }
-
-  /** The outlines around the selected and hovered parts follow the real components, whatever size those take. */
-  #placeBoxes(): void {
-    const page = this.#root.querySelector<HTMLElement>('.canvas-page')?.getBoundingClientRect();
-    if (!page) return;
-    this.#placeBox('.selection', this.#store.state.selectedId, page);
-    this.#placeBox('.hover', this.#hovered === this.#store.state.selectedId ? undefined : this.#hovered, page);
-  }
-
-  #placeBox(selector: string, id: string | undefined, page: DOMRect): void {
-    const box = this.#root.querySelector<HTMLElement>(selector);
-    if (!box) return;
-    const rect = id ? this.#canvas?.rectOf(id) : undefined;
-    box.hidden = !rect;
-    if (!rect) return;
-    Object.assign(box.style, {
-      left: `${rect.left - page.left}px`, top: `${rect.top - page.top}px`, width: `${rect.right - rect.left}px`, height: `${rect.bottom - rect.top}px`,
-    });
+    const { draft, selectedId } = this.#store.state;
+    const { size, drawer, trying } = this.#ui;
+    this.#stage.draw({ root: draft.root, selectedId, trying, layout: `${size}${drawer}` }, () => render(this.#view(), this.#root));
   }
 
   #view(): TemplateResult {
-    const { wide, trying, drag, spoken } = this.#ui;
-    return html`<div class="builder" ?data-wide=${wide} ?data-trying=${trying} ?data-dragging=${drag !== undefined}>
+    const { size, drawer, trying, dragging, spoken } = this.#ui;
+    return html`<div class="builder" data-size=${size} ?data-drawer=${drawer} ?data-trying=${trying} data-dragging=${dragging ?? nothing}>
       ${this.#topBar()}
+      ${this.#offline()}
       <div class="bench">
         ${this.#leftPanel()}
         ${this.#center()}
-        ${wide ? html`<aside class="settings-panel" aria-label="Settings" ?inert=${trying}>${this.#settings()}</aside>` : nothing}
+        ${size === 'wide' ? html`<aside class="settings-panel" aria-label="Settings" ?inert=${trying}><div class="panel-body">${this.#settings()}</div></aside>` : nothing}
       </div>
+      ${size === 'narrow' ? this.#bottomBar() : nothing}
       ${this.#sheet()}
-      ${this.#dragLayer()}
+      ${this.#dragLayer.element}
       <p class="visually-hidden" role="status">${spoken}</p>
     </div>`;
   }
 
   #topBar(): TemplateResult {
     const { draft, canUndo, canRedo } = this.#store.state;
-    const { sheet, trying, expanded, saving } = this.#ui;
+    const { size, sheet, trying, expanded, saving } = this.#ui;
     const toggle = (name: Ui['sheet']) => this.#set({ sheet: sheet === name ? undefined : name, saveMessage: undefined });
-    const canResize = this.#host.canShow(expanded ? 'inline' : 'fullscreen');
-    return html`<header class="top-bar">
-      <button class="recipe-title" type="button" aria-expanded=${sheet === 'open'} @click=${() => toggle('open')}><strong>${draft.title || 'Untitled recipe'}</strong>${icon('open')}</button>
-      <span class="save-state">${this.#saveState()}</span>
-      <span class="spring"></span>
-      <button class="icon-button" type="button" aria-label="Undo" title="Undo" ?disabled=${!canUndo || trying} @click=${() => this.#store.undo()}>${icon('undo')}</button>
-      <button class="icon-button" type="button" aria-label="Redo" title="Redo" ?disabled=${!canRedo || trying} @click=${() => this.#store.redo()}>${icon('redo')}</button>
-      ${canResize ? html`<button class="icon-button" type="button" aria-label=${expanded ? 'Smaller' : 'Full screen'} title=${expanded ? 'Smaller' : 'Full screen'} @click=${() => this.#toggleSize()}>${icon(expanded ? 'collapse' : 'expand')}</button>` : nothing}
-      <button class="button" type="button" aria-pressed=${trying} @click=${() => this.#toggleTry()}>${trying ? 'Keep editing' : 'Try it'}</button>
-      <button class="button" type="button" aria-expanded=${sheet === 'export'} @click=${() => (sheet === 'export' ? toggle('export') : this.#showExport(this.#ui.export.format))}>Export</button>
-      <button class="button primary" type="button" aria-expanded=${sheet === 'save'} ?disabled=${saving} @click=${() => (this.#canSaveAgain() ? this.#save() : toggle('save'))}>${saving && sheet !== 'save' ? 'Saving…' : 'Save recipe'}</button>
-    </header>`;
+    return topBar({
+      title: draft.title, saveState: this.#saveState(), narrow: size === 'narrow', sheet, trying, saving, canUndo, canRedo,
+      resize: this.#host.canShow(expanded ? 'inline' : 'fullscreen') ? { expanded, toggle: () => void this.#toggleSize() } : undefined,
+      openRecipes: () => toggle('open'),
+      undo: () => this.#store.undo(),
+      redo: () => this.#store.redo(),
+      toggleTry: () => this.#toggleTry(),
+      showExport: () => {
+        toggle('export');
+        if (sheet !== 'export') this.#exporter.show();
+      },
+      save: () => (this.#canSaveAgain() ? void this.#save() : toggle('save')),
+    });
+  }
+
+  #offline(): TemplateResult | typeof nothing {
+    return this.#store.state.sync === 'offline'
+      ? html`<p class="strip" role="status">Can’t reach the recipe server. Your edits are kept here.</p>`
+      : nothing;
   }
 
   /** A recipe that already has its file saves straight to it. */
@@ -490,65 +478,54 @@ export class RecipeBuilder {
   }
 
   #saveState(): string {
-    const { sync, saved, unsaved } = this.#store.state;
-    if (sync === 'offline') return 'Can’t reach the recipe server. Your edits are kept here.';
+    const { saved, unsaved } = this.#store.state;
     if (saved && !unsaved) return 'Saved';
     return unsaved ? 'Not saved yet' : '';
   }
 
   #leftPanel(): TemplateResult {
-    const { panel, wide, trying } = this.#ui;
-    const tab = (name: Panel, label: string) => html`<button type="button" role="tab" data-tab=${name} aria-selected=${panel === name} @click=${() => this.#set({ panel: name })}>${label}</button>`;
-    return html`<aside class="left-panel" aria-label="Parts and outline" ?inert=${trying}>
-      <div class="tabs" role="tablist">${tab('parts', 'Parts')}${tab('outline', 'Outline')}${wide ? nothing : tab('settings', 'Settings')}</div>
-      <div class="panel-body parts" ?hidden=${panel !== 'parts'}>${this.#parts()}</div>
-      ${panel === 'outline' ? html`<div class="panel-body">${this.#outline()}</div>` : nothing}
-      ${panel === 'settings' && !wide ? html`<div class="panel-body">${this.#settings()}</div>` : nothing}
+    const { panel, size, drawer, trying } = this.#ui;
+    const narrow = size === 'narrow';
+    const shown = { parts: () => this.#partsView(), outline: () => html`<div class="panel-body">${this.#outline()}</div>`, settings: () => html`<div class="panel-body">${this.#settings()}</div>` };
+    return html`<aside class="left-panel" aria-label=${narrow ? 'Tools' : 'Parts and outline'} ?inert=${trying || (narrow && !drawer)}>
+      ${narrow
+        ? html`<button class="drawer-handle" type="button" aria-label="Close" @click=${() => this.#closeDrawer()}></button>`
+        : panelTabs({ panels: PANELS[size], current: panel, pick: (next) => this.#showPanel(next) })}
+      <div class="panel-keep" ?hidden=${panel !== 'parts'}>${shown.parts()}</div>
+      ${panel === 'parts' ? nothing : shown[panel]()}
     </aside>`;
+  }
+
+  #bottomBar(): TemplateResult {
+    const { panel, drawer, trying } = this.#ui;
+    return bottomBar({ panels: PANELS.narrow, open: drawer ? panel : undefined, trying, toggle: (next) => this.#showPanel(next), toggleTry: () => this.#toggleTry() });
+  }
+
+  #partsView(): TemplateResult {
+    const inUse = new Set(flattenComposition(this.#store.state.draft.root).map((node) => node.component));
+    return this.#parts.view({ query: this.#ui.query, recipes: this.#ui.recipes?.map((recipe) => recipe.uses), inUse });
   }
 
   #outline(): TemplateResult {
     const { draft, selectedId, issues } = this.#store.state;
-    return outlineView({ root: draft.root, selectedId, issues, select: (id) => this.#store.select(id) });
-  }
-
-  #parts(): TemplateResult {
-    const { query, recipes } = this.#ui;
-    const entries = [...this.#entries.values()];
-    const inUse = new Set(flattenComposition(this.#store.state.draft.root).map((node) => node.component));
-    const found = query.trim() ? searchParts(entries, query) : undefined;
-    const suggested = suggestParts(entries, (recipes ?? []).map((recipe) => recipe.uses), inUse);
-    return html`<label class="find">${icon('search')}<input type="search" placeholder="Find a part" aria-label="Find a part" .value=${query} @input=${(event: Event) => this.#set({ query: (event.target as HTMLInputElement).value })}></label>
-      <div class="parts-scroll">
-        ${found
-          ? this.#partGroup(found.length === 1 ? '1 match' : `${found.length} matches`, found)
-          : html`${suggested.length > 0 ? this.#partGroup('Goes well with this', suggested) : nothing}
-            ${groupParts(entries, this.#groups).map(({ group, parts }) => this.#partGroup(group.label, parts))}`}
-        ${found?.length === 0 ? html`<p class="quiet">Nothing matches. Try the job it should do, such as “approve” or “compare”.</p>` : nothing}
-      </div>`;
-  }
-
-  #partGroup(label: string, parts: readonly PartEntry[]): TemplateResult {
-    return html`<section class="part-group"><h3>${label}</h3><div class="part-tiles">
-      ${parts.map((part) => html`<button class="part" type="button" data-part=${part.name} title=${part.description} @click=${() => this.#add(part.name)}>
-        <span class="thumb" inert ${ref(this.#thumbnails.attach(part))}></span><span>${partLabel(part.name)}</span>
-      </button>`)}
-    </div></section>`;
+    return outlineView({ root: draft.root, selectedId, issues, select: (id) => { this.#stage.revealSelected(); this.#store.select(id); } });
   }
 
   #center(): TemplateResult {
     const { trying } = this.#ui;
-    const { draft, selectedId } = this.#store.state;
+    const { draft, draftId, selectedId } = this.#store.state;
+    const opening = draftId === '';
     const selected = selectedId ? findNode(draft.root, selectedId) : undefined;
-    const empty = !draft.root.children?.length && draft.root.component === 'Stack';
+    const empty = !opening && !draft.root.children?.length && draft.root.component === 'Stack';
     return html`<section class="center" aria-label="Recipe">
-      <div class="canvas" ?data-empty=${empty} tabindex=${trying ? -1 : 0} aria-label="Recipe canvas. Arrow keys move between parts." @scroll=${() => this.#placeBoxes()}>
+      <div class="canvas" ?data-empty=${empty} tabindex=${trying ? -1 : 0} aria-label="Recipe canvas. Arrow keys move between parts." >
         <div class="canvas-page">
-          <div class="stage" ?inert=${!trying}></div>
-          <div class="canvas-hit" ?hidden=${trying} @click=${(event: MouseEvent) => this.#select(this.#canvas?.idAt(event.clientX, event.clientY))}
-            @pointermove=${(event: PointerEvent) => this.#hover(this.#canvas?.idAt(event.clientX, event.clientY))} @pointerleave=${() => this.#hover(undefined)}></div>
+          ${this.#stage.element}
+          <div class="canvas-hit" ?hidden=${trying} @click=${(event: MouseEvent) => this.#select(this.#stage.idAt(event.clientX, event.clientY))}
+            @pointermove=${this.#hover} @pointerleave=${() => this.#stage.hover(undefined)}></div>
           <div class="hover" hidden></div>
-          ${empty && !trying ? html`<p class="canvas-hint">Drag a part here, or ask for what you need below.<br><button class="link" type="button" @click=${() => this.#set({ sheet: 'open' })}>Start from a recipe</button></p>` : nothing}
+          ${empty && !trying ? this.#emptyHint() : nothing}
+          ${opening ? html`<div class="opening" role="status"><i></i><i></i><span>Opening the recipe…</span></div>` : nothing}
           <div class="selection" hidden>${selected && selected.id !== 'root' ? html`<span class="name-tag" data-move=${selected.id}><i class="grip"></i>${partLabel(selected.component)}</span>` : nothing}</div>
         </div>
       </div>
@@ -557,11 +534,16 @@ export class RecipeBuilder {
     </section>`;
   }
 
-  #hover(id: string | undefined): void {
-    if (id === this.#hovered) return;
-    this.#hovered = id;
-    this.#placeBoxes();
+  #emptyHint(): TemplateResult {
+    const narrow = this.#ui.size === 'narrow';
+    return html`<div class="canvas-hint"><p>${narrow ? 'Add a part, or ask for what you need below.' : 'Drag a part here, or ask for what you need below.'}</p>
+      <span>${narrow ? html`<button class="button" type="button" @click=${() => this.#showPanel('parts')}>Add a part</button>` : nothing}
+      <button class="button" type="button" @click=${() => this.#set({ sheet: 'open' })}>Start from a recipe</button></span></div>`;
   }
+
+  #hover = (event: PointerEvent): void => {
+    if (event.pointerType === 'mouse' && !this.#ui.dragging) this.#stage.hover(this.#stage.idAt(event.clientX, event.clientY));
+  };
 
   #notice(): TemplateResult | typeof nothing {
     const { notice } = this.#store.state;
@@ -570,14 +552,12 @@ export class RecipeBuilder {
 
   #askBox(): TemplateResult {
     const { request, askStatus, trying } = this.#ui;
-    const { assistantChange } = this.#store.state;
-    const hint = askHint(askStatus) ?? (assistantChange?.summary ? `Assistant: ${assistantChange.summary}` : undefined);
-    const send = () => void this.#ask();
-    return html`<div class="ask" ?hidden=${trying}>
-      ${hint ? html`<p class="ask-hint" role="status">${hint}${askStatus.kind === 'idle' ? html`<button class="link" type="button" @click=${() => this.#store.undo()}>Undo</button>` : nothing}</p>` : nothing}
-      <div class="ask-row"><input placeholder="Ask for a change" aria-label="Ask for a change" .value=${request} @keydown=${onEnter(send)} @input=${(event: Event) => this.#set({ request: (event.target as HTMLInputElement).value })}>
-      <button class="send" type="button" aria-label="Send" ?disabled=${!request.trim() || askStatus.kind === 'sending'} @click=${send}>${icon('send')}</button></div>
-    </div>`;
+    return askBox({
+      request, status: askStatus, hidden: trying, change: this.#store.state.assistantChange?.summary,
+      type: (text) => this.#set({ request: text }),
+      send: () => void this.#ask(),
+      undo: () => this.#store.undo(),
+    });
   }
 
   #fieldsFor(component: string): readonly Field[] {
@@ -593,19 +573,14 @@ export class RecipeBuilder {
     const { draft, selectedId, issues } = this.#store.state;
     const node = selectedId ? findNode(draft.root, selectedId) : undefined;
     if (!node) return this.#about();
-    const own = issues.filter((issue) => issue.nodeId === node.id);
-    const fields = this.#fieldsFor(node.component);
-    // Only what this part already uses is open, so a part never starts as one long form.
-    const main = fields.filter((field) => field.required || (node.props[field.name] !== undefined && node.props[field.name] !== false)).slice(0, OPEN_SETTINGS);
-    const rest = fields.filter((field) => !main.includes(field));
-    const list = (shown: readonly Field[]) => fieldList({ idPrefix: `set-${node.id}`, fields: shown, values: node.props, issues: own, change: (name, value) => this.#changeSetting(node, name, value) });
-    return html`<header class="settings-head"><h2>${partLabel(node.component)}</h2>${node.id === 'root' ? nothing : this.#partActions(node.id)}</header>
-      <div class="settings-scroll">
-        ${this.#generalIssues(own)}
-        ${list(main)}
-        ${rest.length > 0 ? html`<details class="more-settings" ?open=${this.#ui.allSettings} @toggle=${(event: Event) => { this.#ui = { ...this.#ui, allSettings: (event.target as HTMLDetailsElement).open }; }}>
-          <summary>${rest.length === 1 ? '1 more setting' : `${rest.length} more settings`}</summary>${list(rest)}</details>` : nothing}
-      </div>`;
+    return partSettings({
+      node, fields: this.#fieldsFor(node.component), issues: issues.filter((issue) => issue.nodeId === node.id),
+      actions: node.id === 'root' ? [] : this.#partActions(node.id),
+      showAll: this.#ui.allSettings,
+      // Remembered without a redraw: the browser has already opened it.
+      toggleAll: (allSettings) => { this.#ui = { ...this.#ui, allSettings }; },
+      change: (name, value) => this.#changeSetting(node, name, value),
+    });
   }
 
   /** With no part selected, the settings are the recipe's own. */
@@ -620,20 +595,14 @@ export class RecipeBuilder {
     this.#store.edit([{ op: 'set-details', ...details }], { group: `details.${Object.keys(details)[0]}` });
   };
 
-  #generalIssues(issues: readonly CompositionIssue[]): TemplateResult | typeof nothing {
-    const general = issues.filter((issue) => !issue.path || issue.path === '<root>');
-    return general.length > 0 ? html`${general.map((issue) => html`<p class="field-issue" role="alert">${icon('attention')}${issue.message}</p>`)}` : nothing;
-  }
-
-  #partActions(id: string): TemplateResult {
+  #partActions(id: string): readonly PartAction[] {
     const { root } = this.#store.state.draft;
-    const action = (name: Parameters<typeof icon>[0], label: string, run: () => void, disabled = false) => html`<button class="icon-button" type="button" aria-label=${label} title=${label} ?disabled=${disabled} @click=${run}>${icon(name)}</button>`;
-    return html`<span class="part-actions">
-      ${action('up', 'Move up', () => this.#nudge(id, -1), !nudge(root, id, -1))}
-      ${action('down', 'Move down', () => this.#nudge(id, 1), !nudge(root, id, 1))}
-      ${action('duplicate', 'Duplicate', () => this.#duplicate(id))}
-      ${action('remove', 'Remove', () => this.#remove(id))}
-    </span>`;
+    return [
+      { icon: 'up', label: 'Move up', run: () => this.#nudge(id, -1), disabled: !nudge(root, id, -1) },
+      { icon: 'down', label: 'Move down', run: () => this.#nudge(id, 1), disabled: !nudge(root, id, 1) },
+      { icon: 'duplicate', label: 'Duplicate', run: () => this.#duplicate(id) },
+      { icon: 'remove', label: 'Remove', run: () => this.#remove(id) },
+    ];
   }
 
   #sheet(): TemplateResult | typeof nothing {
@@ -641,15 +610,7 @@ export class RecipeBuilder {
     const { draft, unsaved, saved, issues } = this.#store.state;
     const close = () => this.#set({ sheet: undefined });
     if (sheet === 'open') return openSheet({ recipes, unsaved, close, open: (name) => void this.#openRecipe(name) });
-    if (sheet === 'export') {
-      return exportSheet({
-        state: this.#ui.export, recipeName: draft.name, project, empty: !draft.root.children?.length, close,
-        pick: (format) => void this.#showExport(format),
-        rename: (file) => this.#setExport({ file, status: { kind: 'idle' } }),
-        copy: () => void this.#copyCode(),
-        write: (replace) => void this.#export(replace),
-      });
-    }
+    if (sheet === 'export') return this.#exporter.sheet(project, close);
     if (sheet !== 'save') return nothing;
     const errors = new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.nodeId)).size;
     return saveSheet({
@@ -657,20 +618,5 @@ export class RecipeBuilder {
       change: this.#changeDetails,
       save: () => void this.#save(),
     });
-  }
-
-  #dragLayer(): TemplateResult | typeof nothing {
-    const { drag } = this.#ui;
-    if (!drag) return nothing;
-    const origin = this.#root.getBoundingClientRect();
-    const { target } = drag;
-    const marker = target && {
-      left: target.marker.left - origin.left, top: target.marker.top - origin.top,
-      width: target.marker.right - target.marker.left, height: target.marker.bottom - target.marker.top,
-    };
-    return html`<div class="drag-layer">
-      ${target && marker ? html`<div class="drop-marker" data-shape=${target.shape} style="left:${marker.left}px;top:${marker.top}px;width:${marker.width}px;height:${marker.height}px"></div>` : nothing}
-      <div class="ghost" style="left:${drag.x - origin.left}px;top:${drag.y - origin.top}px"><i class="grip"></i>${drag.source.label}</div>
-    </div>`;
   }
 }

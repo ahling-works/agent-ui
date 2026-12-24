@@ -1,4 +1,4 @@
-import { findDropTarget, type DropTarget, type DropZone } from './drop-target.js';
+import { clipMarker, findDropTarget, type DropTarget, type DropZone } from './drop-target.js';
 
 /** Dragging with a mouse, pen or finger. The same drag carries a new part or one already in the recipe. */
 
@@ -79,7 +79,8 @@ export function installDrag(root: HTMLElement, hooks: DragHooks): void {
     // except by scrolling.
     if (next?.scroller !== area?.scroller || moved) zones = next?.zones(session.source) ?? [];
     area = next;
-    target = next && findDropTarget(point, zones);
+    const found = next && findDropTarget(point, zones);
+    target = found && clipMarker(found, next.scroller.getBoundingClientRect());
     hooks.onMove(point.x, point.y, target);
     frame = requestAnimationFrame(track);
   }

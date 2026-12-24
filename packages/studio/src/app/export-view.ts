@@ -1,6 +1,8 @@
 import { html, nothing, type TemplateResult } from 'lit';
-import type { CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
+import type { RecipeDraft } from '../draft/draft.js';
 import { exportFileName, type ExportFormat } from '../draft/export-format.js';
+import { copyText } from './clipboard.js';
+import type { DraftStore } from './draft-store.js';
 import { onEnter } from './enter-key.js';
 import { callHostTool, type BuilderHost } from './host.js';
 import { sheet } from './sheets.js';
@@ -14,11 +16,11 @@ const FORMATS: readonly { readonly id: ExportFormat; readonly label: string }[] 
   { id: 'a2ui', label: 'A2UI' },
 ];
 
-export type ExportStatus =
+type ExportStatus =
   | { readonly kind: 'idle' | 'writing' }
   | { readonly kind: 'exists' | 'done' | 'failed'; readonly message: string };
 
-export type ExportState = {
+type ExportState = {
   readonly format: ExportFormat;
   /** The path the person typed. Until then it follows the recipe's name. */
   readonly file: string | undefined;
@@ -28,22 +30,22 @@ export type ExportState = {
   readonly status: ExportStatus;
 };
 
-export const START_EXPORT: ExportState = { format: 'page', file: undefined, code: undefined, problem: undefined, copied: false, status: { kind: 'idle' } };
+const START_EXPORT: ExportState = { format: 'page', file: undefined, code: undefined, problem: undefined, copied: false, status: { kind: 'idle' } };
 
-export function exportPath({ file, format }: ExportState, recipeName: string): string {
+function exportPath({ file, format }: ExportState, recipeName: string): string {
   return file ?? exportFileName(recipeName, format);
 }
 
 /** The code to show for a format. A web page is a whole program, so it has none to read. */
-export async function readCode(host: BuilderHost, root: CompositionNode, format: ExportFormat): Promise<Pick<ExportState, 'code' | 'problem'>> {
-  const answer = await callHostTool(host, 'check_composition', { root, ...(format === 'page' ? {} : { language: format }) });
+async function readCode(host: BuilderHost, { root, name }: RecipeDraft, format: ExportFormat): Promise<Pick<ExportState, 'code' | 'problem'>> {
+  const answer = await callHostTool(host, 'check_composition', { root, ...(format === 'page' ? {} : { language: format, surfaceId: name || 'recipe' }) });
   if (!answer.ok) return { code: undefined, problem: answer.message };
   if (answer.value['ready'] !== true) return { code: undefined, problem: 'Fix the parts marked in the outline first. Then it can be exported.' };
   const code = answer.value['code'];
   return { code: typeof code === 'string' ? code : undefined, problem: undefined };
 }
 
-export async function writeExport(host: BuilderHost, draftId: string, format: ExportFormat, file: string, replace: boolean): Promise<ExportStatus> {
+async function writeExport(host: BuilderHost, draftId: string, format: ExportFormat, file: string, replace: boolean): Promise<ExportStatus> {
   const answer = await callHostTool(host, 'export_recipe', { draftId, as: format, file, replace });
   if (!answer.ok) return { kind: 'failed', message: answer.message };
   if (answer.value['written'] !== true) return { kind: 'exists', message: `${file} already exists.` };
@@ -51,7 +53,7 @@ export async function writeExport(host: BuilderHost, draftId: string, format: Ex
   return { kind: 'done', message: answer.value['change'] === 'unchanged' ? `Already up to date: ${path}` : `Added to ${path}` };
 }
 
-export type ExportSheetProps = {
+type ExportSheetProps = {
   readonly state: ExportState;
   readonly recipeName: string;
   readonly project: string | undefined;
@@ -69,7 +71,7 @@ function preview({ format, code, problem }: ExportState): TemplateResult {
   return html`<pre class="code-block" tabindex="0" aria-label="Code">${code ?? 'Writing the code…'}</pre>`;
 }
 
-export function exportSheet({ state, recipeName, project, empty, close, pick, rename, copy, write }: ExportSheetProps): TemplateResult {
+function exportSheet({ state, recipeName, project, empty, close, pick, rename, copy, write }: ExportSheetProps): TemplateResult {
   const { format, code, problem, copied, status } = state;
   const file = exportPath(state, recipeName);
   const exists = status.kind === 'exists';
@@ -86,4 +88,61 @@ export function exportSheet({ state, recipeName, project, empty, close, pick, re
     ${'message' in status ? html`<p class="sheet-note export-result" role=${status.kind === 'done' ? 'status' : 'alert'}>${status.message}</p>` : nothing}
     <footer>${code === undefined ? html`<span></span>` : html`<button class="button" type="button" @click=${copy}>${copied ? 'Copied' : 'Copy code'}</button>`}
       <button class="button primary" type="button" ?disabled=${!ready} @click=${() => write(exists)}>${status.kind === 'writing' ? 'Adding…' : exists ? 'Replace it' : 'Add to project'}</button></footer>`);
+}
+
+export type ExporterOptions = { readonly host: BuilderHost; readonly store: DraftStore; readonly onChange: () => void };
+
+export class Exporter {
+  readonly #options: ExporterOptions;
+  #state = START_EXPORT;
+
+  constructor(options: ExporterOptions) {
+    this.#options = options;
+  }
+
+  /** Reads the code again, because the recipe may have changed since the sheet was last open. */
+  show(format: ExportFormat = this.#state.format): void {
+    void this.#read(format);
+  }
+
+  sheet(project: string | undefined, close: () => void): TemplateResult {
+    const { draft } = this.#options.store.state;
+    return exportSheet({
+      state: this.#state, recipeName: draft.name, project, empty: !draft.root.children?.length, close,
+      pick: (format) => this.show(format),
+      rename: (file) => this.#set({ file, status: { kind: 'idle' } }),
+      copy: () => void this.#copy(),
+      write: (replace) => void this.#write(replace),
+    });
+  }
+
+  #set(change: Partial<ExportState>): void {
+    this.#state = { ...this.#state, ...change };
+    this.#options.onChange();
+  }
+
+  async #read(format: ExportFormat): Promise<void> {
+    const file = format === this.#state.format ? this.#state.file : undefined;
+    this.#set({ format, file, code: undefined, problem: undefined, copied: false, status: { kind: 'idle' } });
+    const read = await readCode(this.#options.host, this.#options.store.state.draft, format);
+    if (this.#state.format === format) this.#set(read);
+  }
+
+  async #copy(): Promise<void> {
+    const { code } = this.#state;
+    if (code !== undefined) this.#set({ copied: await copyText(code) });
+  }
+
+  async #write(replace: boolean): Promise<void> {
+    const { host, store } = this.#options;
+    this.#set({ status: { kind: 'writing' } });
+    await store.flush();
+    const { draft, draftId, sync } = store.state;
+    const file = exportPath(this.#state, draft.name).trim();
+    this.#set({
+      status: sync === 'offline'
+        ? { kind: 'failed', message: 'The recipe server did not answer. Your work is still here; try again.' }
+        : await writeExport(host, draftId, this.#state.format, file, replace),
+    });
+  }
 }

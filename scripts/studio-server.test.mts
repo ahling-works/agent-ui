@@ -129,7 +129,7 @@ describe('studio server', () => {
   it('opens a shipped recipe as an editable copy with its own name', async () => {
     const opened = (await call('open_recipe_builder', { recipe: 'dashboard', variant: 'chat-summary' })).structuredContent;
     assert.partialDeepStrictEqual(opened, { ready: true, issues: [], recipe: { name: 'my-dashboard' } });
-    assertContains(errorText(await call('open_recipe_builder', { recipe: 'nope' })), 'No recipe is named "nope"');
+    assertContains(errorText(await call('open_recipe_builder', { recipe: 'nope' })), 'There is no recipe called "nope"');
   });
 
   it('explains every shipped recipe in every language', async () => {
