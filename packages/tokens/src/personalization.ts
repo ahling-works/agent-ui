@@ -144,9 +144,11 @@ export function toTokenOverrides(
     overrides['--aui-dur-fast'] = '0ms';
     overrides['--aui-dur-base'] = '0ms';
     overrides['--aui-dur-slow'] = '0ms';
+    overrides['--aui-dur-scene'] = '0ms';
   } else if (prefs.motion === 'reduced') {
     overrides['--aui-dur-base'] = '80ms';
     overrides['--aui-dur-slow'] = '120ms';
+    overrides['--aui-dur-scene'] = '120ms';
   }
 
   if (prefs.fontFamily) {

@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root { position: relative; display: grid; justify-items: center; }
+
+.card, .card-silhouette {
+  position: relative;
+  inline-size: min(100%, 13rem);
+  block-size: auto;
+  aspect-ratio: 9 / 16;
+}
+
+.card { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; perspective: 60rem; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--aui-radius-sm, 4px);
+  backface-visibility: hidden;
+  transition: transform var(--aui-dur-scene, 1400ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.back { background: var(--aui-color-primary, #3dd6d0); }
+
+.front {
+  object-fit: cover;
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  transform: rotateY(180deg);
+}
+
+.words {
+  display: grid;
+  place-items: center;
+  padding: var(--aui-space-5, 24px);
+  text-align: center;
+  text-wrap: balance;
+  font-size: var(--aui-fs-title, 20px);
+}
+
+:host([turned]) .front { transform: rotateY(0); }
+:host([turned]) .back { transform: rotateY(-180deg); }
+
+.said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.card:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face { transition: none; }
+}

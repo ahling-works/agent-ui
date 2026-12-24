@@ -6,7 +6,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "012fd36e4d943f52757c1339608bbb253ba628e0cf7ca734e263719057d385bb",
+          "sha256": "e4aa8bf9ef50b15059bd6cc6e80ea2ba2c30a87dc08a8d21d83f469ea0130052",
           "files": [
             "dist/contract.d.ts",
             "dist/contrast.d.ts",
@@ -608,6 +608,14 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/flip-card": {
+          "declaration": "dist/components/flip-card/flip-card.d.ts",
+          "sha256": "ca3b8cd749f697a868819a2e725e4a3fb440c917b6855ca4aaeaf4b0086fc7f2",
+          "files": [
+            "dist/components/flip-card/flip-card.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
         "./components/flow": {
           "declaration": "dist/components/flow/flow.d.ts",
           "sha256": "4de421474a53e7561080373fb1f7998aaea8bb3cd75cb853db65d01968aa50f5",
@@ -723,6 +731,14 @@
             "dist/components/members-table/members-table.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/memory-prompt": {
+          "declaration": "dist/components/memory-prompt/memory-prompt.d.ts",
+          "sha256": "dc07ee1feba5ef81cfc9e676923bc5161fb06188393b0b0e3e0f206e33591ee6",
+          "files": [
+            "dist/components/memory-prompt/memory-prompt.d.ts",
+            "dist/states.d.ts"
           ]
         },
         "./components/menu": {
@@ -859,6 +875,22 @@
             "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/quote-card": {
+          "declaration": "dist/components/quote-card/quote-card.d.ts",
+          "sha256": "7f6aab5332b08eb5ad3f514ccf40479ac3b9e311b3e32143508a4de8b571dbdd",
+          "files": [
+            "dist/components/quote-card/quote-card.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/radial-map": {
+          "declaration": "dist/components/radial-map/radial-map.d.ts",
+          "sha256": "5bfcaebd0b12dc35f50eb785577a210c67eab68476e62a9b15e7eadf97b692ff",
+          "files": [
+            "dist/components/radial-map/radial-map.d.ts",
+            "dist/states.d.ts"
           ]
         },
         "./components/radio-group": {
@@ -1358,7 +1390,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "b01b68bf321636ed4096f8e9ca855a0c2299d9f2a6f0c2bd2a5bbb0ba9074268",
+          "sha256": "e949661ee0e8478f7841bc839de16d99072c2fd4d7fce684dfa0d69dcf6e2925",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1421,6 +1453,7 @@
             "dist/components/filing-destination/filing-destination.d.ts",
             "dist/components/filter-bar/filter-bar.d.ts",
             "dist/components/flex/flex.d.ts",
+            "dist/components/flip-card/flip-card.d.ts",
             "dist/components/flow/flow.d.ts",
             "dist/components/grid/grid.d.ts",
             "dist/components/heading/heading.d.ts",
@@ -1434,6 +1467,7 @@
             "dist/components/meeting-brief/meeting-brief.d.ts",
             "dist/components/meeting-list/meeting-list.d.ts",
             "dist/components/members-table/members-table.d.ts",
+            "dist/components/memory-prompt/memory-prompt.d.ts",
             "dist/components/menu/menu.d.ts",
             "dist/components/message-composer/message-composer.d.ts",
             "dist/components/message-composer/message-model.d.ts",
@@ -1450,6 +1484,8 @@
             "dist/components/progress/progress.d.ts",
             "dist/components/prompt-composer/prompt-composer.d.ts",
             "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
+            "dist/components/quote-card/quote-card.d.ts",
+            "dist/components/radial-map/radial-map.d.ts",
             "dist/components/radio-group/radio-group.d.ts",
             "dist/components/reasoning-panel/reasoning-panel.d.ts",
             "dist/components/record-editor/record-editor.d.ts",

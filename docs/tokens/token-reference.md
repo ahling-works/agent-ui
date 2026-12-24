@@ -82,6 +82,7 @@ colour name stops being true the moment the surface is themed.
 | Motion | `--aui-dur-fast` | `140ms` | Duration for hover and small state changes. |
 | Motion | `--aui-dur-base` | `220ms` | Default transition duration. |
 | Motion | `--aui-dur-slow` | `360ms` | Duration for a deliberate, larger movement. |
+| Motion | `--aui-dur-scene` | `1400ms` | Duration for one authored arrival per surface, such as a radial map drawing itself. |
 | Motion | `--aui-ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Easing for a change that both starts and ends on screen. |
 | Motion | `--aui-ease-entrance` | `cubic-bezier(0, 0, 0, 1)` | Easing for something arriving. |
 | Motion | `--aui-ease-exit` | `cubic-bezier(0.3, 0, 1, 1)` | Easing for something leaving. |

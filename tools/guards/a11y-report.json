@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "102ac6d",
+  "commit": "677bd91",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -929,6 +929,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "FlipCard": {
+      "tagName": "aui-flip-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Flow": {
       "tagName": "aui-flow",
       "states": [
@@ -1121,6 +1136,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MemoryPrompt": {
+      "tagName": "aui-memory-prompt",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1346,6 +1376,36 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "QuoteCard": {
+      "tagName": "aui-quote-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RadialMap": {
+      "tagName": "aui-radial-map",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

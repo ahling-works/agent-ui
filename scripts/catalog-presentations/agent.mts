@@ -2,6 +2,64 @@ import { transcriptHandoff } from './transcript-handoff.mts';
 import { interviewTurns } from '../../examples/mcp-workspace/discovery-session.mjs';
 
 export default {
+  RadialMap: [
+    {
+      name: 'selectable-cycle',
+      label: 'A cycle with one point chosen',
+      description: 'Use when position around a cycle carries the meaning and each point opens more detail.',
+      props: { label: 'Tides through one day', divisions: 24, selectable: true, selected: 'high-1',
+        points: [{ id: 'low-1', label: 'Low tide', angle: 40, size: 1 }, { id: 'high-1', label: 'High tide', angle: 132, size: 3 }, { id: 'low-2', label: 'Low tide', angle: 226, size: 1 }, { id: 'high-2', label: 'High tide', angle: 318, size: 2 }] },
+    },
+    {
+      name: 'highlighted-span',
+      label: 'One span of the ring lit',
+      description: 'Use to say where in a repeating cycle something falls.',
+      props: { label: 'Where we are in the year', divisions: 12, points: [], highlight: { from: 330, to: 360, label: 'December' } },
+    },
+  ],
+  QuoteCard: [
+    {
+      name: 'quote-with-views',
+      label: 'Quotation with other ways to read it',
+      description: 'Use to ground a reply in exact words and keep interpretation behind one press.',
+      props: { quoteKey: 'epictetus-1', quote: 'Of things some are in our power, and others are not.', source: 'Epictetus, Encheiridion', note: 'Sort the week into those two piles.',
+        views: [{ label: 'In plain words', text: 'You steer your choices, not the outcome.' }, { label: 'A critic', text: 'It can excuse giving up too early.' }], savable: true, saved: false },
+    },
+    {
+      name: 'saved-quote',
+      label: 'Saved quotation',
+      description: 'Use when the person already kept these words.',
+      props: { quoteKey: 'tao-1', quote: 'The highest excellence is like that of water.', source: 'Tao Te Ching, chapter 8', savable: true, saved: true },
+    },
+  ],
+  MemoryPrompt: [
+    {
+      name: 'asking',
+      label: 'Ask before remembering',
+      description: 'Use when the agent noticed something worth keeping and the person has not agreed yet.',
+      props: { noteKey: 'n-1', note: 'You decide faster after a walk.', status: 'asking' },
+    },
+    {
+      name: 'kept',
+      label: 'Remembered with permission',
+      description: 'Use after the host has stored the note.',
+      props: { noteKey: 'n-1', note: 'You decide faster after a walk.', status: 'kept' },
+    },
+  ],
+  FlipCard: [
+    {
+      name: 'face-down',
+      label: 'Waiting to be turned',
+      description: 'Use when the pause before seeing the answer is part of the experience.',
+      props: { heading: 'Today’s card', text: 'Finish the smallest thing first.', turned: false },
+    },
+    {
+      name: 'turned',
+      label: 'Turned over',
+      description: 'Use once the host accepts the request to turn the card.',
+      props: { heading: 'Today’s card', text: 'Finish the smallest thing first.', turned: true },
+    },
+  ],
   AudioPlayback: [
     {
       name: 'voice-note-transcript',

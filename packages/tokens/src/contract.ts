@@ -207,6 +207,7 @@ export const TOKEN_DEFAULTS = {
   '--aui-dur-fast': '140ms',
   '--aui-dur-base': '220ms',
   '--aui-dur-slow': '360ms',
+  '--aui-dur-scene': '1400ms',
   '--aui-ease-standard': 'cubic-bezier(0.2, 0, 0, 1)',
   '--aui-ease-entrance': 'cubic-bezier(0, 0, 0, 1)',
   '--aui-ease-exit': 'cubic-bezier(0.3, 0, 1, 1)',

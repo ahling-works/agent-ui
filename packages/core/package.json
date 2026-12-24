@@ -597,6 +597,22 @@
       "types": "./dist/components/send-card/send-card.d.ts",
       "import": "./dist/components/send-card/send-card.js"
     },
+    "./components/radial-map": {
+      "types": "./dist/components/radial-map/radial-map.d.ts",
+      "import": "./dist/components/radial-map/radial-map.js"
+    },
+    "./components/quote-card": {
+      "types": "./dist/components/quote-card/quote-card.d.ts",
+      "import": "./dist/components/quote-card/quote-card.js"
+    },
+    "./components/memory-prompt": {
+      "types": "./dist/components/memory-prompt/memory-prompt.d.ts",
+      "import": "./dist/components/memory-prompt/memory-prompt.js"
+    },
+    "./components/flip-card": {
+      "types": "./dist/components/flip-card/flip-card.d.ts",
+      "import": "./dist/components/flip-card/flip-card.js"
+    },
     "./components/suggested-actions": {
       "types": "./dist/components/suggested-actions/suggested-actions.d.ts",
       "import": "./dist/components/suggested-actions/suggested-actions.js"

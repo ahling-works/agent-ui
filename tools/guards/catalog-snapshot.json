@@ -2443,6 +2443,43 @@
         "state-glyph"
       ]
     },
+    "FlipCard": {
+      "props": {
+        "heading": {
+          "optional": false
+        },
+        "imageAlt": {
+          "optional": true
+        },
+        "imageSrc": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": true
+        },
+        "turned": {
+          "optional": true
+        }
+      },
+      "events": {
+        "FlipRequested": {
+          "browserName": "aui-flip-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "back",
+        "card",
+        "face",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "Flow": {
       "props": {
         "allowBack": {
@@ -3036,6 +3073,39 @@
         "root",
         "row",
         "standing",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "MemoryPrompt": {
+      "props": {
+        "note": {
+          "optional": false
+        },
+        "noteKey": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Answered": {
+          "browserName": "aui-memory-answered"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "ask",
+        "drop",
+        "keep",
+        "note",
+        "root",
         "state",
         "state-action",
         "state-glyph"
@@ -3716,6 +3786,103 @@
         "chips",
         "label",
         "overflow",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "QuoteCard": {
+      "props": {
+        "href": {
+          "optional": true
+        },
+        "note": {
+          "optional": true
+        },
+        "quote": {
+          "optional": false
+        },
+        "quoteKey": {
+          "optional": false
+        },
+        "savable": {
+          "optional": true
+        },
+        "saved": {
+          "optional": true
+        },
+        "source": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "views": {
+          "optional": true
+        }
+      },
+      "events": {
+        "SaveRequested": {
+          "browserName": "aui-quote-save-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "actions",
+        "deeper",
+        "quote",
+        "root",
+        "save",
+        "source",
+        "state",
+        "state-action",
+        "state-glyph",
+        "view"
+      ]
+    },
+    "RadialMap": {
+      "props": {
+        "direction": {
+          "optional": true
+        },
+        "divisions": {
+          "optional": true
+        },
+        "highlight": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "points": {
+          "optional": false
+        },
+        "selectable": {
+          "optional": true
+        },
+        "selected": {
+          "optional": true
+        },
+        "startAngle": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "Selected": {
+          "browserName": "aui-radial-map-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "caption",
+        "highlight",
+        "point",
+        "point-selected",
+        "ring",
         "root",
         "state",
         "state-action",
