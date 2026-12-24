@@ -2,18 +2,18 @@
 
 | Command | Output |
 |---|---|
-| `pnpm build:packages` | Five packages, the catalog, generated bindings and consumer guides. |
+| `pnpm build:packages` | The published packages, the catalog, generated bindings and consumer guides. |
 | `pnpm new:component <PascalName>` | Scaffold a catalog component. |
 | `pnpm docs:site` | Local documentation and playground in `_site/`. |
 | `pnpm build:widgets` | Standalone widget documents and MCP resource descriptors. |
-| `pnpm pack:packages` | Rebuilds the packages and writes five tarballs in `artifacts/packages/` with npm's `pack-manifest.json` and `vendor-pin.json`. The pin records the source commit, checkout status including Git-ignored inputs, and each tarball's SHA-256 and SHA-512 integrity. Use a clean checkout for a consumer pin. |
+| `pnpm pack:packages` | Rebuilds the packages and writes one tarball per package in `artifacts/packages/` with npm's `pack-manifest.json` and `vendor-pin.json`. The pin records the source commit, checkout status including Git-ignored inputs, and each tarball's SHA-256 and SHA-512 integrity. Use a clean checkout for a consumer pin. |
 | `pnpm verify:packages` | Install packed consumers, typecheck them and exercise hosts in Chromium. |
 | `pnpm gate` | Type checking, contract and component tests, package CLI and clean visual build. |
 | `pnpm visual:linux` | Visual comparison in the pinned Linux browser environment. |
 
 ## Collect release evidence
 
-The npm release workflow carries the vendor pin with the five tarballs and checks
+The npm release workflow carries the vendor pin with the tarballs and checks
 their bytes against the clean source revision before registry preflight.
 
 1. Open the candidate in a clean worktree using its exact commit.

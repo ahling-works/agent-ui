@@ -1,5 +1,6 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { verifyStarter } from './consumer/verify-starter.mts';
+import { verifyStudio } from './consumer/verify-studio.mts';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import { Effect } from 'effect';
 import { constants as FS, existsSync, readdirSync } from 'node:fs';
@@ -513,6 +514,7 @@ try {
       "import { Effect } from 'effect';",
       "import * as a2ui from '@ahling_dev/agent-ui-a2ui';",
       "import * as mcpApps from '@ahling_dev/agent-ui-mcp-apps';",
+      "import * as studio from '@ahling_dev/agent-ui-studio';",
       "import '@ahling_dev/agent-ui-core/browser/agent-ui-elements';",
       "import { readFile } from 'node:fs/promises';",
       "if (tokens.PACKAGE_NAME !== '@ahling_dev/agent-ui-tokens') throw new Error('tokens name mismatch');",
@@ -520,6 +522,7 @@ try {
       "if (agui.PACKAGE_NAME !== '@ahling_dev/agent-ui-ag-ui') throw new Error('ag-ui name mismatch');",
       "if (a2ui.PACKAGE_NAME !== '@ahling_dev/agent-ui-a2ui') throw new Error('a2ui name mismatch');",
       "if (mcpApps.PACKAGE_NAME !== '@ahling_dev/agent-ui-mcp-apps') throw new Error('mcp-apps name mismatch');",
+      "if (typeof studio.createStudioMcpServer !== 'function') throw new Error('studio export mismatch');",
       "const css = await readFile(new URL(import.meta.resolve('@ahling_dev/agent-ui-tokens/root.css')), 'utf8');",
       "if (!css.includes('--aui-surface-base')) throw new Error('root.css export mismatch');",
       "if (typeof mountEffectSurface !== 'function') throw new Error('Effect surface export mismatch');",
@@ -742,6 +745,7 @@ try {
       `tools=${mcpToolNames.length} entries=${listed.count}`,
   );
 
+  await verifyStudio(consumerDir, PACKAGE_VERSION);
   await verifyHosts(consumerDir);
   console.log("VERIFIED packed Effect hosts and sandboxed widget in Chromium");
 

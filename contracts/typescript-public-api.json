@@ -1636,6 +1636,23 @@
           ]
         }
       }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-studio",
+      "exports": {
+        ".": {
+          "declaration": "dist/server/index.d.ts",
+          "sha256": "5cf9f4c6a9f77e47c69376abf1a719380073befdbad9c26b6eac467084b63740",
+          "files": [
+            "dist/draft/draft.d.ts",
+            "dist/draft/operations.d.ts",
+            "dist/draft/tree.d.ts",
+            "dist/server/index.d.ts",
+            "dist/server/recipe-store.d.ts",
+            "dist/server/tool-definitions.d.ts"
+          ]
+        }
+      }
     }
   ]
 }
