@@ -24,6 +24,24 @@ describe('AG-UI hostile-input and lifecycle invariants', () => {
     expect(store.getSnapshot().state).toEqual({ safe: true });
   });
 
+  it('reads an item of a list once', () => {
+    let reads = 0;
+    const snapshot = Object.defineProperty([0], 0, {
+      enumerable: true,
+      get() {
+        reads += 1;
+        return reads;
+      },
+    });
+    expect(safeParseAgUiEvent({ type: 'STATE_SNAPSHOT', snapshot })).toMatchObject({ success: true, event: { snapshot: [1] } });
+  });
+
+  it('names a patch operation that throws while it is read as invalid', () => {
+    const operation = Object.defineProperty({ path: '/x' }, 'op', { enumerable: true, get: () => { throw new Error('ran the getter'); } });
+    const result = safeApplyJsonPatch({}, [operation] as never);
+    expect(result).toMatchObject({ success: false, error: { name: 'JsonPatchError', message: 'Invalid JSON Patch operation.', operationIndex: -1 } });
+  });
+
   it('rejects overlapping, foreign, and post-terminal run events without corruption', () => {
     const active = reduceAgUiEvents(createAgentRunViewModel(), [
       START,

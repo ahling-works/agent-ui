@@ -552,13 +552,10 @@ function enforceEventLimits(event: AgUiEvent): void {
   enforceWireBudget(event);
 }
 
-/** What an object holds without running a getter, because the reader takes each value from it once. */
-function heldValues(value: object): readonly unknown[] {
-  if (Array.isArray(value)) return value;
-  return Object.values(Object.getOwnPropertyDescriptors(value)).map((property) => property.value);
-}
-
-/** Whether an event holds more values than any accepted one may, however they are nested. */
+/**
+ * Whether an event holds more values than any accepted one may, however they
+ * are nested. It runs no getter, because the reader takes each value once.
+ */
 function exceedsNodeLimit(event: unknown): boolean {
   const pending: unknown[] = [event];
   const seen = new WeakSet<object>();
@@ -567,10 +564,11 @@ function exceedsNodeLimit(event: unknown): boolean {
     const value = pending.pop();
     if (typeof value !== 'object' || value === null || seen.has(value)) continue;
     seen.add(value);
-    const children = heldValues(value);
-    nodes += children.length;
+    if (Array.isArray(value) && value.length > AG_UI_LIMITS.maxJsonNodes) return true;
+    const keys = Object.keys(value);
+    nodes += Array.isArray(value) ? value.length : keys.length;
     if (nodes > AG_UI_LIMITS.maxJsonNodes) return true;
-    for (const child of children) pending.push(child);
+    for (const key of keys) pending.push(held(value, key));
   }
   return false;
 }

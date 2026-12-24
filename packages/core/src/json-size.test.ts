@@ -13,6 +13,14 @@ describe('exceedsJsonValues', () => {
     expect(exceedsJsonValues(Array(MAX_JSON_VALUES).fill(0))).toBe(true);
   });
 
+  it('counts a getter as one value without running it', () => {
+    const get = () => { throw new Error('ran the getter'); };
+    const fields = Object.defineProperty({ a: 1 }, 'b', { enumerable: true, get });
+    const list = Object.defineProperty([1, 2], 0, { enumerable: true, get });
+    expect([exceedsJsonValues(fields, 3), exceedsJsonValues(fields, 2)]).toEqual([false, true]);
+    expect([exceedsJsonValues(list, 3), exceedsJsonValues(list, 2)]).toEqual([false, true]);
+  });
+
   it('stops counting a value that refers to itself', () => {
     const loop: unknown[] = [];
     loop.push(loop);

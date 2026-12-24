@@ -259,6 +259,14 @@ describe('an oversized message', () => {
     expect(parsed.problems).toHaveLength(256);
   });
 
+  it('is measured without running a getter', () => {
+    const message = Object.defineProperty({ version: 'v0.9', deleteSurface: { surfaceId: 's' } }, 'extra', {
+      enumerable: true,
+      get: () => { throw new Error('ran the getter'); },
+    });
+    expect(parseA2UIMessage(message)).toEqual({ success: false, problems: [{ path: '/', message: "Unrecognized key(s) in object: 'extra'" }] });
+  });
+
   it('answers 99,000 empty components instead of throwing', () => {
     expect(update(Array(99_000).fill({}))).toEqual({ success: false, problems: [{ path: '/', message: 'Invalid input' }] });
   });

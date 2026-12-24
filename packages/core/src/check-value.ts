@@ -22,8 +22,15 @@ function withoutEchoes(issues: readonly Issue[]): readonly Issue[] {
   });
 }
 
-/** What the engines say when a call has no room left on the stack, or for its arguments. */
-const OUT_OF_ROOM = /call stack|too much recursion|too many (?:function )?arguments/i;
+/**
+ * What the engines say when a call has no room left on the stack, or for its
+ * arguments: V8 and JavaScriptCore, then SpiderMonkey's two.
+ */
+const OUT_OF_ROOM = /^(?:Maximum call stack size exceeded\.?|too much recursion|too many arguments provided for a function call)$/;
+
+function isOutOfRoom(error: unknown): boolean {
+  return error instanceof Error && ['RangeError', 'InternalError'].includes(error.name) && OUT_OF_ROOM.test(error.message);
+}
 
 /**
  * Zod passes the problems of a nested list along as function arguments, and
@@ -34,7 +41,7 @@ function safely<Good extends Result>(parse: () => Good): Good | Result {
   try {
     return parse();
   } catch (error) {
-    if (!(error instanceof Error && OUT_OF_ROOM.test(error.message))) throw error;
+    if (!isOutOfRoom(error)) throw error;
     return { success: false, error: { issues: [{ path: [], message: 'Too much is wrong to list.' }] } };
   }
 }

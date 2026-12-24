@@ -176,7 +176,13 @@ const operationList = z.array(z.unknown());
 
 /** Only the first problem is reported, so operations are read one at a time and the rest go unread. */
 function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, operationIndex: number): z.output<Schema> {
-  const read = schema.safeParse(value, { error: validationMessage });
+  let read: z.ZodSafeParseResult<z.output<Schema>>;
+  try {
+    read = schema.safeParse(value, { error: validationMessage });
+  } catch {
+    // The value threw while it was read, so no operation can be named.
+    throw new JsonPatchError('Invalid JSON Patch operation.', -1, '');
+  }
   if (read.success) return read.data;
   throw new JsonPatchError(read.error.issues[0]?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
 }

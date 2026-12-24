@@ -36,5 +36,7 @@ describe('checkValue', () => {
     expect(() => checkValue(broken, 'a')).toThrow('a rule broke');
     const badDate = z.string().refine((value) => new Date(value).toISOString() !== '');
     expect(() => checkValue(badDate, 'not a date')).toThrow(RangeError);
+    const template = z.string().refine(() => { throw new TypeError('Too many arguments in the template'); });
+    expect(() => checkValue(template, 'a')).toThrow(TypeError);
   });
 });
