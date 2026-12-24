@@ -45,6 +45,8 @@
       "import": "./dist/recipes/index.js"
     },
     "./recipes.json": "./dist/recipes.json",
+    "./sdk-contract.json": "./dist/sdk-contract.json",
+    "./sdk-conformance.json": "./dist/sdk-conformance.json",
     "./localization": {
       "types": "./dist/localization.d.ts",
       "import": "./dist/localization.js"
@@ -56,6 +58,10 @@
     "./surface-element": {
       "types": "./dist/surface-element.d.ts",
       "import": "./dist/surface-element.js"
+    },
+    "./search": {
+      "types": "./dist/mcp-server/search.d.ts",
+      "import": "./dist/mcp-server/search.js"
     },
     "./mcp-server": {
       "types": "./dist/mcp-server/index.d.ts",

@@ -24,8 +24,11 @@ import {
   readTokenNotes,
   stableEditorCustomDataJson,
 } from './editor-custom-data.mts';
+import { buildStudioApp } from './build-studio-app.mts';
+import { writeCommunityRecipes } from './community-recipes.mts';
 import { agentSkillMarkdown, agentsFragmentMarkdown, llmsTxt } from './llm-surfaces.mts';
 import { stableRecipesJson } from './recipes-json.mts';
+import { sdkConformance, sdkContract, stableSdkJson } from './sdk-contract.mts';
 
 function runPnpm(args) {
   const result = spawnCliSync('pnpm', args, { cwd: REPO_ROOT, stdio: 'inherit' });
@@ -316,12 +319,20 @@ async function buildCore() {
 async function buildProtocols() {
   await transpilePackageModules('ag-ui', await packageModules('ag-ui'));
   await transpilePackageModules('a2ui', await packageModules('a2ui'));
+  await transpilePackageModules('sdk', await packageModules('sdk'));
+}
+
+/** Two trees: `draft/` runs in the server and the builder, `server/` in Node only. */
+async function buildStudio() {
+  const modules = (await packageModules('studio')).filter((module) => !module.startsWith('app/') && !module.endsWith('.test-helper'));
+  await transpilePackageModules('studio', modules);
+  await buildStudioApp();
 }
 
 async function buildDeclarations() {
-  // One dependency-ordered build instead of five separate `tsc -p` spawns run
+  // One dependency-ordered build instead of separate `tsc -p` spawns run
   // in the PACKAGES array's hand-maintained order. `-b` reads each package's
-  // own `references` (tsconfig.build.json declares a2ui -> core and
+  // own `references` (tsconfig.build.json declares a2ui and sdk -> core and
   // core -> mcp-apps, the only cross-package type dependencies) and
   // topologically sorts from that, so
   // build order is a fact of the project graph again, not an array a future
@@ -373,15 +384,16 @@ async function writeCatalogArtifacts() {
   // dynamic import below resolves `getRecipes()`'s internal self-references
   // (`@ahling_dev/agent-ui-core`) to the module already in Node's module cache,
   // not a second, separately-registered instance.
-  const { getRecipes } = await import(
+  const recipeModule = await import(
     pathToFileURL(join(REPO_ROOT, 'packages/core/dist/recipes/index.js')).href
   );
-  const recipes = await getRecipes();
+  const recipes = await recipeModule.getRecipes();
   await writeFile(
     join(REPO_ROOT, 'packages/core/dist/recipes.json'),
     stableRecipesJson(recipes, catalog.catalogId, catalog.packageVersion),
     'utf8',
   );
+  await writeSdkContract(catalog, recipes, recipeModule);
 
   // U-036: every packed tarball carries the root LICENSE at dist/LICENSE.
   // `files: ["dist"]` in each package.json already includes it, so no separate
@@ -421,6 +433,20 @@ async function writeCatalogArtifacts() {
     agentsFragmentMarkdown(catalog),
     'utf8',
   );
+}
+
+/** The JSON Schema contract and fixtures every SDK, in any language, is built against. */
+async function writeSdkContract(catalog, recipes, recipeModule) {
+  const { getCatalog } = await import(pathToFileURL(join(REPO_ROOT, 'packages/core/dist/index.js')).href);
+  const entries = getCatalog();
+  const contract = sdkContract(catalog, entries, {
+    a2uiVersion: recipes[0].a2ui.createSurface.version,
+    namedSlots: recipeModule.RECIPE_NAMED_SLOTS,
+    limits: recipeModule.COMPOSITION_LIMITS,
+  });
+  const conformance = sdkConformance(catalog, entries, recipes, recipeModule);
+  await writeFile(join(REPO_ROOT, 'packages/core/dist/sdk-contract.json'), stableSdkJson(contract), 'utf8');
+  await writeFile(join(REPO_ROOT, 'packages/core/dist/sdk-conformance.json'), stableSdkJson(conformance), 'utf8');
 }
 
 async function writeConsumerGuides() {
@@ -467,8 +493,11 @@ const program = Effect.gen(function* () {
   yield* Effect.tryPromise(buildTokens);
   yield* Effect.tryPromise(buildCore);
   yield* Effect.tryPromise(buildProtocols);
+  yield* Effect.tryPromise(buildStudio);
   yield* Effect.tryPromise(buildDeclarations);
   yield* Effect.tryPromise(writeCatalogArtifacts);
+  // Checked against the catalog written above, so it cannot run with the rest of the studio.
+  yield* Effect.tryPromise(writeCommunityRecipes);
   yield* Effect.tryPromise(writeConsumerGuides);
 });
 

@@ -26,9 +26,10 @@ The full field list is on [Host context](host-context.md).
 reads only the spec's standardized `McpUiStyleVariableKey` names. The
 complete name set is checked in at `fixtures/mcp-apps/style-variable-keys.json`
 and the adapters guard fails if the stylesheet reads outside it. Every
-mapping carries the contract's own fallback, byte-identical to
-`TOKEN_DEFAULTS`, so a host that passes some variables and not others
-degrades to the Agent UI Kit value rather than to nothing.
+mapping carries the contract's own fallback, so a host that passes some
+variables and not others degrades to the Agent UI Kit value rather than to
+nothing. A color falls back to a `light-dark()` pair: the light theme's value
+in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 
 | Host variable (spec) | `--aui-*` token | Note |
 |---|---|---|

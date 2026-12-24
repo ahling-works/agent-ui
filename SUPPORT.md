@@ -1,10 +1,10 @@
 # Support and compatibility
 
-The five packages share a version and are published to npm under `@ahling_dev/agent-ui-*`. See [the license](LICENSE) and [security reporting](SECURITY.md).
+The packages share a version and are published to npm under `@ahling_dev/agent-ui-*`. See [the license](LICENSE) and [security reporting](SECURITY.md).
 
 ## Telemetry and network
 
-The five npm packages (`packages/*`) make no network requests at runtime and
+The npm packages (`packages/*`) make no network requests at runtime and
 collect no telemetry: every component, adapter, and reducer they ship is a
 pure DOM/data transform over inputs the host already holds. The embedded
 (`ui://`) widget build enforces this at the transport layer, not just by
@@ -43,4 +43,4 @@ objects.
 
 ## Support
 
-Install all five packages at the same version.
+Install every package at the same version.

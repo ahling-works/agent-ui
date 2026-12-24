@@ -4,7 +4,7 @@ import { selectFittingRecipe, SURFACE_CONTEXT_INPUT } from './recipe-fit.js';
 import { flattenRecipeMarkup, parseRecipeMarkup } from '../recipes/markup.js';
 import { importSpecifier } from './catalog-document.js';
 import { THEMING_HANDLERS, THEMING_TOOLS } from './theming.js';
-import { tokenize } from './search.js';
+import { rankRecipes } from './search.js';
 import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
 import type { CatalogSource } from './source.js';
 
@@ -182,60 +182,6 @@ function getRecipe(source: CatalogSource, args: JsonObject): ToolOutcome {
   return { ok: true, payload: recipe as unknown as JsonObject };
 }
 
-const RECIPE_SEARCH_WEIGHTS = { whenToUse: 6, title: 5, uses: 3, summary: 2 } as const;
-const RECIPE_FIELD_ORDER = ['whenToUse', 'title', 'uses', 'summary'] as const;
-const RECIPE_FIELD_LABELS: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], string>> = {
-  whenToUse: 'when to use',
-  title: 'title',
-  uses: 'catalog tags used',
-  summary: 'summary',
-};
-
-function fieldIndex(...texts: readonly (string | undefined)[]): ReadonlySet<string> {
-  const index = new Set<string>();
-  for (const text of texts) {
-    if (!text) continue;
-    for (const word of tokenize(text)) index.add(word);
-  }
-  return index;
-}
-
-function scoreRecipe(
-  recipe: RecipeRecord,
-  intentTokens: readonly string[],
-): { readonly score: number; readonly why: string } {
-  const indexes: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], ReadonlySet<string>>> = {
-    whenToUse: fieldIndex(recipe.whenToUse.join(' ')),
-    title: fieldIndex(recipe.title, recipe.name),
-    uses: fieldIndex(recipe.uses.join(' ')),
-    summary: fieldIndex(recipe.summary),
-  };
-  let score = 0;
-  const matched = new Map<(typeof RECIPE_FIELD_ORDER)[number], string[]>();
-  for (const token of new Set(intentTokens)) {
-    for (const field of RECIPE_FIELD_ORDER) {
-      if (!indexes[field].has(token)) continue;
-      score += RECIPE_SEARCH_WEIGHTS[field];
-      const words = matched.get(field) ?? [];
-      words.push(token);
-      matched.set(field, words);
-    }
-  }
-  const why = RECIPE_FIELD_ORDER.filter((field) => matched.has(field))
-    .map((field) => `${RECIPE_FIELD_LABELS[field]}: ${(matched.get(field) ?? []).join(', ')}`)
-    .join('; ');
-  return { score, why: why || 'no field matched the stated intent' };
-}
-
-function rankRecipes(recipes: readonly RecipeRecord[], intent: string) {
-  const tokens = tokenize(intent);
-  if (tokens.length === 0) return [];
-  return recipes.map((recipe) => ({
-    name: recipe.name, title: recipe.title, summary: recipe.summary, ...scoreRecipe(recipe, tokens),
-  })).filter((hit) => hit.score > 0)
-    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
-}
-
 function searchRecipes(source: CatalogSource, args: JsonObject): ToolOutcome {
   const recipes = requireRecipes(source);
   if (isOutcome(recipes)) return recipes;
@@ -350,7 +296,7 @@ function projectVariant(source: CatalogSource, recipe: RecipeRecord, variant: Re
   }
   return {
     ok: true,
-    payload: { ...metadata, html: variant.html, ...(variant.data ? { data: variant.data } : {}) },
+    payload: { ...metadata, html: variant.html, ...(variant.data ? { data: variant.data } : {}), ...(variant.theme ? { theme: variant.theme } : {}) },
   };
 }
 

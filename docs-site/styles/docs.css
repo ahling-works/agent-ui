@@ -3719,3 +3719,8 @@ aui-eyebrow:not(:defined) {
     grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
   }
 }
+
+/* A flag such as -y must not break after its hyphen. */
+.keep-together {
+  white-space: nowrap;
+}

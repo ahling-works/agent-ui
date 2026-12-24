@@ -1531,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "8d5d293ab22247474f4f1044db7c5046031b7f7350be06ed353d5b88dc7045ff",
+          "sha256": "6662b8f116385567a0651e4cf90bc5e0afbc179ab5f1a5390c8aa22868192424",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1549,19 +1549,30 @@
             "dist/mcp-server/tools.d.ts",
             "dist/mcp-server/types.d.ts",
             "dist/mcp-server/validation.d.ts",
+            "dist/recipes/appearance.d.ts",
             "dist/recipes/placement.d.ts"
           ]
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "d8e74c3fb57a7f89abdfdea425842f60560b0dcf4a6e04e06af1abf2d72f503d",
+          "sha256": "65580a9cb4819a9330763c7ed3076fec985bdaae20b6ebd0c15049bdaac773d2",
           "files": [
             "dist/recipes/a2ui.d.ts",
+            "dist/recipes/appearance.d.ts",
+            "dist/recipes/composition.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
             "dist/recipes/markup.d.ts",
             "dist/recipes/placement.d.ts",
+            "dist/recipes/tree-issues.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./search": {
+          "declaration": "dist/mcp-server/search.d.ts",
+          "sha256": "5bce8d23ab25332f0c88db744975450caa73cebfb2ce98a5690c300acf8bd18a",
+          "files": [
+            "dist/mcp-server/search.d.ts"
           ]
         },
         "./surface-element": {
@@ -1631,6 +1642,46 @@
             "dist/function-rpc.d.ts",
             "dist/protocol.d.ts",
             "dist/runtime.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-sdk",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "4966526e57ce512a14919aa721c05b79354251213a7597261e8d34a27822787a",
+          "files": [
+            "dist/a2ui.d.ts",
+            "dist/agent-ui.d.ts",
+            "dist/components.d.ts",
+            "dist/element.d.ts",
+            "dist/error.d.ts",
+            "dist/generated/components.d.ts",
+            "dist/index.d.ts",
+            "dist/recipes.d.ts",
+            "dist/surface.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-studio",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "8453531f104e06d4ce74dc75f182b3faf2283578d07414d95af54a78967907d9",
+          "files": [
+            "dist/draft/draft.d.ts",
+            "dist/draft/operations.d.ts",
+            "dist/draft/tree.d.ts",
+            "dist/index.d.ts",
+            "dist/server/community.d.ts",
+            "dist/server/github.d.ts",
+            "dist/server/index.d.ts",
+            "dist/server/recipe-store.d.ts",
+            "dist/server/tool-definitions.d.ts"
           ]
         }
       }

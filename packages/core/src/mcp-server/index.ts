@@ -39,10 +39,14 @@ export {
 export {
   DEFAULT_SEARCH_LIMIT,
   SEARCH_WEIGHTS,
+  rankRecipes,
   scoreComponent,
   searchComponents,
   tokenize,
+  type RecipeSearchHit,
   type SearchHit,
+  type SearchableComponent,
+  type SearchableRecipe,
 } from './search.js';
 export {
   CATALOG_TOOLS,
@@ -91,6 +95,7 @@ export {
   JSON_RPC_ERROR,
   SUPPORTED_MCP_PROTOCOL_VERSIONS,
   createCatalogMcpServer,
+  type CatalogMcpExtension,
   type CatalogMcpServer,
   type JsonRpcId,
   type JsonRpcResponse,

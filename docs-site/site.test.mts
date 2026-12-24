@@ -2,9 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { communityPage } from './lib/community.mts';
+import { renderPage as pageShell } from './lib/layout.mts';
 import { renderMarkdown, rewriteMarkdownLinks } from './program/lib/markdown.mts';
 import { ensureBuilt, renderPage } from './render-page.test-helper.mts';
 import {
@@ -633,6 +635,78 @@ test('the tooltip example leaves visibility and dismissal to the component', asy
 test('a preview gap fails the build instead of printing', () => {
   const build = readFileSync(join(repoRoot, 'docs-site/build.mts'), 'utf8');
   assert.match(build, /assertCuratedPreviews\(model\.gaps\)/, 'the build calls the gate');
+});
+
+const sharedRecipe = {
+  author: 'octocat',
+  recipe: {
+    name: 'ship-check', title: 'Ship <b>check</b>', summary: '</script><img src=x onerror=alert(1)>', whenToUse: ['Use "before" a release & after.'],
+    root: {
+      component: 'Stack', props: { state: 'ready' }, children: [
+        { component: 'Badge', props: { label: '</script><i>Ready</i>', state: 'ready', innerHTML: '<img src=x onerror=alert(1)>', onclick: 'alert(1)' } },
+      ],
+    },
+  },
+};
+const publishedComponents = () => JSON.parse(readFileSync(join(repoRoot, 'packages/core/dist/catalog.json'), 'utf8'));
+
+test('the community page is in the navigation and lists what the build published', () => {
+  ensureBuilt();
+  const html = readFileSync(join(dist, 'community.html'), 'utf8');
+  const published = JSON.parse(readFileSync(join(repoRoot, 'packages/studio/dist/community.json'), 'utf8'));
+  assert.equal([...html.matchAll(/<h2 id="recipe-/g)].length, published.length);
+  assert.match(html, /<h2 id="share-a-recipe">/);
+  assert.match(html, /<a href="\.\.\/catalog\/community\.html" aria-current="page">Community<\/a>/);
+  assert.match(readFileSync(join(dist, 'index.html'), 'utf8'), /<a href="community\.html">/);
+});
+
+test('the community page says how to share the first recipe while there is none', () => {
+  const { body, toc } = communityPage([], publishedComponents());
+  assert.match(body, /Nobody has shared a recipe yet/);
+  assert.match(body, /<strong>Share with the community<\/strong>/);
+  assert.deepEqual(toc.map(({ text }) => text), ['Share the first recipe']);
+});
+
+test('contributed text reaches the community page as text, with a link to its author', () => {
+  const { body, toc } = communityPage([sharedRecipe], publishedComponents());
+  assert.match(body, /<h2 id="recipe-ship-check">Ship &lt;b&gt;check&lt;\/b&gt;<\/h2>/);
+  assert.match(body, /<p>&lt;\/script&gt;&lt;img src=x onerror=alert\(1\)&gt;<\/p>/);
+  assert.match(body, /<li>Use &quot;before&quot; a release &amp; after\.<\/li>/);
+  assert.match(body, /By <a href="https:\/\/github\.com\/octocat">octocat<\/a>/);
+  assert.doesNotMatch(body, /<img|<b>|<i>|innerHTML|onclick/);
+  assert.equal(body.match(/<\/script/g).length, 1);
+  assert.deepEqual(toc.map(({ id }) => id), ['recipe-ship-check', 'share-a-recipe']);
+});
+
+test('a community recipe is previewed in its own theme', () => {
+  const themed = { ...sharedRecipe, recipe: { ...sharedRecipe.recipe, theme: { base: 'dark', tokens: { '--aui-font-sans': '"Inter", sans-serif' } } } };
+  const { body } = communityPage([themed], publishedComponents());
+  assert.match(body, /<div class="example-stage" data-example-stage data-theme="dark" style="--aui-font-sans: &quot;Inter&quot;, sans-serif;"><\/div>/);
+});
+
+test('a community recipe is previewed with the real components', async () => {
+  ensureBuilt();
+  const page = join(dist, 'community-sample.html');
+  const { body, toc } = communityPage([sharedRecipe], publishedComponents());
+  writeFileSync(page, pageShell({
+    title: 'Sample', href: 'community-sample.html', siteRoot: '../', section: 'community', body, toc, nav: [], searchIndex: [],
+    site: { packageVersion: '0', schemaVersion: '1', catalogId: 'x' },
+  }));
+  try {
+    const win = await renderPage('community-sample.html');
+    try {
+      for (let turn = 0; turn < 100 && win.document.body.dataset.miniatures !== '1/1'; turn += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+      const badge = win.document.querySelector('[data-recipe] aui-surface-shell > aui-stack > aui-badge');
+      assert.equal(badge.label, '</script><i>Ready</i>');
+      assert.match(badge.shadowRoot.textContent, /<i>Ready<\/i>/);
+      assert.equal(badge.children.length, 0);
+      assert.ok(win.document.querySelector('[data-recipe]').hasAttribute('inert'));
+    } finally {
+      await win.close();
+    }
+  } finally {
+    rmSync(page, { force: true });
+  }
 });
 
 test('the dojo renders in the product brand, not a palette no surface ships', () => {

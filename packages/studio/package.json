@@ -1,0 +1,55 @@
+{
+  "name": "@ahling_dev/agent-ui-studio",
+  "version": "0.13.2",
+  "description": "MCP server and drag-and-drop recipe builder for Agent UI Kit surfaces.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "mcp",
+    "mcp-apps",
+    "recipes",
+    "ui-builder"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "agent-ui-studio": "./dist/server/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@ahling_dev/agent-ui-core": "0.13.2",
+    "@ahling_dev/agent-ui-mcp-apps": "0.13.2",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@ahling_dev/agent-ui-tokens": "0.13.2",
+    "lit": "^3.2.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/studio"
+  }
+}

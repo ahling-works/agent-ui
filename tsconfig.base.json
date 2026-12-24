@@ -20,7 +20,8 @@
       "@ahling_dev/agent-ui-core/components/surface-shell": ["./packages/core/src/components/surface-shell/surface-shell.ts"],
       "@ahling_dev/agent-ui-core/components/tool-call-card": ["./packages/core/src/components/tool-call-card/tool-call-card.ts"],
       "@ahling_dev/agent-ui-ag-ui": ["./packages/ag-ui/src/index.ts"],
-      "@ahling_dev/agent-ui-a2ui": ["./packages/a2ui/src/index.ts"]
+      "@ahling_dev/agent-ui-a2ui": ["./packages/a2ui/src/index.ts"],
+      "@ahling_dev/agent-ui-sdk": ["./packages/sdk/src/index.ts"]
     }
   }
 }

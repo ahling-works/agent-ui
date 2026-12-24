@@ -75,6 +75,11 @@ forbids answering one at all); `GET` answers `405`; anything but `POST /`
 answers `404`. Binds `127.0.0.1` unless `--host` is given, so this never
 exposes the process to a network interface nobody asked for.
 
+A request that carries an `Origin` header from anywhere but this machine
+(`localhost`, `127.0.0.1` or `[::1]`) answers `403`. Browsers add that header to
+a page's requests, so a website you visit cannot call the server and write files
+through it. MCP clients outside a browser send no `Origin` and are unaffected.
+
 ## Client configuration
 
 Use this configuration in Cursor's `.cursor/mcp.json`.

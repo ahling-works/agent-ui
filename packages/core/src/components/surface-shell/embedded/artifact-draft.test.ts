@@ -8,7 +8,21 @@ it('preserves a session edit when a new host result changes whether it can be ed
   const shell = document.createElement('aui-surface-shell');
   shell.setAttribute('state', 'ready');
   const connection = new AbortController();
-  widgetConnections.set(shell, { signal: connection.signal, canCallTools: () => false, callTool: () => Promise.resolve({}) });
+  widgetConnections.set(shell, {
+    signal: connection.signal,
+    canCallTools: () => false,
+    callTool: () => Promise.resolve({}),
+    canSendMessages: () => false,
+    sendMessage: () => Promise.resolve(false),
+    canShareContext: () => false,
+    shareContext: () => Promise.resolve(),
+    canComplete: () => false,
+    complete: () => Promise.resolve(''),
+    canOpenLinks: () => false,
+    openLink: () => Promise.resolve(false),
+    canShow: () => false,
+    requestDisplayMode: (mode) => Promise.resolve(mode),
+  });
   document.body.append(shell);
 
   try {

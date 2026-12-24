@@ -6,7 +6,7 @@ Build a review queue with a Select and a StatTile. Changing the team updates the
 
 ## Install
 
-Clone the repository for [the example](../../examples/first-component), copy it into a new folder, and install the five published packages at the same version:
+Clone the repository for [the example](../../examples/first-component), copy it into a new folder, and install the published packages it uses at the same version:
 
 ```sh
 git clone https://github.com/markus41/agent-ui.git

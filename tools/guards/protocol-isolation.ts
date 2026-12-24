@@ -40,6 +40,13 @@ const ALLOWED_DIRS = [
   // imports a component, or touches the DOM, and every other recipe module
   // stays free of protocol vocabulary.
   'packages/core/src/recipes/a2ui.ts',
+  // The SDK hands a host the same payload as an ordered pair of messages. One
+  // file names them; every other SDK module stays policed.
+  'packages/sdk/src/a2ui.ts',
+  // The recipe studio's MCP server is an adapter for the same reason core's
+  // is: it answers JSON-RPC and explains the A2UI messages a recipe becomes.
+  // The draft model and the builder app beside it stay policed.
+  'packages/studio/src/server/',
   'packages/mcp-apps/src/',
   'packages/ag-ui/src/',
   'packages/a2ui/src/',

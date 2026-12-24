@@ -19,6 +19,8 @@ describe('gate wiring', () => {
       './packages/ag-ui',
       './packages/core',
       './packages/mcp-apps',
+      './packages/sdk',
+      './packages/studio',
       './packages/tokens',
       './tools',
       './tsconfig.tooling.json',

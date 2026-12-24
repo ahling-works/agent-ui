@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    // Kept inside dist/ so the package build's dist wipe also clears it.
+    "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
+  },
+  "references": [{ "path": "../core/tsconfig.build.json" }, { "path": "../mcp-apps/tsconfig.build.json" }],
+  // The app is bundled into one HTML document, so it publishes no declarations.
+  "include": ["src/index.ts", "src/draft/**/*.ts", "src/server/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test-helper.ts", "src/**/*.integration.test.ts"]
+}

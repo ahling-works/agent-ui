@@ -146,6 +146,8 @@ export const PACKAGES = [
   { directory: 'packages/core', name: '@ahling_dev/agent-ui-core' },
   { directory: 'packages/ag-ui', name: '@ahling_dev/agent-ui-ag-ui' },
   { directory: 'packages/a2ui', name: '@ahling_dev/agent-ui-a2ui' },
+  { directory: 'packages/sdk', name: '@ahling_dev/agent-ui-sdk' },
+  { directory: 'packages/studio', name: '@ahling_dev/agent-ui-studio' },
 ];
 
 export function tarballName(packageName) {

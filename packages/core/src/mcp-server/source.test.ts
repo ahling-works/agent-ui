@@ -22,6 +22,16 @@ describe('parseRecipesDocument', () => {
     expect(parseRecipesDocument(FIXTURE, FIXTURE_PATH)).toEqual(FIXTURE);
   });
 
+  it('keeps a variant\'s theme, and refuses one that could load something', () => {
+    const [recipe, ...others] = FIXTURE.recipes;
+    const themed = (accent: string) => {
+      const theme = { base: 'dark' as const, tokens: { '--aui-color-accent': accent } };
+      return { ...FIXTURE, recipes: [{ ...recipe!, variants: recipe!.variants.map((variant) => ({ ...variant, theme })) }, ...others] };
+    };
+    expect(parseRecipesDocument(themed('red'), 'recipes.json')).toEqual(themed('red'));
+    expect(() => parseRecipesDocument(themed('url(https://example.com/a.png)'), 'recipes.json')).toThrow(/theme/);
+  });
+
   it('rejects a document missing a required top-level field', () => {
     const { catalogId: _drop, ...withoutCatalogId } = FIXTURE;
     expect(() => parseRecipesDocument(withoutCatalogId, 'recipes.json')).toThrow(/catalogId/);
