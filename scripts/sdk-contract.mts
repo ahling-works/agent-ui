@@ -75,7 +75,8 @@ function trimmedMinimumPattern(checks: readonly StringCheck[]): string | undefin
 function withTrimmedMinimum(schema: Record<string, unknown>, checks: readonly StringCheck[]): Record<string, unknown> {
   const pattern = trimmedMinimumPattern(checks);
   if (!pattern) return schema;
-  return 'pattern' in schema ? { allOf: [schema, { pattern }] } : { ...schema, pattern };
+  // A string that already has a pattern keeps it, along with its type and description.
+  return 'pattern' in schema ? { ...schema, allOf: [{ pattern }] } : { ...schema, pattern };
 }
 
 export function propsJsonSchema(schema: ZodTypeAny): Record<string, unknown> {

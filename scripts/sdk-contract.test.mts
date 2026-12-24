@@ -27,6 +27,9 @@ test('a minimum length measured after trimming survives as a pattern', () => {
   const option = schema('Combobox').result.anyOf[2].properties.options.items.properties;
   assert.equal(option.label.pattern, '\\S');
   assert.equal(option.value.pattern, undefined, 'not trimmed before it is measured');
+  const title = schema('TaskEditor').board.properties.tasks.items.properties.title;
+  assert.equal(title.type, 'string');
+  assert.deepEqual(title.allOf, [{ pattern: '\\S' }], 'a string with its own pattern keeps it');
   const blank = conformance.props.find((entry) => entry.component === 'Heading').cases.find((item) => item.set?.text === '   ');
   assert.equal(blank.valid, false);
 });
