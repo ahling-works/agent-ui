@@ -24,17 +24,23 @@ function tsObject(entries: readonly (readonly [string, unknown])[], pad: string)
   return `{\n${fields.map((field) => `${pad}${PAD}${field},\n`).join('')}${pad}}`;
 }
 
-function tsNode(node: CompositionNode, pad: string): string {
-  const props = tsObject(Object.entries(node.props), pad);
-  const options = [
-    ...(node.id === 'root' ? [] : [`id: ${JSON.stringify(node.id)}`]),
-    ...(node.slot ? [`slot: ${JSON.stringify(node.slot)}`] : []),
-  ];
+function tsList(children: readonly CompositionNode[], pad: string): string {
+  return `[\n${children.map((child) => `${pad}${PAD}${tsNode(child, pad + PAD)},\n`).join('')}${pad}]`;
+}
+
+/** Children in the default slot are a plain list. Named slots need a record, in the order they first appear. */
+function tsChildren(children: readonly CompositionNode[], pad: string): string {
+  const slots = [...new Set(children.map((child) => child.slot ?? 'default'))];
+  if (slots.every((slot) => slot === 'default')) return tsList(children, pad);
   const inner = pad + PAD;
-  const children = (node.children ?? []).map((child) => `${inner}${tsNode(child, inner)},\n`).join('');
-  const args = [props];
-  if (children) args.push(`[\n${children}${pad}]`);
-  if (options.length > 0) args.push(`{ ${options.join(', ')} }`);
+  const fields = slots.map((slot) => `${inner}${IDENTIFIER.test(slot) ? slot : JSON.stringify(slot)}: ${tsList(children.filter((child) => (child.slot ?? 'default') === slot), inner)},\n`);
+  return `{\n${fields.join('')}${pad}}`;
+}
+
+function tsNode(node: CompositionNode, pad: string): string {
+  const id = node.id === 'root' ? [] : [['id', node.id] as const];
+  const args = [tsObject([...id, ...Object.entries(node.props)], pad)];
+  if (node.children?.length) args.push(tsChildren(node.children, pad));
   return `ui.${node.component}(${args.join(', ')})`;
 }
 
@@ -62,12 +68,23 @@ function pyValue(value: unknown, pad: string): string {
   return inline.length <= 72 && !inline.includes('\n') ? inline : `{\n${fields.map((field) => `${inner}${field},\n`).join('')}${pad}}`;
 }
 
+// The Python SDK's own rule: snake_case, with an underscore after a word Python or the SDK already uses.
+const PY_TAKEN: ReadonlySet<string> = new Set([
+  'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except', 'finally', 'for', 'from', 'global', 'if',
+  'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield', 'id', 'slot', 'children',
+]);
+
+function pyParameter(prop: string): string {
+  const name = prop.replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, '_').replace(/\W+/g, '_').toLowerCase();
+  return PY_TAKEN.has(name) ? `${name}_` : name;
+}
+
 function pyNode(node: CompositionNode, pad: string): string {
   const inner = `${pad}    `;
   const args = [
     ...(node.id === 'root' ? [] : [`id=${JSON.stringify(node.id)}`]),
     ...(node.slot ? [`slot=${JSON.stringify(node.slot)}`] : []),
-    ...Object.entries(node.props).map(([key, value]) => `${key}=${pyValue(value, inner)}`),
+    ...Object.entries(node.props).map(([key, value]) => `${pyParameter(key)}=${pyValue(value, inner)}`),
     ...(node.children?.length
       ? [`children=[\n${node.children.map((child) => `${inner}    ${pyNode(child, `${inner}    `)},\n`).join('')}${inner}]`]
       : []),

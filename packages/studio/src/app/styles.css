@@ -186,6 +186,9 @@ textarea.input { resize: vertical; }
 .recipe-list button:hover { background: var(--aui-surface-strong); }
 .recipe-list strong { font-weight: var(--aui-weight-medium); }
 .recipe-list span { color: var(--aui-text-soft); font-size: var(--small); }
+/* A path is read from its end, and has to be copied whole. */
+.export-result { overflow-wrap: anywhere; user-select: text; }
+.recipe-issue { align-items: center; color: var(--aui-color-warning-text); display: flex; gap: 6px; }
 .file-name { color: var(--aui-text-soft); font-size: var(--small); min-inline-size: 0; overflow-wrap: anywhere; }
 .code-block { background: var(--ground); border: 1px solid var(--hair); border-radius: var(--control); font: 400 var(--small) / 1.55 var(--aui-font-mono); margin: 0; max-block-size: 320px; overflow: auto; padding: 12px; tab-size: 2; }
 

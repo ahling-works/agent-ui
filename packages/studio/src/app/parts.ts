@@ -43,10 +43,12 @@ export function searchParts(entries: readonly PartEntry[], query: string): reado
 
 export function groupParts(entries: readonly PartEntry[], groups: readonly PartGroup[]): readonly { readonly group: PartGroup; readonly parts: readonly PartEntry[] }[] {
   const byName = new Map(entries.map((entry) => [entry.name, entry]));
-  return groups.map((group) => ({
-    group,
-    parts: group.members.flatMap((name) => (NOT_PARTS.has(name) ? [] : byName.get(name) ?? [])),
-  }));
+  const grouped = new Set(groups.flatMap((group) => group.members));
+  // A component that was just added may not have a group yet. It is still a part.
+  const rest = { id: 'more', label: 'More parts', members: entries.map((entry) => entry.name).filter((name) => !grouped.has(name)) };
+  return [...groups, rest]
+    .map((group) => ({ group, parts: group.members.flatMap((name) => (NOT_PARTS.has(name) ? [] : byName.get(name) ?? [])) }))
+    .filter(({ parts }) => parts.length > 0);
 }
 
 /** The parts that shipped recipes most often use together with what is already here. */

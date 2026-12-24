@@ -1,6 +1,7 @@
 import { html, nothing, render, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { flattenComposition, validateComposition, type CompositionCatalogEntry, type CompositionIssue, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
+import type { ExportFormat } from '../draft/export-format.js';
 import type { DraftOperation } from '../draft/operations.js';
 import { findNode, findParent } from '../draft/tree.js';
 import { ask, askHint, type AskStatus } from './ask.js';
@@ -13,11 +14,12 @@ import { DraftStore, type BuilderState } from './draft-store.js';
 import { onEnter } from './enter-key.js';
 import { fieldsOf, type Field } from './fields.js';
 import { callHostTool, type BuilderHost } from './host.js';
+import { START_EXPORT, exportPath, exportSheet, readCode, writeExport, type ExportState } from './export-view.js';
 import { icon } from './icons.js';
 import { nodeTitle, outlineView, outlineZones } from './outline-view.js';
 import { groupParts, partLabel, searchParts, starterProps, suggestParts, type PartEntry, type PartGroup } from './parts.js';
 import { fieldList } from './settings-view.js';
-import { codeSheet, detailsFields, openSheet, saveSheet, type CodeLanguage, type RecipeSummary } from './sheets.js';
+import { detailsFields, openSheet, saveSheet, type RecipeSummary } from './sheets.js';
 import { Thumbnails } from './thumbnail.js';
 
 export type BuilderEntry = PartEntry & CompositionCatalogEntry & { readonly props: Parameters<typeof fieldsOf>[0] };
@@ -36,7 +38,7 @@ type Ui = {
   readonly panel: Panel;
   readonly wide: boolean;
   readonly query: string;
-  readonly sheet: 'open' | 'save' | 'code' | undefined;
+  readonly sheet: 'open' | 'save' | 'export' | undefined;
   readonly trying: boolean;
   readonly expanded: boolean;
   readonly request: string;
@@ -44,10 +46,9 @@ type Ui = {
   readonly recipes: readonly RecipeSummary[] | undefined;
   readonly saving: boolean;
   readonly saveMessage: string | undefined;
-  readonly language: CodeLanguage;
-  readonly code: string | undefined;
-  readonly codeMessage: string | undefined;
-  readonly copied: boolean;
+  /** The folder exported files go into, as the server names it. */
+  readonly project: string | undefined;
+  readonly export: ExportState;
   readonly drag: Drag | undefined;
   readonly spoken: string;
   readonly allSettings: boolean;
@@ -55,7 +56,7 @@ type Ui = {
 
 const START: Ui = {
   panel: 'parts', wide: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
-  saving: false, saveMessage: undefined, language: 'typescript', code: undefined, codeMessage: undefined, copied: false, drag: undefined, spoken: '', allSettings: false,
+  saving: false, saveMessage: undefined, project: undefined, export: START_EXPORT, drag: undefined, spoken: '', allSettings: false,
 };
 
 /** From this width the settings get their own panel. Below it the recipe would be squeezed to a strip. */
@@ -67,6 +68,12 @@ const QUIET_AFTER_MS = 60_000;
 const CONTEXT_DELAY_MS = 1200;
 /** The state every component shares. The recipe is always shown ready. */
 const HIDDEN_FIELDS: ReadonlySet<string> = new Set(['state']);
+
+type Fields = Readonly<Record<string, unknown>>;
+
+function records(value: unknown): readonly Fields[] {
+  return Array.isArray(value) ? value.filter((item): item is Fields => typeof item === 'object' && item !== null) : [];
+}
 
 function strings(value: unknown): readonly string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
@@ -218,16 +225,19 @@ export class RecipeBuilder {
 
   async #loadRecipes(): Promise<void> {
     const [all, saved] = await Promise.all([callHostTool(this.#host, 'list_recipes', {}), callHostTool(this.#host, 'list_saved_recipes', {})]);
+    const own = saved.ok ? records(saved.value['recipes']) : [];
+    if (saved.ok && typeof saved.value['project'] === 'string') this.#set({ project: saved.value['project'] });
     if (!all.ok) return;
-    const own = new Set(saved.ok && Array.isArray(saved.value['recipes']) ? saved.value['recipes'].map((recipe: { name?: unknown }) => recipe.name) : []);
     const byTag = new Map([...this.#entries.values()].map((entry) => [entry.tagName, entry.name]));
-    const listed = Array.isArray(all.value['recipes']) ? all.value['recipes'] as Readonly<Record<string, unknown>>[] : [];
-    this.#set({
-      recipes: listed.map((recipe) => ({
-        name: String(recipe['name']), title: String(recipe['title']), summary: String(recipe['summary']), saved: own.has(recipe['name']),
-        uses: strings(recipe['uses']).map((tag) => byTag.get(tag) ?? tag),
-      })),
+    const listed = records(all.value['recipes']);
+    const ownNames = new Set(own.map((recipe) => recipe['name']));
+    const summary = (recipe: Fields) => ({
+      name: String(recipe['name']), title: String(recipe['title']), summary: String(recipe['summary']), saved: ownNames.has(recipe['name']),
+      problems: Number(recipe['problems'] ?? 0), uses: strings(recipe['uses']).map((tag) => byTag.get(tag) ?? tag),
     });
+    // A saved recipe that no longer fits the catalog is only in the second list, and still has to be found to be fixed.
+    const saves = own.map((recipe) => summary({ ...listed.find(({ name }) => name === recipe['name']), ...recipe }));
+    this.#set({ recipes: [...saves, ...listed.filter(({ name }) => !ownNames.has(name)).map(summary)] });
   }
 
   async #openRecipe(name: string | undefined): Promise<void> {
@@ -253,18 +263,33 @@ export class RecipeBuilder {
     void this.#loadRecipes();
   }
 
-  async #writeCode(language: CodeLanguage): Promise<void> {
-    this.#set({ sheet: 'code', language, code: undefined, codeMessage: undefined, copied: false });
-    const { draft } = this.#store.state;
-    const answer = await callHostTool(this.#host, 'check_composition', { root: draft.root, language });
-    if (this.#ui.language !== language) return;
-    const code = answer.ok ? answer.value['code'] : undefined;
-    if (typeof code === 'string') this.#set({ code });
-    else this.#set({ codeMessage: answer.ok ? 'Fix the parts marked in the outline first. Then the code can be written.' : answer.message });
+  #setExport(change: Partial<ExportState>): void {
+    this.#set({ export: { ...this.#ui.export, ...change } });
+  }
+
+  async #showExport(format: ExportFormat): Promise<void> {
+    this.#set({ sheet: 'export' });
+    this.#setExport({ format, file: format === this.#ui.export.format ? this.#ui.export.file : undefined, code: undefined, problem: undefined, copied: false, status: { kind: 'idle' } });
+    const read = await readCode(this.#host, this.#store.state.draft.root, format);
+    if (this.#ui.export.format === format) this.#setExport(read);
   }
 
   async #copyCode(): Promise<void> {
-    if (this.#ui.code !== undefined) this.#set({ copied: await copyText(this.#ui.code) });
+    const { code } = this.#ui.export;
+    if (code !== undefined) this.#setExport({ copied: await copyText(code) });
+  }
+
+  async #export(replace: boolean): Promise<void> {
+    this.#setExport({ status: { kind: 'writing' } });
+    await this.#store.flush();
+    const { draft, draftId, sync } = this.#store.state;
+    const { format } = this.#ui.export;
+    const file = exportPath(this.#ui.export, draft.name).trim();
+    this.#setExport({
+      status: sync === 'offline'
+        ? { kind: 'failed', message: 'The recipe server did not answer. Your work is still here; try again.' }
+        : await writeExport(this.#host, draftId, format, file, replace),
+    });
   }
 
   async #ask(): Promise<void> {
@@ -453,7 +478,7 @@ export class RecipeBuilder {
       <button class="icon-button" type="button" aria-label="Redo" title="Redo" ?disabled=${!canRedo || trying} @click=${() => this.#store.redo()}>${icon('redo')}</button>
       ${canResize ? html`<button class="icon-button" type="button" aria-label=${expanded ? 'Smaller' : 'Full screen'} title=${expanded ? 'Smaller' : 'Full screen'} @click=${() => this.#toggleSize()}>${icon(expanded ? 'collapse' : 'expand')}</button>` : nothing}
       <button class="button" type="button" aria-pressed=${trying} @click=${() => this.#toggleTry()}>${trying ? 'Keep editing' : 'Try it'}</button>
-      <button class="button" type="button" aria-expanded=${sheet === 'code'} @click=${() => (sheet === 'code' ? toggle('code') : this.#writeCode(this.#ui.language))}>Get code</button>
+      <button class="button" type="button" aria-expanded=${sheet === 'export'} @click=${() => (sheet === 'export' ? toggle('export') : this.#showExport(this.#ui.export.format))}>Export</button>
       <button class="button primary" type="button" aria-expanded=${sheet === 'save'} ?disabled=${saving} @click=${() => (this.#canSaveAgain() ? this.#save() : toggle('save'))}>${saving && sheet !== 'save' ? 'Saving…' : 'Save recipe'}</button>
     </header>`;
   }
@@ -612,11 +637,19 @@ export class RecipeBuilder {
   }
 
   #sheet(): TemplateResult | typeof nothing {
-    const { sheet, recipes, saving, saveMessage, language, code, codeMessage, copied } = this.#ui;
+    const { sheet, recipes, saving, saveMessage, project } = this.#ui;
     const { draft, unsaved, saved, issues } = this.#store.state;
     const close = () => this.#set({ sheet: undefined });
     if (sheet === 'open') return openSheet({ recipes, unsaved, close, open: (name) => void this.#openRecipe(name) });
-    if (sheet === 'code') return codeSheet({ language, code, message: codeMessage, copied, close, pick: (next) => void this.#writeCode(next), copy: () => void this.#copyCode() });
+    if (sheet === 'export') {
+      return exportSheet({
+        state: this.#ui.export, recipeName: draft.name, project, empty: !draft.root.children?.length, close,
+        pick: (format) => void this.#showExport(format),
+        rename: (file) => this.#setExport({ file, status: { kind: 'idle' } }),
+        copy: () => void this.#copyCode(),
+        write: (replace) => void this.#export(replace),
+      });
+    }
     if (sheet !== 'save') return nothing;
     const errors = new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.nodeId)).size;
     return saveSheet({

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -14,6 +14,7 @@ type Result = { readonly isError?: boolean; readonly structuredContent?: any; re
 
 const source = readCatalogSource();
 let directory: string;
+let project: string;
 let server;
 
 async function request(method: string, params: Record<string, unknown> = {}): Promise<any> {
@@ -45,7 +46,9 @@ const scratch = mkdtempSync(join(tmpdir(), 'aui-studio-'));
 let run = 0;
 beforeEach(async () => {
   directory = join(scratch, `run-${run += 1}`);
-  server = await createStudioMcpServer({ recipesDirectory: directory, source });
+  project = join(scratch, `project-${run}`);
+  mkdirSync(project);
+  server = await createStudioMcpServer({ projectDirectory: project, recipesDirectory: directory, source });
 });
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -158,5 +161,53 @@ describe('recipe store', () => {
       { file: 'broken.recipe.json', message: 'broken.recipe.json is not valid JSON.' },
       { file: 'linked.recipe.json', message: 'linked.recipe.json is not a regular file.' },
     ]);
+  });
+
+  it('puts a recipe in the project as each kind of file', async () => {
+    const { draftId } = await openAndSave();
+    for (const [as, file, part] of [['page', 'ship-check.html', '<aui-badge'], ['typescript', 'ship-check.ts', 'ui.Badge('], ['python', 'ship_check.py', 'ui.Badge('], ['a2ui', 'ship-check.a2ui.json', '"createSurface"']] as const) {
+      const { structuredContent } = await call('export_recipe', { draftId, as });
+      assert.deepEqual(structuredContent, { written: true, file, path: join(project, file), change: 'created' });
+      assertContains(readFileSync(join(project, file), 'utf8').replace(/^.*<body>/s, ''), part);
+    }
+    assert.equal((await call('export_recipe', { recipe: 'approval-checkpoint', as: 'page', file: 'pages/approval.html' })).structuredContent.path, join(project, 'pages/approval.html'));
+  });
+
+  it('keeps a file that is already there until told to replace it', async () => {
+    const { draftId } = await openAndSave();
+    writeFileSync(join(project, 'ship-check.ts'), 'mine');
+    assert.equal((await call('export_recipe', { draftId, as: 'typescript' })).structuredContent.written, false);
+    assert.equal(readFileSync(join(project, 'ship-check.ts'), 'utf8'), 'mine');
+    assert.equal((await call('export_recipe', { draftId, as: 'typescript', replace: true })).structuredContent.change, 'replaced');
+    assert.equal((await call('export_recipe', { draftId, as: 'typescript' })).structuredContent.change, 'unchanged');
+  });
+
+  it('exports only inside the project', async () => {
+    const { draftId } = await openAndSave();
+    symlinkSync(scratch, join(project, 'link'));
+    for (const file of ['../out.ts', '/tmp/out.ts', 'C:\\out.ts', 'src/../../out.ts', '.git/hooks/out.ts', 'node_modules/x/out.ts', 'link/out.ts', 'link/new/out.ts', 'out.sh', '.ts', 'src//out.ts']) {
+      assert.equal((await call('export_recipe', { draftId, as: 'typescript', file })).isError, true, file);
+    }
+    assert.deepEqual(readdirSync(project), ['link']);
+    assert.ok(!readdirSync(scratch).includes('out.ts'));
+  });
+
+  it('writes recipe text into a page as text, never as code', async () => {
+    const label = '</script><img src=x onerror=alert(1)>';
+    const root = { component: 'Stack', props: { state: 'ready' }, children: [{ component: 'Badge', props: { label, state: 'ready' } }] };
+    const { draftId } = (await call('open_recipe_builder', { root, title: '<b>Hi</b>' })).structuredContent;
+    const { path } = (await call('export_recipe', { draftId, as: 'page', file: 'x.html' })).structuredContent;
+    const page = readFileSync(path, 'utf8');
+    assert.equal(page.match(/<\/script/gi)!.length, 1);
+    assert.ok(!page.includes('<img src=x'));
+    assertContains(page, '<title>&lt;b&gt;Hi&lt;/b&gt;</title>');
+  });
+
+  it('still lists a saved recipe that no longer fits the catalog, with what is wrong', async () => {
+    await openAndSave();
+    const file = join(directory, 'ship-check.recipe.json');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('"Badge"', '"RetiredBadge"'));
+    const { recipes } = (await call('list_saved_recipes')).structuredContent;
+    assert.deepEqual(recipes.map(({ name, problems }) => [name, problems]), [['ship-check', 1]]);
   });
 });

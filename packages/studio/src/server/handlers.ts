@@ -7,11 +7,14 @@ import {
   type CustomRecipe,
 } from '@ahling_dev/agent-ui-core/recipes';
 import { EMPTY_DRAFT, type RecipeDraft } from '../draft/draft.js';
+import { EXPORT_FORMATS, exportEnding, exportFileName, type ExportFormat } from '../draft/export-format.js';
 import { applyOperations, parseOperations } from '../draft/operations.js';
 import { outline } from '../draft/tree.js';
 import { codeFor, cookbookGuide, cookbookIndex } from './cookbook.js';
 import type { DraftSession, DraftSessions, SessionResult } from './draft-sessions.js';
 import type { RecipeLibrary } from './library.js';
+import { recipePage, type PageParts } from './page.js';
+import type { ProjectFiles } from './project-files.js';
 import type { RecipeStore } from './recipe-store.js';
 import { COOKBOOK_LANGUAGES, type CookbookLanguage } from './tool-definitions.js';
 
@@ -19,6 +22,8 @@ export type StudioContext = {
   readonly library: RecipeLibrary;
   readonly store: RecipeStore;
   readonly sessions: DraftSessions;
+  readonly project: ProjectFiles;
+  readonly pageParts: () => PageParts;
 };
 
 type Handler = (context: StudioContext, args: JsonObject) => ToolOutcome;
@@ -202,12 +207,51 @@ const saveRecipe: Handler = ({ library, store, sessions }, args) => {
   return ok({ name: draft.name, path, revision });
 };
 
-const listSaved: Handler = ({ store }) => {
+/** A draft that is open, or any recipe by name. */
+function recipeToExport({ library, sessions }: StudioContext, args: JsonObject):
+  | { readonly ok: true; readonly draft: RecipeDraft }
+  | { readonly ok: false; readonly message: string } {
+  const draftId = text(args, 'draftId');
+  if (draftId) {
+    const found = sessions.read(draftId);
+    return found.ok ? { ok: true, draft: found.session.draft } : found;
+  }
+  const name = text(args, 'recipe');
+  if (!name) return { ok: false, message: 'Pass "draftId" for the open recipe, or "recipe" for one by name.' };
+  const opened = library.open(name);
+  // A shipped recipe opens as a copy with its own name, but it is exported under the name that was asked for.
+  return opened.ok ? { ok: true, draft: { ...opened.draft, name } } : opened;
+}
+
+function exportText({ library, pageParts }: StudioContext, format: ExportFormat, { root, title, name }: RecipeDraft): string {
+  const surfaceId = name || 'recipe';
+  const projection = library.project(root, surfaceId);
+  if (format === 'page') return recipePage(title || 'Untitled recipe', projection, pageParts());
+  return `${codeFor(format, root, projection, surfaceId)}\n`;
+}
+
+const exportRecipe: Handler = (context, args) => {
+  const format = EXPORT_FORMATS.find((candidate) => candidate === args['as']);
+  if (!format) return invalid(`"as" has to be one of: ${EXPORT_FORMATS.join(', ')}.`);
+  const found = recipeToExport(context, args);
+  if (!found.ok) return refuse(found.message);
+  const { draft } = found;
+  const errors = context.library.validate(draft.root).filter((issue) => issue.severity === 'error');
+  if (errors.length > 0) return refuse(`Fix this first: ${errors.map((issue) => issue.message).join(' ')}`);
+  const file = text(args, 'file') ?? exportFileName(draft.name, format);
+  const result = context.project.write(file, exportEnding(format), exportText(context, format, draft), args['replace'] === true);
+  if (result.ok) return ok({ written: true, file, path: result.path, change: result.change });
+  return result.reason === 'exists' ? ok({ written: false, file, message: result.message }) : refuse(result.message);
+};
+
+const listSaved: Handler = ({ store, library, project }) => {
   const { recipes, unreadable } = store.list();
   return ok({
+    project: project.directory,
     directory: store.directory,
     recipes: recipes.map(({ recipe, revision, path }) => ({
       name: recipe.name, title: recipe.title, summary: recipe.summary, category: recipe.category, revision, path,
+      problems: library.validate(recipe.root).filter((issue) => issue.severity === 'error').length,
     })),
     unreadable,
   });
@@ -229,6 +273,7 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
   sync_recipe_draft: syncDraft,
   check_composition: checkComposition,
   save_recipe: saveRecipe,
+  export_recipe: exportRecipe,
   list_saved_recipes: listSaved,
   delete_saved_recipe: deleteSaved,
 };

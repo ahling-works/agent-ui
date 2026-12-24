@@ -11,6 +11,8 @@ import { createUiResource } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { createDraftSessions } from './draft-sessions.js';
 import { callStudioTool, type StudioContext } from './handlers.js';
 import { createRecipeLibrary } from './library.js';
+import { readPageParts } from './page.js';
+import { createProjectFiles } from './project-files.js';
 import { STUDIO_PROMPTS, renderStudioPrompt } from './prompts.js';
 import { createRecipeStore } from './recipe-store.js';
 import { BUILDER_URI, STUDIO_TOOLS } from './tool-definitions.js';
@@ -24,6 +26,8 @@ import { BUILDER_URI, STUDIO_TOOLS } from './tool-definitions.js';
 export type StudioServerOptions = {
   /** Where custom recipes are saved. Created on the first save. */
   readonly recipesDirectory: string;
+  /** The folder recipes are exported into. Defaults to the one the server was started in. */
+  readonly projectDirectory?: string;
   /** The catalog to serve. Defaults to the installed one. */
   readonly source?: CatalogSource;
   /** The built builder document. Defaults to the one beside this module. */
@@ -34,6 +38,7 @@ const INSTRUCTIONS = [
   'To build a screen, call cookbook first: it lists ready-made recipes by job and gives working TypeScript, Python, HTML or A2UI for each.',
   'If none fits, compose one, run check_composition, and open it with open_recipe_builder so the person can edit it visually.',
   'While the builder is open, make requested changes with edit_recipe_draft. Call save_recipe only when the person is happy with it.',
+  'To use a recipe somewhere, call export_recipe: it writes a web page, TypeScript, Python or A2UI file into the project.',
 ].join(' ');
 
 const RESOURCE = {
@@ -65,8 +70,13 @@ function builderExtension(context: StudioContext, htmlPath: string): CatalogMcpE
 export async function createStudioMcpServer(options: StudioServerOptions): Promise<CatalogMcpServer> {
   const store = createRecipeStore(options.recipesDirectory);
   const library = await createRecipeLibrary(options.source ?? readCatalogSource(), store);
-  const context: StudioContext = { library, store, sessions: createDraftSessions() };
-  const htmlPath = options.builderHtmlPath ?? join(import.meta.dirname, '..', 'builder.html');
+  const dist = join(import.meta.dirname, '..');
+  const context: StudioContext = {
+    library, store, sessions: createDraftSessions(),
+    project: createProjectFiles(options.projectDirectory ?? process.cwd()),
+    pageParts: () => readPageParts(dist),
+  };
+  const htmlPath = options.builderHtmlPath ?? join(dist, 'builder.html');
   return createCatalogMcpServer(library.source, builderExtension(context, htmlPath));
 }
 

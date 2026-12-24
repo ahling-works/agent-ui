@@ -8,26 +8,27 @@ import { createStudioMcpServer } from './index.js';
  * The `agent-ui-studio` bin. Speaks JSON-RPC on stdio by default, or over HTTP
  * with `--http <port>`. Nothing but protocol messages is written to stdout.
  */
-const USAGE = 'Usage: agent-ui-studio [--recipes <directory>] [--http <port> [--host <host>]]';
+const USAGE = 'Usage: agent-ui-studio [--project <directory>] [--recipes <directory>] [--http <port> [--host <host>]]';
 
 function readOptions() {
   const { values } = parseArgs({
-    options: { recipes: { type: 'string' }, http: { type: 'string' }, host: { type: 'string' }, help: { type: 'boolean' } },
+    options: { project: { type: 'string' }, recipes: { type: 'string' }, http: { type: 'string' }, host: { type: 'string' }, help: { type: 'boolean' } },
   });
   const port = values.http === undefined ? undefined : Number(values.http);
   if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65_535)) {
     throw new Error(`--http requires a port number (0-65535), got ${JSON.stringify(values.http)}.`);
   }
-  return { recipesDirectory: resolve(values.recipes ?? 'agent-ui-recipes'), port, host: values.host, help: values.help === true };
+  const projectDirectory = resolve(values.project ?? '.');
+  return { projectDirectory, recipesDirectory: resolve(projectDirectory, values.recipes ?? 'agent-ui-recipes'), port, host: values.host, help: values.help === true };
 }
 
 async function main(): Promise<void> {
-  const { recipesDirectory, port, host, help } = readOptions();
+  const { projectDirectory, recipesDirectory, port, host, help } = readOptions();
   if (help) {
     process.stderr.write(`${USAGE}\n`);
     return;
   }
-  const server = await createStudioMcpServer({ recipesDirectory });
+  const server = await createStudioMcpServer({ projectDirectory, recipesDirectory });
   if (port === undefined) {
     serveStdio(server, process.stdin, process.stdout);
     return;

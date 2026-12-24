@@ -1,6 +1,7 @@
 import type { JsonObject, ToolDefinition } from '@ahling_dev/agent-ui-core/mcp-server';
 import { withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { RECIPE_NAMED_SLOTS } from '@ahling_dev/agent-ui-core/recipes';
+import { EXPORT_FORMATS } from '../draft/export-format.js';
 
 export const BUILDER_URI = 'ui://agent-ui/recipe-builder';
 
@@ -160,14 +161,44 @@ const TOOLS: readonly StudioTool[] = [
     annotations: WRITES_FILE,
   },
   {
+    name: 'export_recipe',
+    title: 'Put a recipe in the project',
+    description:
+      'Write a recipe into this project as a file that works where it lands: "page" is one web page that opens in any browser with nothing to install, "typescript" and "python" are SDK code, "a2ui" is the message list for an A2UI renderer. Takes an open draft or any recipe by name, and always writes the current catalog version. An existing file is kept unless "replace" is true: ask the person first.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        draftId: DRAFT_ID,
+        recipe: { type: 'string', description: 'A shipped or saved recipe name, when no draft is open.' },
+        as: { type: 'string', enum: [...EXPORT_FORMATS] },
+        file: { type: 'string', maxLength: 300, description: 'Path inside the project, such as "src/approval.ts". Defaults to the recipe name in the project folder.' },
+        replace: { type: 'boolean', description: 'Overwrite the file if it exists. Defaults to false.' },
+      },
+      required: ['as'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        written: { type: 'boolean', description: 'False when the file already exists with other content.' },
+        file: { type: 'string' },
+        path: { type: 'string' },
+        change: { type: 'string', enum: ['created', 'replaced', 'unchanged'] },
+        message: { type: 'string' },
+      },
+      required: ['written', 'file'],
+    },
+    annotations: WRITES_FILE,
+  },
+  {
     name: 'list_saved_recipes',
     title: 'List custom recipes',
-    description: 'List the custom recipes saved in this project with their revisions, and any recipe file that could not be read.',
+    description: 'List the custom recipes saved in this project with their revisions. "problems" counts what no longer fits the current catalog: open such a recipe to fix it. Also lists any recipe file that could not be read.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     outputSchema: {
       type: 'object',
-      properties: { directory: { type: 'string' }, recipes: { type: 'array', items: { type: 'object' } }, unreadable: { type: 'array', items: { type: 'object' } } },
-      required: ['directory', 'recipes', 'unreadable'],
+      properties: { project: { type: 'string' }, directory: { type: 'string' }, recipes: { type: 'array', items: { type: 'object' } }, unreadable: { type: 'array', items: { type: 'object' } } },
+      required: ['project', 'directory', 'recipes', 'unreadable'],
     },
     annotations: READ_ONLY,
   },

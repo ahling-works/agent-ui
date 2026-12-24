@@ -1,15 +1,22 @@
 /**
- * The recipe builder's one HTML document, `packages/studio/dist/builder.html`.
+ * The studio's browser files.
  *
- * It holds every catalog component, because any of them can be dragged in, so
- * it is far larger than a single widget. Two things follow. Core is bundled
- * from source: the workspace resolves the same package to source and to dist,
- * and two copies would register each element twice. And the build measures the
- * result, because an MCP resource has a hard size limit.
+ * `builder.html` is the recipe builder's one MCP App document. `page.js` and
+ * `page.css` are what an exported web page is made of. Both hold every catalog
+ * component, read from the same list the packages are built from, so a new
+ * component is in the builder and in exported pages after the next build.
+ *
+ * Core is bundled from source: the workspace resolves the same package to
+ * source and to dist, and two copies would register each element twice.
+ *
+ * An MCP resource has a hard size limit, and the whole catalog comes close to
+ * it. The builder document therefore carries its program compressed.
  */
-import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { build, type Plugin } from 'esbuild';
 import { CATEGORIES } from '../docs-site/lib/categories.mts';
 import { assertWidgetDocument } from './build-widgets.mts';
@@ -19,6 +26,7 @@ import { COMPONENTS, REPO_ROOT } from './package-config.mts';
 const CORE_SOURCE = join(REPO_ROOT, 'packages/core/src');
 const CORE_COMPONENTS = join(CORE_SOURCE, 'components');
 const STUDIO_APP = join(REPO_ROOT, 'packages/studio/src/app');
+const STUDIO_DIST = join(REPO_ROOT, 'packages/studio/dist');
 const CORE_IMPORT = /^@ahling_dev\/agent-ui-core(?:\/(components|recipes)(?:\/(.+))?)?$/;
 /** `createUiResource` refuses a longer document. */
 const MAX_CHARACTERS = 2_000_000;
@@ -39,10 +47,12 @@ const coreFromSource: Plugin = {
   },
 };
 
-function entrySource(): string {
+const allComponents = () => COMPONENTS.map((name) => `import '${CORE_COMPONENTS}/${name}/${name}.ts';`);
+
+function builderSource(): string {
   const groups = CATEGORIES.map(({ id, label, members }) => ({ id, label, members }));
   return [
-    ...COMPONENTS.map((name) => `import '${CORE_COMPONENTS}/${name}/${name}.ts';`),
+    ...allComponents(),
     `import { getCatalog } from '@ahling_dev/agent-ui-core';`,
     `import { startWidget } from '${CORE_COMPONENTS}/surface-shell/embedded/widget-entry.ts';`,
     `import { widgetConnections } from '${CORE_COMPONENTS}/surface-shell/embedded/widget-connection.ts';`,
@@ -57,14 +67,10 @@ function entrySource(): string {
   ].join('\n');
 }
 
-/** Needs the built core package: the document wrapper comes from its dist. */
-export async function buildStudioApp(): Promise<void> {
-  const { buildWidgetHtml } = await import(
-    pathToFileURL(join(REPO_ROOT, 'packages/core/dist/components/surface-shell/embedded/build-widget.js')).href
-  ) as typeof import('../packages/core/src/components/surface-shell/embedded/build-widget.ts');
+async function bundle(contents: string): Promise<string> {
   const result = await build({
     absWorkingDir: REPO_ROOT,
-    stdin: { contents: entrySource(), resolveDir: join(REPO_ROOT, 'packages/studio'), loader: 'ts' },
+    stdin: { contents, resolveDir: join(REPO_ROOT, 'packages/studio'), loader: 'ts' },
     bundle: true,
     minify: true,
     format: 'esm',
@@ -79,11 +85,67 @@ export async function buildStudioApp(): Promise<void> {
     logLevel: 'warning',
     write: false,
   });
-  const html = buildWidgetHtml(result.outputFiles[0]!.text);
-  assertWidgetDocument('recipe-builder', html);
+  return result.outputFiles[0]!.text;
+}
+
+/**
+ * A program that unpacks `program` and runs it. The document's own policy only
+ * runs scripts it names by hash, so the unpacked program is named there too.
+ */
+function packed(program: string): { readonly loader: string; readonly hash: string } {
+  const data = gzipSync(program, { level: 9 }).toString('base64');
+  if (gunzipSync(Buffer.from(data, 'base64')).toString('utf8') !== program) throw new Error('The recipe builder did not survive compression.');
+  return {
+    hash: createHash('sha256').update(program).digest('base64'),
+    loader: [
+      'globalThis.startWidget = async () => {',
+      `  const bytes = Uint8Array.from(atob('${data}'), (character) => character.charCodeAt(0));`,
+      `  const unpacked = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));`,
+      `  const script = document.createElement('script');`,
+      `  script.type = 'module';`,
+      '  script.textContent = await new Response(unpacked).text();',
+      '  document.head.append(script);',
+      '};',
+    ].join('\n'),
+  };
+}
+
+function allowScript(html: string, hash: string): string {
+  const policy = /content="script-src 'sha256-[^']+'/g;
+  if (html.match(policy)?.length !== 1) throw new Error('The widget document no longer states its script policy the way this build extends it.');
+  return html.replace(policy, (found) => `${found} 'sha256-${hash}'`);
+}
+
+async function buildBuilder(): Promise<void> {
+  const { buildWidgetHtml } = await import(
+    pathToFileURL(join(REPO_ROOT, 'packages/core/dist/components/surface-shell/embedded/build-widget.js')).href
+  ) as typeof import('../packages/core/src/components/surface-shell/embedded/build-widget.ts');
+  const program = await bundle(builderSource());
+  // The rules for a widget document are about what runs, so they are checked before it is packed.
+  assertWidgetDocument('recipe-builder', buildWidgetHtml(program));
+  const { loader, hash } = packed(`${program}\nstartWidget();`);
+  const html = allowScript(buildWidgetHtml(loader), hash);
   if (html.length >= MAX_CHARACTERS) {
     throw new Error(`The recipe builder is ${html.length} characters. An MCP resource holds fewer than ${MAX_CHARACTERS}.`);
   }
-  await writeFile(join(REPO_ROOT, 'packages/studio/dist/builder.html'), html, 'utf8');
-  console.log(`packages/studio/dist/builder.html: ${(html.length / 1_000_000).toFixed(2)}M characters`);
+  await writeFile(join(STUDIO_DIST, 'builder.html'), html, 'utf8');
+  console.log(`packages/studio/dist/builder.html: ${(html.length / 1_000_000).toFixed(2)}M of ${MAX_CHARACTERS / 1_000_000}M characters`);
+}
+
+const PAGE_LAYOUT = `
+body { background: var(--aui-surface-base); color: var(--aui-text); font-family: var(--aui-font-sans); margin: 0; }
+main { box-sizing: border-box; margin-inline: auto; max-inline-size: 60rem; padding: clamp(16px, 4vw, 40px); }
+`;
+
+async function buildPageParts(): Promise<void> {
+  const script = await bundle(allComponents().join('\n'));
+  if (/<\/script/i.test(script)) throw new Error('The page program would close its own script element.');
+  const tokens = await readFile(join(REPO_ROOT, 'packages/tokens/src/root.css'), 'utf8');
+  await writeFile(join(STUDIO_DIST, 'page.js'), script, 'utf8');
+  await writeFile(join(STUDIO_DIST, 'page.css'), `${tokens.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n')}${PAGE_LAYOUT}`, 'utf8');
+}
+
+/** Needs the built core package: the document wrapper comes from its dist. */
+export async function buildStudioApp(): Promise<void> {
+  await Promise.all([buildBuilder(), buildPageParts()]);
 }

@@ -4,17 +4,9 @@ import type { DraftOperation } from '../draft/operations.js';
 import { onEnter } from './enter-key.js';
 import { icon } from './icons.js';
 
-/** The three small panels that open from the top bar: open, save and code. */
+/** The small panels that open from the top bar, and the recipe details they share. */
 
-export type RecipeSummary = { readonly name: string; readonly title: string; readonly summary: string; readonly saved: boolean; readonly uses: readonly string[] };
-
-export const CODE_LANGUAGES = [
-  { id: 'typescript', label: 'TypeScript' },
-  { id: 'python', label: 'Python' },
-  { id: 'html', label: 'HTML' },
-  { id: 'a2ui', label: 'A2UI' },
-] as const;
-export type CodeLanguage = (typeof CODE_LANGUAGES)[number]['id'];
+export type RecipeSummary = { readonly name: string; readonly title: string; readonly summary: string; readonly saved: boolean; readonly problems: number; readonly uses: readonly string[] };
 
 type DetailsEdit = Omit<Extract<DraftOperation, { op: 'set-details' }>, 'op'>;
 
@@ -26,7 +18,7 @@ export function fileName(title: string): string {
   return words.slice(0, 64).replace(/-+$/, '');
 }
 
-function sheet(title: string, close: () => void, body: TemplateResult): TemplateResult {
+export function sheet(title: string, close: () => void, body: TemplateResult): TemplateResult {
   return html`<section class="sheet" role="dialog" aria-label=${title}>
     <header><h2>${title}</h2><button class="icon-button" type="button" aria-label="Close" @click=${close}>${icon('close')}</button></header>
     ${body}
@@ -43,7 +35,8 @@ export type OpenSheetProps = {
 function recipeList(label: string, recipes: readonly RecipeSummary[], open: OpenSheetProps['open']): TemplateResult | typeof nothing {
   if (recipes.length === 0) return nothing;
   return html`<h3>${label}</h3><ul class="recipe-list">${recipes.map((recipe) => html`<li>
-    <button type="button" @click=${() => open(recipe.name)}><strong>${recipe.title}</strong><span>${recipe.summary}</span></button>
+    <button type="button" @click=${() => open(recipe.name)}><strong>${recipe.title}</strong><span>${recipe.summary}</span>
+      ${recipe.problems > 0 ? html`<span class="recipe-issue">${icon('attention')}Needs an update to match the current parts</span>` : nothing}</button>
   </li>`)}</ul>`;
 }
 
@@ -95,23 +88,4 @@ export function saveSheet({ draft, savedName, errors, saving, message, close, ch
     <footer><span class="file-name">${draft.name ? `${draft.name}.recipe.json` : ''}</span>
       <button class="button primary" type="button" ?disabled=${!ready} @click=${save}>${saving ? 'Saving…' : 'Save'}</button></footer>
   </div>`);
-}
-
-export type CodeSheetProps = {
-  readonly language: CodeLanguage;
-  readonly code: string | undefined;
-  readonly message: string | undefined;
-  readonly copied: boolean;
-  readonly close: () => void;
-  readonly pick: (language: CodeLanguage) => void;
-  readonly copy: () => void;
-};
-
-export function codeSheet({ language, code, message, copied, close, pick, copy }: CodeSheetProps): TemplateResult {
-  return sheet('Get code', close, html`
-    <div class="segments" role="radiogroup" aria-label="Language">
-      ${CODE_LANGUAGES.map(({ id, label }) => html`<label><input type="radio" name="code-language" .checked=${id === language} @change=${() => pick(id)}><span>${label}</span></label>`)}
-    </div>
-    ${message ? html`<p class="sheet-note" role="alert">${message}</p>` : html`<pre class="code-block" tabindex="0" aria-label="Code">${code ?? 'Writing the code…'}</pre>`}
-    <footer><span></span><button class="button primary" type="button" ?disabled=${code === undefined} @click=${copy}>${copied ? 'Copied' : 'Copy code'}</button></footer>`);
 }
