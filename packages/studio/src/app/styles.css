@@ -304,6 +304,11 @@ textarea.input { field-sizing: content; max-block-size: 12lh; min-block-size: ca
 .recipe-list span { color: var(--aui-text-soft); font-size: var(--small); }
 /* A path is read from its end, and has to be copied whole. */
 .export-result { overflow-wrap: anywhere; user-select: text; }
+.facts { display: grid; gap: 8px; margin: 0; }
+.facts > div { display: grid; gap: 2px 12px; grid-template-columns: 76px minmax(0, 1fr); }
+.facts dt { color: var(--aui-text-soft); }
+.facts dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+.sheet-more { align-items: baseline; border-block-start: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 4px 10px; padding-block-start: 12px; }
 .recipe-issue { align-items: center; color: var(--aui-color-warning-text); display: flex; gap: 6px; }
 .file-name { color: var(--aui-text-soft); font-size: var(--small); min-inline-size: 0; overflow-wrap: anywhere; }
 .code-block { background: var(--ground); border: 1px solid var(--hair); border-radius: var(--control); font: 400 var(--small) / 1.55 var(--aui-font-mono); margin: 0; max-block-size: 320px; min-block-size: 80px; overflow: auto; padding: 12px; tab-size: 2; }

@@ -50,6 +50,7 @@ const SECTIONS = [
   { id: 'docs', label: 'Docs', href: 'docs/index.html' },
   { id: 'catalog', label: 'Catalog', href: 'catalog/index.html' },
   { id: 'playground', label: 'Playground', href: 'catalog/playground.html' },
+  { id: 'community', label: 'Community', href: 'catalog/community.html' },
 ];
 
 function primaryNav(siteRoot, active, href) {
@@ -178,7 +179,7 @@ function sidebarSearchIndex(nav) {
  */
 export function renderPage(page) {
   const base = baseFor(page.href);
-  const catalogPage = page.section === 'catalog' || page.section === 'playground';
+  const catalogPage = ['catalog', 'playground', 'community'].includes(page.section);
   const canonical = SITE_URL + '/' + (catalogPage ? 'catalog/' : '') + page.href;
   const siteRoot = page.siteRoot ?? base;
   const section = page.section ?? 'catalog';

@@ -21,6 +21,11 @@ export function fileName(title: string): string {
   return name.slice(0, 64).replace(/-+$/, '');
 }
 
+/** Whether everything people choose a recipe by is filled in. */
+export function isDescribed({ title, name, summary, whenToUse }: RecipeDraft): boolean {
+  return title.trim() !== '' && name !== '' && summary.trim() !== '' && whenToUse.some((use) => use.trim() !== '');
+}
+
 export function detailsValues({ title, summary, whenToUse }: RecipeDraft): Readonly<Record<string, unknown>> {
   return { title, summary, whenToUse: whenToUse[0] ?? '' };
 }

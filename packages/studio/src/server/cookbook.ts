@@ -2,6 +2,8 @@ import type { RecipeRecord } from '@ahling_dev/agent-ui-core/mcp-server';
 import type { CompositionNode, CompositionProjection, RecipeTheme } from '@ahling_dev/agent-ui-core/recipes';
 import { outline } from '../draft/tree.js';
 import { pythonCode, typescriptCode } from './codegen.js';
+import { COMMUNITY_NOTICE } from './community.js';
+import type { CommunityCredit, CommunityEntry } from './library.js';
 import { themedSurface, withTheme } from './look.js';
 import type { CookbookLanguage } from './tool-definitions.js';
 
@@ -44,7 +46,13 @@ function jobTitle(category: string): string {
   return JOBS[category] ?? (category === 'custom' ? 'Your own recipes' : category.replaceAll('-', ' '));
 }
 
-export function cookbookIndex(recipes: readonly RecipeRecord[]): string {
+function communitySection(community: readonly CommunityEntry[]): readonly string[] {
+  if (community.length === 0) return [];
+  const entries = community.map(({ author, recipe }) => `- **${recipe.name}** by ${author}: ${recipe.summary.replace(/\s+/g, ' ')}`);
+  return ['## Community', '', COMMUNITY_NOTICE, '', ...entries, ''];
+}
+
+export function cookbookIndex(recipes: readonly RecipeRecord[], community: readonly CommunityEntry[] = []): string {
   const byJob = new Map<string, RecipeRecord[]>();
   for (const recipe of recipes) {
     const job = jobTitle(recipe.category);
@@ -57,6 +65,7 @@ export function cookbookIndex(recipes: readonly RecipeRecord[]): string {
     '# Agent UI cookbook', '',
     'Call `cookbook` with a recipe name below for the steps and code. Pass `language` for TypeScript, Python, HTML, A2UI or Effect.', '',
     ...sections,
+    ...communitySection(community),
     '## Nothing fits?', '',
     '1. Call `search_components` with the job in plain words, and read `whenToUse` on the closest hits.',
     '2. Compose a tree and run `check_composition`. It reports every problem at once.',
@@ -70,16 +79,18 @@ export type CookbookEntry = {
   readonly root: CompositionNode;
   readonly projection: CompositionProjection;
   readonly language: CookbookLanguage;
+  readonly community?: CommunityCredit | undefined;
   readonly summaryOf: (tag: string) => { readonly name: string; readonly whenToUse: string } | undefined;
 };
 
-export function cookbookGuide({ record, root, projection, language, summaryOf }: CookbookEntry): string {
+export function cookbookGuide({ record, root, projection, language, community, summaryOf }: CookbookEntry): string {
   const parts = projection.uses.flatMap((tag) => {
     const entry = summaryOf(tag);
     return entry ? [`- **${entry.name}**: ${entry.whenToUse}`] : [];
   });
   return [
     `# ${record.title}`, '', record.summary, '',
+    ...(community ? [community.notice, ''] : []),
     '## When to use it', '', ...record.whenToUse.map((sentence) => `- ${sentence}`), '',
     '## How it is put together', '', '```text', outline(root), '```', '', ...parts, '',
     `## Build it (${language})`, '', `\`\`\`${FENCE[language]}`, codeFor(language, root, projection, record.name), '```', '',

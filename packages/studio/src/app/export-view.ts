@@ -63,6 +63,7 @@ type ExportSheetProps = {
   readonly rename: (file: string) => void;
   readonly copy: () => void;
   readonly write: (replace: boolean) => void;
+  readonly share: () => void;
 };
 
 function preview({ format, code, problem }: ExportState): TemplateResult {
@@ -71,7 +72,7 @@ function preview({ format, code, problem }: ExportState): TemplateResult {
   return html`<pre class="code-block" tabindex="0" aria-label="Code">${code ?? 'Writing the code…'}</pre>`;
 }
 
-function exportSheet({ state, recipeName, project, empty, close, pick, rename, copy, write }: ExportSheetProps): TemplateResult {
+function exportSheet({ state, recipeName, project, empty, close, pick, rename, copy, write, share }: ExportSheetProps): TemplateResult {
   const { format, code, problem, copied, status } = state;
   const file = exportPath(state, recipeName);
   const exists = status.kind === 'exists';
@@ -87,7 +88,8 @@ function exportSheet({ state, recipeName, project, empty, close, pick, rename, c
       ${project ? html`<span class="file-name" id="export-folder">${project}</span>` : nothing}</div>
     ${'message' in status ? html`<p class="sheet-note export-result" role=${status.kind === 'done' ? 'status' : 'alert'}>${status.message}</p>` : nothing}
     <footer>${code === undefined ? html`<span></span>` : html`<button class="button" type="button" @click=${copy}>${copied ? 'Copied' : 'Copy code'}</button>`}
-      <button class="button primary" type="button" ?disabled=${!ready} @click=${() => write(exists)}>${status.kind === 'writing' ? 'Adding…' : exists ? 'Replace it' : 'Add to project'}</button></footer>`);
+      <button class="button primary" type="button" ?disabled=${!ready} @click=${() => write(exists)}>${status.kind === 'writing' ? 'Adding…' : exists ? 'Replace it' : 'Add to project'}</button></footer>
+    ${empty ? nothing : html`<div class="sheet-more"><span class="quiet">Useful to other people too?</span><button class="link" type="button" @click=${share}>Share with the community</button></div>`}`);
 }
 
 export type ExporterOptions = { readonly host: BuilderHost; readonly store: DraftStore; readonly onChange: () => void };
@@ -105,10 +107,10 @@ export class Exporter {
     void this.#read(format);
   }
 
-  sheet(project: string | undefined, close: () => void): TemplateResult {
+  sheet(project: string | undefined, close: () => void, share: () => void): TemplateResult {
     const { draft } = this.#options.store.state;
     return exportSheet({
-      state: this.#state, recipeName: draft.name, project, empty: !draft.root.children?.length, close,
+      state: this.#state, recipeName: draft.name, project, empty: !draft.root.children?.length, close, share,
       pick: (format) => this.show(format),
       rename: (file) => this.#set({ file, status: { kind: 'idle' } }),
       copy: () => void this.#copy(),

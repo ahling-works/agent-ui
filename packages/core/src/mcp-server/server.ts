@@ -109,6 +109,8 @@ export interface CatalogMcpExtension {
   readonly renderPrompt?: (name: string, args: JsonObject) => JsonObject | undefined;
   /** Appended to the catalog's own instructions at `initialize`. */
   readonly instructions?: string;
+  /** Told what a client says about itself when it connects, such as the protocol extensions it supports. */
+  readonly onInitialize?: (params: JsonObject) => void;
 }
 
 /**
@@ -126,6 +128,7 @@ export function createCatalogMcpServer(
   const prompts = [...MCP_PROMPTS, ...(extension?.prompts ?? [])];
 
   function initialize(id: JsonRpcId, params: JsonObject): JsonRpcResponse {
+    extension?.onInitialize?.(params);
     const requested = params['protocolVersion'];
     // The spec's rule for a version we do not know: answer with one we do,
     // and let the client decide whether it can live with that.

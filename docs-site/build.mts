@@ -31,6 +31,7 @@ import { componentPage, tokensPage, indexPage, playgroundPage, accessibilityPage
 import { conversationPage, showcasePage } from './lib/showcase.mts';
 import { componentMarkdown, catalogIndexMarkdown, tokensMarkdown } from './lib/markdown-out.mts';
 import { categorize } from './lib/categories.mts';
+import { communityPage, readCommunityRecipes } from './lib/community.mts';
 import { SITE_URL } from './lib/site-url.mts';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -136,6 +137,7 @@ async function main() {
         { href: 'tokens.html', label: 'Design tokens' },
         { href: 'accessibility.html', label: 'Accessibility status' },
         { href: 'playground.html', label: 'Playground' },
+        { href: 'community.html', label: 'Community recipes' },
       ],
     },
     ...categories.map((category) => ({
@@ -296,6 +298,25 @@ async function main() {
         section: 'playground',
         body: playground.body,
         toc: playground.toc,
+        nav,
+        searchIndex,
+        site,
+      }),
+    ),
+  );
+
+  const community = communityPage(await readCommunityRecipes(repoRoot), model);
+  written.push(
+    await emit(
+      'community.html',
+      renderPage({
+        title: 'Community recipes',
+        summary: 'Recipes people made in Agent UI Studio and shared with everyone.',
+        href: 'community.html',
+        siteRoot: '../',
+        section: 'community',
+        body: community.body,
+        toc: community.toc,
         nav,
         searchIndex,
         site,

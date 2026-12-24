@@ -28,7 +28,11 @@ async function main(): Promise<void> {
     process.stderr.write(`${USAGE}\n`);
     return;
   }
-  const server = await createStudioMcpServer({ projectDirectory, recipesDirectory });
+  const server = await createStudioMcpServer({
+    projectDirectory, recipesDirectory,
+    // Anyone who can reach the port could share under this person's name, so over HTTP they finish on github.com.
+    githubSignIn: port === undefined,
+  });
   if (port === undefined) {
     serveStdio(server, process.stdin, process.stdout);
     return;

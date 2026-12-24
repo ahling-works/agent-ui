@@ -24,6 +24,7 @@ import { openFields, partSettings, type PartAction } from './part-settings.js';
 import { PartsPanel } from './parts-panel.js';
 import { loadRecipes } from './recipe-list.js';
 import { partLabel, starterProps, type PartEntry, type PartGroup } from './parts.js';
+import { Sharer } from './share-view.js';
 import { detailsFields, openSheet, saveSheet, type RecipeSummary } from './sheets.js';
 import { shortcutFor } from './shortcuts.js';
 import { sizeFor, type Size } from './size.js';
@@ -53,7 +54,7 @@ type Ui = {
   /** Whether the panel is slid up over the recipe. Only the narrow layout has a drawer. */
   readonly drawer: boolean;
   readonly query: string;
-  readonly sheet: 'open' | 'save' | 'export' | undefined;
+  readonly sheet: 'open' | 'save' | 'export' | 'share' | undefined;
   readonly trying: boolean;
   readonly expanded: boolean;
   readonly request: string;
@@ -93,6 +94,7 @@ export class RecipeBuilder {
   readonly #stage: Stage;
   readonly #dragLayer = new DragLayer();
   readonly #exporter: Exporter;
+  readonly #sharer: Sharer;
   readonly #writer: Writer;
   readonly #theme: ThemePanel;
   readonly #fields = new Map<string, readonly Field[]>();
@@ -119,6 +121,7 @@ export class RecipeBuilder {
     });
     this.#writer = new Writer({ host, store: this.#store, onChange: () => this.#schedule(), askInChat: (request) => this.#askInChat(request) });
     this.#exporter = new Exporter({ host, store: this.#store, onChange: () => this.#schedule() });
+    this.#sharer = new Sharer({ host, store: this.#store, onChange: () => this.#schedule() });
     this.#theme = new ThemePanel({ source: themes, store: this.#store, stage: this.#stage.element, onChange: () => this.#schedule() });
     this.#restoreTopLayer = suspendTopLayer();
     this.#ui = { ...START, size: sizeFor(root.clientWidth) };
@@ -302,6 +305,11 @@ export class RecipeBuilder {
     return askStatus;
   }
 
+  #share(): void {
+    this.#set({ sheet: 'share' });
+    void this.#sharer.review();
+  }
+
   async #toggleSize(): Promise<void> {
     const mode = await this.#host.requestDisplayMode(this.#ui.expanded ? 'inline' : 'fullscreen').catch(() => undefined);
     if (mode) this.#set({ expanded: mode === 'fullscreen' });
@@ -471,7 +479,7 @@ export class RecipeBuilder {
     const { size, sheet, trying, expanded, saving } = this.#ui;
     const toggle = (name: Ui['sheet']) => this.#set({ sheet: sheet === name ? undefined : name, saveMessage: undefined });
     return topBar({
-      title: draft.title, saveState: this.#saveState(), narrow: size === 'narrow', sheet, trying, saving, canUndo, canRedo,
+      title: draft.title, saveState: this.#saveState(), narrow: size === 'narrow', sheet: sheet === 'share' ? 'export' : sheet, trying, saving, canUndo, canRedo,
       resize: this.#host.canShow(expanded ? 'inline' : 'fullscreen') ? { expanded, toggle: () => void this.#toggleSize() } : undefined,
       openRecipes: () => toggle('open'),
       undo: () => this.#store.undo(),
@@ -675,7 +683,8 @@ export class RecipeBuilder {
     const { draft, unsaved, saved, issues } = this.#store.state;
     const close = () => this.#set({ sheet: undefined });
     if (sheet === 'open') return openSheet({ recipes, unsaved, close, open: (name) => void this.#openRecipe(name) });
-    if (sheet === 'export') return this.#exporter.sheet(project, close);
+    if (sheet === 'export') return this.#exporter.sheet(project, close, () => this.#share());
+    if (sheet === 'share') return this.#sharer.sheet(close, () => this.#set({ sheet: 'save' }));
     if (sheet !== 'save') return nothing;
     const errors = new Set(issues.filter((issue) => issue.severity === 'error').map((issue) => issue.nodeId)).size;
     return saveSheet({
