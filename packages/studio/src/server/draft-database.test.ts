@@ -73,3 +73,20 @@ it('waits for another copy of the server instead of writing at the same time', a
   expect(drafts.exclusive(() => 'mine')).toBe('mine');
   expect(performance.now() - started).toBeGreaterThan(100);
 });
+
+it('carries on after a write that failed, and after a draft that cannot be read', () => {
+  const directory = join(scratch, 'failed');
+  const drafts = createDraftDatabase(directory, 4, 20);
+  const sessions = createDraftSessions(drafts);
+  const { id } = sessions.open(EMPTY_DRAFT);
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const other = new DatabaseSync(join(directory, 'drafts-1.sqlite'));
+  other.exec('BEGIN');
+  other.prepare('SELECT id FROM drafts').all();
+  expect(() => sessions.open(EMPTY_DRAFT)).toThrow(/locked/);
+  other.exec('COMMIT');
+  expect(sessions.read(sessions.open(EMPTY_DRAFT).id).ok).toBe(true);
+
+  other.prepare('UPDATE drafts SET session = ? WHERE id = ?').run('{bad', id);
+  expect(sessions.read(id)).toMatchObject({ ok: false, reason: 'not-found' });
+});

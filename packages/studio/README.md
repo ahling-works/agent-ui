@@ -58,7 +58,7 @@ Buttons in an exported page show but do nothing until your code handles their ev
 
 **Save recipe** keeps the recipe itself in `agent-ui-recipes/`, so you can open it again. If a newer version changes a component your recipe uses, the recipe stays in the list and says it needs an update.
 
-Until you save, a recipe stays open on your computer, in `~/.local/state/agent-ui-studio`. The 32 used last are kept.
+Until you save, a recipe stays open on your computer, in `~/.local/state/agent-ui-studio`, or `%LOCALAPPDATA%\agent-ui-studio` on Windows. The 32 used last are kept.
 
 ## Share it with everyone
 
