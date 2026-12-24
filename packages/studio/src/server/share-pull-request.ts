@@ -9,7 +9,7 @@ import { findOnGitHub, GitHubFailure, type GitHub } from './github.js';
  * carries on from where it stopped instead of starting a second copy.
  */
 
-export const REPOSITORY = 'markus41/agent-ui';
+export const REPOSITORY = 'ahling-works/agent-ui';
 const BASE = 'main';
 const FORK_CHECKS = 10;
 const FORK_WAIT_MS = 3_000;

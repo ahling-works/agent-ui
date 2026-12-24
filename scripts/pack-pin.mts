@@ -6,7 +6,7 @@ import { PACKAGES, PACKAGE_VERSION, tarballName } from './package-config.mts';
 
 export const PACK_PIN_FILE = 'vendor-pin.json';
 export const PACK_PIN_SCHEMA = 'agent-ui/vendor-pin@1';
-const PACK_REPOSITORY = 'https://github.com/markus41/agent-ui';
+const PACK_REPOSITORY = 'https://github.com/ahling-works/agent-ui';
 
 const tarballFields = { name: Schema.String, version: Schema.String, filename: Schema.String };
 const digestFields = { bytes: Schema.Number, sha256: Schema.String, integrity: Schema.String };

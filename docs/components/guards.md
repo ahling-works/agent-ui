@@ -31,7 +31,7 @@ separate lint step to drift out of sync with the gate.
 | `personalization.test.ts` | Every entry declares a personalization schema or explicitly opts out, and every personalization prop carries a `.describe()`. |
 | `state-completeness.test.ts` | Every registered component declares all five required states, with copy that obeys the voice rules. |
 | `preview-payload.test.ts` | Curated preview payloads render something real — a populated mixed-kind grid, a chart with enough categories to draw a line, a sparkline with several points. |
-| `preview-assets.test.ts` | Every relative asset reference (`./name.png`, `.jpg`, `.jpeg`, `.svg`, `.webp`, `.gif`) inside a curated preview's props, at any depth, exists under `tools/preview-assets/`. Closes [#100](https://github.com/markus41/agent-ui/issues/100). |
+| `preview-assets.test.ts` | Every relative asset reference (`./name.png`, `.jpg`, `.jpeg`, `.svg`, `.webp`, `.gif`) inside a curated preview's props, at any depth, exists under `tools/preview-assets/`. Closes [#100](https://github.com/ahling-works/agent-ui/issues/100). |
 | `page.test.ts` (`stagePreviewAssets`) | The visual harness's own copy step actually stages every file from `tools/preview-assets/` next to a built page, not just that the file exists in the source directory. |
 | `controlled-bindings.test.ts` | The generated consumer bindings describe every public Lit property and no private reactive state; element and custom-event identities stay unique; typed bindings include the catalog browser names. |
 

@@ -1,6 +1,6 @@
 # Agent UI Studio
 
-Build an [Agent UI](https://github.com/markus41/agent-ui) screen by dragging components together, or ask your assistant to build it, then put the result in your project.
+Build an [Agent UI](https://github.com/ahling-works/agent-ui) screen by dragging components together, or ask your assistant to build it, then put the result in your project.
 
 Studio is one MCP server. It holds the whole component catalog, a cookbook of ready-made recipes, and a visual builder that opens inside chat apps that support MCP Apps.
 
@@ -62,7 +62,7 @@ Until you save, a recipe stays open on your computer, in `~/.local/state/agent-u
 
 ## Share it with everyone
 
-Press **Export**, then **Share with the community**. You see exactly what will be public before anything is sent. If the [GitHub CLI](https://cli.github.com) is signed in, Studio opens the pull request under your name. Otherwise it opens GitHub with the recipe filled in. [Rules for shared recipes](https://github.com/markus41/agent-ui/blob/main/community/README.md)
+Press **Export**, then **Share with the community**. You see exactly what will be public before anything is sent. If the [GitHub CLI](https://cli.github.com) is signed in, Studio opens the pull request under your name. Otherwise it opens GitHub with the recipe filled in. [Rules for shared recipes](https://github.com/ahling-works/agent-ui/blob/main/community/README.md)
 
 ## Options
 
@@ -74,5 +74,5 @@ Press **Export**, then **Share with the community**. You see exactly what will b
 
 ## Help
 
-- [Get support](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-- [Upgrade to a new version](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md)
+- [Get support](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+- [Upgrade to a new version](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md)

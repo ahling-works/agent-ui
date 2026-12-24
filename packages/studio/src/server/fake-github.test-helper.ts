@@ -6,7 +6,7 @@ import type { GhAnswer, GhRequest, GhRunner } from './github.js';
  * code under test runs unchanged and nothing reaches the network.
  */
 
-const REPOSITORY = 'markus41/agent-ui';
+const REPOSITORY = 'ahling-works/agent-ui';
 
 type Files = Map<string, string>;
 type Branches = Map<string, Files>;

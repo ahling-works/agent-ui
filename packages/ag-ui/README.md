@@ -42,8 +42,8 @@ import { bindAgentRun, toToolCallCardProps } from '@ahling_dev/agent-ui-ag-ui';
 const stop = bindAgentRun(store, card, (run) => toToolCallCardProps(run, 'tool-1'));
 ```
 
-The documentation, one topic per page, is under [`docs/ag-ui/`](https://github.com/markus41/agent-ui/blob/main/docs/ag-ui/README.md).
+The documentation, one topic per page, is under [`docs/ag-ui/`](https://github.com/ahling-works/agent-ui/blob/main/docs/ag-ui/README.md).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).

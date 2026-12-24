@@ -18,7 +18,7 @@ For the first release, an npm maintainer with access to `@ahling_dev` publishes 
 6. `@ahling_dev/agent-ui-sdk`
 7. `@ahling_dev/agent-ui-studio`
 
-Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/markus41/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
+Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/ahling-works/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
 
 For the next release, add a [GitHub Actions trusted publisher](https://docs.npmjs.com/trusted-publishers/) to each package in npm. Set the owner to `markus41`, repository to `agent-ui`, workflow filename to `npm-publish.yml`, and environment to `npm-publish`. Allow `npm publish`. Configure the publishers when ready to release. npm expires unvalidated connections after two days.
 

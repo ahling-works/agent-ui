@@ -7,7 +7,7 @@ Use this when your agent or backend is written in Python. `ahling-agent-ui` buil
 It needs Python 3.11 or newer. The package is not on PyPI yet, so install it from the repository:
 
 ```sh
-uv add "ahling-agent-ui @ git+https://github.com/markus41/agent-ui#subdirectory=python"
+uv add "ahling-agent-ui @ git+https://github.com/ahling-works/agent-ui#subdirectory=python"
 ```
 
 ## Build and send a surface

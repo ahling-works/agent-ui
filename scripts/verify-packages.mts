@@ -41,10 +41,10 @@ import {
 } from './typescript-api-contract.mts';
 
 const artifactDir = join(REPO_ROOT, 'artifacts', 'packages');
-const repositoryHomepage = 'https://github.com/markus41/agent-ui#readme';
-const repositoryIssues = 'https://github.com/markus41/agent-ui/issues';
-const supportUrl = 'https://github.com/markus41/agent-ui/blob/main/SUPPORT.md';
-const upgradingUrl = 'https://github.com/markus41/agent-ui/blob/main/UPGRADING.md';
+const repositoryHomepage = 'https://github.com/ahling-works/agent-ui#readme';
+const repositoryIssues = 'https://github.com/ahling-works/agent-ui/issues';
+const supportUrl = 'https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md';
+const upgradingUrl = 'https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md';
 
 /** Packed packages that must declare effect as a peer and never as a dependency. */
 const EFFECT_PEER_PACKAGES = new Set([

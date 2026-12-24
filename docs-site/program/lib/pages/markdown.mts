@@ -64,7 +64,7 @@ export function llmsTxt(site, pages, components, machine) {
   lines.push('## Optional', '');
   lines.push(`- [llms-full.txt](${SITE_URL}/llms-full.txt): every Markdown twin above, concatenated`);
   lines.push(`- [Playground](${SITE_URL}/catalog/playground.html): every component with prop controls, a theme deck and a share link (HTML only)`);
-  lines.push(`- [Repository](https://github.com/markus41/agent-ui)`);
+  lines.push(`- [Repository](https://github.com/ahling-works/agent-ui)`);
   lines.push('');
   return lines.join('\n');
 }
