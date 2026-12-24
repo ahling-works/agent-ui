@@ -123,16 +123,13 @@ export function parseCustomRecipe(value: unknown): ParseResult<CustomRecipe> {
 
 type Lowered = {
   readonly tree: RecipeNode;
-  readonly data: RecipeData;
   readonly propsByNode: ReadonlyMap<RecipeNode, Readonly<Record<string, unknown>>>;
 };
 
-/** Splits a composition into the markup tree and the props keyed by element id. */
+/** Turns a composition into the markup tree, keeping the props each element was given. */
 function lower(root: CompositionNode, tagByName: ReadonlyMap<string, string>): Lowered {
-  const data: Record<string, Readonly<Record<string, unknown>>> = {};
   const propsByNode = new Map<RecipeNode, Readonly<Record<string, unknown>>>();
   const visit = (node: CompositionNode): RecipeNode => {
-    data[node.id] = node.props;
     const lowered: RecipeNode = {
       id: node.id,
       // An unknown name stays recognizable in the "unknown-component" message.
@@ -143,7 +140,7 @@ function lower(root: CompositionNode, tagByName: ReadonlyMap<string, string>): L
     propsByNode.set(lowered, node.props);
     return lowered;
   };
-  return { tree: visit(root), data, propsByNode };
+  return { tree: visit(root), propsByNode };
 }
 
 function tagsByName(catalog: readonly CompositionCatalogEntry[]): ReadonlyMap<string, string> {
@@ -177,6 +174,25 @@ function serializeMarkup(node: RecipeNode, indent = ''): string {
   return [open, ...children, `${indent}</${node.tag}>`].join('\n');
 }
 
+/**
+ * Keeps only the props each entry declares. An undeclared one is a warning, not
+ * an error, so it must not reach a payload: a stray `component` or `children`
+ * prop would otherwise overwrite the wire field that was just validated.
+ */
+function declaredData(root: CompositionNode, catalog: readonly CompositionCatalogEntry[]): RecipeData {
+  const shapes = new Map(catalog.map((entry) => [entry.name, entry.props.shape]));
+  const data: Record<string, Readonly<Record<string, unknown>>> = {};
+  const visit = (node: CompositionNode): void => {
+    const shape = shapes.get(node.component);
+    data[node.id] = shape
+      ? Object.fromEntries(Object.entries(node.props).filter(([key]) => Object.hasOwn(shape, key)))
+      : node.props;
+    node.children?.forEach(visit);
+  };
+  visit(root);
+  return data;
+}
+
 /** Projects a valid composition into every delivery form. Throws on the first error otherwise. */
 export function projectComposition(
   root: CompositionNode,
@@ -185,7 +201,8 @@ export function projectComposition(
 ): CompositionProjection {
   const failure = validateComposition(root, catalog).find((issue) => issue.severity === 'error');
   if (failure) throw new Error(`composition: ${failure.message}`);
-  const { tree, data } = lower(root, tagsByName(catalog));
+  const { tree } = lower(root, tagsByName(catalog));
+  const data = declaredData(root, catalog);
   const nameByTag = new Map(catalog.map((entry) => [entry.tagName, entry.name]));
   return {
     html: serializeMarkup(tree),

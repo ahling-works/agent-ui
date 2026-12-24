@@ -21,6 +21,22 @@ test('the contract names every rule JSON Schema cannot express', () => {
   assert.deepEqual(refined('Badge'), []);
 });
 
+test('a minimum length measured after trimming survives as a pattern', () => {
+  const schema = (name: string) => contract.components.find((entry) => entry.name === name).propsSchema.properties;
+  assert.equal(schema('Heading').text.pattern, '\\S');
+  assert.equal(schema('Combobox').result.anyOf[2].properties.options.items.properties.label.pattern, '\\S');
+  assert.equal(schema('Badge').label.pattern, undefined);
+  const blank = conformance.props.find((entry) => entry.component === 'Heading').cases.find((item) => item.set?.text === '   ');
+  assert.equal(blank.valid, false);
+});
+
+test('an undeclared prop never reaches a payload', () => {
+  const fixture = conformance.accepted.find((entry) => entry.name === 'undeclared-props');
+  assert.deepEqual(fixture.a2ui.updateComponents.updateComponents.components[0], {
+    id: 'root', component: 'Stack', state: 'ready', children: ['greeting'],
+  });
+});
+
 test('the fixtures match the payload every shipped variant publishes', () => {
   const accepted = new Map<string, { a2ui: unknown }>(conformance.accepted.map((entry) => [entry.name, entry]));
   for (const recipe of recipes.recipes) {

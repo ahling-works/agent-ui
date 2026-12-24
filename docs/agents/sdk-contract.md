@@ -45,7 +45,7 @@ helpers are in `@ahling_dev/agent-ui-core/recipes`: `parseCustomRecipe`,
 | `children-not-allowed` | error | The entry does not accept children. |
 | `unknown-slot` | error | The parent does not declare that slot, or the root names one. |
 | `invalid-props` | error | The props fail the entry's schema. |
-| `unknown-prop` | warning | The entry does not declare that prop, so it is dropped. |
+| `unknown-prop` | warning | The entry does not declare that prop, so it is left out of every output. |
 
 ## Rules JSON Schema cannot express
 
@@ -53,6 +53,13 @@ Some entries add a rule in code, such as "option values are unique".
 `refinedPaths` lists the prop paths that carry one. An SDK that validates with
 JSON Schema alone reports those paths as unchecked. The `validate_props` MCP
 tool runs the full check.
+
+Two more points follow JavaScript, not JSON Schema:
+
+- `minLength` and `maxLength` count UTF-16 code units, so one emoji can count as
+  two.
+- Some props are trimmed before they are measured. Where that matters, the
+  schema carries a `pattern` that refuses blank text.
 
 ## Proving an SDK
 

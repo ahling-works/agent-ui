@@ -49,6 +49,14 @@ describe('composition format', () => {
     expect(projectComposition(stack([], { state: 'ready', colour: 'red' }), getCatalog(), 's').uses).toEqual(['aui-stack']);
   });
 
+  it('keeps an undeclared prop from overwriting a validated wire field', () => {
+    const root = stack([], { state: 'ready', component: 'GhostCard', children: ['missing'], colour: 'red' });
+    const { a2ui, data } = projectComposition(root, getCatalog(), 's');
+    expect(a2ui.updateComponents.updateComponents).toMatchObject({ components: [{ id: 'root', component: 'Stack', state: 'ready' }] });
+    expect(data).toEqual({ root: { state: 'ready' } });
+    expect(JSON.stringify(a2ui)).not.toMatch(/GhostCard|missing|colour/u);
+  });
+
   it('bounds an untrusted tree before recursing into it', () => {
     let deep: Record<string, unknown> = { id: 'leaf', component: 'Stack', props: {} };
     for (let level = 0; level < 100_000; level += 1) deep = { id: 'n', component: 'Stack', props: {}, children: [deep] };

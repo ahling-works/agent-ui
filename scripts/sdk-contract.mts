@@ -57,12 +57,37 @@ export function refinedPaths(schema: ZodTypeAny, path = '', seen: ReadonlySet<Zo
   return [...new Set([...own, ...nested])].sort();
 }
 
+type StringCheck = { readonly kind: string; readonly value?: number };
+
+/**
+ * The pattern that stands in for a minimum length measured after `.trim()`.
+ * JSON Schema measures the text as sent, so without it "   " passes a schema
+ * that the catalog refuses.
+ */
+function trimmedMinimumPattern(checks: readonly StringCheck[]): string | undefined {
+  const trimAt = checks.findLastIndex((check) => check.kind === 'trim');
+  if (trimAt < 0) return undefined;
+  const minimum = Math.max(0, ...checks.slice(trimAt).filter((check) => check.kind === 'min').map((check) => check.value ?? 0));
+  if (minimum === 0) return undefined;
+  return minimum === 1 ? '\\S' : `\\S[\\s\\S]{${minimum - 2},}\\S`;
+}
+
+function withTrimmedMinimum(schema: Record<string, unknown>, checks: readonly StringCheck[]): Record<string, unknown> {
+  const pattern = trimmedMinimumPattern(checks);
+  if (!pattern) return schema;
+  return 'pattern' in schema ? { allOf: [schema, { pattern }] } : { ...schema, pattern };
+}
+
 export function propsJsonSchema(schema: ZodTypeAny): Record<string, unknown> {
   const { $schema: _dialect, ...body } = zodToJsonSchema(schema, {
     target: 'jsonSchema7',
     $refStrategy: 'none',
     // Zod drops an undeclared key instead of rejecting the object.
     removeAdditionalStrategy: 'strict',
+    postProcess: (converted, def) => {
+      const { typeName, checks } = def as unknown as { readonly typeName: string; readonly checks?: readonly StringCheck[] };
+      return converted && typeName === 'ZodString' ? withTrimmedMinimum(converted as Record<string, unknown>, checks ?? []) : converted;
+    },
   }) as Record<string, unknown>;
   return body;
 }
@@ -124,6 +149,11 @@ const REJECTED: readonly { readonly name: string; readonly root: CompositionNode
   { name: 'unknown-prop', root: stack([], { props: { state: 'ready', colour: 'red' } }) },
 ];
 
+/** Renders with a warning. The undeclared props, two of them named like wire fields, must not reach any output. */
+const UNDECLARED_PROPS: CompositionNode = stack([text('greeting')], {
+  props: { state: 'ready', colour: 'red', component: 'GhostCard', children: ['missing'] },
+});
+
 /**
  * Props cases as edits to the entry's own preview, so 135 entries do not repeat
  * their fixtures. `valid` is what the live Zod schema answered.
@@ -138,6 +168,10 @@ function propsCases(component: BuiltComponent, entry: CatalogEntry) {
     ...names.filter((name) => name in base).map((name) => {
       const { [name]: _omitted, ...rest } = base;
       return { omit: name, valid: verdict(rest) };
+    }),
+    ...names.filter((name) => typeof base[name] === 'string').map((name) => {
+      const blank = { [name]: '   ' };
+      return { set: blank, valid: verdict({ ...base, ...blank }) };
     }),
     ...names.map((name) => {
       const wrong = { [name]: { unexpected: { nested: true } } };
@@ -154,14 +188,18 @@ export function sdkConformance(
 ) {
   const entryFor = entryLookup(entries);
   const describe = (issues: readonly CompositionIssue[]) => issues.map(({ code, severity, nodeId }) => ({ code, severity, nodeId }));
+  const accept = (name: string, surfaceId: string, root: CompositionNode) => {
+    const { html, uses, a2ui } = composition.projectComposition(root, entries, surfaceId);
+    return { name, surfaceId, root, html, uses, a2ui };
+  };
   return {
     schemaVersion: SDK_CONTRACT_SCHEMA_VERSION,
     packageVersion: catalog.packageVersion,
-    accepted: recipes.flatMap((recipe) => recipe.variants.map((variant) => {
-      const root = composition.compositionFromVariant(variant, entries);
-      const { html, uses, a2ui } = composition.projectComposition(root, entries, recipe.name);
-      return { name: `${recipe.name}/${variant.name}`, surfaceId: recipe.name, root, html, uses, a2ui };
-    })),
+    accepted: [
+      ...recipes.flatMap((recipe) => recipe.variants.map((variant) =>
+        accept(`${recipe.name}/${variant.name}`, recipe.name, composition.compositionFromVariant(variant, entries)))),
+      accept('undeclared-props', 'undeclared-props', UNDECLARED_PROPS),
+    ],
     rejected: REJECTED.map(({ name, root }) => ({
       name, root, issues: describe(composition.validateComposition(root, entries)),
     })),
