@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -23,10 +24,13 @@ function readOptions() {
   return { projectDirectory, recipesDirectory: resolve(projectDirectory, values.recipes ?? 'agent-ui-recipes'), port, host: values.host, help: values.help === true };
 }
 
-/** The app may run a second copy of this server for the builder on screen, so both need to find the same open drafts. */
-function sharedDrafts(): string {
+/**
+ * The app may run a second copy of this server for the builder on screen, so
+ * both need to find the same open drafts. Each recipes folder has its own.
+ */
+function sharedDrafts(recipesDirectory: string): string {
   const state = process.env['XDG_STATE_HOME'] || process.env['LOCALAPPDATA'] || join(homedir(), '.local', 'state');
-  return join(state, 'agent-ui-studio');
+  return join(state, 'agent-ui-studio', createHash('sha256').update(recipesDirectory).digest('hex').slice(0, 16));
 }
 
 async function main(): Promise<void> {
@@ -38,7 +42,7 @@ async function main(): Promise<void> {
   const server = await createStudioMcpServer({
     projectDirectory, recipesDirectory,
     // Over HTTP every client already reaches this one process.
-    ...(port === undefined ? { draftsDirectory: sharedDrafts() } : {}),
+    ...(port === undefined ? { draftsDirectory: sharedDrafts(recipesDirectory) } : {}),
     // Anyone who can reach the port could share under this person's name, so over HTTP they finish on github.com.
     githubSignIn: port === undefined,
   });
