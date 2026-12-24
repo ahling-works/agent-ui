@@ -79,6 +79,49 @@ function ownDataEntries(value: object): readonly (readonly [string, unknown])[] 
   return entries;
 }
 
+type CloneChild = (value: unknown) => JsonValue;
+
+function clonePrimitive(value: unknown, limits: ProtocolLimits): JsonValue {
+  if (value === null || typeof value === 'boolean') return value;
+  if (typeof value === 'string') {
+    if (value.length > limits.maxStringLength) {
+      throw new ProtocolError('JSON string exceeds maximum length.');
+    }
+    return value;
+  }
+  if (typeof value !== 'number') throw new ProtocolError('Payload is not JSON-compatible.');
+  if (!Number.isFinite(value)) throw new ProtocolError('JSON numbers must be finite.');
+  return value;
+}
+
+function cloneArray(value: readonly unknown[], limits: ProtocolLimits, cloneChild: CloneChild): JsonValue {
+  if (value.length > limits.maxArrayLength) {
+    throw new ProtocolError('JSON array exceeds maximum length.');
+  }
+  const entries = ownDataEntries(value);
+  if (!entries) throw new ProtocolError('JSON array contains accessors or symbols.');
+  const allowedKeys = new Set(Array.from({ length: value.length }, (_unused, index) => String(index)));
+  allowedKeys.add('length');
+  if (entries.some(([key]) => !allowedKeys.has(key))) {
+    throw new ProtocolError('JSON array contains non-index properties.');
+  }
+  return Array.from({ length: value.length }, (_unused, index) => cloneChild(value[index]));
+}
+
+function cloneObject(value: object, cloneChild: CloneChild): JsonValue {
+  const entries = ownDataEntries(value);
+  if (!entries) throw new ProtocolError('JSON object contains accessors or symbols.');
+  const output: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>;
+  for (const [key, child] of entries) {
+    // postMessage keeps a key set to undefined, and Claude sends some. JSON has no such value, so the key is absent.
+    if (child === undefined) continue;
+    if (FORBIDDEN_KEYS.has(key)) throw new ProtocolError(`Forbidden JSON object key: ${key}.`);
+    if (key.length > 1_024) throw new ProtocolError('JSON object key exceeds maximum length.');
+    output[key] = cloneChild(child);
+  }
+  return output;
+}
+
 function cloneJson(
   value: unknown,
   limits: ProtocolLimits,
@@ -89,51 +132,14 @@ function cloneJson(
   if (++state.entries > limits.maxEntries) {
     throw new ProtocolError('JSON payload exceeds maximum entry count.');
   }
-  if (value === null || typeof value === 'boolean') return value;
-  if (typeof value === 'string') {
-    if (value.length > limits.maxStringLength) {
-      throw new ProtocolError('JSON string exceeds maximum length.');
-    }
-    return value;
-  }
-  if (typeof value === 'number') {
-    if (!Number.isFinite(value)) throw new ProtocolError('JSON numbers must be finite.');
-    return value;
-  }
-  if (typeof value !== 'object') throw new ProtocolError('Payload is not JSON-compatible.');
-
+  if (value === null || typeof value !== 'object') return clonePrimitive(value, limits);
+  const cloneChild: CloneChild = (child) => cloneJson(child, limits, state, depth + 1);
+  if (Array.isArray(value)) return cloneArray(value, limits, cloneChild);
   const prototype = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null && !Array.isArray(value)) {
+  if (prototype !== Object.prototype && prototype !== null) {
     throw new ProtocolError('Payload contains a non-plain object.');
   }
-
-  if (Array.isArray(value)) {
-    if (value.length > limits.maxArrayLength) {
-      throw new ProtocolError('JSON array exceeds maximum length.');
-    }
-    const entries = ownDataEntries(value);
-    if (!entries) throw new ProtocolError('JSON array contains accessors or symbols.');
-    const allowedKeys = new Set(Array.from({ length: value.length }, (_unused, index) => String(index)));
-    allowedKeys.add('length');
-    if (entries.some(([key]) => !allowedKeys.has(key))) {
-      throw new ProtocolError('JSON array contains non-index properties.');
-    }
-    return Array.from({ length: value.length }, (_unused, index) =>
-      cloneJson(value[index], limits, state, depth + 1),
-    );
-  }
-
-  const entries = ownDataEntries(value);
-  if (!entries) throw new ProtocolError('JSON object contains accessors or symbols.');
-  const output: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>;
-  for (const [key, child] of entries) {
-    // postMessage keeps a key set to undefined, and Claude sends some. JSON has no such value, so the key is absent.
-    if (child === undefined) continue;
-    if (FORBIDDEN_KEYS.has(key)) throw new ProtocolError(`Forbidden JSON object key: ${key}.`);
-    if (key.length > 1_024) throw new ProtocolError('JSON object key exceeds maximum length.');
-    output[key] = cloneJson(child, limits, state, depth + 1);
-  }
-  return output;
+  return cloneObject(value, cloneChild);
 }
 
 /**
