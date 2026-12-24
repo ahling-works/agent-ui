@@ -13,7 +13,7 @@ const catalogKey = ['catalog', 'Id'].join('');
 const id = 'aui://agent-ui/v1';
 
 function definition(
-  props: z.ZodObject<z.ZodRawShape>,
+  props: A2UIComponentDefinition['props'],
 ): A2UIComponentDefinition {
   return {
     props,

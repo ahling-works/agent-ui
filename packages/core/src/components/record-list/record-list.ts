@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -40,12 +41,11 @@ export const RECORD_LIST_TEXT_LIMITS = Object.freeze({
 });
 
 const recordSchema = z.object({
-  id: z.string().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.id).describe('Stable record identity. ids must be unique within the list.'),
-  title: z.string().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.title).describe('What this record is, in a person’s words. Opens on activation.'),
-  meta: z.string().max(RECORD_LIST_TEXT_LIMITS.meta).optional().describe('A short qualifier: who it is from, where it came from, when.'),
-  note: z.string().max(RECORD_LIST_TEXT_LIMITS.note).optional().describe('A line of what the record holds — the opening words, a summary.'),
-  kind: z
-    .string()
+  id: limitedText().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.id).describe('Stable record identity. ids must be unique within the list.'),
+  title: limitedText().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.title).describe('What this record is, in a person’s words. Opens on activation.'),
+  meta: limitedText().max(RECORD_LIST_TEXT_LIMITS.meta).optional().describe('A short qualifier: who it is from, where it came from, when.'),
+  note: limitedText().max(RECORD_LIST_TEXT_LIMITS.note).optional().describe('A line of what the record holds — the opening words, a summary.'),
+  kind: limitedText()
     .max(RECORD_LIST_TEXT_LIMITS.kind)
     .optional()
     .describe('A short, visible label for the kind of thing this is, e.g. "Email" or "Event". Always shown as words, never colour alone.'),
@@ -380,8 +380,7 @@ export const RecordListEntry = defineComponent({
       .boolean()
       .optional()
       .describe('Whether opening a record also highlights it as the one currently selected. Defaults to false.'),
-    emptyNote: z
-      .string()
+    emptyNote: limitedText()
       .max(RECORD_LIST_TEXT_LIMITS.emptyNote)
       .optional()
       .describe('Host-supplied words for the empty state, e.g. a specific "no results for …" line. Optional.'),
@@ -401,15 +400,15 @@ export const RecordListEntry = defineComponent({
       browserName: 'aui-record-list-activated',
       description: 'Report that a person opened one record. Sent whether or not the list is selectable.',
       detail: z.object({
-        id: z.string().max(RECORD_LIST_TEXT_LIMITS.id).describe('The id of the record that was opened.'),
-        title: z.string().max(RECORD_LIST_TEXT_LIMITS.title).describe('The title of the record that was opened.'),
+        id: limitedText().max(RECORD_LIST_TEXT_LIMITS.id).describe('The id of the record that was opened.'),
+        title: limitedText().max(RECORD_LIST_TEXT_LIMITS.title).describe('The title of the record that was opened.'),
       }),
     },
     SelectionChanged: {
       browserName: 'aui-record-list-selection-changed',
       description: 'Report that the selected record changed. Sent only when selectable is true.',
       detail: z.object({
-        id: z.string().max(RECORD_LIST_TEXT_LIMITS.id).describe('The id of the record that is now selected.'),
+        id: limitedText().max(RECORD_LIST_TEXT_LIMITS.id).describe('The id of the record that is now selected.'),
       }),
     },
   },

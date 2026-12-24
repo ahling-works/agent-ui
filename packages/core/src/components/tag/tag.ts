@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -158,8 +159,7 @@ export const TagEntry = defineComponent({
     'It is a label, not a control — nothing here can be pressed; wrap one in a Button if ' +
     'the tag has to be removable.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_LENGTH)

@@ -1,21 +1,22 @@
 import { Cause, Data, Deferred, Effect } from 'effect';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { inspectSurfaceMessage, type SurfaceMessageLimits } from './browser/security.js';
 import { readA2UIDataPointer } from './runtime.js';
 import type { A2UISurfaceSnapshot } from './runtime.js';
 
-const identifier = z.string().min(1).max(256).regex(/^[^\u0000-\u001f\u007f]+$/u);
-const functionName = z.string().min(1).max(128).regex(/^(?:_|\p{ID_Start})(?:_|\p{ID_Continue})*$/u);
-const functionArgs = z.record(z.unknown());
+const identifier = limitedText().min(1).max(256).regex(/^[^\u0000-\u001f\u007f]+$/u);
+const functionName = limitedText().min(1).max(128).regex(/^(?:_|\p{ID_Start})(?:_|\p{ID_Continue})*$/u);
+const functionArgs = z.record(z.string(), z.unknown());
 const wireFunctionName = z.union([functionName, z.literal('@index')]);
 const callFields = z.object({
   '@call': wireFunctionName.optional(),
   call: wireFunctionName.optional(),
-  catalogId: z.string().min(1).max(2048).optional(),
+  catalogId: limitedText().min(1).max(2048).optional(),
   args: functionArgs.optional(),
 }).strict();
 const call = callFields.required({ catalogId: true });
-const responseError = z.object({ code: identifier, message: z.string().max(4096) }).strict();
+const responseError = z.object({ code: identifier, message: limitedText().max(4096) }).strict();
 const functionResult = z.union([
   z.object({ functionCallId: identifier, value: z.unknown().refine(value => value !== undefined) }).strict(),
   z.object({ functionCallId: identifier, error: responseError }).strict(),

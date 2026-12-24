@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -39,11 +40,10 @@ const MAX_VALUE_LENGTH = 512;
 const MAX_NOTE_LENGTH = 240;
 
 const factSchema = z.object({
-  id: z.string().trim().min(1).max(MAX_ID_LENGTH).describe('Stable fact identity. ids must be unique within the set.'),
-  term: z.string().trim().min(1).max(MAX_TERM_LENGTH).describe('The label: what this fact is, e.g. "Plan" or "Seats purchased".'),
-  value: z.string().trim().min(1).max(MAX_VALUE_LENGTH).describe('The value: what it currently is, e.g. "Pro" or "12".'),
-  note: z
-    .string()
+  id: limitedText().trim().min(1).max(MAX_ID_LENGTH).describe('Stable fact identity. ids must be unique within the set.'),
+  term: limitedText().trim().min(1).max(MAX_TERM_LENGTH).describe('The label: what this fact is, e.g. "Plan" or "Seats purchased".'),
+  value: limitedText().trim().min(1).max(MAX_VALUE_LENGTH).describe('The value: what it currently is, e.g. "Pro" or "12".'),
+  note: limitedText()
     .trim()
     .min(1)
     .max(MAX_NOTE_LENGTH)
@@ -220,7 +220,7 @@ export const FactGridEntry = defineComponent({
     'fact an id, term and value; add note for a short supplementary detail. Not editable: reach for ' +
     'aui-field for that. Not a list of things you open — that is a different component.',
   props: z.object({
-    label: z.string().trim().min(1).max(MAX_LABEL_LENGTH).describe('Accessible name for this set of facts.'),
+    label: limitedText().trim().min(1).max(MAX_LABEL_LENGTH).describe('Accessible name for this set of facts.'),
     facts: z.array(factSchema).max(MAX_FACTS).describe('Facts in the exact order the host wants them read. ids must be unique.'),
     state: z
       .enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready'])

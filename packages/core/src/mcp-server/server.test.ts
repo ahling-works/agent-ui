@@ -367,3 +367,15 @@ describe('catalog MCP server — resources', () => {
     expect(request('resources/read').error?.code).toBe(JSON_RPC_ERROR.invalidParams);
   });
 });
+
+describe('oversized tool arguments', () => {
+  it('are refused before any tool reads them', () => {
+    for (const tool of CATALOG_TOOLS) {
+      const response = call(tool.name, { props: Array(300_000).fill({}) });
+      expect(response.error, tool.name).toMatchObject({
+        code: JSON_RPC_ERROR.invalidParams,
+        message: expect.stringContaining('Tool arguments hold at most 100000 values.'),
+      });
+    }
+  });
+});

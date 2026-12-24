@@ -16,7 +16,7 @@ import {
   type McpAppHostReport,
   type SupportedMcpAppRenderMode,
 } from '@ahling_dev/agent-ui-mcp-apps';
-import { z } from 'zod';
+import * as z from 'zod';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';

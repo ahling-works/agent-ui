@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -45,20 +46,17 @@ const MAX_CHOICE_DESCRIPTION_CHARACTERS = 2_000;
 const MAX_ACTION_LABEL_CHARACTERS = 100;
 
 const interruptChoiceSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(MAX_CHOICE_ID_CHARACTERS)
     .describe('Stable identity reported in choice and submit requests.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_CHOICE_LABEL_CHARACTERS)
     .describe('Concise answer visible to the person.'),
-  description: z
-    .string()
+  description: limitedText()
     .max(MAX_CHOICE_DESCRIPTION_CHARACTERS)
     .optional()
     .describe('Optional plain-text explanation of what this answer means.'),
@@ -428,8 +426,7 @@ export const InterruptPromptEntry = defineComponent({
     'cancel or persist the run itself: it reports choice, submit and cancel requests only.',
   alternatives: ['ApprovalCard', 'ActionCard', 'ChoiceRow'],
   props: z.object({
-    promptId: z
-      .string()
+    promptId: limitedText()
       .trim()
       .min(1)
       .max(MAX_PROMPT_ID_CHARACTERS)
@@ -438,20 +435,17 @@ export const InterruptPromptEntry = defineComponent({
         'Stable prompt identity included in every request to prevent delayed work crossing prompts. ' +
           'Optional in the v1 catalog for compatibility; the surface fails closed until the host supplies it.',
       ),
-    question: z
-      .string()
+    question: limitedText()
       .trim()
       .min(1)
       .max(MAX_QUESTION_CHARACTERS)
       .describe('The accessible question the person must answer before the agent may continue.'),
-    context: z
-      .string()
+    context: limitedText()
       .max(MAX_CONTEXT_CHARACTERS)
       .optional()
       .describe('Optional plain-text explanation of why the agent paused.'),
     choices: interruptChoicesSchema.describe('Permitted answers with non-empty, unique ids.'),
-    selected: z
-      .string()
+    selected: limitedText()
       .max(MAX_CHOICE_ID_CHARACTERS)
       .describe('Choice id selected by the host, or an empty string when unanswered.'),
     allowFreeText: z.boolean().optional().describe('Expose the free-text slot for a host-owned controlled input.'),
@@ -459,15 +453,13 @@ export const InterruptPromptEntry = defineComponent({
     responsePhase: z.enum(RESPONSE_PHASES).optional().describe('Host response acknowledgment: idle, pending, acknowledged, rejected, or unknown. Acknowledged does not mean the run resumed; unknown prevents duplicate submission.'),
     busy: z.boolean().optional().describe('Whether the host is processing a request for this prompt.'),
     disabled: z.boolean().optional().describe('Whether the prompt is entirely out of action.'),
-    submitLabel: z
-      .string()
+    submitLabel: limitedText()
       .trim()
       .min(1)
       .max(MAX_ACTION_LABEL_CHARACTERS)
       .optional()
       .describe('Visible words on the primary request control. Defaults to Continue.'),
-    cancelLabel: z
-      .string()
+    cancelLabel: limitedText()
       .trim()
       .min(1)
       .max(MAX_ACTION_LABEL_CHARACTERS)
@@ -495,23 +487,20 @@ export const InterruptPromptEntry = defineComponent({
       browserName: 'aui-interrupt-choice-requested',
       description: 'Report a request to select one explicit answer without mutating host-controlled state.',
       detail: z.object({
-        promptId: z
-          .string()
+        promptId: limitedText()
           .max(MAX_PROMPT_ID_CHARACTERS)
           .describe('Stable identity of the prompt that produced this request.'),
-        id: z.string().max(MAX_CHOICE_ID_CHARACTERS).describe('Stable id of the requested answer.'),
+        id: limitedText().max(MAX_CHOICE_ID_CHARACTERS).describe('Stable id of the requested answer.'),
       }),
     },
     SubmitRequested: {
       browserName: 'aui-interrupt-submit-requested',
       description: 'Report that the person asked the host to submit the checkpoint answer.',
       detail: z.object({
-        promptId: z
-          .string()
+        promptId: limitedText()
           .max(MAX_PROMPT_ID_CHARACTERS)
           .describe('Stable identity of the prompt that produced this request.'),
-        selected: z
-          .string()
+        selected: limitedText()
           .max(MAX_CHOICE_ID_CHARACTERS)
           .describe('Choice id currently accepted by the host, if any.'),
       }),
@@ -520,8 +509,7 @@ export const InterruptPromptEntry = defineComponent({
       browserName: 'aui-interrupt-cancel-requested',
       description: 'Report that the person asked the host to cancel the checkpoint.',
       detail: z.object({
-        promptId: z
-          .string()
+        promptId: limitedText()
           .max(MAX_PROMPT_ID_CHARACTERS)
           .describe('Stable identity of the prompt that produced this request.'),
       }),

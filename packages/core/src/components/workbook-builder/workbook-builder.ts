@@ -1,8 +1,8 @@
-import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
+import { artifactContextProp, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import { stateStyles } from '../../state-styles.js';
 import { builderMotion } from '../../builder-motion.js';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
@@ -326,9 +326,9 @@ export class WorkbookBuilder extends SurfaceElement {
 export const WorkbookBuilderEntry = defineComponent({
     name: 'WorkbookBuilder', tagName: 'aui-workbook-builder',
     description: 'Let a person adjust an Excel dashboard before creating it. Open with KPI cards and a grid of clickable chart previews; inspect one chart at a readable size when selected. Keep chat compact with paged overviews and focused Look, Chart or More customization panels. Emit a host-controlled workbook change request for every edit. The host validates edits and owns file generation, saving and confirmation. Use the controlled adapter or connect the generated MCP Apps ui:// resource to host tools with the same workbook contract.',
-    props: z.object({ artifactContext: artifactContextSchema.optional(), workbook: workbookSchema.describe('The workbook design and source tables. All indexes are zero-based; explicit percentages may use a percent sign, otherwise percentages are fractions.'), disabled: z.boolean().optional().describe('Prevent editing while the host is generating or after confirmation.'), state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'), expandable: expandableProp, displayMode: displayModeProp }),
+    props: z.object({ artifactContext: artifactContextProp, workbook: workbookSchema.describe('The workbook design and source tables. All indexes are zero-based; explicit percentages may use a percent sign, otherwise percentages are fractions.'), disabled: z.boolean().optional().describe('Prevent editing while the host is generating or after confirmation.'), state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'), expandable: expandableProp, displayMode: displayModeProp }),
     elementProperties: [{ name: 'artifactContext', kind: 'json' }, { name: 'workbook', kind: 'json' }, { name: 'disabled', kind: 'boolean' }, { name: 'state', kind: 'string' }, { name: 'expandable', kind: 'boolean' }, { name: 'displayMode', kind: 'string' }],
-    events: { ChangeRequested: { browserName: 'aui-workbook-builder-change-requested', description: 'Propose an updated workbook. Validate and return it as the workbook prop; this event never saves or uploads a file.', detail: z.object({ artifactContext: artifactContextSchema.optional(), workbook: workbookSchema.describe('Complete proposed workbook, bounded to the authoring contract.') }) }, Expanded: expandRequestedEvent('workbook-builder') },
+    events: { ChangeRequested: { browserName: 'aui-workbook-builder-change-requested', description: 'Propose an updated workbook. Validate and return it as the workbook prop; this event never saves or uploads a file.', detail: z.object({ artifactContext: artifactContextProp, workbook: workbookSchema.describe('Complete proposed workbook, bounded to the authoring contract.') }) }, Expanded: expandRequestedEvent('workbook-builder') },
     acceptsChildren: false, personalization: null, states: STATE_COPY, parts: ['root', 'canvas', 'expand', 'state', 'state-glyph', 'state-action'], preview: { props: { workbook: SAMPLE_WORKBOOK, state: 'ready', expandable: true } },
     render: ({ props, dispatch }) => html `<aui-workbook-builder .artifactContext=${props.artifactContext} .workbook=${props.workbook} ?disabled=${props.disabled === true} state=${String(props.state)} ?expandable=${props.expandable === true} display-mode=${String(props.displayMode ?? 'inline')} @aui-workbook-builder-change-requested=${(e: Event) => dispatch?.((e as CustomEvent).detail)} @aui-workbook-builder-expand-requested=${(e: Event) => dispatch?.((e as CustomEvent).detail)}></aui-workbook-builder>`,
 });

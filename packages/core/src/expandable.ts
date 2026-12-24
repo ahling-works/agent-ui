@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
-import { z } from 'zod';
+import * as z from 'zod';
 import { formatMessage, getLocaleContext } from './localization.js';
 
 /**

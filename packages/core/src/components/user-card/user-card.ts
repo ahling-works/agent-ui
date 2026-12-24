@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -231,20 +232,17 @@ export const UserCardEntry = defineComponent({
     'the host application owns both that controlled value and the menu itself, and nothing ' +
     'here signs anyone in or out.',
   props: z.object({
-    name: z
-      .string()
+    name: limitedText()
       .trim()
       .min(1)
       .max(MAX_NAME_LENGTH)
       .describe('Who is signed in, e.g. "Markus Ahling". It is also the avatar\'s accessible name.'),
-    email: z
-      .string()
+    email: limitedText()
       .trim()
       .max(MAX_EMAIL_LENGTH)
       .optional()
       .describe('How to reach them, shown under the name one rung softer. Omit it when unknown.'),
-    imageUrl: z
-      .string()
+    imageUrl: limitedText()
       .trim()
       .max(MAX_IMAGE_URL_LENGTH)
       .optional()
@@ -252,8 +250,7 @@ export const UserCardEntry = defineComponent({
         'Where their picture lives. Omit it when there is none — the initials are shown ' +
           'instead, and are also what appears if the picture fails to load.',
       ),
-    menuLabel: z
-      .string()
+    menuLabel: limitedText()
       .trim()
       .min(1)
       .max(MAX_MENU_LABEL_LENGTH)

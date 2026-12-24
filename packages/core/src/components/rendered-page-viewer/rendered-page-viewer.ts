@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -223,9 +224,9 @@ export const RenderedPageViewerEntry = defineComponent({
   description: 'Review bounded host-rendered document pages, slides, or images in a compact chat surface. Start with an overview, inspect one readable render, and request another accepted page by button or keyboard. The host owns rendering, revision acceptance, and every image URL; the component never fetches data or edits an artifact.',
   props: z.object({
     pages: renderedPagesSchema.describe('Up to 128 host-rendered page, slide, or image previews with unique ids.'),
-    page: z.number().int().min(1).describe('One-based page currently accepted by the host.'),
+    page: wholeNumber().min(1).describe('One-based page currently accepted by the host.'),
     view: z.enum(['overview', 'inspect']).describe('Overview or readable inspect view currently accepted by the host.'),
-    acceptedRevision: z.string().max(128).optional().describe('Plain-text revision identifier currently accepted by the host.'),
+    acceptedRevision: limitedText().max(128).optional().describe('Plain-text revision identifier currently accepted by the host.'),
     updateStatus: z.enum(RENDERED_PAGE_UPDATE_STATUSES).describe('Whether the accepted revision is current, updating, or failed.'),
     disabled: z.boolean().optional().describe('Disable page and view requests.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Host-provided surface state.'),
@@ -234,8 +235,8 @@ export const RenderedPageViewerEntry = defineComponent({
   }),
   elementProperties: [{ name: 'pages', kind: 'json' }, { name: 'page', kind: 'number' }, { name: 'view', kind: 'string' }, { name: 'acceptedRevision', kind: 'string' }, { name: 'updateStatus', kind: 'string' }, { name: 'disabled', kind: 'boolean' }, { name: 'state', kind: 'string' }, { name: 'expandable', kind: 'boolean' }, { name: 'displayMode', kind: 'string' }],
   events: {
-    PageRequested: { browserName: 'aui-rendered-page-requested', description: 'Ask the host to accept and show one rendered item in inspect view.', detail: z.object({ page: z.number().int().min(1).describe('One-based rendered item requested.'), id: z.string().max(128).describe('Stable id of the requested item.'), view: z.literal('inspect').describe('Requested readable inspection view.'), acceptedRevision: z.string().max(128).describe('Revision on which the request was made.') }) },
-    ViewRequested: { browserName: 'aui-rendered-page-view-requested', description: 'Ask the host to return to the overview without changing the accepted page.', detail: z.object({ view: z.literal('overview').describe('Requested overview view.'), acceptedRevision: z.string().max(128).describe('Revision on which the request was made.') }) },
+    PageRequested: { browserName: 'aui-rendered-page-requested', description: 'Ask the host to accept and show one rendered item in inspect view.', detail: z.object({ page: wholeNumber().min(1).describe('One-based rendered item requested.'), id: limitedText().max(128).describe('Stable id of the requested item.'), view: z.literal('inspect').describe('Requested readable inspection view.'), acceptedRevision: limitedText().max(128).describe('Revision on which the request was made.') }) },
+    ViewRequested: { browserName: 'aui-rendered-page-view-requested', description: 'Ask the host to return to the overview without changing the accepted page.', detail: z.object({ view: z.literal('overview').describe('Requested overview view.'), acceptedRevision: limitedText().max(128).describe('Revision on which the request was made.') }) },
     Expanded: expandRequestedEvent('rendered-page-viewer'),
   },
   acceptsChildren: false,

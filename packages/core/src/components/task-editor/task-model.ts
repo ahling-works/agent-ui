@@ -1,10 +1,11 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 
 export const BUSINESS_TASK_STATUSES = ['notStarted', 'inProgress', 'blocked', 'completed'] as const;
 export type BusinessTaskStatus = (typeof BUSINESS_TASK_STATUSES)[number];
 
-const text = z.string().max(512).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
-const identity = z.string().trim().min(1).max(200);
+const text = limitedText().max(512).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
+const identity = limitedText().trim().min(1).max(200);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const [year, month, day] = value.split('-').map(Number);
   const parsed = new Date(Date.UTC(year!, month! - 1, day!));

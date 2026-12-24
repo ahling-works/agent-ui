@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { instant, limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/button';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -20,11 +21,7 @@ export const MEETING_LIST_TEXT_LIMITS = Object.freeze({
 /** At most this many meetings render in one range. A wider range is the host's paging job, not this component's. */
 export const MAX_RENDERED_MEETINGS = 200;
 
-const isoInstant = (description: string) =>
-  z.string().datetime({ offset: true }).describe(description);
-
-const meetingKeySchema = z
-  .string()
+const meetingKeySchema = limitedText()
   .trim()
   .min(1)
   .max(MEETING_LIST_TEXT_LIMITS.key)
@@ -36,28 +33,24 @@ export type MeetingOutcome = (typeof MEETING_OUTCOMES)[number];
 const meetingSchema = z
   .object({
     key: meetingKeySchema,
-    subject: z
-      .string()
+    subject: limitedText()
       .trim()
       .min(1)
       .max(MEETING_LIST_TEXT_LIMITS.subject)
       .describe('The meeting subject, as the calendar holds it.'),
-    start: isoInstant('Inclusive start as an ISO 8601 instant with an offset.'),
-    end: isoInstant('Exclusive end as an ISO 8601 instant with an offset.'),
+    start: instant('Inclusive start as an ISO 8601 instant with an offset.'),
+    end: instant('Exclusive end as an ISO 8601 instant with an offset.'),
     isOrganizer: z
       .boolean()
       .describe(
         'Whether the person organises this meeting. Decides the offered verb: an organised meeting offers Cancel, an invited meeting offers Decline.',
       ),
-    organizerName: z
-      .string()
+    organizerName: limitedText()
       .trim()
       .max(MEETING_LIST_TEXT_LIMITS.organizerName)
       .optional()
       .describe('The organiser’s display name. Shown when the person is not the organiser.'),
-    peopleToNotify: z
-      .number()
-      .int()
+    peopleToNotify: wholeNumber()
       .min(0)
       .max(100_000)
       .optional()
@@ -83,8 +76,8 @@ export type RequestedMeeting = z.infer<typeof meetingSchema>;
 
 const rangeSchema = z
   .object({
-    start: isoInstant('Inclusive start of the requested range, as an ISO 8601 instant with an offset.'),
-    end: isoInstant('Exclusive end of the requested range, as an ISO 8601 instant with an offset.'),
+    start: instant('Inclusive start of the requested range, as an ISO 8601 instant with an offset.'),
+    end: instant('Exclusive end of the requested range, as an ISO 8601 instant with an offset.'),
   })
   .superRefine((range, context) => {
     if (Date.parse(range.end) <= Date.parse(range.start)) {

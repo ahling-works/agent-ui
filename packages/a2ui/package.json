@@ -38,7 +38,7 @@
   "dependencies": {
     "@ahling_dev/agent-ui-core": "0.13.2",
     "lit": "^3.2.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "effect": "^4.1.7"

@@ -1,3 +1,5 @@
+import { checkValue } from '../check-value.js';
+import type { validationMessage } from '../validation-messages.js';
 import { flattenRecipeMarkup, type RecipeNode } from './markup.js';
 
 /**
@@ -29,7 +31,7 @@ export type CompositionIssue = {
   readonly message: string;
 };
 
-type PropsIssue = { readonly path: readonly (string | number)[]; readonly message: string };
+type PropsIssue = { readonly path: readonly PropertyKey[]; readonly message: string };
 
 /** The structural slice of a manifest entry these checks read. */
 export type CompositionCatalogEntry = {
@@ -39,7 +41,7 @@ export type CompositionCatalogEntry = {
   readonly slots?: readonly { readonly name: string }[];
   readonly props: {
     readonly shape?: Readonly<Record<string, unknown>>;
-    readonly safeParse: (value: unknown) =>
+    readonly safeParse: (value: unknown, options?: { readonly error: typeof validationMessage }) =>
       | { readonly success: true }
       | { readonly success: false; readonly error: { readonly issues: readonly PropsIssue[] } };
   };
@@ -86,9 +88,9 @@ function propsIssues(
         message: `<${node.tag}> (id="${node.id}") does not declare a prop named "${key}".`,
       }))
     : [];
-  const result = entry.props.safeParse(bound);
+  const result = checkValue(entry.props, bound);
   if (result.success) return unknown;
-  const invalid = result.error.issues.map((issue) => {
+  const invalid = result.issues.map((issue) => {
     const path = issue.path.join('.') || '<root>';
     return error(
       'invalid-props',

@@ -1,14 +1,15 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 
 export const COMBOBOX_QUERY_LIMIT = 256;
 
-export const requestIdSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+export const requestIdSchema = wholeNumber().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const optionSchema = z.object({
-  value: z.string().min(1).max(256).refine((value) => value.trim().length > 0).describe('Opaque choice key.'),
-  label: z.string().trim().min(1).max(256).describe('Visible and accessible option name.'),
+  value: limitedText().min(1).max(256).refine((value) => value.trim().length > 0).describe('Opaque choice key.'),
+  label: limitedText().trim().min(1).max(256).describe('Visible and accessible option name.'),
   disabled: z.boolean().optional().describe('Whether this option is unavailable.'),
 });
-const querySchema = z.string().max(COMBOBOX_QUERY_LIMIT);
+const querySchema = limitedText().max(COMBOBOX_QUERY_LIMIT);
 const request = { requestId: requestIdSchema, query: querySchema };
 
 const optionsSchema = z.array(optionSchema).max(50)

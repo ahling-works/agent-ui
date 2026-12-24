@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -185,19 +186,16 @@ export const EmptyStateEntry = defineComponent({
     '"nothing to see here", and never use it for a failure — something that broke is the error ' +
     'state, which says what failed and offers a retry.',
   props: z.object({
-    title: z
-      .string()
+    title: limitedText()
       .trim()
       .min(1)
       .max(TEXT_LIMITS.title)
       .describe('What is absent, in a person"s words, e.g. "No documents in this workspace yet".'),
-    detail: z
-      .string()
+    detail: limitedText()
       .max(TEXT_LIMITS.detail)
       .optional()
       .describe('One line saying why nothing is here, when the title alone is not enough.'),
-    actionLabel: z
-      .string()
+    actionLabel: limitedText()
       .trim()
       .min(1)
       .max(TEXT_LIMITS.actionLabel)
@@ -226,8 +224,7 @@ export const EmptyStateEntry = defineComponent({
       browserName: 'aui-empty-state-action-activated',
       description: 'Report that a person took up the invitation this empty state offered.',
       detail: z.object({
-        actionLabel: z
-          .string()
+        actionLabel: limitedText()
           .max(TEXT_LIMITS.actionLabel)
           .describe('The label of the control that was pressed.'),
       }),

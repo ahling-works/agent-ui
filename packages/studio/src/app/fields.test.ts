@@ -17,7 +17,7 @@ describe('fieldsOf', () => {
   });
 
   it('falls back to JSON for anything a form would misrepresent', () => {
-    expect(field(z.record(z.unknown())).control).toEqual({ kind: 'json' });
+    expect(field(z.record(z.string(), z.unknown())).control).toEqual({ kind: 'json' });
     expect(field(z.array(z.object({ rows: z.array(z.object({ id: z.string() })) }))).control)
       .toMatchObject({ kind: 'rows', fields: [{ control: { kind: 'json' } }] });
   });

@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -106,7 +106,7 @@ export const WrapEntry = defineComponent({
     'Use Stack for a single axis that may not wrap, and Grid when columns must line up.',
   props: z.object({
     gap: z
-      .enum(WRAP_GAPS)
+      .literal(WRAP_GAPS)
       .optional()
       .describe(
         'Space between items and wrapped lines: "1" (4px) through "6" (32px), or "none". Defaults to "2" (8px).',

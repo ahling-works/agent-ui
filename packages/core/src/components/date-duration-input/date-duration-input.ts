@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, formatDate, formatMessage, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { LocaleController } from '../../locale-controller.js';
 import { stateStyles } from '../../state-styles.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
@@ -168,7 +169,7 @@ export class DateDurationInput extends SurfaceElement {
 const sample: DateDurationValue = { startLocal: '2026-12-09T16:45', timeZone: 'America/Los_Angeles', durationMinutes: 45 };
 const state = z.enum(['loading', 'streaming', 'empty', 'ready', 'error', 'offline']);
 const propsSchema = z.object({
-  label: z.string().min(1).max(160).describe('Visible name of the schedule or draft.'),
+  label: limitedText().min(1).max(160).describe('Visible name of the schedule or draft.'),
   value: dateDurationValueSchema.optional().describe('Host-owned local start, time zone, duration, and optional occurrence.'),
   timeZones: zoneOptions.optional().describe('Additional supported zones to offer. The current zone is included.'),
   disabled: z.boolean().optional().describe('Keep the schedule visible but pause editing.'),

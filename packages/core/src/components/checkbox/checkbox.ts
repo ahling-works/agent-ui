@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -246,8 +247,7 @@ export const CheckboxEntry = defineComponent({
     'Form-associated: inside a form a ticked box submits on under the element name attribute ' +
     'and an unticked one submits nothing at all.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_LENGTH)

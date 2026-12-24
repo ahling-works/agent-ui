@@ -93,6 +93,7 @@ export function budgetFor(componentDir: string): number {
  */
 export const SIBLING_PACKAGES: readonly string[] = [
   '@ahling_dev/agent-ui-core/expandable',
+  '@ahling_dev/agent-ui-core/prop-schemas',
   '@ahling_dev/agent-ui-core/surface-element',
   '@ahling_dev/agent-ui-mcp-apps',
 ];

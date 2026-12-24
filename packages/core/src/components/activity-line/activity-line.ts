@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -180,8 +181,7 @@ export const ActivityLineEntry = defineComponent({
     'the wait does not need. Set phase to "succeeded" or "failed" once the step lands, ' +
     'rather than removing the line. It is display-only and emits nothing.',
   props: z.object({
-    activity: z
-      .string()
+    activity: limitedText()
       .trim()
       .min(1)
       .max(ACTIVITY_TEXT_LIMIT)
@@ -191,8 +191,7 @@ export const ActivityLineEntry = defineComponent({
     phase: z
       .enum(ACTIVITY_PHASES)
       .describe('Where the work has got to: working, succeeded, or failed.'),
-    detail: z
-      .string()
+    detail: limitedText()
       .trim()
       .max(ACTIVITY_DETAIL_LIMIT)
       .optional()

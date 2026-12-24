@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 export const RECIPE_PLACEMENTS = ['inline', 'pane', 'full-width'] as const;
 

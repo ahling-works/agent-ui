@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -157,14 +157,14 @@ export const GridEntry = defineComponent({
     'columns, and for DataGrid when the point is comparing values down a column of records.',
   props: z.object({
     columns: z
-      .enum(GRID_COLUMNS)
+      .literal(GRID_COLUMNS)
       .optional()
       .describe(
         'How many columns: "auto" to let the container decide (the default, and usually the ' +
           'right answer), or a fixed "1", "2", "3", "4", "6" or "12".',
       ),
     gap: z
-      .enum(GRID_GAPS)
+      .literal(GRID_GAPS)
       .optional()
       .describe(
         'How far apart, as a step on the space scale: "1" (4px) through "6" (32px), or ' +

@@ -30,44 +30,34 @@ export type VariantOptions = {
   readonly base?: Readonly<Record<string, unknown>>;
 };
 
-// Zod 3's wrapper types each carry their inner schema under one of a small
-// set of `_def` keys: `innerType` (ZodOptional, ZodNullable, ZodDefault,
-// ZodCatch, ZodReadonly, ...), `schema` (ZodEffects), or `getter` (ZodLazy).
-// ZodPipeline carries two, under `in` and `out`. None of these keys appear on
-// any leaf type's `_def` -- verified empirically against every ZodString,
-// ZodNumber, ZodEnum, ZodObject, ZodArray, ZodRecord, ZodUnion, ZodLiteral,
-// ZodUnknown, ZodAny, ZodTuple, ZodIntersection, ZodMap, ZodSet, ZodPromise
-// and friends in the installed zod version (see fixwave-report.md for the
-// probe). ZodBranded is the one exception: it stores its inner schema under
-// `type`, a key ZodArray and ZodPromise also happen to use for their
-// (non-wrapped) element/resolved type, so it needs its own instanceof check
-// rather than joining the generic key list.
-const WRAPPER_INNER_SCHEMA_KEYS = ['innerType', 'schema', 'getter'] as const;
+// Zod 4's wrapper types each carry their inner schema under one of two `def`
+// keys: `innerType` (ZodOptional, ZodNullable, ZodDefault, ZodCatch,
+// ZodReadonly, ...) or `getter` (ZodLazy). ZodPipe, which `.transform()` also
+// builds, carries two, under `in` and `out`. None of these keys appear on a
+// leaf type's `def`. `.refine()` and `.brand()` add no wrapper at all: both
+// return the schema they were called on, so an enum behind them is still an
+// enum here.
+const WRAPPER_INNER_SCHEMA_KEYS = ['innerType', 'getter'] as const;
 
-function isUnhandledWrapper(schema: z.ZodTypeAny): boolean {
-  if (schema instanceof z.ZodBranded) return true;
-  const def = schema._def as Record<string, unknown>;
-  if (WRAPPER_INNER_SCHEMA_KEYS.some((key) => key in def)) return true;
-  if ('in' in def && 'out' in def) return true;
-  return false;
+function isUnhandledWrapper(schema: z.ZodType): boolean {
+  const def: object = schema.def;
+  return WRAPPER_INNER_SCHEMA_KEYS.some((key) => key in def) || ('in' in def && 'out' in def);
 }
 
-function unwrap(schema: z.ZodTypeAny): z.ZodTypeAny {
+function unwrap(schema: z.ZodType): z.ZodType {
   let current = schema;
-  // .optional(), .default(), .nullable() and .refine() all wrap the enum we
-  // are looking for. A version that unwrapped only some of them would report
-  // false confidence on exactly the shapes it does not handle.
+  // .optional(), .default() and .nullable() all wrap the enum we are looking
+  // for. A version that unwrapped only some of them would report false
+  // confidence on exactly the shapes it does not handle.
   for (;;) {
     if (current instanceof z.ZodOptional || current instanceof z.ZodNullable || current instanceof z.ZodDefault) {
-      current = current._def.innerType as z.ZodTypeAny;
-    } else if (current instanceof z.ZodEffects) {
-      current = current._def.schema as z.ZodTypeAny;
+      current = current.unwrap() as z.ZodType;
     } else if (isUnhandledWrapper(current)) {
       // A wrapper we don't know how to see through. Returning it as-is would
-      // make an enum inside it (e.g. `.catch()`, `.brand()`, `.pipe()`,
-      // `.lazy()`) silently invisible to enumValuesOf: it would never enter
-      // the enum map, never vary, and the sweep would report `dropped: 0`
-      // and `uncovered: []` -- a false clean signal instead of a gap.
+      // make an enum inside it (e.g. `.catch()`, `.pipe()`, `.lazy()`)
+      // silently invisible to enumValuesOf: it would never enter the enum
+      // map, never vary, and the sweep would report `dropped: 0` and
+      // `uncovered: []` -- a false clean signal instead of a gap.
       throw new Error(
         `variants: unwrap() does not handle ${current.constructor.name}. An enum inside it would be silently invisible to the sweep — add a branch rather than letting it pass through.`,
       );
@@ -82,8 +72,10 @@ export function enumValuesOf(
 ): Record<string, readonly string[]> {
   const out: Record<string, readonly string[]> = {};
   for (const [key, prop] of Object.entries(schema.shape)) {
-    const inner = unwrap(prop as z.ZodTypeAny);
-    if (inner instanceof z.ZodEnum) out[key] = inner._def.values as readonly string[];
+    const inner = unwrap(prop as z.ZodType);
+    if (inner instanceof z.ZodEnum) out[key] = inner.options as readonly string[];
+    // A choice written as `z.literal([...])` to keep its order is swept like any other.
+    if (inner instanceof z.ZodLiteral && inner.def.values.length > 1) out[key] = inner.def.values.map(String);
   }
   return out;
 }

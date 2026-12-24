@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -315,18 +316,15 @@ export const ReasoningPanelEntry = defineComponent({
     'middle content. The host owns open state and responds to Toggled requests. When there is no detail, the ' +
     'summary is static rather than a disclosure control that opens nothing.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_CHARACTERS)
       .describe('Visible and accessible name for this explanation, e.g. "Why this is recommended".'),
-    summary: z
-      .string()
+    summary: limitedText()
       .max(MAX_SUMMARY_CHARACTERS)
       .describe('Concise human-readable explanation that remains visible while detail is collapsed.'),
-    detail: z
-      .string()
+    detail: limitedText()
       .max(MAX_DETAIL_CHARACTERS)
       .optional()
       .describe('Optional shareable assumptions, evidence, and trade-offs. Never private chain-of-thought or raw traces.'),

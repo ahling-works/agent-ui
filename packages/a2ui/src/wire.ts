@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import { checkValue } from '@ahling_dev/agent-ui-core';
+import * as z from 'zod';
 import type { A2UIComponentDefinition } from './catalog.js';
 
 /**
@@ -17,12 +18,12 @@ import type { A2UIComponentDefinition } from './catalog.js';
 function isZodObjectSchema(value: unknown): value is z.ZodObject<z.ZodRawShape> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const candidate = value as {
-    readonly _def?: { readonly typeName?: unknown };
+    readonly _def?: { readonly type?: unknown; readonly typeName?: unknown };
     readonly safeParse?: unknown;
     readonly shape?: unknown;
   };
   return (
-    candidate._def?.typeName === z.ZodFirstPartyTypeKind.ZodObject &&
+    (candidate._def?.type === 'object' || candidate._def?.typeName === 'ZodObject') &&
     typeof candidate.safeParse === 'function' &&
     typeof candidate.shape === 'object' &&
     candidate.shape !== null &&
@@ -36,9 +37,10 @@ const objectSchema = z.custom<z.ZodObject<z.ZodRawShape>>(isZodObjectSchema, {
 
 const definitionSchema = z.object({
   // Generated browser packages can contain the trusted manifest schema and
-  // this validator from distinct Zod module instances. Check the stable v3
-  // object-schema contract instead of package-instance identity while still
-  // requiring the operations the runtime invokes.
+  // this validator from distinct Zod module instances. Check the published
+  // object-schema contract (`type` in Zod 4, `typeName` in a host's own Zod 3)
+  // instead of package-instance identity while still requiring the operations
+  // the runtime invokes.
   props: objectSchema,
   acceptsChildren: z.boolean(),
   personalization: objectSchema.nullable().optional(),
@@ -59,9 +61,9 @@ export function validateA2UICatalog(catalog: unknown): string[] {
   }
   const problems: string[] = [];
   for (const [name, definition] of Object.entries(catalog)) {
-    const result = definitionSchema.safeParse(definition);
+    const result = checkValue(definitionSchema, definition);
     if (!result.success) {
-      for (const issue of result.error.issues) {
+      for (const issue of result.issues) {
         problems.push(`"${name}".${issue.path.join('.') || '<root>'}: ${issue.message}`);
       }
     }

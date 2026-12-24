@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -17,10 +18,10 @@ const stateCopy = {
 } as const satisfies SurfaceStateCopy;
 
 const linesSchema = z.array(z.object({
-  text: z.string().max(8000),
+  text: limitedText().max(8000),
   failure: z.boolean().optional(),
 })).max(500);
-const firstLineSchema = z.number().int().min(1).max(1_000_000);
+const firstLineSchema = wholeNumber().min(1).max(1_000_000);
 
 export type TerminalLine = Readonly<z.infer<typeof linesSchema>[number]>;
 
@@ -80,7 +81,7 @@ export const TerminalOutputEntry = defineComponent({
   tagName: 'aui-terminal-output',
   description: 'Show a numbered excerpt of plain-text command output. Wrap long lines and mark failures. The host owns fetching, following, copying, and any command execution.',
   props: z.object({
-    label: z.string().max(120).default('Terminal output').describe('Accessible name for the output region.'),
+    label: limitedText().max(120).default('Terminal output').describe('Accessible name for the output region.'),
     firstLine: firstLineSchema.default(1).describe('Number of the first loaded line.'),
     lines: linesSchema.default([]).describe('Loaded lines, in order. Set failure for a line that reports an error.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).default('ready')

@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { instant, limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -27,18 +28,18 @@ const STATUS_TONE = { proposed: 'info', agreed: 'success', superseded: 'neutral'
 const STATUS_COPY = { proposed: 'Proposed', agreed: 'Agreed', superseded: 'Superseded' } as const;
 
 const decisionSchema = z.object({
-  id: z.string().trim().min(1).max(128).describe('Stable decision id, handed back in events.'),
-  text: z.string().trim().min(1).max(1_000).describe('What was decided, in a person\'s words.'),
+  id: limitedText().trim().min(1).max(128).describe('Stable decision id, handed back in events.'),
+  text: limitedText().trim().min(1).max(1_000).describe('What was decided, in a person\'s words.'),
   status: z.enum(DECISION_STATUSES).describe('proposed, agreed, or superseded.'),
-  at: z.string().datetime({ offset: true }).describe('When it was decided, as an ISO 8601 instant with an offset.'),
-  decidedBy: z.string().trim().max(300).optional().describe('Who decided, e.g. "Avery Chen and Jordan Patel".'),
-  meetingId: z.string().trim().max(128).optional().describe('The meeting it came from. Required to group by meeting.'),
-  meetingTitle: z.string().trim().max(300).optional().describe('Title of that meeting, shown as the group heading.'),
+  at: instant('When it was decided, as an ISO 8601 instant with an offset.'),
+  decidedBy: limitedText().trim().max(300).optional().describe('Who decided, e.g. "Avery Chen and Jordan Patel".'),
+  meetingId: limitedText().trim().max(128).optional().describe('The meeting it came from. Required to group by meeting.'),
+  meetingTitle: limitedText().trim().max(300).optional().describe('Title of that meeting, shown as the group heading.'),
   source: z.object({
-    id: z.string().trim().min(1).max(128).describe('Host id of the source, e.g. a transcript turn.'),
-    label: z.string().trim().min(1).max(120).describe('What the link says, e.g. "Transcript 12:04".'),
+    id: limitedText().trim().min(1).max(128).describe('Host id of the source, e.g. a transcript turn.'),
+    label: limitedText().trim().min(1).max(120).describe('What the link says, e.g. "Transcript 12:04".'),
   }).optional().describe('Where the decision can be checked. The host opens it.'),
-  supersededBy: z.string().trim().max(128).optional().describe('Id of the decision that replaced this one.'),
+  supersededBy: limitedText().trim().max(128).optional().describe('Id of the decision that replaced this one.'),
 });
 
 export type DecisionEntry = z.infer<typeof decisionSchema>;

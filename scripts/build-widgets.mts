@@ -17,6 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { componentCssLayerPlugin } from './css-layer.mts';
 import { REPO_ROOT } from './package-config.mts';
+import { withoutZodAddresses } from './without-zod-addresses.mts';
 import { artifactDraftApps } from '../examples/mcp-workspace/artifact-drafts.mjs';
 import { flattenRecipeMarkup, parseRecipeMarkup } from '../packages/core/src/recipes/markup.ts';
 import { findAppRecipe, recipeApps } from '../examples/mcp-workspace/recipe-views.mjs';
@@ -207,6 +208,7 @@ function entrySource(entryPath, item) {
     const path = relative(from, join(REPO_ROOT, target)).replaceAll('\\', '/');
     return path.startsWith('.') || isAbsolute(path) ? path : `./${path}`;
   };
+  // First, because the strict policy it sets only holds for schemas defined after it.
   const entry = `import { startWidget } from '${importPath(WIDGET_ENTRY)}';\n`;
   if (item.artifactDraft) return entry + artifactDraftSource(item.artifactDraft, importPath);
   if (item.snapshot) return entry + snapshotSource(item.snapshot, importPath);
@@ -218,7 +220,7 @@ function entrySource(entryPath, item) {
   }
   const componentImport = item.directory === undefined ? ''
     : `import '${importPath(`${CORE_SOURCE}/${item.directory}/${item.directory}.ts`)}';\n`;
-  return componentImport + entry + 'globalThis.startWidget = startWidget;\n';
+  return entry + componentImport + 'globalThis.startWidget = startWidget;\n';
 }
 
 function artifactDraftSource(app, importPath) {
@@ -388,7 +390,7 @@ function bundleEntries(entryPoints, entryDir) {
     charset: 'ascii',
     supported: { 'template-literal': false },
     loader: { '.css': 'text' },
-    plugins: [componentCssLayerPlugin()],
+    plugins: [componentCssLayerPlugin(), withoutZodAddresses],
     legalComments: 'none',
     logLevel: 'warning',
     platform: 'browser',

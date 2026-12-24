@@ -5,7 +5,8 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { editableRecordSchema, SAMPLE_EDITABLE_RECORD, validEditableRecord, type EditableRecord, type RecordField } from './record-model.js';
 import styles from './record-editor.css?inline';
 export { editableRecordSchema } from './record-model.js';
@@ -159,7 +160,7 @@ export const RecordEditorEntry = defineComponent({
       description: 'Propose the complete edited record and identify the field that triggered validation; this request performs no provider write.',
       detail: z.object({
         record: editableRecordSchema.describe('Complete proposed record for host validation.'),
-        fieldId: z.string().max(128).describe('Stable identifier of the field that triggered the request.'),
+        fieldId: limitedText().max(128).describe('Stable identifier of the field that triggered the request.'),
       }),
     },
   },

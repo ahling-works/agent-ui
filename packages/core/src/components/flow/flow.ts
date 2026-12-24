@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -46,25 +47,21 @@ const MAX_FLOW_LABEL_LENGTH = 300;
 const MAX_BLOCKED_REASON_LENGTH = 2_000;
 
 const flowStepSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_ID_LENGTH)
     .describe('Stable step identity, used by current and navigation events.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_LABEL_LENGTH)
     .describe('What this step asks or accomplishes, in a few words.'),
-  description: z
-    .string()
+  description: limitedText()
     .max(MAX_STEP_DESCRIPTION_LENGTH)
     .optional()
     .describe('Supporting explanation for a step when its label is ambiguous.'),
-  branch: z
-    .string()
+  branch: limitedText()
     .max(MAX_BRANCH_LENGTH)
     .optional()
     .describe('Optional branch label, e.g. "For returning customers".'),
@@ -375,8 +372,7 @@ export const FlowEntry = defineComponent({
     'canAdvance false with a blockedReason when the current answer is incomplete. Use Stepper instead ' +
     'when the agent moves the sequence and the person should not navigate it.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_FLOW_LABEL_LENGTH)
@@ -398,14 +394,12 @@ export const FlowEntry = defineComponent({
         }
       })
       .describe('At most 100 steps in intended order. ids must be non-empty and unique.'),
-    current: z
-      .string()
+    current: limitedText()
       .trim()
       .max(MAX_STEP_ID_LENGTH)
       .describe('Id of the step currently shown. It must match a supplied step when non-empty.'),
     canAdvance: z.boolean().describe('Whether host validation currently permits continuing from the current step.'),
-    blockedReason: z
-      .string()
+    blockedReason: limitedText()
       .max(MAX_BLOCKED_REASON_LENGTH)
       .optional()
       .describe('What needs attention before Continue is available. Show it whenever canAdvance is false.'),

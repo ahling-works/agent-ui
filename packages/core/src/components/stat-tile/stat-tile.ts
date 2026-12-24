@@ -1,7 +1,8 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { formatMessage, getLocaleContext, subscribeLocaleContext } from '../../localization.js';
 import styles from './stat-tile.css?inline';
 import { renderArrivingLayout, renderStateBody } from '../../surface-element.js';
@@ -300,22 +301,21 @@ export const StatTileEntry = defineComponent({
     'and put several in a row above the detail. Always set polarity, so a rise in a bad ' +
     'measure is not coloured as good news. Do not use it for a value nobody tracks over time.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_LENGTH)
       .describe('What this figure measures, e.g. "Unbilled backlog".'),
     value: z
-      .union([z.number().finite(), z.string().trim().min(1).max(MAX_VALUE_LENGTH)])
+      .union([z.number().finite(), limitedText().trim().min(1).max(MAX_VALUE_LENGTH)])
       .describe('The figure. A number is formatted for reading; pass a string only when it is already formatted.'),
-    unit: z.string().trim().max(MAX_UNIT_LENGTH).optional().describe('What the figure is counted in, e.g. "USD" or "days".'),
+    unit: limitedText().trim().max(MAX_UNIT_LENGTH).optional().describe('What the figure is counted in, e.g. "USD" or "days".'),
     delta: z.number().finite().optional().describe('Change against the prior period, as a percentage.'),
     polarity: z
       .enum(['up-is-good', 'up-is-bad', 'neutral'])
       .optional()
       .describe('Whether a rise is good news. Set "up-is-bad" for churn, cost, or days outstanding.'),
-    caption: z.string().trim().max(MAX_CAPTION_LENGTH).optional().describe('What the delta is measured against, e.g. "vs. last quarter".'),
+    caption: limitedText().trim().max(MAX_CAPTION_LENGTH).optional().describe('What the delta is measured against, e.g. "vs. last quarter".'),
     trend: z
       .array(z.number().finite())
       .max(MAX_TREND_POINTS)

@@ -1,4 +1,7 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
+import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
+import { checkValue } from '../check-value.js';
 import { recipeLookSchema, type RecipeLook, type RecipePage, type RecipeTheme } from './appearance.js';
 import { deriveRecipeA2UI, type RecipeA2UIPayload } from './a2ui.js';
 import { generateRecipeEffect } from './effect.js';
@@ -52,21 +55,21 @@ export type CompositionProjection = {
 
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
-const nodeSchema: z.ZodType<CompositionNode, z.ZodTypeDef, unknown> = z.lazy(() => z.object({
+const nodeSchema: z.ZodType<CompositionNode> = z.lazy(() => z.object({
   id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/, 'must start with a letter and use only letters, digits, "-" and "_"'),
-  component: z.string().min(1).max(64),
+  component: limitedText().min(1).max(64),
   slot: z.enum(RECIPE_NAMED_SLOTS).optional(),
-  props: z.record(z.unknown()),
+  props: z.record(z.string(), z.unknown()),
   children: z.array(nodeSchema).optional(),
-}).strict()) as z.ZodType<CompositionNode, z.ZodTypeDef, unknown>;
+}).strict()) as z.ZodType<CompositionNode>;
 
 const customRecipeSchema = z.object({
   schemaVersion: z.literal(CUSTOM_RECIPE_SCHEMA_VERSION),
-  name: z.string().max(64).regex(KEBAB, 'must be kebab-case, e.g. "release-approval"'),
-  title: z.string().trim().min(1).max(120),
-  summary: z.string().trim().min(1).max(300),
-  category: z.string().max(64).regex(KEBAB, 'must be kebab-case'),
-  whenToUse: z.array(z.string().trim().min(1).max(500)).min(1).max(10),
+  name: limitedText().max(64).regex(KEBAB, 'must be kebab-case, e.g. "release-approval"'),
+  title: limitedText().trim().min(1).max(120),
+  summary: limitedText().trim().min(1).max(300),
+  category: limitedText().max(64).regex(KEBAB, 'must be kebab-case'),
+  whenToUse: z.array(limitedText().trim().min(1).max(500)).min(1).max(10),
   root: nodeSchema,
 }).merge(recipeLookSchema).strict();
 
@@ -85,25 +88,32 @@ function shapeIssue(message: string, path?: string): CompositionIssue {
  */
 function sizeIssue(root: unknown): CompositionIssue | undefined {
   const pending: { readonly value: unknown; readonly depth: number }[] = [{ value: root, depth: 1 }];
+  const tooMany = shapeIssue(`A composition holds at most ${COMPOSITION_LIMITS.nodes} elements.`);
   let count = 0;
   while (pending.length > 0) {
     const { value, depth } = pending.pop()!;
     count += 1;
-    if (count > COMPOSITION_LIMITS.nodes) return shapeIssue(`A composition holds at most ${COMPOSITION_LIMITS.nodes} elements.`);
+    if (count > COMPOSITION_LIMITS.nodes) return tooMany;
     if (depth > COMPOSITION_LIMITS.depth) return shapeIssue(`A composition nests at most ${COMPOSITION_LIMITS.depth} levels.`);
     const children = typeof value === 'object' && value !== null ? (value as { children?: unknown }).children : undefined;
     if (!Array.isArray(children)) continue;
+    if (children.length > COMPOSITION_LIMITS.nodes) return tooMany;
     for (const child of children) pending.push({ value: child, depth: depth + 1 });
   }
   return undefined;
 }
 
-function parseWith<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknown): ParseResult<T> {
-  const result = schema.safeParse(value);
+/** Bounds what the elements hold: their props, and the look around them. */
+function valuesIssue(document: unknown): CompositionIssue | undefined {
+  return exceedsJsonValues(document) ? shapeIssue(`A recipe holds at most ${MAX_JSON_VALUES} values.`) : undefined;
+}
+
+function parseWith<T>(schema: z.ZodType<T>, value: unknown): ParseResult<T> {
+  const result = checkValue(schema, value);
   if (result.success) return { ok: true, value: result.data };
   return {
     ok: false,
-    issues: result.error.issues.map((issue) => {
+    issues: result.issues.map((issue) => {
       const path = issue.path.join('.') || '<root>';
       return shapeIssue(`${path}: ${issue.message}`, path);
     }),
@@ -112,20 +122,22 @@ function parseWith<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, value: unknow
 
 /** Reads an untrusted composition tree. Checks its shape, not the catalog. */
 export function parseComposition(value: unknown): ParseResult<CompositionNode> {
-  const tooLarge = sizeIssue(value);
+  const tooLarge = sizeIssue(value) ?? valuesIssue(value);
   return tooLarge ? { ok: false, issues: [tooLarge] } : parseWith(nodeSchema, value);
 }
 
 /** Reads an untrusted custom recipe document. Checks its shape, not the catalog. */
 export function parseCustomRecipe(value: unknown): ParseResult<CustomRecipe> {
   const root = typeof value === 'object' && value !== null ? (value as { root?: unknown }).root : undefined;
-  const tooLarge = sizeIssue(root);
+  const tooLarge = sizeIssue(root) ?? valuesIssue(value);
   if (tooLarge) return { ok: false, issues: [tooLarge] };
-  return parseWith(customRecipeSchema as unknown as z.ZodType<CustomRecipe, z.ZodTypeDef, unknown>, value);
+  return parseWith(customRecipeSchema as unknown as z.ZodType<CustomRecipe>, value);
 }
 
 /** Every reason a recipe could not be saved with this theme and these page details. */
 export function validateRecipeLook({ theme, page }: RecipeLook): readonly CompositionIssue[] {
+  const tooLarge = valuesIssue({ theme, page });
+  if (tooLarge) return [tooLarge];
   const result = parseWith(recipeLookSchema, { theme, page });
   return result.ok ? [] : result.issues;
 }

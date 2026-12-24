@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { build } from 'esbuild';
 import { REPO_ROOT } from './package-config.mts';
+import { withoutZodAddresses } from './without-zod-addresses.mts';
 import {
   BUNDLE_MARKER,
   GENERIC_SURFACE_COMPONENT,
@@ -162,4 +165,44 @@ test('the manifest refuses a component the catalog does not name', () => {
 
 test('an empty manifest is a build failure, not an empty resources/list', () => {
   assert.throws(() => widgetManifest(catalog, [], createUiResource), /manifest is empty/);
+});
+
+/** Runs in Node, so it can watch for `Function` the way a strict page would. */
+async function bundleText(source: string, plugins = [withoutZodAddresses]) {
+  const result = await build({
+    stdin: { contents: source, resolveDir: join(REPO_ROOT, 'packages/core'), loader: 'ts' },
+    bundle: true, minify: true, format: 'esm', write: false, plugins,
+  });
+  return result.outputFiles[0].text;
+}
+const run = (text: string) => import(`data:text/javascript;base64,${Buffer.from(text).toString('base64')}`);
+
+test('a document that uses Zod names no outside address, and still checks values', async () => {
+  const source = "import * as z from 'zod'; export const read = (value) => z.object({ a: z.string().max(2) }).safeParse(value).success; export const write = () => z.toJSONSchema(z.string()); export const ip = (value) => z.ipv6().safeParse(value);";
+  assert.match(await bundleText(source, []), /https?:\/\/(?!\$\{e\.)/, 'Zod itself names one');
+  const text = await bundleText(source);
+  assert.deepEqual(externalHttpsReferences(text), []);
+  assert.doesNotMatch(text, /https?:\/\//);
+  const { read, write, ip } = await run(text);
+  assert.deepEqual([read({ a: 'ab' }), read({ a: 'abc' })], [true, false]);
+  assert.throws(write, /built without JSON Schema support/);
+  assert.throws(() => ip('::1'), /built without IPv6 address checks/);
+});
+
+test('a widget document tells Zod not to run text as code before it defines a schema', async () => {
+  const embedded = join(REPO_ROOT, 'packages/core/src/components/surface-shell/embedded');
+  const entry = await readFile(join(embedded, 'widget-entry.ts'), 'utf8');
+  assert.equal(entry.split('\n')[0], "import './strict-policy.js';");
+  const probes = async (first: string) => {
+    const text = await bundleText(`${first} import * as z from 'zod'; export const read = () => z.object({ a: z.string() }).safeParse({ a: 'b' }).success;`);
+    const { read } = await run(text);
+    const real = globalThis.Function;
+    let calls = 0;
+    globalThis.Function = new Proxy(real, { construct: (target, args) => { calls += 1; return Reflect.construct(target, args); } });
+    try { assert.equal(read(), true); } finally { globalThis.Function = real; }
+    return calls;
+  };
+  // The policy belongs to the page, not to one copy of Zod, so it goes second.
+  assert.ok(await probes('') > 0, 'without the policy Zod tries');
+  assert.equal(await probes(`import '${join(embedded, 'strict-policy.ts')}';`), 0);
 });

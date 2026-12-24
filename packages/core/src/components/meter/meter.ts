@@ -2,7 +2,8 @@ import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { LocaleController } from '../../locale-controller.js';
 import { formatMessage, formatNumber } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
@@ -19,7 +20,7 @@ const STATE_COPY = {
   ready: { title: 'Measurement' },
 } as const satisfies SurfaceStateCopy;
 
-const labelSchema = z.string().trim().min(1).max(160);
+const labelSchema = limitedText().trim().min(1).max(160);
 const valueSchema = z.number().finite().nonnegative();
 const maxSchema = z.number().finite().positive();
 

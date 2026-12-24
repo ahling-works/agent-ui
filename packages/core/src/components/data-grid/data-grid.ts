@@ -3,7 +3,8 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import '@ahling_dev/agent-ui-core/components/button';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import {
   formatDate,
   formatMessage,
@@ -144,9 +145,9 @@ export type FormattingRule = {
 export const MAX_FORMATTING_RULES = 50;
 
 const continuationSchema = z.object({
-  offset: z.number().int().nonnegative().describe('Zero-based offset of the accepted host page.'),
+  offset: wholeNumber().nonnegative().describe('Zero-based offset of the accepted host page.'),
   hasNext: z.boolean().describe('Whether the host can supply another page.'),
-  total: z.number().int().nonnegative().optional().describe('Known full result count; omit when unknown.'),
+  total: wholeNumber().nonnegative().optional().describe('Known full result count; omit when unknown.'),
   pending: z.boolean().optional().describe('A page request is awaiting host acknowledgement.'),
 });
 
@@ -826,8 +827,7 @@ const formattingRuleSchema = z.object({
     .string()
     .optional()
     .describe('For a cell rule, the column to tone when it differs from the tested key.'),
-  label: z
-    .string()
+  label: limitedText()
     .max(128)
     .optional()
     .describe('Words that say what the tone means, such as "Overdue", read with the row by assistive technology.'),
@@ -916,7 +916,7 @@ export const DataGridEntry = defineComponent({
       description: 'Request the previous or next host page without changing accepted rows or fetching data.',
       detail: z.object({
         direction: z.enum(['previous', 'next']).describe('Requested traversal direction.'),
-        offset: z.number().int().nonnegative().describe('Offset of the current accepted page, not the requested destination.'),
+        offset: wholeNumber().nonnegative().describe('Offset of the current accepted page, not the requested destination.'),
       }),
     },
     Sort: {
@@ -933,7 +933,7 @@ export const DataGridEntry = defineComponent({
       browserName: 'aui-selection-change',
       description: 'Report the selected row indexes after a selection change.',
       detail: z.object({
-        indexes: z.array(z.number().int()).describe('Selected zero-based indexes in the current rows prop.'),
+        indexes: z.array(wholeNumber()).describe('Selected zero-based indexes in the current rows prop.'),
         keys: z.array(z.string()).optional().describe('Stable selected identities, including selections outside the current page.'),
       }),
     },
@@ -942,7 +942,7 @@ export const DataGridEntry = defineComponent({
       description: 'Report that a person opened a row by Enter, click, or double-click. Nothing is navigated here.',
       detail: z.object({
         key: z.string().describe('The row identity: the rowKey column value, or the zero-based source index as text.'),
-        index: z.number().int().describe('The zero-based index of the row in the rows prop.'),
+        index: wholeNumber().describe('The zero-based index of the row in the rows prop.'),
         trigger: z.enum(['keyboard', 'pointer']).describe('Whether a key or a pointer opened the row.'),
       }),
     },
