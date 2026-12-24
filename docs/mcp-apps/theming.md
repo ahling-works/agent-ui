@@ -33,9 +33,9 @@ in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 
 | Host variable (spec) | `--aui-*` token | Note |
 |---|---|---|
-| `--color-background-tertiary`, `-primary`, `-secondary` | `--aui-surface-base`, `-raised`, `-sunken` | A host's primary background is its lightest in both themes, so a card takes it and the page takes the tertiary. A host that leaves one out gets its next one. |
+| `--color-background-primary`, `-secondary` | `--aui-surface-base` and `-sunken`, `-raised` | Turned round for a host that sends its lightest dark background as primary. See [Hosts whose scales run the other way](#hosts-whose-scales-run-the-other-way). |
 | `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
-| `--color-border-tertiary`, `-secondary`, `-primary` | `--aui-line-hairline`, `-subtle`, `-strong` | The primary border is a host's strongest one. |
+| `--color-border-tertiary`, `-primary`, `-secondary` | `--aui-line-hairline`, `-subtle`, `-strong` | Turned round for a host whose primary border is its strongest. See [Hosts whose scales run the other way](#hosts-whose-scales-run-the-other-way). |
 | `--color-ring-primary` | `--aui-focus-ring` | |
 | `--color-text-{success,danger,info}` | `--aui-color-{success,danger,info}` | Components paint these as words, icons and borders, which a host's background tints are too pale for. |
 | `--color-border-warning`, `--color-text-warning` | `--aui-color-warning`, `--aui-color-warning-text` | Warning is the one status with a separate color for words. |
@@ -47,6 +47,26 @@ in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 | `--border-radius-sm\|md\|lg` | `--aui-radius-sm\|md\|lg` | |
 | `--border-width-regular` | `--aui-border-width-hairline` | |
 | `--shadow-sm\|md\|lg` | `--aui-shadow-sm\|md\|lg` | |
+
+## Hosts whose scales run the other way
+
+The spec names a primary, secondary and tertiary background and border and gives
+them no order. The spec's reference host makes primary the page and secondary a
+step lighter in the dark, with secondary its stronger border. Claude's dark theme
+makes primary its lightest background, and in both themes its primary border is
+the strongest.
+
+The widget measures the order from the values in `styles.variables` and marks
+the shell. The adapter reads the marks:
+
+| Attribute on the shell | Set when | What changes |
+|---|---|---|
+| `data-host-surfaces="primary-lightest"` | In a dark theme, the primary background is lighter than the secondary | The page takes the tertiary background, a card the primary, and an input the secondary. |
+| `data-host-lines="primary-strongest"` | The primary border stands out more than the secondary | A card's edge takes the tertiary border, and an input's the primary. |
+
+It reads hex and `rgb()` values, alone or in `light-dark()`. For any other
+notation, and for a host that leaves a value out, the reference order stays. A
+page that loads the adapter without the widget sets the attributes itself.
 
 ## What the host fixtures prove (U-100)
 
@@ -63,10 +83,10 @@ follows `--aui-leading-*`. Every variable the adapter reads is one a fixture
 sends or a name in `fixtures/mcp-apps/style-variable-keys.json`, the spec's own
 `McpUiStyleVariableKey` union.
 
-`tools/guards/adapters.test.ts` also resolves the adapter with the values Claude
-sends, in both themes. A card has to be lighter than the page, an input darker
-than the card, each line stronger than the one below it, and the type scale in
-order up to the headline number.
+`tools/guards/adapters.test.ts` also resolves the adapter for each host. In the
+dark a card has to be lighter than the page and an input darker than the card,
+also for a host that sends one background or none. Under Claude, the lines and
+the type scale have to be in order, up to the headline number.
 
 ## What a host cannot do
 

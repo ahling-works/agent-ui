@@ -80,9 +80,9 @@ token through an unstandardized key.
 
 | Host variable | Token | Note |
 |---|---|---|
-| `--color-background-tertiary`, `-primary`, `-secondary` | `--aui-surface-base`, `-raised`, `-sunken` | A host's primary background is its lightest in both themes, so a card takes it and the page takes the tertiary. A host that leaves one out gets its next one. |
+| `--color-background-primary`, `-secondary` | `--aui-surface-base` and `-sunken`, `-raised` | Turned round for a host that sends its lightest dark background as primary. See [Theming under a host](../mcp-apps/theming.md#hosts-whose-scales-run-the-other-way). |
 | `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
-| `--color-border-tertiary`, `-secondary`, `-primary` | `--aui-line-hairline`, `-subtle`, `-strong` | The primary border is a host's strongest one. |
+| `--color-border-tertiary`, `-primary`, `-secondary` | `--aui-line-hairline`, `-subtle`, `-strong` | Turned round for a host whose primary border is its strongest. See [Theming under a host](../mcp-apps/theming.md#hosts-whose-scales-run-the-other-way). |
 | `--color-ring-primary` | `--aui-focus-ring` | |
 | `--color-text-{success,danger,info}` | `--aui-color-{success,danger,info}` | Components paint these as words, icons and borders, which a host's background tints are too pale for. |
 | `--color-border-warning` | `--aui-color-warning` | A dot, a border or a fill, never words. |

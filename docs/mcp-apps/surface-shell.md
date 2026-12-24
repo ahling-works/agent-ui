@@ -33,6 +33,8 @@ stale content.
 | `brand-strength` | `inherit-host`, `blend`, `brand-forward` | Generated widgets set `inherit-host` so the host controls the frame. Standalone shells default to `blend`. |
 | `data-theme` | `light`, `dark` | The widget, from host context. |
 | `data-touch`, `data-hover` | `true`, `false` | The widget, from `deviceCapabilities`. |
+| `data-host-surfaces` | `primary-lightest` | The widget, from the order of the host's backgrounds. See [Theming](theming.md#hosts-whose-scales-run-the-other-way). |
+| `data-host-lines` | `primary-strongest` | The widget, from the order of the host's borders. |
 | `data-host` | `mcp-apps` | The document, so the tokens adapter's rules match. |
 
 ## Events

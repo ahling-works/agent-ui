@@ -82,8 +82,8 @@ const KEEP_LIST: Readonly<Record<string, string>> = {
   ...each('font-heading', 'xs-size sm-size md-size lg-size', 'no larger than the text ladder, which has already mapped these sizes'),
   ...each('font-text', 'xs-line-height sm-line-height md-line-height lg-line-height', 'line height follows --aui-leading-*'),
   ...each('font-heading', 'xs-line-height sm-line-height md-line-height lg-line-height xl-line-height 2xl-line-height 3xl-line-height', 'line height follows --aui-leading-*'),
-  ...each('border-radius', 'xs xl full', 'the contract has three radii'),
-  '--shadow-hairline': 'the contract has no shadow this faint from a host',
+  ...each('border-radius', 'xs xl full', 'the smallest and the round corner keep the contract shape'),
+  '--shadow-hairline': '--aui-shadow-xs keeps the contract value',
 };
 
 type Handler = (event: MessageEventLike) => void;

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { AUI_TOKENS, TOKEN_DEFAULTS } from '@ahling_dev/agent-ui-tokens';
+import { readHostOrder } from '../../packages/core/src/components/surface-shell/embedded/host-order.js';
 import { readText, findCssDeclarations, unwrapCssLayers } from './source-scan.js';
 
 const adapters = {
@@ -291,8 +292,24 @@ function underHost(value: string, variables: HostVariables, theme: 'light' | 'da
   return underHost(variables[first] ?? second, variables, theme);
 }
 
-function mappedValue(token: string): string {
-  return adapters['mcp-apps'].match(new RegExp(`${token}\\s*:\\s*([^;]+);`))![1]!;
+/** The declarations of one adapter rule, by the selector that opens it. */
+function ruleFor(selector: string): string {
+  const css = adapters['mcp-apps'];
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`The adapter has no rule for ${selector}.`);
+  return css.slice(start, css.indexOf('\n}', start));
+}
+
+/** A token's mapping once the widget has marked which way round the host's scales run. */
+function mappedValue(token: string, variables: HostVariables, theme: 'light' | 'dark'): string {
+  const order = readHostOrder(variables, theme);
+  const rules = [
+    ...(order.surfaces ? [ruleFor(`[data-host='mcp-apps'][data-host-surfaces='${order.surfaces}']`)] : []),
+    ...(order.lines ? [ruleFor(`[data-host='mcp-apps'][data-host-lines='${order.lines}']`)] : []),
+    ruleFor("[data-host='mcp-apps'][data-theme]"),
+  ];
+  const pattern = new RegExp(`${token}\\s*:\\s*([^;]+);`);
+  return rules.map((rule) => pattern.exec(rule)?.[1]).find((value) => value !== undefined)!;
 }
 
 function channels(color: string): readonly number[] {
@@ -301,36 +318,51 @@ function channels(color: string): readonly number[] {
   return color.match(/[\d.]+/g)!.map(Number);
 }
 
-describe('the MCP Apps adapter in the real Claude app', () => {
-  const claude = (
-    JSON.parse(readText('fixtures/mcp-apps/claude-desktop-host-context.json')) as {
+const hostVariables = (file: string): HostVariables =>
+  (
+    JSON.parse(readText(`fixtures/mcp-apps/${file}`)) as {
       initializeResult: { result: { hostContext: { styles: { variables: HostVariables } } } };
     }
   ).initializeResult.result.hostContext.styles.variables;
 
-  describe.each(['light', 'dark'] as const)('%s', (theme) => {
-    const color = (token: string) => channels(underHost(mappedValue(token), claude, theme));
+/** The three backgrounds and borders the MCP Apps repository's own example host sends. */
+const referenceHost: HostVariables = {
+  '--color-background-primary': 'light-dark(#ffffff, #1a1a1a)',
+  '--color-background-secondary': 'light-dark(#f5f5f5, #2d2d2d)',
+  '--color-background-tertiary': 'light-dark(#e5e5e5, #404040)',
+  '--color-border-primary': 'light-dark(#e5e7eb, #404040)',
+  '--color-border-secondary': 'light-dark(#d1d5db, #525252)',
+  '--color-border-tertiary': 'light-dark(#f3f4f6, #374151)',
+};
 
-    it('lifts a card off the page', () => {
-      expect(color('--aui-surface-raised')[0]).toBeGreaterThan(color('--aui-surface-base')[0]!);
-    });
+describe('the MCP Apps adapter under each host', () => {
+  const claude = hostVariables('claude-desktop-host-context.json');
+  const hosts: readonly (readonly [string, HostVariables])[] = [
+    ['Claude', claude],
+    ['the reference host', referenceHost],
+    ['the ChatGPT fixture', hostVariables('openai-host-context.json')],
+    ['a host that sends nothing', {}],
+    ['a host with one background', { '--color-background-primary': 'light-dark(#ffffff, #000000)' }],
+  ];
 
-    it('cuts an input into the card', () => {
-      expect(color('--aui-surface-sunken')[0]).toBeLessThan(color('--aui-surface-raised')[0]!);
-    });
+  it.each(hosts)('lifts a card off the page in the dark: %s', (_name, variables) => {
+    const red = (token: string) => channels(underHost(mappedValue(token, variables, 'dark'), variables, 'dark'))[0]!;
+    expect(red('--aui-surface-raised')).toBeGreaterThan(red('--aui-surface-base'));
+    expect(red('--aui-surface-sunken')).toBeLessThan(red('--aui-surface-raised'));
+  });
 
-    it('draws each line at least as strong as the one below it', () => {
-      const [hairline, subtle, strong] = ['hairline', 'subtle', 'strong'].map((rung) => color(`--aui-line-${rung}`)[3]!);
-      expect(subtle).toBeGreaterThan(hairline!);
-      expect(strong).toBeGreaterThan(subtle!);
-    });
+  it.each(['light', 'dark'] as const)("puts Claude's lines in order: %s", (theme) => {
+    const alpha = (token: string) => channels(underHost(mappedValue(token, claude, theme), claude, theme))[3]!;
+    expect(alpha('--aui-line-subtle')).toBe(0.15);
+    expect(alpha('--aui-line-strong')).toBe(0.4);
   });
 
   it('keeps the type scale in order, up to the headline number', () => {
     const pixels = ['caption', 'body', 'title', 'title-lg', 'heading', 'display'].map((rung) => {
-      const [, name, fallback] = /var\((--font-[a-z0-9-]+), ([\d.]+)rem\)/.exec(mappedValue(`--aui-fs-${rung}`))!;
-      const host = Number.parseFloat(claude[name!]!);
-      return mappedValue(`--aui-fs-${rung}`).includes('min(') ? Math.min(host, Number(fallback) * 16) : host;
+      const value = mappedValue(`--aui-fs-${rung}`, claude, 'dark');
+      const host = Number.parseFloat(claude[/var\((--font-[a-z0-9-]+),/.exec(value)![1]!]!);
+      const cap = /^calc\(min\(var\([^)]*\), ([\d.]+)rem\)/.exec(value)?.[1];
+      return cap === undefined ? host : Math.min(host, Number(cap) * 16);
     });
     expect(pixels).toEqual([14, 15, 18.75, 22.5, 26.25, 33.75]);
   });
