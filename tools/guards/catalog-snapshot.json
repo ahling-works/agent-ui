@@ -3843,6 +3843,9 @@
     },
     "RadialMap": {
       "props": {
+        "backdropSrc": {
+          "optional": true
+        },
         "direction": {
           "optional": true
         },
@@ -3878,12 +3881,16 @@
       },
       "slots": [],
       "parts": [
+        "art",
+        "art-selected",
+        "backdrop",
         "caption",
         "highlight",
         "point",
         "point-selected",
         "ring",
         "root",
+        "seat",
         "state",
         "state-action",
         "state-glyph"

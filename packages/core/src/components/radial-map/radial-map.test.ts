@@ -40,6 +40,23 @@ describe('RadialMap', () => {
     expect(map.shadowRoot!.querySelector('[aria-checked="true"]')).toBeNull();
   });
 
+  it('carries chosen artwork to the middle and marks where it belongs', async () => {
+    const art = [{ id: 'a', label: 'First', angle: 90, imageSrc: '/a.webp' }];
+    const map = await mount<RadialMap>('aui-radial-map', { points: art });
+    const at = () => map.shadowRoot!.querySelector<HTMLElement>('.point')!.style.left;
+    expect(parseFloat(at())).toBeGreaterThan(85);
+    expect(map.shadowRoot!.querySelector('.seat')).toBeNull();
+    map.selected = 'a';
+    await settle(map);
+    expect(at()).toBe('50.00%');
+    expect(parseFloat(map.shadowRoot!.querySelector<HTMLElement>('.seat')!.style.left)).toBeGreaterThan(90);
+  });
+
+  it('refuses unsafe artwork', async () => {
+    const points = [{ id: 'a', label: 'A', angle: 0, imageSrc: 'javascript:alert(1)' }];
+    expect(kind(await mount<RadialMap>('aui-radial-map', { points }))).toBe('error');
+  });
+
   it('keeps one tab stop and moves with the arrows, wrapping round', async () => {
     const map = await mount<RadialMap>('aui-radial-map', { points, selectable: true, selected: 'b' });
     const heard = vi.fn();

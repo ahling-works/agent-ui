@@ -32,15 +32,53 @@ svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  margin: -22px 0 0 -22px;
+  translate: -50% -50%;
   padding: 0;
   border: 0;
   border-radius: var(--aui-radius-full, 9999px);
   background: transparent;
-  animation: aui-radial-arrive var(--aui-dur-scene, 1400ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+  animation: aui-radial-arrive var(--aui-dur-scene, 1400ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) backwards;
 }
 
 button.point { cursor: pointer; }
+
+.backdrop { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+svg { position: relative; }
+svg[data-backed] .ring, svg[data-backed] .tick { stroke: none; }
+
+/* Artwork hangs from its place on the ring. Choosing one carries it to the
+   middle and grows it, and what it left behind marks where it belongs. */
+.point[data-art] {
+  inline-size: 17%;
+  block-size: 17%;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  transition-property: left, top, inline-size, block-size;
+  transition-duration: calc(var(--aui-dur-slow, 360ms) * 2);
+  transition-timing-function: var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.point[data-art][data-on] { inline-size: 54%; block-size: 54%; z-index: 1; }
+
+.art {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transform-origin: 50% -10%;
+  animation: aui-radial-hang calc(var(--aui-dur-scene, 1400ms) * 2) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+.point[data-on] .art { animation-name: aui-radial-swing; }
+button.point[data-art]:hover:not([data-on]) .art { scale: 1.12; }
+
+.seat {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  translate: -50% -50%;
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-color-primary, #3dd6d0);
+}
 
 .dot {
   inline-size: 12px;
@@ -84,7 +122,10 @@ button.point:hover .dot { transform: scale(1.25); }
 @keyframes aui-radial-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes aui-radial-arrive { from { left: 50%; top: 50%; opacity: 0; } }
 
+@keyframes aui-radial-hang { 0% { rotate: 16deg; } 30% { rotate: -9deg; } 55% { rotate: 5deg; } 78% { rotate: -2deg; } 100% { rotate: 0deg; } }
+@keyframes aui-radial-swing { 0% { rotate: 0deg; } 22% { rotate: -13deg; } 46% { rotate: 8deg; } 68% { rotate: -4deg; } 86% { rotate: 1.5deg; } 100% { rotate: 0deg; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .ring, .point { animation: none; }
-  .dot { transition: none; }
+  .ring, .point, .art, .point[data-on] .art { animation: none; }
+  .dot, .point[data-art] { transition: none; }
 }

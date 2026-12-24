@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
+import { isSafeNavigationTarget } from '../../navigation-target.js';
 import styles from './radial-map.css?inline';
 
 const STATE_COPY = {
@@ -29,6 +30,8 @@ export type RadialPoint = {
   readonly angle: number;
   /** Relative weight, 1 to 3. */
   readonly size?: number;
+  /** Artwork that stands in for the dot. When chosen, it travels to the middle. */
+  readonly imageSrc?: string;
 };
 export type RadialHighlight = { readonly from: number; readonly to: number; readonly label?: string };
 export type RadialMapSelectedDetail = { readonly id: string };
@@ -39,6 +42,9 @@ const TRACK = 116;
 /** Closer than this and two 44px targets would overlap, so the later point steps inward. */
 const CROWDED = 18;
 const LANE = 36;
+/** Artwork hangs from the ring itself, so it needs more room and starts further out. */
+const ART_CROWDED = 22;
+const ART_TRACK = 146;
 
 const round = (value: number): number => Math.round(value * 100) / 100;
 
@@ -50,6 +56,7 @@ function isPoint(value: unknown): value is RadialPoint {
   const point = value as Partial<RadialPoint>;
   if (typeof point.id !== 'string' || point.id.trim() === '') return false;
   if (typeof point.label !== 'string' || point.label.trim() === '') return false;
+  if (point.imageSrc !== undefined && (typeof point.imageSrc !== 'string' || !isSafeNavigationTarget(point.imageSrc))) return false;
   return isAngle(point.angle) && (point.size === undefined || [1, 2, 3].includes(point.size));
 }
 
@@ -62,11 +69,11 @@ const validHighlight = (value: RadialHighlight | null): boolean =>
   value === null || (isAngle(value.from) && isAngle(value.to) && value.from < value.to);
 
 /** How far inward each point sits: 0 on the track, 1 or 2 when its neighbours crowd it. */
-function lanesFor(points: readonly RadialPoint[]): ReadonlyMap<string, number> {
+function lanesFor(points: readonly RadialPoint[], crowded: number): ReadonlyMap<string, number> {
   const lanes = new Map<string, number>();
   const gap = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
   for (const point of [...points].sort((a, b) => a.angle - b.angle)) {
-    const taken = points.filter((other) => lanes.has(other.id) && gap(other.angle, point.angle) < CROWDED).map((other) => lanes.get(other.id));
+    const taken = points.filter((other) => lanes.has(other.id) && gap(other.angle, point.angle) < crowded).map((other) => lanes.get(other.id));
     lanes.set(point.id, [0, 1, 2].find((lane) => !taken.includes(lane)) ?? 0);
   }
   return lanes;
@@ -89,6 +96,7 @@ export class RadialMap extends SurfaceElement {
   @property({ attribute: false }) accessor points: readonly RadialPoint[] = [];
   @property({ type: Number }) accessor divisions = 12;
   @property({ attribute: false }) accessor highlight: RadialHighlight | null = null;
+  @property({ type: String, attribute: 'backdrop-src' }) accessor backdropSrc = '';
   @property({ type: String }) accessor selected = '';
   @property({ type: Boolean, reflect: true }) accessor selectable = false;
   @property({ type: Number, attribute: 'start-angle' }) accessor startAngle = 0;
@@ -142,17 +150,27 @@ export class RadialMap extends SurfaceElement {
   }
 
   private renderPoint(point: RadialPoint, index: number, lane: number): TemplateResult {
-    const [x, y] = this.place(point.angle, TRACK - lane * LANE);
     const on = point.id === this.selected;
-    const position = `left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%;animation-delay:calc(${index} * var(--aui-dur-instant, 80ms))`;
-    const dot = html`<span class="dot" part=${on ? 'point point-selected' : 'point'} data-size=${point.size ?? 1}></span>`;
+    const art = point.imageSrc !== undefined;
+    const [x, y] = art && on ? [CENTER, CENTER] : this.place(point.angle, (art ? ART_TRACK : TRACK) - lane * LANE);
+    const position = `left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%;animation-delay:calc(${index} * var(--aui-dur-fast, 140ms))`;
+    const dot = art
+      ? html`<img class="art" part=${on ? 'art art-selected' : 'art'} src=${point.imageSrc} alt="" draggable="false" />`
+      : html`<span class="dot" part=${on ? 'point point-selected' : 'point'} data-size=${point.size ?? 1}></span>`;
     if (!this.selectable) {
-      return html`<span class="point" role="img" aria-label=${point.label} style=${position} data-on=${on ? '' : nothing}>${dot}</span>`;
+      return html`<span class="point" role="img" aria-label=${point.label} style=${position} data-on=${on ? '' : nothing} data-art=${art ? '' : nothing}>${dot}</span>`;
     }
     const stop = on || (index === 0 && !this.points.some(({ id }) => id === this.selected));
-    return html`<button type="button" class="point" role="radio" style=${position} data-on=${on ? '' : nothing}
+    return html`<button type="button" class="point" role="radio" style=${position} data-on=${on ? '' : nothing} data-art=${art ? '' : nothing}
       aria-checked=${on ? 'true' : 'false'} aria-label=${point.label} tabindex=${stop ? 0 : -1}
       @click=${() => this.select(point.id)} @keydown=${(event: KeyboardEvent) => this.onKeyDown(event, index)}>${dot}</button>`;
+  }
+
+  /** Where the chosen artwork came from, so moving it to the middle never loses its position. */
+  private renderSeat(point: RadialPoint | undefined): TemplateResult | typeof nothing {
+    if (point?.imageSrc === undefined) return nothing;
+    const [x, y] = this.place(point.angle, RING);
+    return html`<span class="seat" part="seat" style=${`left:${(x / 3.6).toFixed(2)}%;top:${(y / 3.6).toFixed(2)}%`}></span>`;
   }
 
   protected override renderLoading(): TemplateResult {
@@ -161,16 +179,18 @@ export class RadialMap extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const points = validPoints(this.points) ?? [];
-    const lanes = lanesFor(points);
+    const lanes = lanesFor(points, points.some((point) => point.imageSrc !== undefined) ? ART_CROWDED : CROWDED);
     const chosen = points.find((point) => point.id === this.selected);
-    const caption = chosen?.label ?? this.highlight?.label ?? '';
+    const caption = chosen ? (chosen.imageSrc === undefined ? chosen.label : '') : (this.highlight?.label ?? '');
+    const backdrop = isSafeNavigationTarget(this.backdropSrc);
     return html`<div class="root" part="root" role=${this.selectable && points.length > 0 ? 'radiogroup' : 'group'} aria-label=${this.label}>
-      <svg viewBox="0 0 360 360" aria-hidden="true">
+      ${backdrop ? html`<img class="backdrop" part="backdrop" src=${this.backdropSrc} alt="" />` : nothing}
+      <svg viewBox="0 0 360 360" aria-hidden="true" data-backed=${backdrop ? '' : nothing}>
         <circle class="ring" part="ring" pathLength="1" cx=${CENTER} cy=${CENTER} r=${RING}></circle>
         <path class="tick" d=${this.tickPath}></path>
         <path class="highlight" part="highlight" d=${this.highlightPath}></path>
       </svg>
-      ${repeat(points, (point) => point.id, (point, index) => this.renderPoint(point, index, lanes.get(point.id) ?? 0))}
+      ${this.renderSeat(chosen)}${repeat(points, (point) => point.id, (point, index) => this.renderPoint(point, index, lanes.get(point.id) ?? 0))}
       ${caption ? html`<span class="caption" part="caption">${caption}</span>` : nothing}
     </div>`;
   }
@@ -197,6 +217,7 @@ export const RadialMapEntry = defineComponent({
           label: z.string().describe('The name of the point.'),
           angle: z.number().min(0).max(360).describe('Degrees from the start angle, in the chosen direction.'),
           size: z.number().int().min(1).max(3).optional().describe('Relative weight from 1 to 3.'),
+          imageSrc: z.string().optional().describe('Artwork shown instead of a dot, supplied by the host. The chosen one moves to the middle.'),
         }),
       )
       .max(MAX_RADIAL_POINTS)
@@ -210,6 +231,7 @@ export const RadialMapEntry = defineComponent({
       })
       .optional()
       .describe('One span of the ring to light.'),
+    backdropSrc: z.string().optional().describe('Artwork drawn behind the points instead of the plain ring, supplied by the host.'),
     selected: z.string().optional().describe('The id of the chosen point, owned by the host.'),
     selectable: z.boolean().optional().describe('Whether a person can press a point.'),
     startAngle: z.number().min(0).max(360).optional().describe('Where zero sits, in degrees clockwise from the top.'),
@@ -221,6 +243,7 @@ export const RadialMapEntry = defineComponent({
     { name: 'points', kind: 'json' },
     { name: 'divisions', kind: 'number' },
     { name: 'highlight', kind: 'json' },
+    { name: 'backdropSrc', kind: 'string' },
     { name: 'selected', kind: 'string' },
     { name: 'selectable', kind: 'boolean' },
     { name: 'startAngle', kind: 'number' },
@@ -235,7 +258,7 @@ export const RadialMapEntry = defineComponent({
     },
   },
   acceptsChildren: false,
-  parts: ['root', 'ring', 'highlight', 'point', 'point-selected', 'caption', 'state', 'state-glyph', 'state-action'],
+  parts: ['root', 'ring', 'highlight', 'point', 'point-selected', 'caption', 'backdrop', 'art', 'art-selected', 'seat', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: {
@@ -259,6 +282,7 @@ export const RadialMapEntry = defineComponent({
       .points=${(props.points as RadialPoint[]) ?? []}
       .divisions=${Number(props.divisions ?? 12)}
       .highlight=${(props.highlight as RadialHighlight | undefined) ?? null}
+      .backdropSrc=${String(props.backdropSrc ?? '')}
       .selected=${String(props.selected ?? '')}
       ?selectable=${props.selectable === true}
       .startAngle=${Number(props.startAngle ?? 0)}

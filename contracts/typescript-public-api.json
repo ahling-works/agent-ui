@@ -887,7 +887,7 @@
         },
         "./components/radial-map": {
           "declaration": "dist/components/radial-map/radial-map.d.ts",
-          "sha256": "5bfcaebd0b12dc35f50eb785577a210c67eab68476e62a9b15e7eadf97b692ff",
+          "sha256": "d29c3964b522d48ec3c001a40d06112e0a261a268bf9fb601a4bba11f8ef56ae",
           "files": [
             "dist/components/radial-map/radial-map.d.ts",
             "dist/states.d.ts"
@@ -1390,7 +1390,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "e949661ee0e8478f7841bc839de16d99072c2fd4d7fce684dfa0d69dcf6e2925",
+          "sha256": "4866b24b9bef2edfdc461f3e4bf95946a0ebacbda789e65f842c995f950210a1",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
