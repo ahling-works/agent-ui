@@ -23,8 +23,8 @@ import { definedProps, placeChildren, type SurfaceChildren, type SurfaceElement 
 import { AgentUiError } from './error.js';
 import { assignIds, assignSurfaceIds, ROOT_ID } from './ids.js';
 
-/** What a custom recipe says about itself, so it can be found later. */
-export type RecipeDetails = Omit<CustomRecipe, 'schemaVersion' | 'root'>;
+/** What a custom recipe says about itself, so it can be found later. The surface brings its own theme and page. */
+export type RecipeDetails = Omit<CustomRecipe, 'schemaVersion' | 'root' | keyof RecipeLook>;
 
 /** Rebuilds the path to every element with `id`, replacing it with what `change` returns. */
 function changeElement(
@@ -67,7 +67,7 @@ export class Surface {
 
   /** The A2UI messages that create this surface, in the order to send them. */
   toA2UI(): A2UIMessages {
-    return a2uiMessages(withSurfaceTheme(this.#project().a2ui, this.theme));
+    return a2uiMessages(withSurfaceTheme(this.#project().a2ui, this.#look().theme));
   }
 
   /** Markup with an id on every element. Props are not in it: assign `toData()` by id. */
@@ -98,7 +98,9 @@ export class Surface {
   /** A document to save, with this surface's theme and page details. `ui.recipes.load(document)` opens it again. */
   toRecipe(details: RecipeDetails): CustomRecipe {
     this.#assertValid();
-    const recipe = parseCustomRecipe({ ...this.#look(), ...details, schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, root: this.#root });
+    // Details spread from an older recipe may still hold its look. The surface's own is the current one.
+    const { theme: _theme, page: _page, ...words } = details as Partial<CustomRecipe>;
+    const recipe = parseCustomRecipe({ ...words, ...this.#look(), schemaVersion: CUSTOM_RECIPE_SCHEMA_VERSION, root: this.#root });
     if (!recipe.ok) throw new AgentUiError(`Surface "${this.id}" cannot be saved as a recipe.`, recipe.issues);
     return recipe.value;
   }
@@ -130,8 +132,9 @@ export class Surface {
     return this.#change(id, () => []);
   }
 
+  /** A copy, so nothing exported changes with the surface. */
   #look(): RecipeLook {
-    return { ...(this.theme ? { theme: this.theme } : {}), ...(this.page ? { page: this.page } : {}) };
+    return structuredClone({ ...(this.theme ? { theme: this.theme } : {}), ...(this.page ? { page: this.page } : {}) });
   }
 
   #ids(): readonly string[] {

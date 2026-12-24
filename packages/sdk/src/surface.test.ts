@@ -139,6 +139,18 @@ describe('recipes and components', () => {
     expect(surface.toA2UI()[0]).not.toHaveProperty('createSurface.theme');
   });
 
+  it('saves its own look over an older one, and exports a copy', () => {
+    const surface = stack(badge('Ready'));
+    const tokens = { '--aui-color-accent': 'red' };
+    surface.theme = { base: 'light', tokens };
+    const older = { ...details, theme: { base: 'dark' }, page: { title: 'Old' } };
+    expect(surface.toRecipe(older).theme).toEqual({ base: 'light', tokens: { '--aui-color-accent': 'red' } });
+    expect(surface.toRecipe(older)).not.toHaveProperty('page');
+    const [created] = surface.toA2UI();
+    tokens['--aui-color-accent'] = 'blue';
+    expect(created).toMatchObject({ createSurface: { theme: { tokens: { '--aui-color-accent': 'red' } } } });
+  });
+
   it('refuses a theme that could load something', () => {
     const surface = stack(badge('Ready'));
     surface.theme = { tokens: { '--aui-color-accent': 'url(https://example.com/a.png)' } };

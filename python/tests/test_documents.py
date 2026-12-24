@@ -149,6 +149,8 @@ def test_a_surface_carries_its_look_and_can_change_it() -> None:
     )
     assert document["theme"] == {"base": "light"}
     assert "page" not in document
+    exported: dict[str, Any] = saved.to_dict()
+    exported["theme"]["tokens"]["--aui-color-accent"] = "red"
     assert saved.theme == look["theme"]
 
 

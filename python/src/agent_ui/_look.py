@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 from collections.abc import Mapping
 from typing import Any, Literal, NamedTuple, TypedDict, cast, get_args
@@ -202,5 +203,5 @@ def read_look(document: Mapping[Any, object], issues: list[Issue]) -> Look:
 
 
 def look_document(look: Look) -> dict[str, object]:
-    """Return the recipe document's keys for a look, leaving out what it does not have."""
-    return {key: value for key, value in look._asdict().items() if value is not None}
+    """Return a copy of a look as the recipe document's keys, without the ones it lacks."""
+    return {key: copy.deepcopy(value) for key, value in look._asdict().items() if value is not None}
