@@ -108,8 +108,10 @@ export function installDrag(root: HTMLElement, hooks: DragHooks): void {
     if (!session.active) follow(session, event);
   }, { signal });
 
-  root.addEventListener('pointerup', () => finish(true), { signal });
-  root.addEventListener('pointercancel', () => finish(false), { signal });
+  // A second finger can come and go without ending the drag.
+  const release = (event: PointerEvent, landed: boolean) => { if (event.pointerId === session?.pointerId) finish(landed); };
+  root.addEventListener('pointerup', (event) => release(event, true), { signal });
+  root.addEventListener('pointercancel', (event) => release(event, false), { signal });
   signal.addEventListener('abort', () => finish(false), { once: true });
   root.ownerDocument.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !session?.active) return;

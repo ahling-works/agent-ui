@@ -1,4 +1,4 @@
-import type { RecipeDraft } from '../draft/draft.js';
+import { fitName, type RecipeDraft } from '../draft/draft.js';
 import type { DraftOperation } from '../draft/operations.js';
 import type { Field } from './fields.js';
 import type { Writable } from './writer.js';
@@ -17,8 +17,7 @@ export const DETAILS_FIELDS: readonly Field[] = [
 
 /** "Storage request!" is saved as storage-request.recipe.json. */
 export function fileName(title: string): string {
-  const name = title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, '');
-  return name.slice(0, 64).replace(/-+$/, '');
+  return fitName(title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, ''));
 }
 
 /** Whether everything people choose a recipe by is filled in. */

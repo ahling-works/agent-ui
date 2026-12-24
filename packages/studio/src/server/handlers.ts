@@ -1,7 +1,6 @@
 import { summarize, type JsonObject, type ToolOutcome } from '@ahling_dev/agent-ui-core/mcp-server';
 import {
   CUSTOM_RECIPE_SCHEMA_VERSION,
-  compositionFromVariant,
   hasErrors,
   type CompositionNode,
   type CustomRecipe,
@@ -96,8 +95,8 @@ const cookbook: Handler = ({ library }, args) => {
   const name = text(args, 'recipe');
   const source = library.source();
   const recipes = source.recipes?.recipes ?? [];
-  const community = library.community();
   if (!name) {
+    const community = library.community();
     const contributed = new Set(community.map(({ recipe }) => recipe.name));
     return ok({ guide: cookbookIndex(recipes.filter((recipe) => !contributed.has(recipe.name)), community) });
   }
@@ -106,13 +105,16 @@ const cookbook: Handler = ({ library }, args) => {
   const variantName = text(args, 'variant');
   const variant = variantName ? record.variants.find((entry) => entry.name === variantName) : record.variants[0];
   if (!variant) return refuse(`"${name}" has no variant "${variantName}". It has: ${record.variants.map((entry) => entry.name).join(', ')}.`);
-  const root = compositionFromVariant(variant, source.catalog.components);
+  const opened = library.open(record.name, variant.name);
+  if (!opened.ok) return refuse(opened.message);
+  const { root, theme } = opened.draft;
   const guide = cookbookGuide({
     record,
     root,
     projection: library.project(root, record.name),
+    theme,
     language: language(args) ?? 'typescript',
-    community: community.find(({ recipe }) => recipe.name === name)?.record.community,
+    community: opened.community,
     summaryOf(tag) {
       const component = source.catalog.components.find((entry) => entry.tagName === tag);
       return component && { name: component.name, whenToUse: component.whenToUse ?? summarize(component.description) };

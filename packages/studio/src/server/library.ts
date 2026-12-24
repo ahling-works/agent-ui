@@ -4,13 +4,15 @@ import {
   hasErrors,
   projectComposition,
   validateComposition,
+  withSurfaceTheme,
   type CompositionCatalogEntry,
   type CompositionIssue,
   type CompositionNode,
   type CompositionProjection,
 } from '@ahling_dev/agent-ui-core/recipes';
-import type { RecipeDraft } from '../draft/draft.js';
+import { fitName, type RecipeDraft } from '../draft/draft.js';
 import { COMMUNITY_NOTICE, type CommunityRecipe } from './community.js';
+import { withTheme } from './look.js';
 import type { RecipeStore, SavedRecipe, StoreFailure } from './recipe-store.js';
 
 /** Who contributed a recipe, and how to read its text. */
@@ -49,7 +51,9 @@ async function readEntries(source: CatalogSource): Promise<readonly CompositionC
 
 function recordFor({ recipe }: Pick<SavedRecipe, 'recipe'>, entries: readonly CompositionCatalogEntry[]): RecipeRecord | undefined {
   if (hasErrors(validateComposition(recipe.root, entries))) return undefined;
-  const { html, data, uses, a2ui, effect } = projectComposition(recipe.root, entries, recipe.name);
+  const { html, data, uses, ...projection } = projectComposition(recipe.root, entries, recipe.name);
+  const a2ui = withSurfaceTheme(projection.a2ui, recipe.theme);
+  const effect = withTheme(projection.effect, recipe.theme);
   return {
     name: recipe.name,
     title: recipe.title,
@@ -64,6 +68,9 @@ function recordFor({ recipe }: Pick<SavedRecipe, 'recipe'>, entries: readonly Co
     whenToUse: recipe.whenToUse,
   };
 }
+
+/** A recipe someone else made is a starting point, so the copy gets its own name. */
+const copyName = (name: string) => fitName(`my-${name}`);
 
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
@@ -95,9 +102,8 @@ function openShipped(record: RecipeRecord, variantName: string | undefined, entr
   }
   return {
     ok: true,
-    // A shipped recipe is a starting point, so the copy gets its own name.
     draft: {
-      name: `my-${record.name}`,
+      name: copyName(record.name),
       title: record.title,
       summary: record.summary,
       category: record.category,
@@ -123,7 +129,7 @@ export async function createRecipeLibrary(source: CatalogSource, store: RecipeSt
     const entry = community.find(({ recipe }) => recipe.name === name);
     if (!entry) return undefined;
     const { schemaVersion: _version, ...draft } = entry.recipe;
-    return { ok: true, draft: { ...draft, name: `my-${name}` }, community: entry.record.community };
+    return { ok: true, draft: { ...draft, name: copyName(name) }, community: entry.record.community };
   }
 
   function openFailure(failure: StoreFailure, name: string) {

@@ -135,6 +135,18 @@ describe('studio server', () => {
     assertContains(errorText(await call('open_recipe_builder', { recipe: 'nope' })), 'There is no recipe called "nope"');
   });
 
+  it('keeps a saved theme in the cookbook and in what other tools send', async () => {
+    const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
+    await call('edit_recipe_draft', { draftId, operations: [DETAILS, { op: 'set-theme', base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } }], summary: 'Themed it' });
+    await call('save_recipe', { draftId });
+    for (const language of ['typescript', 'python', 'html', 'a2ui', 'effect']) {
+      const { guide } = (await call('cookbook', { recipe: 'ship-check', language })).structuredContent;
+      assert.match(guide, /"--aui-color-accent": ?"#6d28d9"/u, language);
+    }
+    const { createSurface } = (await call('render_recipe', { name: 'ship-check', mode: 'a2ui' })).structuredContent.createSurface;
+    assert.deepEqual(createSurface.theme, { base: 'dark', tokens: { '--aui-color-accent': '#6d28d9' } });
+  });
+
   it('explains every shipped recipe in every language', async () => {
     const index = (await call('cookbook')).structuredContent.guide as string;
     for (const recipe of source.recipes!.recipes) {
@@ -206,6 +218,14 @@ describe('community recipes', () => {
     const opened = (await call('open_recipe_builder', { recipe: 'community-check' })).structuredContent;
     assert.partialDeepStrictEqual(opened, { ready: true, recipe: { name: 'my-community-check', title: 'Community check' } });
     assert.equal(opened.saved, undefined);
+  });
+
+  it('gives the copy a name that can be saved, however long the original is', async () => {
+    const name = `${'a'.repeat(60)}-bcd`;
+    await serve([contributed(name)]);
+    const { draftId, recipe } = (await call('open_recipe_builder', { recipe: name })).structuredContent;
+    assert.equal(recipe.name, `my-${'a'.repeat(60)}`);
+    assert.equal((await call('save_recipe', { draftId })).structuredContent.name, recipe.name);
   });
 
   it('prefers the recipe the person saved under the same name', async () => {

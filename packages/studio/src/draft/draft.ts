@@ -19,6 +19,13 @@ export type RecipeDraft = RecipeDetails & {
   readonly root: CompositionNode;
 };
 
+const MAX_NAME = 64;
+
+/** Cuts a kebab-case name to the length the recipe format takes. */
+export function fitName(name: string): string {
+  return name.slice(0, MAX_NAME).replace(/-+$/, '');
+}
+
 export const EMPTY_DRAFT: RecipeDraft = {
   name: '',
   title: '',

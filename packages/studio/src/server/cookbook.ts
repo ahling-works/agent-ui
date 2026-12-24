@@ -4,7 +4,7 @@ import { outline } from '../draft/tree.js';
 import { pythonCode, typescriptCode } from './codegen.js';
 import { COMMUNITY_NOTICE } from './community.js';
 import type { CommunityCredit, CommunityEntry } from './library.js';
-import { withTheme } from './look.js';
+import { THEME_USE, withTheme } from './look.js';
 import type { CookbookLanguage } from './tool-definitions.js';
 
 /** The cookbook: what to reach for, how it is put together, and code that runs. */
@@ -79,12 +79,22 @@ export type CookbookEntry = {
   readonly record: RecipeRecord;
   readonly root: CompositionNode;
   readonly projection: CompositionProjection;
+  readonly theme?: RecipeTheme | undefined;
   readonly language: CookbookLanguage;
   readonly community?: CommunityCredit | undefined;
   readonly summaryOf: (tag: string) => { readonly name: string; readonly whenToUse: string } | undefined;
 };
 
-export function cookbookGuide({ record, root, projection, language, community, summaryOf }: CookbookEntry): string {
+/** Markup holds neither its props nor its look, so the guide lists both. */
+function besideMarkup({ data }: CompositionProjection, theme: RecipeTheme | undefined): readonly string[] {
+  const listed = (label: string, value: object) => [label, '', '```json', JSON.stringify(value, null, 2), '```', ''];
+  return [
+    ...listed('Set these props on the matching elements:', data),
+    ...(theme ? listed(`This is the recipe's look. ${THEME_USE}`, theme) : []),
+  ];
+}
+
+export function cookbookGuide({ record, root, projection, theme, language, community, summaryOf }: CookbookEntry): string {
   const parts = projection.uses.flatMap((tag) => {
     const entry = summaryOf(tag);
     return entry ? [`- **${entry.name}**: ${entry.whenToUse}`] : [];
@@ -94,8 +104,8 @@ export function cookbookGuide({ record, root, projection, language, community, s
     ...(community ? [community.notice, ''] : []),
     '## When to use it', '', ...record.whenToUse.map((sentence) => `- ${sentence}`), '',
     '## How it is put together', '', '```text', outline(root), '```', '', ...parts, '',
-    `## Build it (${language})`, '', `\`\`\`${FENCE[language]}`, codeFor(language, root, projection, record.name), '```', '',
-    ...(language === 'html' ? ['Set these props on the matching elements:', '', '```json', JSON.stringify(projection.data, null, 2), '```', ''] : []),
+    `## Build it (${language})`, '', `\`\`\`${FENCE[language]}`, codeFor(language, root, projection, record.name, theme), '```', '',
+    ...(language === 'html' ? besideMarkup(projection, theme) : []),
     '## Make it yours', '',
     'Replace the sample data, then run `check_composition` on the result.',
     `To adjust it by hand, call \`open_recipe_builder\` with \`{ "recipe": "${record.name}" }\`.`,
