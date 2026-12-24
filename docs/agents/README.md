@@ -35,6 +35,10 @@ For a document review queue, use **Select** to choose the team and **StatTile** 
 
 `generate_usage` returns the imports and usage code for your selected mode. `add_component` defaults to a file change plan. Review that plan before setting `apply: true` in an authorized project. [Catalog tools](../mcp-apps/catalog-server.md#tools)
 
+### Build surfaces in code
+
+Use the [TypeScript SDK](typescript-sdk.md) to compose a surface with typed functions, check it, and export A2UI messages, HTML, Effect code or a saved recipe. SDKs in other languages follow the [SDK contract](sdk-contract.md).
+
 ## Read the catalog without MCP
 
 | Surface | Where to find it |

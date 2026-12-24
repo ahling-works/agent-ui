@@ -1,5 +1,3 @@
-import type { CatalogComponentRecord } from './catalog-document.js';
-
 /**
  * Intent search over the catalog's own selection metadata.
  *
@@ -23,6 +21,17 @@ export const SEARCH_WEIGHTS = {
   alternatives: 1,
   doNotUse: -4,
 } as const;
+
+/** The selection metadata a component is ranked on. Both a catalog.json record and a live entry carry it. */
+export type SearchableComponent = {
+  readonly name: string;
+  readonly tagName: string;
+  readonly description: string;
+  readonly status: string;
+  readonly whenToUse?: string;
+  readonly doNotUse?: string;
+  readonly alternatives?: readonly string[];
+};
 
 export interface SearchHit {
   readonly tag: string;
@@ -124,7 +133,7 @@ const FIELD_LABELS: Readonly<Record<keyof typeof SEARCH_WEIGHTS, string>> = {
 const FIELD_ORDER = ['whenToUse', 'identity', 'description', 'alternatives', 'doNotUse'] as const;
 
 export function scoreComponent(
-  component: CatalogComponentRecord,
+  component: SearchableComponent,
   intentTokens: readonly string[],
 ): { readonly score: number; readonly why: string } {
   const indexes: Readonly<Record<keyof typeof SEARCH_WEIGHTS, ReadonlySet<string>>> = {
@@ -155,11 +164,11 @@ export function scoreComponent(
 
 export const DEFAULT_SEARCH_LIMIT = 5;
 
-export function searchComponents(
-  components: readonly CatalogComponentRecord[],
+export function searchComponents<Component extends SearchableComponent>(
+  components: readonly Component[],
   intent: string,
   limit: number = DEFAULT_SEARCH_LIMIT,
-  summary: (component: CatalogComponentRecord) => string = (component) => component.description,
+  summary: (component: Component) => string = (component) => component.description,
 ): readonly SearchHit[] {
   const intentTokens = tokenize(intent);
   if (intentTokens.length === 0) return [];
@@ -180,4 +189,76 @@ export function searchComponents(
     // search whose result depends on catalog insertion order is untestable.
     .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
     .slice(0, limit);
+}
+
+/** The selection metadata a recipe is ranked on. */
+export type SearchableRecipe = {
+  readonly name: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly uses: readonly string[];
+  readonly whenToUse: readonly string[];
+};
+
+export interface RecipeSearchHit {
+  readonly name: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly score: number;
+  /** Which fields matched which words. */
+  readonly why: string;
+}
+
+const RECIPE_SEARCH_WEIGHTS = { whenToUse: 6, title: 5, uses: 3, summary: 2 } as const;
+const RECIPE_FIELD_ORDER = ['whenToUse', 'title', 'uses', 'summary'] as const;
+const RECIPE_FIELD_LABELS: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], string>> = {
+  whenToUse: 'when to use',
+  title: 'title',
+  uses: 'catalog tags used',
+  summary: 'summary',
+};
+
+function exactFieldIndex(...texts: readonly string[]): ReadonlySet<string> {
+  const index = new Set<string>();
+  for (const text of texts) {
+    for (const word of tokenize(text)) index.add(word);
+  }
+  return index;
+}
+
+function scoreRecipe(
+  recipe: SearchableRecipe,
+  intentTokens: readonly string[],
+): { readonly score: number; readonly why: string } {
+  const indexes: Readonly<Record<(typeof RECIPE_FIELD_ORDER)[number], ReadonlySet<string>>> = {
+    whenToUse: exactFieldIndex(recipe.whenToUse.join(' ')),
+    title: exactFieldIndex(recipe.title, recipe.name),
+    uses: exactFieldIndex(recipe.uses.join(' ')),
+    summary: exactFieldIndex(recipe.summary),
+  };
+  let score = 0;
+  const matched = new Map<(typeof RECIPE_FIELD_ORDER)[number], string[]>();
+  for (const token of new Set(intentTokens)) {
+    for (const field of RECIPE_FIELD_ORDER) {
+      if (!indexes[field].has(token)) continue;
+      score += RECIPE_SEARCH_WEIGHTS[field];
+      const words = matched.get(field) ?? [];
+      words.push(token);
+      matched.set(field, words);
+    }
+  }
+  const why = RECIPE_FIELD_ORDER.filter((field) => matched.has(field))
+    .map((field) => `${RECIPE_FIELD_LABELS[field]}: ${(matched.get(field) ?? []).join(', ')}`)
+    .join('; ');
+  return { score, why: why || 'no field matched the stated intent' };
+}
+
+/** Every recipe that matches the intent, best first. Unlike components, recipes match whole words only. */
+export function rankRecipes(recipes: readonly SearchableRecipe[], intent: string): readonly RecipeSearchHit[] {
+  const tokens = tokenize(intent);
+  if (tokens.length === 0) return [];
+  return recipes.map((recipe) => ({
+    name: recipe.name, title: recipe.title, summary: recipe.summary, ...scoreRecipe(recipe, tokens),
+  })).filter((hit) => hit.score > 0)
+    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
 }

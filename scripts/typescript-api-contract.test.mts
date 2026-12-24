@@ -100,6 +100,7 @@ test('fails closed when a built public declaration differs from the committed ba
     ['packages/core', '@ahling_dev/agent-ui-core'],
     ['packages/ag-ui', '@ahling_dev/agent-ui-ag-ui'],
     ['packages/a2ui', '@ahling_dev/agent-ui-a2ui'],
+    ['packages/sdk', '@ahling_dev/agent-ui-sdk'],
   ];
   const baselinePath = join(scratch, 'contract.json');
   try {

@@ -40,6 +40,9 @@ const ALLOWED_DIRS = [
   // imports a component, or touches the DOM, and every other recipe module
   // stays free of protocol vocabulary.
   'packages/core/src/recipes/a2ui.ts',
+  // The SDK hands a host the same payload as an ordered pair of messages. One
+  // file names them; every other SDK module stays policed.
+  'packages/sdk/src/a2ui.ts',
   'packages/mcp-apps/src/',
   'packages/ag-ui/src/',
   'packages/a2ui/src/',

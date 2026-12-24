@@ -23,6 +23,11 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        // The Node entry, which is what the package's own "node" condition selects.
+        find: /^@ahling_dev\/agent-ui-sdk$/,
+        replacement: fileURLToPath(new URL('./packages/sdk/src/index.node.ts', import.meta.url)),
+      },
+      {
         find: '@ahling_dev/agent-ui-core/surface-element',
         replacement: fileURLToPath(
           new URL('./packages/core/src/surface-element.ts', import.meta.url),
@@ -67,6 +72,10 @@ export default defineConfig({
     // covers die at collection, on a static import, before their own
     // top-level code can run.
     globalSetup: ['./tools/guards/dist-precondition.ts'],
+    // The built MCP server module loads every built component for its live
+    // schemas. Node has to load that graph itself: through Vite, the component
+    // alias above would mix source and dist and register each element twice.
+    server: { deps: { external: [/\/packages\/core\/dist\/mcp-server\//] } },
     // Concurrent ww-linux runs have pushed otherwise-green axe cases just past
     // Vitest's 5 s default and real-catalog loading hooks just past its 10 s
     // default. One bounded step of headroom absorbs that measured runner load;

@@ -1531,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "49b68003551b087e3ac1ab4c6f256c9151c6bca7268bbc63223bda0b258a42d2",
+          "sha256": "d4834d864e9ef11b0e6f537ff4242d696da2cb4826a376073d165bb1653a800b",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1564,6 +1564,13 @@
             "dist/recipes/placement.d.ts",
             "dist/recipes/tree-issues.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./search": {
+          "declaration": "dist/mcp-server/search.d.ts",
+          "sha256": "5bce8d23ab25332f0c88db744975450caa73cebfb2ce98a5690c300acf8bd18a",
+          "files": [
+            "dist/mcp-server/search.d.ts"
           ]
         },
         "./surface-element": {
@@ -1633,6 +1640,26 @@
             "dist/function-rpc.d.ts",
             "dist/protocol.d.ts",
             "dist/runtime.d.ts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@ahling_dev/agent-ui-sdk",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "368fbb623b4f0a1726efd54681876991d61e8a098a676d937a1601e90e229a20",
+          "files": [
+            "dist/a2ui.d.ts",
+            "dist/agent-ui.d.ts",
+            "dist/components.d.ts",
+            "dist/element.d.ts",
+            "dist/error.d.ts",
+            "dist/generated/components.d.ts",
+            "dist/index.d.ts",
+            "dist/recipes.d.ts",
+            "dist/surface.d.ts"
           ]
         }
       }
