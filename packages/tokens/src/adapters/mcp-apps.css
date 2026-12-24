@@ -42,28 +42,18 @@
   --aui-shadow-lg: var(--shadow-lg, 0 1px 3px light-dark(rgba(28, 39, 58, 0.12), rgba(0, 0, 0, 0.40)), 0 24px 60px light-dark(rgba(28, 39, 58, 0.18), rgba(0, 0, 0, 0.48)));
 
   /*
-   * Semantic colours. The spec's --color-background-{danger,success,warning,info}
-   * are FILLS (a badge, a dot, a border against its own area) and its
-   * --color-text-{danger,success,warning,info} are the legible TEXT weight of
-   * the same role. contract.ts's --aui-color-{success,danger,warning,info}
-   * are themselves the FILL roles, so each maps from the host's matching
-   * background-* variable, never from text-*.
+   * Status colours. Components paint --aui-color-{success,danger,info} as
+   * words, icons, dots and borders on the surface, so they map from the host's
+   * --color-text-*. A host's --color-background-* is a pale tint made to sit
+   * under those words: in Claude it leaves them at 1.1:1 to 1.7:1.
    *
-   * --aui-color-warning-text is the one contract token with its own text
-   * role: --aui-color-warning measures 1.70:1 as text on parchment (see
-   * contract.ts), so it is unsafe to paint as words even though it is exactly
-   * right as a fill. It maps from the host's --color-text-warning for the
-   * same reason. success/danger/info have no analogous *-text token in the
-   * contract — their fill values already clear AA as text on every shipped
-   * ground, so there is nothing for the host's --color-text-{success,danger,
-   * info} to override, and this adapter deliberately never reads them: a host
-   * variable outside the standardized set, or one with no corresponding
-   * --aui-* token, must never be read here (see file header).
+   * --aui-color-warning is only ever a dot, a border or a fill, and its words
+   * use --aui-color-warning-text, so it maps from the host's border colour.
    */
-  --aui-color-success: var(--color-background-success, light-dark(#2c6e49, #48c78e));
-  --aui-color-danger: var(--color-background-danger, light-dark(#a84516, #ea8270));
-  --aui-color-warning: var(--color-background-warning, light-dark(#ffb27d, #f2b544));
-  --aui-color-info: var(--color-background-info, light-dark(#2e5f8a, #9c91ff));
+  --aui-color-success: var(--color-text-success, light-dark(#2c6e49, #48c78e));
+  --aui-color-danger: var(--color-text-danger, light-dark(#a84516, #ea8270));
+  --aui-color-warning: var(--color-border-warning, light-dark(#ffb27d, #f2b544));
+  --aui-color-info: var(--color-text-info, light-dark(#2e5f8a, #9c91ff));
   --aui-color-warning-text: var(--color-text-warning, light-dark(#7d5800, #f2b544));
 
   /*
@@ -87,3 +77,12 @@
   --aui-fs-title: calc(var(--font-text-lg-size, 1.25rem) * var(--aui-text-scale, 1));
   --aui-fs-display: calc(var(--font-heading-md-size, 2.125rem) * var(--aui-text-scale, 1));
 }
+
+/*
+ * Words on a solid status fill. The fill is the host's text colour, which is
+ * dark in a light theme, so the words take the tint the host pairs with it.
+ * A part with a theme of its own keeps that theme's pair.
+ */
+[data-host='mcp-apps'] [data-palette='success']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-success, light-dark(#faf6ef, #060b14)); }
+[data-host='mcp-apps'] [data-palette='danger']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-danger, light-dark(#faf6ef, #060b14)); }
+[data-host='mcp-apps'] [data-palette='info']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-info, light-dark(#faf6ef, #060b14)); }

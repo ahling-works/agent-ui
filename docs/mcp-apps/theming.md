@@ -37,8 +37,9 @@ in a light host, and the `TOKEN_DEFAULTS` value in a dark one.
 | `--color-text-primary`, `-secondary`, `-tertiary` | `--aui-text`, `-soft`, `-muted` | |
 | `--color-border-primary`, `-secondary` | `--aui-line-subtle`, `-strong` | |
 | `--color-ring-primary` | `--aui-focus-ring` | |
-| `--color-background-{success,danger,warning,info}` | `--aui-color-{success,danger,warning,info}` | Fill roles map to fill roles. |
-| `--color-text-warning` | `--aui-color-warning-text` | The one contract token with its own legible-text role; the other `--color-text-*` roles already clear AA as text. |
+| `--color-text-{success,danger,info}` | `--aui-color-{success,danger,info}` | Components paint these as words, icons and borders, which a host's background tints are too pale for. |
+| `--color-border-warning`, `--color-text-warning` | `--aui-color-warning`, `--aui-color-warning-text` | Warning is the one status with a separate color for words. |
+| `--color-background-{success,danger,info}` | `--aui-palette-contrast` | The words on a solid status fill. |
 | `--font-sans`, `--font-mono` | `--aui-font-sans`, `--aui-font-mono` | Full fallback stacks preserved. |
 | `--font-weight-normal`, `-medium`, `-semibold` | `--aui-weight-regular`, `-medium`, `-strong` | |
 | `--font-text-xs\|sm\|md\|lg-size` | `--aui-fs-eyebrow\|caption\|body\|title` | Wrapped in `calc(… * var(--aui-text-scale, 1))` so the personalization axis keeps applying under a host. |
@@ -63,8 +64,9 @@ documented exception:
 |---|---|
 | `--aui-surface` (installer fixture) | Not a standardized `McpUiStyleVariableKey`; `--aui-*` is the adapter's *output* namespace, not a name it reads from a host, so there is nothing to map it onto. |
 
-Conversely, ten variables this adapter reads (`--color-background-{success,
-danger,warning,info}`, `--color-text-warning`, `--font-text-{xs,sm,md,lg}-size`,
+Conversely, thirteen variables this adapter reads (`--color-text-{success,
+danger,info,warning}`, `--color-background-{success,danger,info}`,
+`--color-border-warning`, `--font-text-{xs,sm,md,lg}-size`,
 `--font-heading-md-size`) are not sent by any of the three fixtures. Each is
 still standardized (checked against `fixtures/mcp-apps/style-variable-keys.json`,
 the spec's own `McpUiStyleVariableKey` union) — no fixture host happens to
