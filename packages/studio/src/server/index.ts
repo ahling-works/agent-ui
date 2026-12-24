@@ -10,7 +10,8 @@ import {
 } from '@ahling_dev/agent-ui-core/mcp-server';
 import { createUiResource, supportsMcpApps } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { readCommunityRecipes, type CommunityRecipe } from './community.js';
-import { createDraftSessions } from './draft-sessions.js';
+import { createDraftFiles } from './draft-files.js';
+import { MAX_DRAFTS, createDraftMemory, createDraftSessions } from './draft-sessions.js';
 import type { GhRunner } from './github.js';
 import { callStudioTool, type StudioContext } from './handlers.js';
 import { createRecipeLibrary } from './library.js';
@@ -32,6 +33,11 @@ export type StudioServerOptions = {
   readonly recipesDirectory: string;
   /** The folder recipes are exported into. Defaults to the one the server was started in. */
   readonly projectDirectory?: string;
+  /**
+   * A private folder for open drafts, so that every copy of this server an app
+   * runs works on the same ones. Defaults to this process's memory.
+   */
+  readonly draftsDirectory?: string;
   /** The catalog to serve. Defaults to the installed one. */
   readonly source?: CatalogSource;
   /** The built builder document. Defaults to the one beside this module. */
@@ -96,11 +102,11 @@ export async function createStudioMcpServer(options: StudioServerOptions): Promi
   const byLink = createRecipeSharer({ catalog: library, community, run: NO_GITHUB });
   let mayUseSignIn = false;
   const context: StudioContext = {
-    library, store, sessions: createDraftSessions(),
+    library, store,
+    sessions: createDraftSessions(options.draftsDirectory === undefined ? createDraftMemory() : createDraftFiles(options.draftsDirectory, MAX_DRAFTS)),
     project: createProjectFiles(options.projectDirectory ?? process.cwd()),
     pageParts: () => readPageParts(dist),
     share: (recipe, reviewCode) => (mayUseSignIn ? signedIn : byLink)(recipe, reviewCode),
-    communityDrafts: new Map(),
   };
   const htmlPath = options.builderHtmlPath ?? join(dist, 'builder.html');
   return createCatalogMcpServer(library.source, builderExtension(context, htmlPath, (params) => {

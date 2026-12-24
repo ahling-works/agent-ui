@@ -12,8 +12,8 @@ import { applyOperations, parseOperations } from '../draft/operations.js';
 import { outline } from '../draft/tree.js';
 import { COMMUNITY_NOTICE } from './community.js';
 import { codeFor, cookbookGuide, cookbookIndex } from './cookbook.js';
-import type { DraftSession, DraftSessions, SessionResult } from './draft-sessions.js';
-import type { CommunityCredit, RecipeLibrary } from './library.js';
+import type { DraftOrigin, DraftSession, DraftSessions, SessionResult } from './draft-sessions.js';
+import type { RecipeLibrary } from './library.js';
 import { recipePage, type PageParts } from './page.js';
 import type { ProjectFiles } from './project-files.js';
 import type { RecipeStore } from './recipe-store.js';
@@ -27,8 +27,6 @@ export type StudioContext = {
   readonly project: ProjectFiles;
   readonly pageParts: () => PageParts;
   readonly share: RecipeSharer;
-  /** Drafts that started from a community recipe, by draft id, so their text keeps its label. */
-  readonly communityDrafts: Map<string, CommunityCredit>;
 };
 
 type Handler = (context: StudioContext, args: JsonObject) => ToolOutcome | Promise<ToolOutcome>;
@@ -57,7 +55,6 @@ function language(args: JsonObject): CookbookLanguage | undefined {
 
 function describeDraft(context: StudioContext, session: DraftSession): JsonObject {
   const issues = context.library.validate(session.draft.root);
-  const community = context.communityDrafts.get(session.id);
   return {
     draftId: session.id,
     revision: session.revision,
@@ -65,7 +62,7 @@ function describeDraft(context: StudioContext, session: DraftSession): JsonObjec
     outline: outline(session.draft.root),
     issues,
     ready: !hasErrors(issues),
-    ...(community ? { community } : {}),
+    ...(session.community ? { community: session.community } : {}),
     ...(session.saved ? { saved: session.saved } : {}),
     ...(session.lastChange ? { lastChange: session.lastChange } : {}),
   };
@@ -124,7 +121,7 @@ const cookbook: Handler = ({ library }, args) => {
 };
 
 function startingDraft({ library }: StudioContext, args: JsonObject):
-  | { readonly ok: true; readonly draft: RecipeDraft; readonly saved?: DraftSession['saved']; readonly community?: CommunityCredit | undefined }
+  | { readonly ok: true; readonly draft: RecipeDraft; readonly origin?: DraftOrigin }
   | { readonly ok: false; readonly message: string } {
   const title = text(args, 'title');
   const titled = (draft: RecipeDraft): RecipeDraft => (title ? { ...draft, title } : draft);
@@ -132,8 +129,12 @@ function startingDraft({ library }: StudioContext, args: JsonObject):
   if (name) {
     const opened = library.open(name, text(args, 'variant'));
     if (!opened.ok) return opened;
-    const saved = opened.saved && { name: opened.saved.recipe.name, revision: opened.saved.revision };
-    return { ok: true, draft: titled(opened.draft), community: opened.community, ...(saved ? { saved } : {}) };
+    const { saved, community } = opened;
+    const origin = {
+      ...(saved ? { saved: { name: saved.recipe.name, revision: saved.revision } } : {}),
+      ...(community ? { community } : {}),
+    };
+    return { ok: true, draft: titled(opened.draft), origin };
   }
   if (args['root'] === undefined) return { ok: true, draft: titled(EMPTY_DRAFT) };
   const root = readRoot(args['root']);
@@ -145,9 +146,7 @@ const openBuilder: Handler = (context, args) => {
   if (draftId) return sessionOutcome(context, context.sessions.read(draftId));
   const start = startingDraft(context, args);
   if (!start.ok) return refuse(start.message);
-  const session = context.sessions.open(start.draft, start.saved);
-  if (start.community) context.communityDrafts.set(session.id, start.community);
-  return ok(describeDraft(context, session));
+  return ok(describeDraft(context, context.sessions.open(start.draft, start.origin)));
 };
 
 const editDraft: Handler = (context, args) => {
