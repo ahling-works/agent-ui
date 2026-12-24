@@ -3,6 +3,7 @@ import { Effect, FileSystem } from 'effect';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { PACKAGES, PACKAGE_VERSION, REPO_ROOT, tarballName } from './package-config.mts';
@@ -81,10 +82,17 @@ const runPublisher = (options) => Effect.runPromise(
 test('a retry skips matching bytes and publishes dependencies first', async () => {
   const result = await runPublisher();
   assert.equal(result.status, 0, result.stderr);
-  const expected = ['mcp-apps', 'core', 'ag-ui', 'a2ui'].map(
-    suffix => 'publish ' + tarballName('@ahling_dev/agent-ui-' + suffix),
-  );
-  assert.deepEqual(result.published, expected);
+  // The fixture already has the first package on the registry.
+  assert.deepEqual(result.published, PACKAGES.slice(1).map(({ name }) => 'publish ' + tarballName(name)));
+});
+
+test('every package comes after the ones it depends on', () => {
+  const names = PACKAGES.map(({ name }) => name);
+  for (const [index, { directory, name }] of PACKAGES.entries()) {
+    const manifest = JSON.parse(readFileSync(new URL(`../${directory}/package.json`, import.meta.url), 'utf8'));
+    const needed = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies }).filter((dependency) => names.includes(dependency));
+    assert.deepEqual(needed.filter((dependency) => names.indexOf(dependency) >= index), [], name);
+  }
 });
 
 for (const [name, options, expected] of [
