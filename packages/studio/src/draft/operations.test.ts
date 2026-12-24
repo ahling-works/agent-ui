@@ -94,7 +94,7 @@ describe('draft operations', () => {
     expect(edit(themed, { op: 'set-theme', base: null, tokens: { '--aui-text': null, '--aui-density': null } })).toEqual(EMPTY_DRAFT);
   });
 
-  it.each(['red; color: blue', 'url(https://x.test/a)', 'URL("x")', 'rgb(0,0,0', '"open', 'a/*b', 'image-set("x" 1x)', '#fff}', '</style>', '\\75rl(x)', ''])('refuses the token value %s', (value) => {
+  it.each(['red; color: blue', 'url(https://x.test/a)', 'URL("x")', 'rgb(0,0,0', '"open', 'a/*b', 'image-set("x" 1x)', '#fff}', '</style>', '\\75rl(x)', 'var(--host-image)', 'VAR( --host-image, red)', 'light-dark(var(--aui-text), var(--x))', ''])('refuses the token value %s', (value) => {
     expect(parseOperations([{ op: 'set-theme', tokens: { '--aui-text': value } }]).ok).toBe(false);
   });
 

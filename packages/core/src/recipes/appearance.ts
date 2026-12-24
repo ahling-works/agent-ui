@@ -33,6 +33,9 @@ const TOKEN_FUNCTIONS: ReadonlySet<string> = new Set([
   'calc', 'min', 'max', 'clamp', 'var', 'cubic-bezier', 'steps', 'linear',
 ]);
 
+/** A reference may only read this kit's own tokens. A host's variable can hold anything, a `url()` too. */
+const REFERENCE = /\bvar\(\s*([^\s,)]*)/gi;
+
 export function isRecipeTokenName(name: string): boolean {
   return TOKEN_NAME.test(name);
 }
@@ -58,7 +61,8 @@ function isClosed(value: string): boolean {
 export function isRecipeTokenValue(value: string): boolean {
   if (value.trim() === '' || value.length > MAX_TOKEN_VALUE || !TOKEN_CHARACTERS.test(value) || value.includes('/*')) return false;
   const functions = [...value.matchAll(/([\w-]*)\s*\(/g)].map((match) => match[1]!.toLowerCase());
-  return isClosed(value) && functions.every((name) => name === '' || TOKEN_FUNCTIONS.has(name));
+  const references = [...value.matchAll(REFERENCE)].map((match) => match[1]!);
+  return isClosed(value) && functions.every((name) => name === '' || TOKEN_FUNCTIONS.has(name)) && references.every(isRecipeTokenName);
 }
 
 export const recipeThemeSchema = z.object({
