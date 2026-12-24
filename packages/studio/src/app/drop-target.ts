@@ -2,16 +2,21 @@
 
 export type Rect = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };
 
+/** One region of one container. A container with named regions has a zone for each. */
 export type DropZone = {
-  readonly id: string;
+  readonly parentId: string;
+  readonly slot?: string;
   readonly rect: Rect;
   readonly depth: number;
-  /** Children in order, without the part being dragged. */
-  readonly children: readonly { readonly id: string; readonly rect: Rect }[];
+  /** The parts in this region, each with its place among all of the parent's children. */
+  readonly children: readonly { readonly index: number; readonly rect: Rect }[];
+  /** Where a part goes in the parent when this region is empty. */
+  readonly end: number;
 };
 
 export type DropTarget = {
   readonly parentId: string;
+  readonly slot?: string;
   /** Counts the parent's children without the part being dragged. */
   readonly index: number;
   /** The line to draw, or the whole box when the parent is empty. */
@@ -65,13 +70,14 @@ function deepestZone(point: Point, zones: readonly DropZone[]): DropZone | undef
 export function findDropTarget(point: Point, zones: readonly DropZone[]): DropTarget | undefined {
   const zone = deepestZone(point, zones);
   if (!zone) return undefined;
-  if (zone.children.length === 0) return { parentId: zone.id, index: 0, marker: zone.rect, shape: 'box' };
-  const nearest = zone.children.reduce((best, child, index) => {
+  const place = { parentId: zone.parentId, ...(zone.slot ? { slot: zone.slot } : {}) };
+  if (zone.children.length === 0) return { ...place, index: zone.end, marker: zone.rect, shape: 'box' };
+  const nearest = zone.children.reduce((best, child, position) => {
     const away = distance(point, child.rect);
-    return away < best.away ? { index, away } : best;
-  }, { index: 0, away: Number.POSITIVE_INFINITY }).index;
-  const child = zone.children[nearest]!.rect;
+    return away < best.away ? { position, away } : best;
+  }, { position: 0, away: Number.POSITIVE_INFINITY }).position;
+  const { rect: child, index } = zone.children[nearest]!;
   const sideways = flowsSideways(zone, nearest);
   const after = sideways ? point.x > (child.left + child.right) / 2 : point.y > (child.top + child.bottom) / 2;
-  return { parentId: zone.id, index: nearest + (after ? 1 : 0), ...markerFor(zone, child, sideways, after) };
+  return { ...place, index: index + (after ? 1 : 0), ...markerFor(zone, child, sideways, after) };
 }

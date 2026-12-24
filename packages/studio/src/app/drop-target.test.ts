@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { findDropTarget, type DropZone, type Rect } from './drop-target.js';
 
 const rect = (left: number, top: number, width: number, height: number): Rect => ({ left, top, right: left + width, bottom: top + height });
-const ROW: DropZone = { id: 'row', depth: 1, rect: rect(0, 60, 400, 100), children: [{ id: 'left', rect: rect(10, 70, 180, 80) }, { id: 'right', rect: rect(210, 70, 180, 80) }] };
-const ROOT: DropZone = { id: 'root', depth: 0, rect: rect(0, 0, 400, 300), children: [{ id: 'title', rect: rect(0, 0, 400, 50) }, { id: 'row', rect: ROW.rect }] };
+const ROW: DropZone = { parentId: 'row', depth: 1, end: 2, rect: rect(0, 60, 400, 100), children: [{ index: 0, rect: rect(10, 70, 180, 80) }, { index: 1, rect: rect(210, 70, 180, 80) }] };
+const ROOT: DropZone = { parentId: 'root', depth: 0, end: 2, rect: rect(0, 0, 400, 300), children: [{ index: 0, rect: rect(0, 0, 400, 50) }, { index: 1, rect: ROW.rect }] };
 const at = (x: number, y: number, zones = [ROOT, ROW]) => findDropTarget({ x, y }, zones);
 
 describe('findDropTarget', () => {
@@ -24,8 +24,15 @@ describe('findDropTarget', () => {
     expect(at(200, 158)).toMatchObject({ parentId: 'root', index: 2 });
   });
 
+  it('lands in the named region under the pointer, at its place in the whole parent', () => {
+    const half = (slot: string, left: number, children: DropZone['children']): DropZone => ({ parentId: 'split', slot, depth: 1, end: 2, rect: rect(left, 60, 195, 100), children });
+    const zones = [ROOT, half('primary', 0, [{ index: 0, rect: rect(5, 65, 185, 40) }, { index: 1, rect: rect(5, 110, 185, 40) }]), half('secondary', 205, [])];
+    expect(at(100, 75, zones)).toMatchObject({ parentId: 'split', slot: 'primary', index: 0 });
+    expect(at(300, 100, zones)).toMatchObject({ parentId: 'split', slot: 'secondary', index: 2, shape: 'box' });
+  });
+
   it('fills an empty container, and falls back to the top element outside every box', () => {
-    const empty: DropZone = { id: 'card', depth: 1, rect: rect(0, 60, 400, 100), children: [] };
+    const empty: DropZone = { parentId: 'card', depth: 1, end: 0, rect: rect(0, 60, 400, 100), children: [] };
     expect(at(200, 100, [ROOT, empty])).toMatchObject({ parentId: 'card', index: 0, shape: 'box' });
     expect(at(900, 900)?.parentId).toBe('root');
   });
