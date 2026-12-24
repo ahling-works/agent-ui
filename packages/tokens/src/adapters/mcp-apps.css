@@ -83,6 +83,6 @@
  * dark in a light theme, so the words take the tint the host pairs with it.
  * A part with a theme of its own keeps that theme's pair.
  */
-[data-host='mcp-apps'] [data-palette='success']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-success, light-dark(#faf6ef, #060b14)); }
-[data-host='mcp-apps'] [data-palette='danger']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-danger, light-dark(#faf6ef, #060b14)); }
-[data-host='mcp-apps'] [data-palette='info']:not([data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-info, light-dark(#faf6ef, #060b14)); }
+[data-host='mcp-apps'] [data-palette='success']:not([data-theme], [data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-success, light-dark(#faf6ef, #060b14)); }
+[data-host='mcp-apps'] [data-palette='danger']:not([data-theme], [data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-danger, light-dark(#faf6ef, #060b14)); }
+[data-host='mcp-apps'] [data-palette='info']:not([data-theme], [data-host='mcp-apps'] [data-theme] *) { --aui-palette-contrast: var(--color-background-info, light-dark(#faf6ef, #060b14)); }
