@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyHostOrder, readHostOrder } from './host-order.js';
+import { applyHostOrder, readHostOrder } from './components/surface-shell/embedded/host-order.js';
 
 type Variables = Readonly<Record<string, string>>;
 
 const CLAUDE = (
-  JSON.parse(readFileSync(join(import.meta.dirname, '../../../../../../fixtures/mcp-apps/claude-desktop-host-context.json'), 'utf8')) as {
+  JSON.parse(readFileSync(join(import.meta.dirname, '../../../fixtures/mcp-apps/claude-desktop-host-context.json'), 'utf8')) as {
     initializeResult: { result: { hostContext: { styles: { variables: Variables } } } };
   }
 ).initializeResult.result.hostContext.styles.variables;
