@@ -127,6 +127,8 @@ function cloneJson(
   if (!entries) throw new ProtocolError('JSON object contains accessors or symbols.');
   const output: Record<string, JsonValue> = Object.create(null) as Record<string, JsonValue>;
   for (const [key, child] of entries) {
+    // postMessage keeps a key set to undefined, and Claude sends some. JSON has no such value, so the key is absent.
+    if (child === undefined) continue;
     if (FORBIDDEN_KEYS.has(key)) throw new ProtocolError(`Forbidden JSON object key: ${key}.`);
     if (key.length > 1_024) throw new ProtocolError('JSON object key exceeds maximum length.');
     output[key] = cloneJson(child, limits, state, depth + 1);

@@ -41,6 +41,14 @@ describe('hostile-input-safe JSON and JSON-RPC parsing', () => {
       .toEqual({ kind: 'failure', id: 7, error: { code: -32000, message: 'denied', data: { why: 'policy' } } });
   });
 
+  it('reads a key set to undefined as absent, and refuses undefined in an array', () => {
+    expect(Object.keys(cloneJsonValue({ kept: null, dropped: undefined }) as object)).toEqual(['kept']);
+    expect(parseJsonRpcMessage({ jsonrpc: '2.0', method: 'x', id: undefined, params: undefined }))
+      .toEqual({ kind: 'notification', method: 'x' });
+    expect(parseJsonRpcMessage({ jsonrpc: '2.0', id: 1, result: undefined })).toBeNull();
+    expect(() => cloneJsonValue([undefined])).toThrow(ProtocolError);
+  });
+
   it('enforces explicit depth and entry limits', () => {
     expect(parseJsonRpcMessage(
       { jsonrpc: '2.0', method: 'x', params: { a: { b: 1 } } },

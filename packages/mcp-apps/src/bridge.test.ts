@@ -189,6 +189,32 @@ describe('McpAppBridge initialization and transport security', () => {
     expect(h.bridge.hostContext).toEqual({ theme: 'dark' });
   });
 
+  it('completes the handshake with the reply Claude sends, which has keys set to undefined', async () => {
+    const h = harness();
+    const pending = h.bridge.connect();
+    // Copied from Claude for Linux 19.56994.1 on 2026-12-24. A JSON fixture cannot hold the two undefined keys.
+    h.deliver({
+      result: {
+        protocolVersion: '2026-01-26',
+        hostCapabilities: {
+          openLinks: {}, downloadFile: {},
+          updateModelContext: { text: {}, image: {}, resource: {}, resourceLink: {}, structuredContent: {} },
+          message: { text: {} },
+          serverTools: { listChanged: false },
+          serverResources: { subscribe: false, listChanged: false },
+          logging: {}, experimental: { 'openai/modelContext': {} },
+          sandbox: { permissions: undefined, csp: undefined },
+        },
+        hostInfo: { name: 'Claude', version: '1.0.0' },
+        hostContext: { theme: 'dark', platform: 'desktop', availableDisplayModes: ['inline', 'fullscreen'] },
+      },
+      jsonrpc: '2.0',
+      id: 1,
+    });
+    await expect(pending).resolves.toMatchObject({ hostInfo: { name: 'Claude' }, hostCapabilities: { sandbox: {} } });
+    expect(h.sent.at(-1)).toEqual({ jsonrpc: '2.0', method: 'ui/notifications/initialized' });
+  });
+
   it('requires MessageEvent.source identity and optionally an allowed origin', async () => {
     const h = harness({ allowedOrigins: ['https://host.example'] });
     const pending = h.bridge.connect();
