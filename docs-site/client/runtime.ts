@@ -32,6 +32,7 @@ import { html, render, ReactiveElement } from 'lit';
 import { renderHtmlSnippet } from '../lib/html-snippet.mts';
 import { initPalette } from './palette.ts';
 import { controlField, finiteJsonNumber } from './prop-fields.ts';
+import { mountRecipe } from './recipe-preview.ts';
 import { initSearch } from './catalog-filter.ts';
 import { initShowcase, wireShowcaseLauncher } from './showcase.ts';
 import { initConversation, initialConversation, type ResolveComponent, type Target } from './conversation.ts';
@@ -273,6 +274,7 @@ async function mountComposed(node, entries) {
 }
 
 async function mountExample(node, entries) {
+  if (node.dataset.recipe) return mountRecipe(node, (mounted, stage, previousFocus) => keepOffTopLayer(mounted, node, stage, previousFocus));
   if (node.dataset.compose) return mountComposed(node, entries);
   const entry = entries.get(node.dataset.entry);
   const stage = node.querySelector('[data-example-stage]');

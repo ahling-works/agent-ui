@@ -119,6 +119,7 @@ export function navFor(href, pages) {
           { href: 'catalog/index.html', label: 'Catalog', search: 'Catalog' },
           { href: 'catalog/recipes/', label: 'Working examples', search: 'Working examples' },
           { href: 'catalog/playground.html', label: 'Playground', search: 'Playground' },
+          { href: 'catalog/community.html', label: 'Community recipes', search: 'Community recipes' },
           ...(docsIndex ? [item(docsIndex, 'Documentation')] : []),
         ],
       },

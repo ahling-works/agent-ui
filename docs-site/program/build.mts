@@ -72,6 +72,7 @@ async function exampleSearchEntries() {
     ['Capture a voice note', 'conversation-media/index.html', 'Review a voice note, listen to transcript cues, and resume a paused run.'],
     ['Decision inbox', 'decision-inbox/index.html', 'Review a waiting request, check the tradeoffs, and record its answer.'],
     ['Working examples', 'recipes/index.html', 'Try complete tasks with sample data.'],
+    ['Community recipes', 'community.html', 'See recipes people made and shared, and share your own.'],
     ['MCP App library', 'mcp-library/index.html', 'Open a sandboxed review app and its text answer.'],
     ['Dispatch workspace', 'workspace-review/index.html', 'Switch projects, open a pane, inspect worktrees, and restore a saved layout.'],
     ['Investigate a run', 'operations/runs/index.html', 'Read terminal output and follow a failed run.'],
@@ -170,7 +171,7 @@ async function main() {
 
   const urls = [
     'index.html', 'index.md', 'llms.txt', 'llms-full.txt',
-    'catalog/index.html', 'catalog/index.md', 'catalog/playground.html', 'catalog/accessibility.html', 'catalog/tokens.html', 'catalog/tokens.md', 'catalog/machine/index.json',
+    'catalog/index.html', 'catalog/index.md', 'catalog/playground.html', 'catalog/community.html', 'catalog/accessibility.html', 'catalog/tokens.html', 'catalog/tokens.md', 'catalog/machine/index.json',
     ...pages.flatMap((p) => [p.href, p.href.replace(/\.html$/, '.md')]),
     ...components.flatMap((c) => [`catalog/components/${c.tagName}.html`, `catalog/components/${c.tagName}.md`]),
   ];
