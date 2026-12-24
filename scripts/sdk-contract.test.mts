@@ -24,8 +24,9 @@ test('the contract names every rule JSON Schema cannot express', () => {
 test('a minimum length measured after trimming survives as a pattern', () => {
   const schema = (name: string) => contract.components.find((entry) => entry.name === name).propsSchema.properties;
   assert.equal(schema('Heading').text.pattern, '\\S');
-  assert.equal(schema('Combobox').result.anyOf[2].properties.options.items.properties.label.pattern, '\\S');
-  assert.equal(schema('Badge').label.pattern, undefined);
+  const option = schema('Combobox').result.anyOf[2].properties.options.items.properties;
+  assert.equal(option.label.pattern, '\\S');
+  assert.equal(option.value.pattern, undefined, 'not trimmed before it is measured');
   const blank = conformance.props.find((entry) => entry.component === 'Heading').cases.find((item) => item.set?.text === '   ');
   assert.equal(blank.valid, false);
 });
