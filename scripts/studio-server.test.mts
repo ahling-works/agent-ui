@@ -1,0 +1,162 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { after, beforeEach, describe, it } from 'node:test';
+import { REPO_ROOT } from './package-config.mts';
+
+// The built server, not its source: loading the source under Vitest would
+// register every component twice, and the built one is what ships.
+const { readCatalogSource } = await import(join(REPO_ROOT, 'packages/core/dist/mcp-server/index.js'));
+const { createRecipeStore, createStudioMcpServer } = await import(join(REPO_ROOT, 'packages/studio/dist/server/index.js'));
+
+type Result = { readonly isError?: boolean; readonly structuredContent?: any; readonly content?: { readonly text: string }[] };
+
+const source = readCatalogSource();
+let directory: string;
+let server;
+
+async function request(method: string, params: Record<string, unknown> = {}): Promise<any> {
+  const response = await server.handle({ jsonrpc: '2.0', id: 1, method, params });
+  if (response?.error) throw new Error(response.error.message);
+  return response?.result;
+}
+const call = (name: string, args: Record<string, unknown> = {}): Promise<Result> => request('tools/call', { name, arguments: args });
+const errorText = (result: Result) => (result.isError ? result.content![0]!.text : `unexpected success: ${JSON.stringify(result.structuredContent)}`);
+
+function assertContains(text: string, part: string): void {
+  assert.ok(text.includes(part), `expected ${JSON.stringify(text.slice(0, 300))} to contain ${JSON.stringify(part)}`);
+}
+function assertIncludes(items: readonly string[], wanted: readonly string[]): void {
+  assert.deepEqual(wanted.filter((item) => !items.includes(item)), []);
+}
+
+const DETAILS = { op: 'set-details', name: 'ship-check', title: 'Ship check', summary: 'Is it ready?', category: 'custom', whenToUse: ['Use before a release.'] };
+const TREE = { component: 'Stack', props: { state: 'ready' }, children: [{ component: 'Badge', props: { label: 'Ready', state: 'ready' } }] };
+
+async function openAndSave(): Promise<{ draftId: string; revision: string }> {
+  const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
+  await call('edit_recipe_draft', { draftId, operations: [DETAILS], summary: 'Named it' });
+  const saved = await call('save_recipe', { draftId });
+  return { draftId, revision: saved.structuredContent.revision };
+}
+
+const scratch = mkdtempSync(join(tmpdir(), 'aui-studio-'));
+let run = 0;
+beforeEach(async () => {
+  directory = join(scratch, `run-${run += 1}`);
+  server = await createStudioMcpServer({ recipesDirectory: directory, source });
+});
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+describe('studio server', () => {
+  it('serves the catalog tools and its own on one connection', async () => {
+    const names = (await request('tools/list')).tools.map((tool: { name: string }) => tool.name);
+    assertIncludes(names, ['search_components', 'render_recipe', 'cookbook', 'open_recipe_builder', 'save_recipe']);
+    assertIncludes((await request('prompts/list')).prompts.map((prompt: { name: string }) => prompt.name), ['cookbook', 'make-recipe']);
+  });
+
+  it('writes nothing until a recipe is saved, then lists it beside the shipped ones', async () => {
+    const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
+    assert.throws(() => readdirSync(directory));
+    await call('edit_recipe_draft', { draftId, operations: [DETAILS], summary: 'Named it' });
+    const saved = await call('save_recipe', { draftId });
+    assert.partialDeepStrictEqual(saved.structuredContent, { name: 'ship-check', path: join(directory, 'ship-check.recipe.json') });
+    assert.deepEqual(readdirSync(directory), ['ship-check.recipe.json']);
+
+    const rendered = (await call('render_recipe', { name: 'ship-check', mode: 'html' })).structuredContent;
+    assertContains(JSON.stringify(rendered), 'aui-badge');
+    const hits = (await call('search_recipes', { intent: 'ship check before a release' })).structuredContent.hits;
+    assert.equal(hits[0].name, 'ship-check');
+    assertContains((await call('cookbook', { recipe: 'ship-check' })).structuredContent.guide, 'ui.Badge(');
+  });
+
+  it('shows the model what the person changed, and the person what the model changed', async () => {
+    const { draftId, revision } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
+    const mine = (await call('sync_recipe_draft', { draftId, knownRevision: revision, operations: [{ op: 'set-props', id: 'badge', props: { label: 'Mine' } }] })).structuredContent;
+    assert.partialDeepStrictEqual((await call('get_recipe_draft', { draftId })).structuredContent, { outline: '- Stack #root\n  - Badge #badge', lastChange: { by: 'person' } });
+    assert.deepEqual((await call('sync_recipe_draft', { draftId, knownRevision: mine.revision })).structuredContent, { changed: false, revision: mine.revision });
+
+    await call('edit_recipe_draft', { draftId, operations: [{ op: 'set-props', id: 'badge', props: { tone: 'success' } }], summary: 'Made it green' });
+    const theirs = (await call('sync_recipe_draft', { draftId, knownRevision: mine.revision })).structuredContent;
+    assert.partialDeepStrictEqual(theirs, { changed: true, lastChange: { by: 'agent', summary: 'Made it green', touched: ['badge'] } });
+    assert.deepEqual(theirs.recipe.root.children[0].props, { label: 'Mine', state: 'ready', tone: 'success' });
+  });
+
+  it('answers an edit based on an old revision with the current draft', async () => {
+    const { draftId, revision } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
+    await call('edit_recipe_draft', { draftId, operations: [{ op: 'set-props', id: 'badge', props: { label: 'Newer' } }], summary: 'Renamed' });
+    const stale = (await call('sync_recipe_draft', { draftId, knownRevision: revision, operations: [{ op: 'remove', id: 'badge' }] })).structuredContent;
+    assert.partialDeepStrictEqual(stale, { rejected: 'stale', revision: revision + 1 });
+    assert.equal(stale.recipe.root.children.length, 1);
+  });
+
+  it('says what is missing or broken instead of saving it', async () => {
+    const { draftId } = (await call('open_recipe_builder', { root: { component: 'Stack', props: { state: 'sideways' } } })).structuredContent;
+    assert.equal(errorText(await call('save_recipe', { draftId })), 'Add a title, a name, a summary, when to use it before saving.');
+    await call('edit_recipe_draft', { draftId, operations: [DETAILS], summary: 'Named it' });
+    assert.match(errorText(await call('save_recipe', { draftId })), /^Fix this problem before saving: .*state/u);
+    await call('edit_recipe_draft', { draftId, operations: [{ ...DETAILS, name: 'dashboard' }, { op: 'set-props', id: 'root', props: { state: 'ready' } }], summary: 'x' });
+    assertContains(errorText(await call('save_recipe', { draftId })), 'ships with the kit');
+    assert.throws(() => readdirSync(directory));
+  });
+
+  it('refuses to save over a recipe that changed on disk', async () => {
+    const { draftId } = await openAndSave();
+    const path = join(directory, 'ship-check.recipe.json');
+    writeFileSync(path, readFileSync(path, 'utf8').replace('Ship check', 'Edited elsewhere'));
+    assertContains(errorText(await call('save_recipe', { draftId })), 'changed since you opened it');
+    assertContains(readFileSync(path, 'utf8'), 'Edited elsewhere');
+  });
+
+  it('refuses to overwrite a recipe with a new draft of the same name', async () => {
+    await openAndSave();
+    const { draftId } = (await call('open_recipe_builder', {})).structuredContent;
+    await call('edit_recipe_draft', { draftId, operations: [DETAILS], summary: 'Same name' });
+    assertContains(errorText(await call('save_recipe', { draftId })), 'already exists');
+  });
+
+  it('deletes only the revision it was shown', async () => {
+    const { revision } = await openAndSave();
+    assertContains(errorText(await call('delete_saved_recipe', { name: 'ship-check', revision: 'old' })), 'changed since');
+    assert.deepEqual((await call('delete_saved_recipe', { name: 'ship-check', revision })).structuredContent, { name: 'ship-check', deleted: true });
+    assert.deepEqual(readdirSync(directory), []);
+  });
+
+  it('opens a shipped recipe as an editable copy with its own name', async () => {
+    const opened = (await call('open_recipe_builder', { recipe: 'dashboard', variant: 'chat-summary' })).structuredContent;
+    assert.partialDeepStrictEqual(opened, { ready: true, issues: [], recipe: { name: 'my-dashboard' } });
+    assertContains(errorText(await call('open_recipe_builder', { recipe: 'nope' })), 'No recipe is named "nope"');
+  });
+
+  it('explains every shipped recipe in every language', async () => {
+    const index = (await call('cookbook')).structuredContent.guide as string;
+    for (const recipe of source.recipes!.recipes) {
+      assertContains(index, `**${recipe.name}**`);
+      for (const language of ['typescript', 'python', 'html', 'a2ui', 'effect']) {
+        const result = await call('cookbook', { recipe: recipe.name, language });
+        assert.ok(!result.isError, `${recipe.name} ${language}`);
+      }
+    }
+  });
+});
+
+describe('recipe store', () => {
+  it('never reads or writes outside its directory', () => {
+    const store = createRecipeStore(directory);
+    for (const name of ['../escape', 'a/b', '..', 'A', '']) assert.partialDeepStrictEqual(store.read(name), { ok: false, reason: 'not-found' });
+  });
+
+  it('reports an unreadable file and keeps the rest', async () => {
+    await openAndSave();
+    writeFileSync(join(directory, 'broken.recipe.json'), '{');
+    writeFileSync(join(scratch, 'outside.json'), '{}');
+    symlinkSync(join(scratch, 'outside.json'), join(directory, 'linked.recipe.json'));
+    const { recipes, unreadable } = (await call('list_saved_recipes')).structuredContent;
+    assert.deepEqual(recipes.map((recipe: { name: string }) => recipe.name), ['ship-check']);
+    assert.deepEqual(unreadable, [
+      { file: 'broken.recipe.json', message: 'broken.recipe.json is not valid JSON.' },
+      { file: 'linked.recipe.json', message: 'linked.recipe.json is not a regular file.' },
+    ]);
+  });
+});

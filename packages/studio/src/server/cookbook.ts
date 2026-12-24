@@ -1,0 +1,90 @@
+import type { RecipeRecord } from '@ahling_dev/agent-ui-core/mcp-server';
+import type { CompositionNode, CompositionProjection } from '@ahling_dev/agent-ui-core/recipes';
+import { outline } from '../draft/tree.js';
+import { pythonCode, typescriptCode } from './codegen.js';
+import type { CookbookLanguage } from './tool-definitions.js';
+
+/** The cookbook: what to reach for, how it is put together, and code that runs. */
+
+const JOBS: Readonly<Record<string, string>> = {
+  approvals: 'Ask someone to approve or choose',
+  'tool-runs': 'Show what an agent is doing',
+  transcripts: 'Show a conversation',
+  'ai-prompt': 'Take a prompt and show the result',
+  data: 'Show records and numbers',
+  settings: 'Let someone change settings',
+  navigation: 'Help someone find their way',
+  notifications: 'Show notifications',
+  onboarding: 'Walk someone through setup',
+  documentation: 'Explain how something works',
+};
+
+const FENCE: Readonly<Record<CookbookLanguage, string>> = {
+  typescript: 'ts', python: 'python', html: 'html', a2ui: 'json', effect: 'ts',
+};
+
+export function codeFor(
+  language: CookbookLanguage,
+  root: CompositionNode,
+  projection: CompositionProjection,
+  surfaceId: string,
+): string {
+  switch (language) {
+    case 'typescript': return typescriptCode(root, surfaceId);
+    case 'python': return pythonCode(root, surfaceId);
+    case 'html': return projection.html;
+    case 'a2ui': return JSON.stringify([projection.a2ui.createSurface, projection.a2ui.updateComponents], null, 2);
+    case 'effect': return projection.effect;
+  }
+}
+
+function jobTitle(category: string): string {
+  return JOBS[category] ?? (category === 'custom' ? 'Your own recipes' : category.replaceAll('-', ' '));
+}
+
+export function cookbookIndex(recipes: readonly RecipeRecord[]): string {
+  const byJob = new Map<string, RecipeRecord[]>();
+  for (const recipe of recipes) {
+    const job = jobTitle(recipe.category);
+    byJob.set(job, [...(byJob.get(job) ?? []), recipe]);
+  }
+  const sections = [...byJob].sort(([left], [right]) => left.localeCompare(right)).flatMap(([job, entries]) => [
+    `## ${job}`, '', ...entries.map((recipe) => `- **${recipe.name}**: ${recipe.summary}`), '',
+  ]);
+  return [
+    '# Agent UI cookbook', '',
+    'Call `cookbook` with a recipe name below for the steps and code. Pass `language` for TypeScript, Python, HTML, A2UI or Effect.', '',
+    ...sections,
+    '## Nothing fits?', '',
+    '1. Call `search_components` with the job in plain words, and read `whenToUse` on the closest hits.',
+    '2. Compose a tree and run `check_composition`. It reports every problem at once.',
+    '3. Call `open_recipe_builder` with that tree as `root`, so the person can adjust it by hand.',
+    '4. Call `save_recipe`. The result is listed here from then on.',
+  ].join('\n');
+}
+
+export type CookbookEntry = {
+  readonly record: RecipeRecord;
+  readonly root: CompositionNode;
+  readonly projection: CompositionProjection;
+  readonly language: CookbookLanguage;
+  readonly summaryOf: (tag: string) => { readonly name: string; readonly whenToUse: string } | undefined;
+};
+
+export function cookbookGuide({ record, root, projection, language, summaryOf }: CookbookEntry): string {
+  const parts = projection.uses.flatMap((tag) => {
+    const entry = summaryOf(tag);
+    return entry ? [`- **${entry.name}**: ${entry.whenToUse}`] : [];
+  });
+  return [
+    `# ${record.title}`, '', record.summary, '',
+    '## When to use it', '', ...record.whenToUse.map((sentence) => `- ${sentence}`), '',
+    '## How it is put together', '', '```text', outline(root), '```', '', ...parts, '',
+    `## Build it (${language})`, '', `\`\`\`${FENCE[language]}`, codeFor(language, root, projection, record.name), '```', '',
+    ...(language === 'html' ? ['Set these props on the matching elements:', '', '```json', JSON.stringify(projection.data, null, 2), '```', ''] : []),
+    '## Make it yours', '',
+    'Replace the sample data, then run `check_composition` on the result.',
+    `To adjust it by hand, call \`open_recipe_builder\` with \`{ "recipe": "${record.name}" }\`.`,
+    ...(record.alternatives?.length ? ['', `Also consider: ${record.alternatives.join(', ')}.`] : []),
+  ].join('\n');
+}

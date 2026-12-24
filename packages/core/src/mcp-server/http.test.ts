@@ -67,4 +67,18 @@ describe('Streamable HTTP transport', () => {
     handle = await startHttpServer(createCatalogMcpServer(source), { port: 0, host: '127.0.0.1' });
     expect(handle.host).toBe('127.0.0.1');
   });
+
+  it('refuses a POST that a page on another site sent', async () => {
+    handle = await startHttpServer(createCatalogMcpServer(source), { port: 0 });
+    const post = (origin?: string) => fetch(`http://127.0.0.1:${handle!.port}/`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', ...(origin ? { origin } : {}) },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    }).then((response) => response.status);
+    expect(await post()).toBe(200);
+    expect(await post('http://localhost:5173')).toBe(200);
+    expect(await post('https://evil.example')).toBe(403);
+    expect(await post('http://localhost.evil.example')).toBe(403);
+    expect(await post('null')).toBe(403);
+  });
 });

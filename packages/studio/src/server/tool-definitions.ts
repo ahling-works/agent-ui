@@ -1,0 +1,207 @@
+import type { JsonObject, ToolDefinition } from '@ahling_dev/agent-ui-core/mcp-server';
+import { withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
+import { RECIPE_NAMED_SLOTS } from '@ahling_dev/agent-ui-core/recipes';
+
+export const BUILDER_URI = 'ui://agent-ui/recipe-builder';
+
+export const COOKBOOK_LANGUAGES = ['typescript', 'python', 'html', 'a2ui', 'effect'] as const;
+export type CookbookLanguage = (typeof COOKBOOK_LANGUAGES)[number];
+
+export type StudioTool = ToolDefinition & { readonly _meta?: JsonObject; readonly annotations: JsonObject };
+
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const EDITS_DRAFT = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+const WRITES_FILE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+const DELETES_FILE = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
+
+const NODE: JsonObject = {
+  type: 'object',
+  description:
+    'One element: { component, props, children?, slot?, id? }. "component" is a catalog name such as "Badge". Omit "id" to have a readable one assigned.',
+  properties: {
+    id: { type: 'string' },
+    component: { type: 'string' },
+    slot: { type: 'string', enum: [...RECIPE_NAMED_SLOTS] },
+    props: { type: 'object' },
+    children: { type: 'array', items: { type: 'object' } },
+  },
+  required: ['component'],
+};
+
+const OPERATIONS: JsonObject = {
+  type: 'array',
+  minItems: 1,
+  maxItems: 100,
+  description: 'Applied in order. If one fails, none are kept.',
+  items: {
+    oneOf: [
+      { type: 'object', properties: { op: { const: 'insert' }, parentId: { type: 'string' }, index: { type: 'integer', minimum: 0 }, slot: { type: 'string', enum: [...RECIPE_NAMED_SLOTS] }, node: NODE }, required: ['op', 'parentId', 'node'] },
+      { type: 'object', properties: { op: { const: 'remove' }, id: { type: 'string' } }, required: ['op', 'id'] },
+      { type: 'object', properties: { op: { const: 'move' }, id: { type: 'string' }, parentId: { type: 'string' }, index: { type: 'integer', minimum: 0 }, slot: { type: ['string', 'null'] } }, required: ['op', 'id', 'parentId'] },
+      { type: 'object', properties: { op: { const: 'set-props' }, id: { type: 'string' }, props: { type: 'object', description: 'Merged into the current props.' }, unset: { type: 'array', items: { type: 'string' } } }, required: ['op', 'id'] },
+      { type: 'object', properties: { op: { const: 'replace' }, id: { type: 'string' }, node: NODE }, required: ['op', 'id', 'node'] },
+      { type: 'object', properties: { op: { const: 'set-details' }, name: { type: 'string' }, title: { type: 'string' }, summary: { type: 'string' }, category: { type: 'string' }, whenToUse: { type: 'array', items: { type: 'string' } } }, required: ['op'] },
+    ],
+  },
+};
+
+const DRAFT_ID: JsonObject = { type: 'string', description: 'The draftId returned by open_recipe_builder.' };
+
+const DRAFT_OUTPUT: JsonObject = {
+  type: 'object',
+  properties: {
+    draftId: { type: 'string' },
+    revision: { type: 'integer' },
+    recipe: { type: 'object' },
+    outline: { type: 'string' },
+    issues: { type: 'array', items: { type: 'object' } },
+    ready: { type: 'boolean', description: 'True when the tree renders without errors.' },
+  },
+  required: ['draftId', 'revision', 'recipe', 'issues', 'ready'],
+};
+
+const TOOLS: readonly StudioTool[] = [
+  {
+    name: 'cookbook',
+    title: 'Learn how to build it',
+    description:
+      'Without arguments, list the cookbook: every ready-made recipe by the job it does, and how to build one that is missing. With "recipe", explain that recipe step by step, with working code in the language you ask for.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipe: { type: 'string', description: 'A shipped or saved recipe name.' },
+        variant: { type: 'string' },
+        language: { type: 'string', enum: [...COOKBOOK_LANGUAGES], description: 'Defaults to typescript.' },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: { type: 'object', properties: { guide: { type: 'string' } }, required: ['guide'] },
+    annotations: READ_ONLY,
+  },
+  {
+    name: 'open_recipe_builder',
+    title: 'Open the recipe builder',
+    description:
+      'Show the visual recipe builder, where a person can drag components, edit them and save a custom recipe. Start from a shipped or saved "recipe", from a "root" tree you composed, or from nothing. To build AI-first, compose "root" yourself and open it here. Returns a draftId: use edit_recipe_draft with it to change the draft while it stays on screen.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipe: { type: 'string', description: 'Start from this shipped or saved recipe.' },
+        variant: { type: 'string', description: 'A variant of a shipped recipe.' },
+        root: { ...NODE, description: 'Start from this tree. Its top element becomes "root".' },
+        title: { type: 'string', maxLength: 120 },
+        draftId: { ...DRAFT_ID, description: 'Show a draft that is already open again.' },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: DRAFT_OUTPUT,
+    annotations: EDITS_DRAFT,
+    ...withUiToolMetadata({}, BUILDER_URI, ['model', 'app']),
+  },
+  {
+    name: 'edit_recipe_draft',
+    title: 'Edit the open recipe',
+    description:
+      'Change an open draft. The change appears in the builder the person already has open, and they can undo it. Read the draft first with get_recipe_draft, because they may have edited it. Prefer small operations over replacing the whole tree.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        draftId: DRAFT_ID,
+        operations: OPERATIONS,
+        summary: { type: 'string', maxLength: 200, description: 'What changed, in a few plain words. The person sees this.' },
+      },
+      required: ['draftId', 'operations', 'summary'],
+      additionalProperties: false,
+    },
+    outputSchema: DRAFT_OUTPUT,
+    annotations: EDITS_DRAFT,
+  },
+  {
+    name: 'get_recipe_draft',
+    title: 'Read the open recipe',
+    description: 'Return an open draft as it is now, including edits the person made in the builder, with every problem that would stop it rendering.',
+    inputSchema: { type: 'object', properties: { draftId: DRAFT_ID }, required: ['draftId'], additionalProperties: false },
+    outputSchema: DRAFT_OUTPUT,
+    annotations: READ_ONLY,
+  },
+  {
+    name: 'check_composition',
+    title: 'Check a tree and get its code',
+    description:
+      'Check a composition tree against the live catalog and report every problem at once. When it is valid, also return it as code in the language you ask for. Nothing is opened or saved.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        root: NODE,
+        surfaceId: { type: 'string', minLength: 1, maxLength: 128 },
+        language: { type: 'string', enum: [...COOKBOOK_LANGUAGES] },
+      },
+      required: ['root'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: { ready: { type: 'boolean' }, issues: { type: 'array', items: { type: 'object' } } },
+      required: ['ready', 'issues'],
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: 'save_recipe',
+    title: 'Save a custom recipe',
+    description:
+      'Save an open draft as a custom recipe file in this project. Saved recipes appear in list_recipes, search_recipes and render_recipe. Saving over a recipe that changed since it was opened is refused.',
+    inputSchema: { type: 'object', properties: { draftId: DRAFT_ID }, required: ['draftId'], additionalProperties: false },
+    outputSchema: {
+      type: 'object',
+      properties: { name: { type: 'string' }, path: { type: 'string' }, revision: { type: 'string' } },
+      required: ['name', 'path', 'revision'],
+    },
+    annotations: WRITES_FILE,
+  },
+  {
+    name: 'list_saved_recipes',
+    title: 'List custom recipes',
+    description: 'List the custom recipes saved in this project with their revisions, and any recipe file that could not be read.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: {
+      type: 'object',
+      properties: { directory: { type: 'string' }, recipes: { type: 'array', items: { type: 'object' } }, unreadable: { type: 'array', items: { type: 'object' } } },
+      required: ['directory', 'recipes', 'unreadable'],
+    },
+    annotations: READ_ONLY,
+  },
+  {
+    name: 'delete_saved_recipe',
+    title: 'Delete a custom recipe',
+    description: 'Delete one custom recipe file from this project. Needs the revision from list_saved_recipes, so a recipe that changed since is kept. Only do this when the person asks for it.',
+    inputSchema: {
+      type: 'object',
+      properties: { name: { type: 'string' }, revision: { type: 'string' } },
+      required: ['name', 'revision'],
+      additionalProperties: false,
+    },
+    outputSchema: { type: 'object', properties: { name: { type: 'string' }, deleted: { type: 'boolean' } }, required: ['name', 'deleted'] },
+    annotations: DELETES_FILE,
+  },
+  {
+    name: 'sync_recipe_draft',
+    title: 'Sync the builder',
+    description: 'Used by the recipe builder itself to send the person\'s edits and pick up the model\'s. Models use edit_recipe_draft.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        draftId: DRAFT_ID,
+        knownRevision: { type: 'integer', minimum: 0 },
+        operations: OPERATIONS,
+      },
+      required: ['draftId', 'knownRevision'],
+      additionalProperties: false,
+    },
+    outputSchema: { type: 'object', properties: { changed: { type: 'boolean' }, revision: { type: 'integer' } }, required: ['changed', 'revision'] },
+    annotations: EDITS_DRAFT,
+    ...withUiToolMetadata({}, undefined, ['app']),
+  },
+];
+
+export const STUDIO_TOOLS = TOOLS;

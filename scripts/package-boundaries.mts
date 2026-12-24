@@ -7,12 +7,13 @@ import { PACKAGES, REPO_ROOT } from './package-config.mts';
 /**
  * Package import boundary guard.
  *
- * The five published packages form a one-way dependency direction
+ * The published packages form a one-way dependency direction
  * (see docs/contributing/gates.md, npm publish order):
  *
  *   tokens, mcp-apps, ag-ui   leaves — import no other agent-ui package
  *   core                      may import tokens and mcp-apps only
  *   a2ui                      may import core only
+ *   studio                    may import core, mcp-apps and tokens
  *
  * The guard enforces that direction, deny-by-default, over:
  * - the `src/` tree of every package (`packages/<name>/src`, all
@@ -81,6 +82,11 @@ export const BOUNDARY_MATRIX: Record<string, string[]> = {
     '@ahling_dev/agent-ui-mcp-apps',
   ],
   '@ahling_dev/agent-ui-a2ui': ['@ahling_dev/agent-ui-core'],
+  '@ahling_dev/agent-ui-studio': [
+    '@ahling_dev/agent-ui-core',
+    '@ahling_dev/agent-ui-mcp-apps',
+    '@ahling_dev/agent-ui-tokens',
+  ],
 };
 
 const PACKAGE_PREFIX = '@ahling_dev/agent-ui-';
@@ -363,7 +369,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
     console.error(
       `\n${result.violations.length} violation(s) in ${result.filesScanned} files. ` +
-        'One-way direction: tokens, mcp-apps, ag-ui are leaves; core -> tokens, mcp-apps; a2ui -> core.',
+        'One-way direction: tokens, mcp-apps, ag-ui are leaves; core -> tokens, mcp-apps; a2ui -> core; studio -> core, mcp-apps, tokens.',
     );
     process.exit(1);
   }

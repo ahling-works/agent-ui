@@ -1,0 +1,194 @@
+import { COMPOSITION_LIMITS, RECIPE_NAMED_SLOTS, flattenComposition, parseComposition } from '@ahling_dev/agent-ui-core/recipes';
+import { z } from 'zod';
+import type { RecipeDraft } from './draft.js';
+import {
+  assignIds,
+  assignRootIds,
+  contains,
+  findNode,
+  findParent,
+  insertNode,
+  removeNode,
+  updateNode,
+  withSlot,
+  type LooseNode,
+} from './tree.js';
+
+/**
+ * Every way a draft can change. The builder and the model send the same
+ * operations, so a change made by either merges with the other's instead of
+ * replacing it.
+ */
+
+const slotSchema = z.enum(RECIPE_NAMED_SLOTS);
+const idSchema = z.string().min(1).max(64);
+const indexSchema = z.number().int().min(0).max(COMPOSITION_LIMITS.nodes);
+
+const nodeSchema: z.ZodType<LooseNode, z.ZodTypeDef, unknown> = z.lazy(() => z.object({
+  id: idSchema.optional(),
+  component: z.string().min(1).max(64),
+  slot: slotSchema.optional(),
+  props: z.record(z.unknown()).optional(),
+  children: z.array(nodeSchema).max(COMPOSITION_LIMITS.nodes).optional(),
+}).strict()) as z.ZodType<LooseNode, z.ZodTypeDef, unknown>;
+
+const operationSchema = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('insert'), parentId: idSchema, index: indexSchema.optional(), slot: slotSchema.optional(), node: nodeSchema }).strict(),
+  z.object({ op: z.literal('remove'), id: idSchema }).strict(),
+  z.object({ op: z.literal('move'), id: idSchema, parentId: idSchema, index: indexSchema.optional(), slot: slotSchema.nullable().optional() }).strict(),
+  z.object({ op: z.literal('set-props'), id: idSchema, props: z.record(z.unknown()).optional(), unset: z.array(z.string().max(64)).max(64).optional() }).strict(),
+  z.object({ op: z.literal('replace'), id: idSchema, node: nodeSchema }).strict(),
+  z.object({
+    op: z.literal('set-details'),
+    name: z.string().max(64).optional(),
+    title: z.string().max(120).optional(),
+    summary: z.string().max(300).optional(),
+    category: z.string().max(64).optional(),
+    whenToUse: z.array(z.string().max(500)).max(10).optional(),
+  }).strict(),
+]);
+
+export type DraftOperation = z.infer<typeof operationSchema>;
+type OperationOf<Op extends DraftOperation['op']> = Extract<DraftOperation, { op: Op }>;
+
+export const MAX_OPERATIONS = 100;
+
+export type OperationsResult =
+  | { readonly ok: true; readonly draft: RecipeDraft; readonly touched: readonly string[] }
+  | { readonly ok: false; readonly message: string };
+
+type Step = { readonly draft: RecipeDraft; readonly touched?: string };
+
+class OperationError extends Error {}
+
+function requireNode(draft: RecipeDraft, id: string) {
+  const node = findNode(draft.root, id);
+  if (!node) throw new OperationError(`No element has the id "${id}".`);
+  return node;
+}
+
+function ids(draft: RecipeDraft): readonly string[] {
+  return flattenComposition(draft.root).map((node) => node.id);
+}
+
+function clampIndex(index: number | undefined, length: number): number {
+  return index === undefined ? length : Math.min(index, length);
+}
+
+function insert(draft: RecipeDraft, operation: OperationOf<'insert'>): Step {
+  const parent = requireNode(draft, operation.parentId);
+  const slot = operation.slot ?? operation.node.slot;
+  const node = withSlot(assignIds(operation.node, ids(draft)), slot);
+  const index = clampIndex(operation.index, parent.children?.length ?? 0);
+  return { draft: { ...draft, root: insertNode(draft.root, parent.id, index, node) }, touched: node.id };
+}
+
+function remove(draft: RecipeDraft, { id }: OperationOf<'remove'>): Step {
+  if (id === 'root') throw new OperationError('The top element cannot be removed. Replace it instead.');
+  requireNode(draft, id);
+  const parent = findParent(draft.root, id);
+  return { draft: { ...draft, root: removeNode(draft.root, id) }, touched: parent?.id ?? 'root' };
+}
+
+function move(draft: RecipeDraft, operation: OperationOf<'move'>): Step {
+  const { id, parentId, index, slot } = operation;
+  if (id === 'root') throw new OperationError('The top element cannot be moved.');
+  const node = requireNode(draft, id);
+  requireNode(draft, parentId);
+  if (contains(draft.root, id, parentId)) throw new OperationError('An element cannot be moved inside itself.');
+  // `index` counts the parent's children without the moved element, so moving
+  // down within one parent lands where the caller pointed.
+  const root = removeNode(draft.root, id);
+  const length = findNode(root, parentId)?.children?.length ?? 0;
+  const samePlace = findParent(draft.root, id)?.id === parentId;
+  const nextSlot = slot === undefined && samePlace ? node.slot : slot ?? undefined;
+  return {
+    draft: { ...draft, root: insertNode(root, parentId, clampIndex(index, length), withSlot(node, nextSlot)) },
+    touched: id,
+  };
+}
+
+function setProps(draft: RecipeDraft, { id, props, unset }: OperationOf<'set-props'>): Step {
+  requireNode(draft, id);
+  const dropped = new Set(unset ?? []);
+  const root = updateNode(draft.root, id, (node) => ({
+    ...node,
+    props: Object.fromEntries(Object.entries({ ...node.props, ...props }).filter(([name]) => !dropped.has(name))),
+  }));
+  return { draft: { ...draft, root }, touched: id };
+}
+
+function replace(draft: RecipeDraft, { id, node }: OperationOf<'replace'>): Step {
+  if (id === 'root') return { draft: { ...draft, root: assignRootIds(node) }, touched: 'root' };
+  const current = requireNode(draft, id);
+  const inside = new Set(flattenComposition(current).map((entry) => entry.id));
+  const next = assignIds({ ...node, id: node.id ?? id }, ids(draft).filter((entry) => !inside.has(entry)));
+  const root = updateNode(draft.root, id, () => withSlot(next, node.slot ?? current.slot));
+  return { draft: { ...draft, root }, touched: next.id };
+}
+
+function setDetails(draft: RecipeDraft, { op: _op, ...details }: OperationOf<'set-details'>): Step {
+  const given = Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined));
+  return { draft: { ...draft, ...given } };
+}
+
+function applyOne(draft: RecipeDraft, operation: DraftOperation): Step {
+  switch (operation.op) {
+    case 'insert': return insert(draft, operation);
+    case 'remove': return remove(draft, operation);
+    case 'move': return move(draft, operation);
+    case 'set-props': return setProps(draft, operation);
+    case 'replace': return replace(draft, operation);
+    case 'set-details': return setDetails(draft, operation);
+  }
+}
+
+/** Nesting an untrusted node can reach before the recursive schema reads it. */
+function tooDeep(value: unknown): boolean {
+  const pending: { readonly value: unknown; readonly depth: number }[] = [{ value, depth: 1 }];
+  let visited = 0;
+  while (pending.length > 0) {
+    const item = pending.pop()!;
+    visited += 1;
+    if (item.depth > COMPOSITION_LIMITS.depth || visited > COMPOSITION_LIMITS.nodes) return true;
+    const children = typeof item.value === 'object' && item.value !== null
+      ? (item.value as { children?: unknown }).children
+      : undefined;
+    if (Array.isArray(children)) for (const child of children) pending.push({ value: child, depth: item.depth + 1 });
+  }
+  return false;
+}
+
+export function parseOperations(value: unknown):
+  | { readonly ok: true; readonly operations: readonly DraftOperation[] }
+  | { readonly ok: false; readonly message: string } {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_OPERATIONS) {
+    return { ok: false, message: `"operations" must be a list of 1 to ${MAX_OPERATIONS} changes.` };
+  }
+  if (value.some((entry) => tooDeep((entry as { node?: unknown } | null)?.node))) {
+    return { ok: false, message: `A change may add at most ${COMPOSITION_LIMITS.nodes} elements in ${COMPOSITION_LIMITS.depth} levels.` };
+  }
+  const result = z.array(operationSchema).safeParse(value);
+  if (result.success) return { ok: true, operations: result.data };
+  const issues = result.error.issues.slice(0, 5).map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`);
+  return { ok: false, message: `The changes are not valid: ${issues.join('; ')}` };
+}
+
+/** Applies every operation or none of them. */
+export function applyOperations(draft: RecipeDraft, operations: readonly DraftOperation[]): OperationsResult {
+  let current = draft;
+  const touched = new Set<string>();
+  for (const [index, operation] of operations.entries()) {
+    try {
+      const step = applyOne(current, operation);
+      current = step.draft;
+      if (step.touched) touched.add(step.touched);
+    } catch (error) {
+      if (!(error instanceof OperationError)) throw error;
+      return { ok: false, message: `Change ${index + 1} (${operation.op}) failed: ${error.message} Nothing was changed.` };
+    }
+  }
+  const shape = parseComposition(current.root);
+  if (!shape.ok) return { ok: false, message: `${shape.issues[0]!.message} Nothing was changed.` };
+  return { ok: true, draft: current, touched: [...touched].filter((id) => findNode(current.root, id)) };
+}

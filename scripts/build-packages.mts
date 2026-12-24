@@ -319,6 +319,12 @@ async function buildProtocols() {
   await transpilePackageModules('a2ui', await packageModules('a2ui'));
 }
 
+/** Two trees: `draft/` runs in the server and the builder, `server/` in Node only. */
+async function buildStudio() {
+  const modules = (await packageModules('studio')).filter((module) => !module.startsWith('app/'));
+  await transpilePackageModules('studio', modules);
+}
+
 async function buildDeclarations() {
   // One dependency-ordered build instead of five separate `tsc -p` spawns run
   // in the PACKAGES array's hand-maintained order. `-b` reads each package's
@@ -483,6 +489,7 @@ const program = Effect.gen(function* () {
   yield* Effect.tryPromise(buildTokens);
   yield* Effect.tryPromise(buildCore);
   yield* Effect.tryPromise(buildProtocols);
+  yield* Effect.tryPromise(buildStudio);
   yield* Effect.tryPromise(buildDeclarations);
   yield* Effect.tryPromise(writeCatalogArtifacts);
   yield* Effect.tryPromise(writeConsumerGuides);
