@@ -175,7 +175,7 @@ export async function validateA2uiPayload(
   if (!Object.hasOwn(args, 'payload')) {
     return { ok: false, invalidParams: true, message: '"payload" is required.' };
   }
-  const oversized = oversizedArguments(args);
+  const oversized = oversizedArguments({ payload: args['payload'] });
   if (oversized) return oversized;
   let a2ui: A2uiRuntimeModule;
   try {

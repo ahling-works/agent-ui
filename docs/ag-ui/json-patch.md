@@ -66,7 +66,9 @@ prototype.
 The patch API inherits the JSON bounds of `cloneJsonValue`: at most
 `maxJsonNodes` nodes, `maxJsonDepth` nesting levels, `maxCollectionItems` array
 entries, and `maxJsonStringCharacters` per string, with finite numbers, no
-cycles, and plain objects only. A document that violates one fails with a
+cycles, and plain objects only. The `copy` operations of one patch share a
+single `maxJsonNodes` budget, so a short patch cannot grow a document without
+end. A document that violates one fails with a
 `JsonPatchError` whose `operationIndex` is `-1`. The separate
 `maxPatchOperations` cap on how many operations one event may carry is enforced
 earlier, at the [event boundary](event-boundary.md), not here.

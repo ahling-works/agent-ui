@@ -269,6 +269,7 @@ export function applyOperations(draft: RecipeDraft, operations: readonly DraftOp
       return { ok: false, message: `${operations.length > 1 ? `Change ${index + 1} (${operation.op}) failed: ` : ''}${error.message} Nothing was changed.` };
     }
   }
+  if (exceedsJsonValues(current.root)) return { ok: false, message: `A recipe holds at most ${MAX_JSON_VALUES} values. Nothing was changed.` };
   const shape = parseComposition(current.root);
   if (!shape.ok) return { ok: false, message: `${shape.issues[0]!.message} Nothing was changed.` };
   return { ok: true, draft: current, touched: [...touched].filter((id) => findNode(current.root, id)) };

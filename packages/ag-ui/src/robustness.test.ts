@@ -44,10 +44,45 @@ describe('AG-UI hostile-input and lifecycle invariants', () => {
     });
   });
 
+  it('counts a value used in several places in each of them', () => {
+    const shared = Array(500).fill(undefined);
+    expect(safeApplyJsonPatch({}, [{ op: 'add', path: '/x', value: Array(200).fill(shared) }])).toMatchObject({
+      success: false,
+      error: { message: 'JSON payload is too large.' },
+    });
+    const loop: Record<string, unknown> = {};
+    loop['self'] = loop;
+    expect(safeParseAgUiEvent({ type: 'CUSTOM', name: 'x', value: loop })).toMatchObject({
+      success: false,
+      issues: [{ message: 'Cyclic values are not valid JSON.' }],
+    });
+  });
+
+  it('bounds what the copies of one patch add up to', () => {
+    const rows = Array.from({ length: 30 }, () => Array(999).fill(0));
+    const copies = (count: number) => Array.from({ length: count }, (_, index) => ({ op: 'copy' as const, from: '/rows', path: `/copy${index}` }));
+    expect(safeApplyJsonPatch({ rows }, copies(3)).success).toBe(true);
+    expect(safeApplyJsonPatch({ rows }, copies(4))).toMatchObject({
+      success: false,
+      error: { name: 'JsonPatchError', message: 'JSON payload is too large.', operationIndex: -1 },
+    });
+  });
+
+  it('does not count a move, which adds nothing', () => {
+    const rows = Array.from({ length: 30 }, () => Array(999).fill(0));
+    const moves = Array.from({ length: 10 }, (_, index) => ({ op: 'move' as const, from: index % 2 ? '/b' : '/a', path: index % 2 ? '/a' : '/b' }));
+    const result = safeApplyJsonPatch({ a: rows }, moves);
+    expect(result).toEqual({ success: true, value: { a: rows } });
+    expect(result.success && result.value.a).not.toBe(rows);
+  });
+
   it('names a patch operation that throws while it is read as invalid', () => {
     const operation = Object.defineProperty({ path: '/x' }, 'op', { enumerable: true, get: () => { throw new Error('ran the getter'); } });
     const result = safeApplyJsonPatch({}, [operation] as never);
-    expect(result).toMatchObject({ success: false, error: { name: 'JsonPatchError', message: 'Invalid JSON Patch operation.', operationIndex: -1 } });
+    const invalid = { success: false, error: { name: 'JsonPatchError', message: 'Invalid JSON Patch operation.', operationIndex: -1 } };
+    expect(result).toMatchObject(invalid);
+    const guarded = new Proxy({ op: 'add', path: '/x', value: 1 }, { getOwnPropertyDescriptor: () => { throw new TypeError('no descriptors'); } });
+    expect(safeApplyJsonPatch({}, [guarded] as never)).toMatchObject(invalid);
   });
 
   it('rejects overlapping, foreign, and post-terminal run events without corruption', () => {

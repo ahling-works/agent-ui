@@ -123,17 +123,17 @@ function setOwn(target: Record<string, unknown>, key: string, value: unknown) {
 function addAt(
   document: unknown,
   segments: readonly string[],
-  value: unknown,
+  take: () => unknown,
   operationIndex: number,
   path: string,
 ): unknown {
-  if (segments.length === 0) return cloneJsonValue(value);
+  if (segments.length === 0) return take();
   const parent = parentAt(document, segments, operationIndex, path);
   const key = segments.at(-1)!;
   if (Array.isArray(parent)) {
-    parent.splice(arrayIndex(key, parent.length, true, operationIndex, path), 0, cloneJsonValue(value));
+    parent.splice(arrayIndex(key, parent.length, true, operationIndex, path), 0, take());
   } else {
-    setOwn(parent, key, cloneJsonValue(value));
+    setOwn(parent, key, take());
   }
   return document;
 }
@@ -156,80 +156,86 @@ function removeAt(document: unknown, segments: readonly string[], operationIndex
 function replaceAt(
   document: unknown,
   segments: readonly string[],
-  value: unknown,
+  take: () => unknown,
   operationIndex: number,
   path: string,
 ) {
-  if (segments.length === 0) return cloneJsonValue(value);
+  if (segments.length === 0) return take();
   const parent = parentAt(document, segments, operationIndex, path);
   const key = segments.at(-1)!;
   if (Array.isArray(parent)) {
-    parent[arrayIndex(key, parent.length, false, operationIndex, path)] = cloneJsonValue(value);
+    parent[arrayIndex(key, parent.length, false, operationIndex, path)] = take();
   } else {
     if (!Object.hasOwn(parent, key)) {
       throw new JsonPatchError(`Path "${path}" does not exist.`, operationIndex, path);
     }
-    setOwn(parent, key, cloneJsonValue(value));
+    setOwn(parent, key, take());
   }
   return document;
 }
 
 const operationList = z.array(z.unknown());
 
-/** Only the first problem is reported, so operations are read one at a time and the rest go unread. */
-function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, operationIndex: number): z.output<Schema> {
-  let read: z.ZodSafeParseResult<z.output<Schema>>;
+/** Runs a step that reads the caller's own objects. One that throws while it is read names no operation. */
+function reading<Result>(step: () => Result): Result {
   try {
-    read = schema.safeParse(value, { error: validationMessage });
+    return step();
   } catch {
-    // The value threw while it was read, so no operation can be named.
     throw new JsonPatchError('Invalid JSON Patch operation.', -1, '');
   }
+}
+
+/** Only the first problem is reported, so operations are read one at a time and the rest go unread. */
+function checked<Schema extends z.ZodType>(schema: Schema, value: unknown, operationIndex: number): z.output<Schema> {
+  const read = reading(() => schema.safeParse(value, { error: validationMessage }));
   if (read.success) return read.data;
   throw new JsonPatchError(read.error.issues[0]?.message ?? 'Invalid JSON Patch operation.', operationIndex, '');
 }
 
 /** A schema describes every bad value it finds, so what an operation holds is measured first. */
 function readOperation(operation: unknown, index: number): JsonPatchOperation {
-  if (exceedsNodeLimit(held(operation, 'value'), AG_UI_LIMITS.maxJsonNodes)) throw new JsonPatchError('JSON payload is too large.', -1, '');
+  const tooLarge = reading(() => exceedsNodeLimit(held(operation, 'value'), AG_UI_LIMITS.maxJsonNodes));
+  if (tooLarge) throw new JsonPatchError('JSON payload is too large.', -1, '');
   return checked(JsonPatchOperationSchema, operation, index);
+}
+
+/** A copy the patched document may keep. Copies that share a budget are bounded together. */
+function owned(value: unknown, budget?: { nodes: number }): JsonValue {
+  try {
+    return cloneJsonValue(value, [], undefined, budget);
+  } catch (error) {
+    throw new JsonPatchError(error instanceof Error ? error.message : 'Patch document is not JSON-safe.', -1, '');
+  }
 }
 
 /** Applies RFC 6902 operations atomically and never mutates the input document. */
 export function applyJsonPatch<T = unknown>(document: T, operations: readonly JsonPatchOperation[]): T {
   const validated = checked(operationList, operations, -1).map(readOperation);
-  let next: unknown;
-  try {
-    next = cloneJsonValue(document);
-  } catch (error) {
-    throw new JsonPatchError(
-      error instanceof Error ? error.message : 'Patch document is not JSON-safe.',
-      -1,
-      '',
-    );
-  }
+  let next: unknown = owned(document);
+  // A copy operation is a few bytes, whatever it copies, so a short patch could grow a document without end.
+  const copied = { nodes: 0 };
   validated.forEach((operation, operationIndex) => {
     const segments = pointerSegments(operation.path, operationIndex);
     switch (operation.op) {
       case 'add':
-        next = addAt(next, segments, operation.value, operationIndex, operation.path);
+        next = addAt(next, segments, () => owned(operation.value), operationIndex, operation.path);
         break;
       case 'remove':
         next = removeAt(next, segments, operationIndex, operation.path);
         break;
       case 'replace':
-        next = replaceAt(next, segments, operation.value, operationIndex, operation.path);
+        next = replaceAt(next, segments, () => owned(operation.value), operationIndex, operation.path);
         break;
       case 'copy': {
         const value = valueAt(next, pointerSegments(operation.from, operationIndex), operationIndex, operation.from);
-        next = addAt(next, segments, value, operationIndex, operation.path);
+        next = addAt(next, segments, () => owned(value, copied), operationIndex, operation.path);
         break;
       }
       case 'move': {
         const from = pointerSegments(operation.from, operationIndex);
         const value = valueAt(next, from, operationIndex, operation.from);
         next = removeAt(next, from, operationIndex, operation.from);
-        next = addAt(next, segments, value, operationIndex, operation.path);
+        next = addAt(next, segments, () => value, operationIndex, operation.path);
         break;
       }
       case 'test': {

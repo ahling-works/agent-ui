@@ -101,6 +101,8 @@ describe('validate_a2ui_payload — with an injected loader (unit)', () => {
     const unread: A2uiLoader = () => Promise.reject(new Error('loaded the schema'));
     const outcome = await validateA2uiPayload({ payload: Array(100_000).fill({}) }, unread);
     expect(outcome).toEqual({ ok: false, invalidParams: true, message: 'Tool arguments hold at most 100000 values.' });
+    const hidden = Object.defineProperty({}, 'payload', { value: Array(100_000).fill({}) });
+    expect(await validateA2uiPayload(hidden, unread)).toEqual(outcome);
   });
 
   it('requires "payload", as invalid params', async () => {
