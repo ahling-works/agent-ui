@@ -1,6 +1,6 @@
-import { CATALOG_TOOLS, callTool, type JsonObject } from './tools.js';
-import { listResources, readResource } from './resources.js';
-import { MCP_PROMPTS, renderPrompt } from './prompts.js';
+import { CATALOG_TOOLS, callTool, type JsonObject, type ToolDefinition, type ToolOutcome } from './tools.js';
+import { listResources, readResource, type ResourceContents, type ResourceDescriptor } from './resources.js';
+import { MCP_PROMPTS, renderPrompt, type PromptDefinition } from './prompts.js';
 import type { CatalogSource } from './source.js';
 
 /**
@@ -94,7 +94,37 @@ const INSTRUCTIONS = [
   'get_tokens returns the --aui-* contract; import @ahling_dev/agent-ui-tokens/root.css once before any component.',
 ].join(' ');
 
-export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer {
+/**
+ * What a host package adds to the catalog server: its own tools, resources and
+ * prompts, answered beside the catalog's on one connection. The catalog wins a
+ * name collision, so an extension can add to the read-only surface but never
+ * replace a part of it.
+ */
+export interface CatalogMcpExtension {
+  readonly tools: readonly (ToolDefinition & { readonly _meta?: JsonObject; readonly annotations?: JsonObject })[];
+  readonly callTool: (name: string, args: JsonObject) => ToolOutcome | Promise<ToolOutcome>;
+  readonly listResources?: () => readonly (ResourceDescriptor & { readonly _meta?: JsonObject })[];
+  readonly readResource?: (uri: string) => (ResourceContents & { readonly _meta?: JsonObject }) | undefined;
+  readonly prompts?: readonly PromptDefinition[];
+  readonly renderPrompt?: (name: string, args: JsonObject) => JsonObject | undefined;
+  /** Appended to the catalog's own instructions at `initialize`. */
+  readonly instructions?: string;
+}
+
+/**
+ * `source` may be a function when what the server answers from can change while
+ * it runs, as it does once a host lists saved recipes beside the shipped ones.
+ */
+export function createCatalogMcpServer(
+  source: CatalogSource | (() => CatalogSource),
+  extension?: CatalogMcpExtension,
+): CatalogMcpServer {
+  const currentSource = typeof source === 'function' ? source : () => source;
+  const catalogToolNames = new Set(CATALOG_TOOLS.map((tool) => tool.name));
+  const extensionTools = (extension?.tools ?? []).filter((tool) => !catalogToolNames.has(tool.name));
+  const extensionToolNames = new Set(extensionTools.map((tool) => tool.name));
+  const prompts = [...MCP_PROMPTS, ...(extension?.prompts ?? [])];
+
   function initialize(id: JsonRpcId, params: JsonObject): JsonRpcResponse {
     const requested = params['protocolVersion'];
     // The spec's rule for a version we do not know: answer with one we do,
@@ -116,9 +146,9 @@ export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer 
       serverInfo: {
         name: CATALOG_MCP_SERVER_NAME,
         title: 'Agent UI Kit catalog',
-        version: source.catalog.packageVersion,
+        version: currentSource().catalog.packageVersion,
       },
-      instructions: INSTRUCTIONS,
+      instructions: extension?.instructions ? `${INSTRUCTIONS} ${extension.instructions}` : INSTRUCTIONS,
     });
   }
 
@@ -146,7 +176,9 @@ export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer 
         ? (rawArguments as JsonObject)
         : {};
 
-    const outcome = callTool(source, name, args);
+    const outcome = extension && extensionToolNames.has(name)
+      ? extension.callTool(name, args)
+      : callTool(currentSource(), name, args);
     if (outcome instanceof Promise) return outcome.then((resolved) => toolCallResponse(id, resolved));
     return toolCallResponse(id, outcome);
   }
@@ -161,12 +193,12 @@ export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer 
       typeof rawArguments === 'object' && rawArguments !== null && !Array.isArray(rawArguments)
         ? (rawArguments as JsonObject)
         : {};
-    const rendered = renderPrompt(name, args);
+    const rendered = renderPrompt(name, args) ?? extension?.renderPrompt?.(name, args);
     if (!rendered) {
       return fail(
         id,
         JSON_RPC_ERROR.invalidParams,
-        `No prompt named "${name}". Available: ${MCP_PROMPTS.map((prompt) => prompt.name).join(', ')}.`,
+        `No prompt named "${name}". Available: ${prompts.map((prompt) => prompt.name).join(', ')}.`,
       );
     }
     return ok(id, rendered);
@@ -177,7 +209,7 @@ export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer 
     if (typeof uri !== 'string') {
       return fail(id, JSON_RPC_ERROR.invalidParams, 'resources/read requires a string "uri".');
     }
-    const contents = readResource(source, uri);
+    const contents = readResource(currentSource(), uri) ?? extension?.readResource?.(uri);
     if (!contents) {
       return fail(id, JSON_RPC_ERROR.invalidParams, `No resource is published at "${uri}".`);
     }
@@ -219,12 +251,12 @@ export function createCatalogMcpServer(source: CatalogSource): CatalogMcpServer 
     const params = paramsOf(record);
     if (method === 'initialize') return initialize(id, params);
     if (method === 'ping') return ok(id, {});
-    if (method === 'tools/list') return ok(id, { tools: CATALOG_TOOLS });
+    if (method === 'tools/list') return ok(id, { tools: [...CATALOG_TOOLS, ...extensionTools] });
     if (method === 'tools/call') return toolsCall(id, params);
-    if (method === 'resources/list') return ok(id, { resources: listResources(source) });
+    if (method === 'resources/list') return ok(id, { resources: [...listResources(currentSource()), ...(extension?.listResources?.() ?? [])] });
     if (method === 'resources/read') return resourcesRead(id, params);
     if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
-    if (method === 'prompts/list') return ok(id, { prompts: MCP_PROMPTS });
+    if (method === 'prompts/list') return ok(id, { prompts });
     if (method === 'prompts/get') return promptsGet(id, params);
     return fail(id, JSON_RPC_ERROR.methodNotFound, `Method "${method}" is not implemented.`);
   }

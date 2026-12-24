@@ -1531,7 +1531,7 @@
         },
         "./mcp-server": {
           "declaration": "dist/mcp-server/index.d.ts",
-          "sha256": "8d5d293ab22247474f4f1044db7c5046031b7f7350be06ed353d5b88dc7045ff",
+          "sha256": "49b68003551b087e3ac1ab4c6f256c9151c6bca7268bbc63223bda0b258a42d2",
           "files": [
             "dist/mcp-server/catalog-document.d.ts",
             "dist/mcp-server/http.d.ts",
@@ -1554,13 +1554,15 @@
         },
         "./recipes": {
           "declaration": "dist/recipes/index.d.ts",
-          "sha256": "d8e74c3fb57a7f89abdfdea425842f60560b0dcf4a6e04e06af1abf2d72f503d",
+          "sha256": "eb5b844691b87391b7150dd51727ab2d075a99869d557c90d4a67858bfa4fc69",
           "files": [
             "dist/recipes/a2ui.d.ts",
+            "dist/recipes/composition.d.ts",
             "dist/recipes/define.d.ts",
             "dist/recipes/index.d.ts",
             "dist/recipes/markup.d.ts",
             "dist/recipes/placement.d.ts",
+            "dist/recipes/tree-issues.d.ts",
             "dist/states.d.ts"
           ]
         },

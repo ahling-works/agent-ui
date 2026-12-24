@@ -45,6 +45,8 @@
       "import": "./dist/recipes/index.js"
     },
     "./recipes.json": "./dist/recipes.json",
+    "./sdk-contract.json": "./dist/sdk-contract.json",
+    "./sdk-conformance.json": "./dist/sdk-conformance.json",
     "./localization": {
       "types": "./dist/localization.d.ts",
       "import": "./dist/localization.js"

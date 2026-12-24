@@ -26,6 +26,7 @@ import {
 } from './editor-custom-data.mts';
 import { agentSkillMarkdown, agentsFragmentMarkdown, llmsTxt } from './llm-surfaces.mts';
 import { stableRecipesJson } from './recipes-json.mts';
+import { sdkConformance, sdkContract, stableSdkJson } from './sdk-contract.mts';
 
 function runPnpm(args) {
   const result = spawnCliSync('pnpm', args, { cwd: REPO_ROOT, stdio: 'inherit' });
@@ -373,15 +374,16 @@ async function writeCatalogArtifacts() {
   // dynamic import below resolves `getRecipes()`'s internal self-references
   // (`@ahling_dev/agent-ui-core`) to the module already in Node's module cache,
   // not a second, separately-registered instance.
-  const { getRecipes } = await import(
+  const recipeModule = await import(
     pathToFileURL(join(REPO_ROOT, 'packages/core/dist/recipes/index.js')).href
   );
-  const recipes = await getRecipes();
+  const recipes = await recipeModule.getRecipes();
   await writeFile(
     join(REPO_ROOT, 'packages/core/dist/recipes.json'),
     stableRecipesJson(recipes, catalog.catalogId, catalog.packageVersion),
     'utf8',
   );
+  await writeSdkContract(catalog, recipes, recipeModule);
 
   // U-036: every packed tarball carries the root LICENSE at dist/LICENSE.
   // `files: ["dist"]` in each package.json already includes it, so no separate
@@ -421,6 +423,20 @@ async function writeCatalogArtifacts() {
     agentsFragmentMarkdown(catalog),
     'utf8',
   );
+}
+
+/** The JSON Schema contract and fixtures every SDK, in any language, is built against. */
+async function writeSdkContract(catalog, recipes, recipeModule) {
+  const { getCatalog } = await import(pathToFileURL(join(REPO_ROOT, 'packages/core/dist/index.js')).href);
+  const entries = getCatalog();
+  const contract = sdkContract(catalog, entries, {
+    a2uiVersion: recipes[0].a2ui.createSurface.version,
+    namedSlots: recipeModule.RECIPE_NAMED_SLOTS,
+    limits: recipeModule.COMPOSITION_LIMITS,
+  });
+  const conformance = sdkConformance(catalog, entries, recipes, recipeModule);
+  await writeFile(join(REPO_ROOT, 'packages/core/dist/sdk-contract.json'), stableSdkJson(contract), 'utf8');
+  await writeFile(join(REPO_ROOT, 'packages/core/dist/sdk-conformance.json'), stableSdkJson(conformance), 'utf8');
 }
 
 async function writeConsumerGuides() {

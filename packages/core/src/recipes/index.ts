@@ -5,6 +5,19 @@ export type { Recipe, RecipeGroup, RecipeVariant, RecipeVariantInput, RecipeInpu
 export type { RecipeA2UIPayload } from './a2ui.js';
 export { parseRecipeMarkup, flattenRecipeMarkup, tagsOf, RECIPE_NAMED_SLOTS } from './markup.js';
 export type { RecipeNode, RecipeNamedSlot } from './markup.js';
+export {
+  COMPOSITION_LIMITS,
+  CUSTOM_RECIPE_SCHEMA_VERSION,
+  compositionFromVariant,
+  flattenComposition,
+  hasErrors,
+  parseComposition,
+  parseCustomRecipe,
+  projectComposition,
+  validateComposition,
+} from './composition.js';
+export type { CompositionNode, CompositionProjection, CustomRecipe, ParseResult } from './composition.js';
+export type { CompositionCatalogEntry, CompositionIssue, CompositionIssueCode, RecipeData } from './tree-issues.js';
 
 type RecipeModule = { readonly recipe: Recipe };
 

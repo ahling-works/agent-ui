@@ -91,6 +91,7 @@ export {
   JSON_RPC_ERROR,
   SUPPORTED_MCP_PROTOCOL_VERSIONS,
   createCatalogMcpServer,
+  type CatalogMcpExtension,
   type CatalogMcpServer,
   type JsonRpcId,
   type JsonRpcResponse,

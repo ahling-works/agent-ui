@@ -9,6 +9,7 @@
 import { getCatalog } from '@ahling_dev/agent-ui-core';
 import { SURFACE_STATES, type SurfaceState } from '../states.js';
 import { flattenRecipeMarkup, parseRecipeMarkup, tagsOf, type RecipeNode } from './markup.js';
+import { findTreeIssues, type RecipeData } from './tree-issues.js';
 import { recipeFitSchema, type RecipeFit } from './placement.js';
 import { generateRecipeEffect } from './effect.js';
 import { deriveRecipeA2UI, type RecipeA2UIPayload } from './a2ui.js';
@@ -99,78 +100,20 @@ function assertSortedUnique(name: string, field: string, values: readonly string
   }
 }
 
-/** Walks one variant's tree, checking every node against the real catalog. */
+/** Holds one variant's tree to the real catalog, stopping at the first error. */
 function validateVariantTree(
   recipeName: string,
   variantName: string,
   root: RecipeNode,
-  data: Readonly<Record<string, Readonly<Record<string, unknown>>>> | undefined,
+  data: RecipeData | undefined,
   entryByTag: ReadonlyMap<string, ReturnType<typeof getCatalog>[number]>,
 ): void {
-  const nodes = flattenRecipeMarkup(root);
-  const seenIds = new Set<string>();
-  for (const node of nodes) {
-    if (seenIds.has(node.id)) {
-      fail(recipeName, `variant "${variantName}" has a duplicate element id "${node.id}".`);
-    }
-    seenIds.add(node.id);
-
-    const entry = entryByTag.get(node.tag);
-    if (!entry) {
-      fail(
-        recipeName,
-        `variant "${variantName}" uses <${node.tag}>, which is not a registered catalog tag.`,
-      );
-    }
-    if (node.children.length > 0 && !entry.acceptsChildren) {
-      fail(
-        recipeName,
-        `variant "${variantName}": <${node.tag}> (id="${node.id}") does not accept children.`,
-      );
-    }
-    validateNamedSlots(recipeName, variantName, node, entry);
-    const bound = data?.[node.id];
-    if (bound === undefined) {
-      fail(
-        recipeName,
-        `variant "${variantName}": element id="${node.id}" (<${node.tag}>) has no bound data. ` +
-          'Every element needs a data entry, even one that only sets "state".',
-      );
-    }
-    const result = entry.props.safeParse(bound);
-    if (!result.success) {
-      const issues = result.error.issues
-        .map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`)
-        .join('; ');
-      fail(
-        recipeName,
-        `variant "${variantName}": data for id="${node.id}" (<${node.tag}>) fails its props schema: ${issues}`,
-      );
-    }
-  }
-
-  const dataKeys = new Set(Object.keys(data ?? {}));
-  for (const id of dataKeys) {
-    if (!seenIds.has(id)) {
-      fail(recipeName, `variant "${variantName}": data has an entry for id="${id}", which no element carries.`);
-    }
-  }
-}
-
-function validateNamedSlots(
-  recipeName: string,
-  variantName: string,
-  parent: RecipeNode,
-  entry: ReturnType<typeof getCatalog>[number],
-): void {
-  const slots = entry.slots;
-  if (!slots) return;
-  for (const child of parent.children) {
-    if (!child.slot || slots.some((slot) => slot.name === child.slot)) continue;
-    fail(
-      recipeName,
-      `variant "${variantName}": child id="${child.id}" uses slot="${child.slot}", which <${parent.tag}> (id="${parent.id}") does not declare.`,
-    );
+  const issue = findTreeIssues(root, (node) => data?.[node.id], entryByTag).find(({ severity }) => severity === 'error');
+  if (issue) fail(recipeName, `variant "${variantName}": ${issue.message}`);
+  const ids = new Set(flattenRecipeMarkup(root).map((node) => node.id));
+  const stray = Object.keys(data ?? {}).find((id) => !ids.has(id));
+  if (stray !== undefined) {
+    fail(recipeName, `variant "${variantName}": data has an entry for id="${stray}", which no element carries.`);
   }
 }
 
