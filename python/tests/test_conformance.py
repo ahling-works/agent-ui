@@ -9,7 +9,7 @@ from agent_ui import CompositionError, Element, Surface, load_recipe, surface
 from .support import COMPONENTS, CONFORMANCE
 
 PROPS_CASES = 2420
-RECIPE_CASES = 43
+RECIPE_CASES = 44
 
 
 def by_name(cases: list[dict[str, Any]], key: str = "name") -> list[Any]:

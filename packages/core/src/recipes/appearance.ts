@@ -46,18 +46,19 @@ export function isRecipeTokenName(name: string): boolean {
   return TOKEN_NAME.test(name);
 }
 
+/** Text in quotes. CSS ends it at a line break, closed or not. */
+const QUOTED = /"[^"\n\r\f]*"|'[^'\n\r\f]*'/g;
+
 /** Whether every quote and bracket closes. An open one would swallow the rest of a stylesheet. */
 function isClosed(value: string): boolean {
+  const unquoted = value.replace(QUOTED, '');
   let depth = 0;
-  let quote = '';
-  for (const character of value) {
-    if (quote) quote = character === quote ? '' : quote;
-    else if (character === '"' || character === "'") quote = character;
-    else if (character === '(') depth += 1;
+  for (const character of unquoted) {
+    if (character === '(') depth += 1;
     else if (character === ')') depth -= 1;
     if (depth < 0) return false;
   }
-  return depth === 0 && quote === '';
+  return depth === 0 && !/["']/.test(unquoted);
 }
 
 /**

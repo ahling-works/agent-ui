@@ -70,7 +70,7 @@ test('each recipe look is kept or refused as its name says', () => {
     'no-look', 'theme-base-and-tokens', 'theme-empty', 'theme-no-tokens', 'token-functions', 'token-quoted-font', 'token-longest',
     'page-everything', 'page-empty', 'page-title-longest-emoji',
   ]);
-  assert.equal(conformance.recipes.length - kept.length, 33);
+  assert.equal(conformance.recipes.length - kept.length, 34);
   const themed = conformance.recipes.find((entry) => entry.name === 'theme-base-and-tokens');
   assert.deepEqual(themed.a2ui.createSurface.createSurface.theme, themed.document.theme);
 });

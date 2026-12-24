@@ -83,22 +83,20 @@ _CALL = re.compile(rf"([A-Za-z0-9_-]*)[{_SPACE}]*\(")
 _REFERENCE = re.compile(rf"\bvar\([{_SPACE}]*([^{_SPACE},)]*)", re.ASCII | re.IGNORECASE)
 _LANGUAGE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")
 _IMAGE = re.compile(rf"https://[^{_SPACE}\"'<>]+")
+# Text in quotes. CSS ends it at a line break, closed or not.
+_QUOTED = re.compile(r"\"[^\"\n\r\f]*\"|'[^'\n\r\f]*'")
 
 
 def _is_closed(value: str) -> bool:
     """Tell whether every quote and bracket closes. An open one would swallow what follows."""
+    unquoted = _QUOTED.sub("", value)
     depth = 0
-    quote = ""
-    for character in value:
-        if quote:
-            quote = "" if character == quote else quote
-        elif character in "\"'":
-            quote = character
-        elif character in "()":
+    for character in unquoted:
+        if character in "()":
             depth += 1 if character == "(" else -1
         if depth < 0:
             return False
-    return depth == 0 and not quote
+    return depth == 0 and not set("\"'") & set(unquoted)
 
 
 def _is_token_value(value: object) -> bool:

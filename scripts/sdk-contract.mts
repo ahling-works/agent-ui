@@ -190,6 +190,7 @@ const RECIPE_LOOKS: Readonly<Record<string, object>> = {
   'token-open-bracket': token('rgb(0 0 0'),
   'token-early-close': token('red) (blue'),
   'token-open-quote': token('"Inter'),
+  'token-quote-across-lines': token('"Inter\nDisplay"', '--aui-font-sans'),
   'token-comment': token('red /* note */'),
   'token-not-ascii': token('caf\u00e9'),
   'token-escape': token('\\75rl(a)'),
