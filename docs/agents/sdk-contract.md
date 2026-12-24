@@ -32,7 +32,8 @@ levels.
 A **custom recipe** wraps a composition with `schemaVersion`, `name`, `title`,
 `summary`, `category` and `whenToUse`, so it can be found later. The TypeScript
 helpers are in `@ahling_dev/agent-ui-core/recipes`: `parseCustomRecipe`,
-`validateComposition` and `projectComposition`.
+`validateComposition` and `projectComposition`. The [TypeScript SDK](typescript-sdk.md)
+builds on them.
 
 ## Issue codes
 

@@ -76,7 +76,7 @@ jsdom and happy-dom do not have, so they run under Playwright
 
 | Guard | Rule |
 |---|---|
-| `protocol-isolation.test.ts` | Protocol vocabulary appears only under `packages/core/src/components/surface-shell/` and the three adapter packages — including deprecated wire names, which a model is more likely to reproduce than the current ones. |
+| `protocol-isolation.test.ts` | Protocol vocabulary appears only under `packages/core/src/components/surface-shell/`, the three adapter packages and the other sites named in `protocol-isolation.ts` — including deprecated wire names, which a model is more likely to reproduce than the current ones. |
 | `bundle-budget.test.ts` | Every component bundles under its budget, and the `BLOCKS` allowance list is honest in both directions. See [Bundle budget](bundle-budget.md). |
 | `widget-csp.test.ts` | The built `ui://` document is a complete ASCII-only HTML5 document that inlines its script and tokens, references nothing external, declares no `@font-face`, and carries no `eval`. |
 | `no-telemetry.test.ts` | No package source (`packages/*/src`, excluding tests) calls a network-capable primitive — `fetch(`, `XMLHttpRequest`, `navigator.sendBeacon`, `new WebSocket(`, `EventSource(`, an `Image` beacon — outside an explicit, reasoned allowlist. See [Support: Telemetry and network](../../SUPPORT.md#telemetry-and-network). |

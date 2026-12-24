@@ -10,7 +10,7 @@ verifies it.
 ## What it fingerprints
 
 [`scripts/typescript-api-contract.mts`](../../scripts/typescript-api-contract.mts)
-walks the published packages and, for every entry in each `exports`
+walks every published package and, for every entry in each `exports`
 map that declares a `types` target, records:
 
 | Field | Meaning |

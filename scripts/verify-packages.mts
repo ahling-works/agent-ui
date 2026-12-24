@@ -1,4 +1,5 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
+import { SDK_EXAMPLES, verifySdk, writeSdkExamples } from './consumer/verify-sdk.mts';
 import { verifyStarter } from './consumer/verify-starter.mts';
 import { verifyStudio } from './consumer/verify-studio.mts';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
@@ -314,6 +315,13 @@ if (
   fail('a2ui does not depend on the exact coordinated core version');
 }
 if (
+  JSON.parse(await readFile(join(REPO_ROOT, 'packages/sdk/package.json'), 'utf8')).dependencies[
+    '@ahling_dev/agent-ui-core'
+  ] !== PACKAGE_VERSION
+) {
+  fail('sdk does not depend on the exact coordinated core version');
+}
+if (
   JSON.parse(await readFile(join(REPO_ROOT, 'packages/ag-ui/package.json'), 'utf8')).dependencies[
     '@ag-ui/core'
   ] !== officialAgUiVersion
@@ -492,11 +500,13 @@ try {
     ].join('\n'),
     'utf8',
   );
+  await writeSdkExamples(consumerDir);
   for (const resolution of ['Bundler', 'NodeNext']) {
     const configName = `tsconfig.${resolution.toLowerCase()}.json`;
+    const config = consumerTsconfig(resolution);
     await writeFile(
       join(consumerDir, configName),
-      `${JSON.stringify(consumerTsconfig(resolution), null, 2)}\n`,
+      `${JSON.stringify({ ...config, files: [...config.files, ...SDK_EXAMPLES] }, null, 2)}\n`,
       'utf8',
     );
     runTypeScript(configName, consumerDir);
@@ -744,6 +754,9 @@ try {
     `VERIFIED catalog MCP server ${installedBinPath} protocol=${catalogMcpVersion} ` +
       `tools=${mcpToolNames.length} entries=${listed.count}`,
   );
+
+  await verifySdk(consumerDir);
+  console.log('VERIFIED packed SDK runs its README in Node and Chromium');
 
   await verifyStudio(consumerDir, PACKAGE_VERSION);
   await verifyHosts(consumerDir);

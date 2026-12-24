@@ -1,0 +1,47 @@
+{
+  "name": "@ahling_dev/agent-ui-sdk",
+  "version": "0.13.2",
+  "description": "Build, validate and export Agent UI Kit surfaces in typed TypeScript.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "bugs": {
+    "url": "https://github.com/markus41/agent-ui/issues"
+  },
+  "keywords": [
+    "agent-ui",
+    "sdk",
+    "a2ui",
+    "agents",
+    "typescript"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "node": "./dist/index.node.js",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@ahling_dev/agent-ui-core": "0.13.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markus41/agent-ui.git",
+    "directory": "packages/sdk"
+  }
+}

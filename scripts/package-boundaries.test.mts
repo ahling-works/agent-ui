@@ -12,6 +12,7 @@ const NAMES = {
   core: '@ahling_dev/agent-ui-core',
   'ag-ui': '@ahling_dev/agent-ui-ag-ui',
   a2ui: '@ahling_dev/agent-ui-a2ui',
+  sdk: '@ahling_dev/agent-ui-sdk',
   studio: '@ahling_dev/agent-ui-studio',
 } as const;
 
@@ -45,6 +46,7 @@ await test('the matrix encodes the one-way direction: leaves, core, adapters', (
   assert.deepEqual(BOUNDARY_MATRIX[NAMES['ag-ui']], []);
   assert.deepEqual(BOUNDARY_MATRIX[NAMES.core], [NAMES.tokens, NAMES['mcp-apps']]);
   assert.deepEqual(BOUNDARY_MATRIX[NAMES.a2ui], [NAMES.core]);
+  assert.deepEqual(BOUNDARY_MATRIX[NAMES.sdk], [NAMES.core]);
   assert.deepEqual(BOUNDARY_MATRIX[NAMES.studio], [NAMES.core, NAMES['mcp-apps'], NAMES.tokens]);
 });
 
@@ -58,6 +60,7 @@ await test('the real tree respects the one-way package import direction', async 
     `${NAMES.a2ui} -> ${NAMES.core}`,
     `${NAMES.core} -> ${NAMES['mcp-apps']}`,
     `${NAMES.core} -> ${NAMES.tokens}`,
+    `${NAMES.sdk} -> ${NAMES.core}`,
     `${NAMES.studio} -> ${NAMES.core}`,
     `${NAMES.studio} -> ${NAMES['mcp-apps']}`,
     `${NAMES.studio} -> ${NAMES.tokens}`,

@@ -319,6 +319,7 @@ async function buildCore() {
 async function buildProtocols() {
   await transpilePackageModules('ag-ui', await packageModules('ag-ui'));
   await transpilePackageModules('a2ui', await packageModules('a2ui'));
+  await transpilePackageModules('sdk', await packageModules('sdk'));
 }
 
 /** Two trees: `draft/` runs in the server and the builder, `server/` in Node only. */
@@ -329,9 +330,9 @@ async function buildStudio() {
 }
 
 async function buildDeclarations() {
-  // One dependency-ordered build instead of five separate `tsc -p` spawns run
+  // One dependency-ordered build instead of separate `tsc -p` spawns run
   // in the PACKAGES array's hand-maintained order. `-b` reads each package's
-  // own `references` (tsconfig.build.json declares a2ui -> core and
+  // own `references` (tsconfig.build.json declares a2ui and sdk -> core and
   // core -> mcp-apps, the only cross-package type dependencies) and
   // topologically sorts from that, so
   // build order is a fact of the project graph again, not an array a future

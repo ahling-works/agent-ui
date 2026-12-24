@@ -43,4 +43,4 @@ objects.
 
 ## Support
 
-Install the packages at the same version.
+Install every package at the same version.

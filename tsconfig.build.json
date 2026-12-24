@@ -6,6 +6,7 @@
     { "path": "./packages/core/tsconfig.build.json" },
     { "path": "./packages/ag-ui/tsconfig.build.json" },
     { "path": "./packages/a2ui/tsconfig.build.json" },
+    { "path": "./packages/sdk/tsconfig.build.json" },
     { "path": "./packages/studio/tsconfig.build.json" }
   ]
 }

@@ -12,7 +12,7 @@ import { PACKAGES, REPO_ROOT } from './package-config.mts';
  *
  *   tokens, mcp-apps, ag-ui   leaves — import no other agent-ui package
  *   core                      may import tokens and mcp-apps only
- *   a2ui                      may import core only
+ *   a2ui, sdk                 may import core only
  *   studio                    may import core, mcp-apps and tokens
  *
  * The guard enforces that direction, deny-by-default, over:
@@ -82,6 +82,7 @@ export const BOUNDARY_MATRIX: Record<string, string[]> = {
     '@ahling_dev/agent-ui-mcp-apps',
   ],
   '@ahling_dev/agent-ui-a2ui': ['@ahling_dev/agent-ui-core'],
+  '@ahling_dev/agent-ui-sdk': ['@ahling_dev/agent-ui-core'],
   '@ahling_dev/agent-ui-studio': [
     '@ahling_dev/agent-ui-core',
     '@ahling_dev/agent-ui-mcp-apps',
@@ -369,7 +370,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
     console.error(
       `\n${result.violations.length} violation(s) in ${result.filesScanned} files. ` +
-        'One-way direction: tokens, mcp-apps, ag-ui are leaves; core -> tokens, mcp-apps; a2ui -> core; studio -> core, mcp-apps, tokens.',
+        'One-way direction: tokens, mcp-apps, ag-ui are leaves; core -> tokens, mcp-apps; a2ui, sdk -> core; studio -> core, mcp-apps, tokens.',
     );
     process.exit(1);
   }

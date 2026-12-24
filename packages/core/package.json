@@ -59,6 +59,10 @@
       "types": "./dist/surface-element.d.ts",
       "import": "./dist/surface-element.js"
     },
+    "./search": {
+      "types": "./dist/mcp-server/search.d.ts",
+      "import": "./dist/mcp-server/search.js"
+    },
     "./mcp-server": {
       "types": "./dist/mcp-server/index.d.ts",
       "import": "./dist/mcp-server/index.js"
