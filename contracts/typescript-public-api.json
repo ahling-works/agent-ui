@@ -1642,12 +1642,13 @@
       "name": "@ahling_dev/agent-ui-studio",
       "exports": {
         ".": {
-          "declaration": "dist/server/index.d.ts",
-          "sha256": "49d76e940473cf8ff445bfc40e5f5493ce6588ee5c02693227eebd63ea755ec4",
+          "declaration": "dist/index.d.ts",
+          "sha256": "59f78910a9a5089a92f3bde5960c5f9b59c719d81a105b86dc6fbddae374f4be",
           "files": [
             "dist/draft/draft.d.ts",
             "dist/draft/operations.d.ts",
             "dist/draft/tree.d.ts",
+            "dist/index.d.ts",
             "dist/server/community.d.ts",
             "dist/server/github.d.ts",
             "dist/server/index.d.ts",

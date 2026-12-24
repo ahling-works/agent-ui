@@ -12,7 +12,7 @@ It needs Node 24. Run this in the project your recipes belong to:
 claude mcp add agent-ui -- npx -y @ahling_dev/agent-ui-studio@latest
 ```
 
-`@latest` checks for the newest release each time your assistant starts it, so new components and recipes arrive without changing your setup. To stay on one version, name it instead, such as `@0.13.2`.
+`@latest` checks for the newest release each time your assistant starts it, so new components and recipes arrive without changing your setup. To stay on one version, name it instead: `@ahling_dev/agent-ui-studio@0.13.2`.
 
 ## Use it
 
@@ -60,3 +60,8 @@ Press **Export**, then **Share with the community**. You see exactly what will b
 | `--project <directory>` | The folder the server starts in |
 | `--recipes <directory>` | `agent-ui-recipes` in the project |
 | `--http <port>` | Off. The server speaks over standard input and output. |
+
+## Help
+
+- [Get support](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
+- [Upgrade to a new version](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md)

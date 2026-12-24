@@ -18,9 +18,9 @@
     "node": "24.x"
   },
   "type": "module",
-  "main": "./dist/server/index.js",
-  "module": "./dist/server/index.js",
-  "types": "./dist/server/index.d.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
     "agent-ui-studio": "./dist/server/cli.js"
   },
@@ -30,8 +30,8 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/server/index.d.ts",
-      "import": "./dist/server/index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
   "dependencies": {
