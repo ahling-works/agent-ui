@@ -31,6 +31,10 @@ For a document review queue, use **Select** to choose the team and **StatTile** 
 - **AG-UI** carries the events of an agent run. The host can project its tool, text, and state events into kit components as they arrive. [Kit adapter](../ag-ui/quick-start.md) · [AG-UI protocol](https://github.com/ag-ui-protocol/ag-ui)
 - **MCP Apps** displays interactive HTML from a registered `ui://` resource in a supporting application's sandbox. Detect support and return readable text alongside the widget data. [Kit widget example](../mcp-apps/quick-start.md) · [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28)
 
+### Build a surface from Python
+
+A Python agent or backend can build and check the same surfaces without Node. [Python SDK](python-sdk.md)
+
 ### Let the agent propose edits
 
 `generate_usage` returns the imports and usage code for your selected mode. `add_component` defaults to a file change plan. Review that plan before setting `apply: true` in an authorized project. [Catalog tools](../mcp-apps/catalog-server.md#tools)

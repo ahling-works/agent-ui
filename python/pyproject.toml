@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ahling-agent-ui"
+description = "Build, validate and send Agent UI surfaces from Python."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Markus Ahling" }]
+keywords = ["agents", "a2ui", "generative-ui", "web-components"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+dependencies = ["jsonschema>=4.18"]
+dynamic = ["version"]
+
+[project.urls]
+Documentation = "https://github.com/markus41/agent-ui/blob/main/docs/agents/python-sdk.md"
+Source = "https://github.com/markus41/agent-ui/tree/main/python"
+
+[dependency-groups]
+dev = [
+  "complexipy>=9.0",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "ruff>=0.17",
+  "types-jsonschema>=4.26",
+]
+
+[tool.hatch.version]
+path = "src/agent_ui/_generated.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/codegen", "/README.md", "/LICENSE", "/NOTICE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_ui"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["A", "ANN", "B", "C4", "C90", "D", "E", "F", "I", "N", "PIE", "PT", "RET", "RUF", "SIM", "UP", "W"]
+ignore = [
+  "D105", # Magic methods document themselves.
+  "D107", # A class docstring covers its constructor.
+  "D203", # Conflicts with D211.
+  "D213", # Conflicts with D212.
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Component functions are named after their catalog entry, and a few of their
+# parameters share a name with a builtin because the prop does. Their prose
+# comes from the catalog, curly quotes included.
+"src/agent_ui/components/*" = ["A002", "D", "N802", "RUF001", "RUF002"]
+"codegen/*" = ["D"]
+"tests/*" = ["ANN", "D"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+packages = ["agent_ui", "codegen", "tests"]
+exclude = ["tests/typing/wrong_usage\\.py$"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.complexipy]
+paths = ["src", "codegen", "tests"]
+max-complexity-allowed = 15
