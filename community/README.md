@@ -11,7 +11,7 @@ community/recipes/<your-github-name>/<recipe-name>.recipe.json
 ## Share from the builder
 
 1. Open your recipe in the recipe builder, press **Export**, then **Share with the community**.
-2. Check what will be shared, then confirm.
+2. Check what will be shared, then confirm. If the recipe changes in between, you are asked to check it again.
 
 If the [GitHub CLI](https://cli.github.com) is installed and signed in, Studio opens the pull request for you, from your own fork if you need one. Otherwise it opens a new file on GitHub with the recipe filled in. Replace `YOUR_GITHUB_NAME` in the file name with your GitHub name, then follow GitHub's steps to propose the file.
 

@@ -15,7 +15,7 @@ type Review = { readonly file: string; readonly repository: string };
 type ShareState =
   | { readonly kind: 'checking' }
   | { readonly kind: 'refused'; readonly message: string }
-  | Review & { readonly kind: 'review' | 'sharing'; readonly login: string; readonly title: string }
+  | Review & { readonly kind: 'review' | 'sharing'; readonly login: string; readonly title: string; readonly code: string; readonly changed: boolean }
   /** Without a GitHub sign-in here, the person finishes on GitHub's own page. */
   | Review & { readonly kind: 'elsewhere'; readonly url: string; readonly complete: boolean; readonly copied: boolean; readonly blocked: boolean }
   | { readonly kind: 'done'; readonly url: string; readonly number: number; readonly updated: boolean };
@@ -29,7 +29,7 @@ function readAnswer(answer: ToolResult): ShareState {
   const text = (key: string) => String(value[key] ?? '');
   const review = { file: text('file'), repository: text('repository') };
   if (value['step'] === 'done') return { kind: 'done', url: text('url'), number: Number(value['number']), updated: value['updated'] === true };
-  if (value['route'] === 'github') return { ...review, kind: 'review', login: text('login'), title: text('title') };
+  if (value['route'] === 'github') return { ...review, kind: 'review', login: text('login'), title: text('title'), code: text('code'), changed: value['changed'] === true };
   if (value['route'] === 'browser') return { ...review, kind: 'elsewhere', url: text('url'), complete: value['complete'] === true, copied: false, blocked: false };
   return { kind: 'refused', message: 'The recipe server gave an answer this builder does not know.' };
 }
@@ -68,7 +68,7 @@ export class Sharer {
     this.#options.onChange();
   }
 
-  async #call(args: { readonly confirm?: true }): Promise<ToolResult> {
+  async #call(args: { readonly confirm?: string }): Promise<ToolResult> {
     const { host, store } = this.#options;
     await store.flush();
     const { draftId, sync } = store.state;
@@ -79,7 +79,7 @@ export class Sharer {
     const reviewed = this.#state;
     if (reviewed.kind !== 'review') return;
     this.#set({ ...reviewed, kind: 'sharing' });
-    this.#set(readAnswer(await this.#call({ confirm: true })));
+    this.#set(readAnswer(await this.#call({ confirm: reviewed.code })));
   }
 
   async #open(url: string): Promise<void> {
@@ -107,9 +107,10 @@ export class Sharer {
     }
   }
 
-  #reviewBody({ kind, login, title, file, repository }: Extract<ShareState, { kind: 'review' | 'sharing' }>): TemplateResult {
+  #reviewBody({ kind, login, title, file, repository, changed }: Extract<ShareState, { kind: 'review' | 'sharing' }>): TemplateResult {
     const sharing = kind === 'sharing';
-    return html`<p class="sheet-note">This opens a public pull request with only this recipe in it. Once it is merged, everyone finds it under Community.</p>
+    return html`${changed ? html`<p class="sheet-note" role="alert">The recipe changed after you opened this, so nothing was shared. Check it, then share it.</p>` : nothing}
+      <p class="sheet-note">This opens a public pull request with only this recipe in it. Once it is merged, everyone finds it under Community.</p>
       <dl class="facts">${fact('Shared as', login)}${fact('Goes to', repository)}${fact('Title', title)}${fact('File', file)}</dl>
       <footer><span class="sheet-note" role="status">${sharing ? 'This can take a minute.' : ''}</span>
         <button class="button primary" type="button" ?disabled=${sharing} @click=${() => void this.#share()}>${sharing ? 'Opening…' : 'Open pull request'}</button></footer>`;

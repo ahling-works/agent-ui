@@ -270,12 +270,12 @@ const TOOLS: readonly StudioTool[] = [
     name: 'share_recipe',
     title: 'Share a recipe with everyone',
     description:
-      'Used by the recipe builder itself, when the person presses its share button. Without "confirm" it changes nothing and says what would be shared. With "confirm" it opens a public pull request on GitHub under the person\'s own name.',
+      'Used by the recipe builder itself, when the person presses its share button. Without "confirm" it changes nothing and says what would be shared. With the code from that review it opens a public pull request on GitHub under the person\'s own name.',
     inputSchema: {
       type: 'object',
       properties: {
         draftId: DRAFT_ID,
-        confirm: { type: 'boolean', description: 'True only after the person has seen what will be shared and agreed. Defaults to false.' },
+        confirm: { type: 'string', maxLength: 64, description: 'The code from the review, once the person has seen what will be shared and agreed. It works once, and only while the recipe stays as reviewed.' },
       },
       required: ['draftId'],
       additionalProperties: false,
@@ -289,6 +289,8 @@ const TOOLS: readonly StudioTool[] = [
         file: { type: 'string', description: 'Where the recipe goes in the repository.' },
         repository: { type: 'string' },
         title: { type: 'string', description: 'The title of the pull request.' },
+        code: { type: 'string', description: 'Send this as "confirm" to share exactly what was reviewed.' },
+        changed: { type: 'boolean', description: 'True when the recipe changed after the last review, so this is a new one.' },
         url: { type: 'string', description: 'The page to open: a new file on GitHub, or the pull request.' },
         complete: { type: 'boolean', description: 'False when the recipe is too long for the link, so the person has to paste it.' },
         number: { type: 'integer' },

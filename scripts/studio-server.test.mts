@@ -228,11 +228,13 @@ describe('community recipes', () => {
     await serve([], { runGh: github.run, githubSignIn: true }, APPS);
     const { draftId } = await openAndSave();
     const file = 'community/recipes/octocat/ship-check.recipe.json';
-    assert.deepEqual((await call('share_recipe', { draftId })).structuredContent, {
+    const { code, ...review } = (await call('share_recipe', { draftId })).structuredContent;
+    assert.deepEqual(review, {
       step: 'review', route: 'github', login: 'octocat', file, repository: 'markus41/agent-ui', title: 'Add community recipe: Ship check',
     });
+    assert.equal((await call('share_recipe', { draftId, confirm: 'made-up' })).structuredContent.step, 'review');
     assert.deepEqual(github.writes(), []);
-    assert.deepEqual((await call('share_recipe', { draftId, confirm: true })).structuredContent, {
+    assert.deepEqual((await call('share_recipe', { draftId, confirm: code })).structuredContent, {
       step: 'done', url: 'https://github.com/markus41/agent-ui/pull/40', number: 40, updated: false,
     });
     const shared = github.repositories.get('markus41/agent-ui').get('community/octocat/ship-check').get(file);
@@ -250,7 +252,7 @@ describe('community recipes', () => {
       await serve([], { runGh: github.run, ...options }, capabilities);
       const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
       await call('edit_recipe_draft', { draftId, operations: [DETAILS], summary: 'Named it' });
-      const { structuredContent } = await call('share_recipe', { draftId, confirm: true });
+      const { structuredContent } = await call('share_recipe', { draftId, confirm: 'made-up' });
       assert.deepEqual([structuredContent.step, structuredContent.route], ['review', 'browser'], who);
     }
     assert.deepEqual(github.writes(), []);
@@ -260,9 +262,9 @@ describe('community recipes', () => {
     const github = fakeGitHub();
     await serve([], { runGh: github.run, githubSignIn: true }, APPS);
     const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
-    assert.equal(errorText(await call('share_recipe', { draftId, confirm: true })), 'Add a title, a name, a summary, and when to use it before sharing.');
+    assert.equal(errorText(await call('share_recipe', { draftId, confirm: 'made-up' })), 'Add a title, a name, a summary, and when to use it before sharing.');
     await call('edit_recipe_draft', { draftId, operations: [{ ...DETAILS, name: 'Not A Name' }], summary: 'x' });
-    assert.match(errorText(await call('share_recipe', { draftId, confirm: true })), /^Fix this before sharing: name: must be kebab-case/u);
+    assert.match(errorText(await call('share_recipe', { draftId, confirm: 'made-up' })), /^Fix this before sharing: name: must be kebab-case/u);
     assert.deepEqual(github.writes(), []);
     const tool = (await request('tools/list')).tools.find(({ name }) => name === 'share_recipe');
     assert.deepEqual(tool._meta.ui.visibility, ['app']);

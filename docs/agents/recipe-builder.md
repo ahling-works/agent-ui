@@ -36,4 +36,4 @@ A recipe without a theme follows the app it is shown in.
 
 ## Share with the community
 
-A person shares a recipe from **Export** in the builder, after seeing exactly what will be public. `share_recipe` belongs to the builder: it is marked for the app only, so a supporting chat app keeps it away from the model. The builder uses a signed-in GitHub CLI when Studio runs over standard input and output for one app. Over HTTP the person finishes on github.com. [How sharing works](../../community/README.md)
+A person shares a recipe from **Export** in the builder, after seeing exactly what will be public. `share_recipe` belongs to the builder: it is marked for the app only, so a supporting chat app keeps it away from the model. Sharing takes the code from that review, which only fits the recipe exactly as reviewed. The builder uses a signed-in GitHub CLI when Studio runs over standard input and output for one app. Over HTTP the person finishes on github.com. [How sharing works](../../community/README.md)

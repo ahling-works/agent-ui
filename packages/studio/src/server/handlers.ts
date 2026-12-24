@@ -247,7 +247,7 @@ const shareRecipe: Handler = async ({ library, sessions, share }, args) => {
   if (!found.ok) return refuse(found.message);
   const finished = finishedRecipe(library, found.session.draft, 'sharing');
   if (!finished.ok) return refuse(finished.message);
-  const result = await share(finished.recipe, args['confirm'] === true);
+  const result = await share(finished.recipe, text(args, 'confirm'));
   return result.ok ? ok(result.answer) : refuse(result.message);
 };
 

@@ -99,7 +99,7 @@ export async function createStudioMcpServer(options: StudioServerOptions): Promi
     library, store, sessions: createDraftSessions(),
     project: createProjectFiles(options.projectDirectory ?? process.cwd()),
     pageParts: () => readPageParts(dist),
-    share: (recipe, confirm) => (mayUseSignIn ? signedIn : byLink)(recipe, confirm),
+    share: (recipe, reviewCode) => (mayUseSignIn ? signedIn : byLink)(recipe, reviewCode),
     communityDrafts: new Map(),
   };
   const htmlPath = options.builderHtmlPath ?? join(dist, 'builder.html');
