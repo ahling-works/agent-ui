@@ -6,7 +6,7 @@ import {
   type CustomRecipe,
   type RecipeTheme,
 } from '@ahling_dev/agent-ui-core/recipes';
-import { EMPTY_DRAFT, type RecipeDraft } from '../draft/draft.js';
+import { EMPTY_DRAFT, named, type RecipeDraft } from '../draft/draft.js';
 import { EXPORT_FORMATS, exportEnding, exportFileName, type ExportFormat } from '../draft/export-format.js';
 import { applyOperations, parseOperations } from '../draft/operations.js';
 import { outline } from '../draft/tree.js';
@@ -124,7 +124,7 @@ function startingDraft({ library }: StudioContext, args: JsonObject):
   | { readonly ok: true; readonly draft: RecipeDraft; readonly origin?: DraftOrigin }
   | { readonly ok: false; readonly message: string } {
   const title = text(args, 'title');
-  const titled = (draft: RecipeDraft): RecipeDraft => (title ? { ...draft, title } : draft);
+  const titled = (draft: RecipeDraft): RecipeDraft => (title ? named({ ...draft, title }) : draft);
   const name = text(args, 'recipe');
   if (name) {
     const opened = library.open(name, text(args, 'variant'));

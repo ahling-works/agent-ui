@@ -26,6 +26,16 @@ export function fitName(name: string): string {
   return name.slice(0, MAX_NAME).replace(/-+$/, '');
 }
 
+/** "Storage request!" is saved as storage-request.recipe.json. */
+export function fileName(title: string): string {
+  return fitName(title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, ''));
+}
+
+/** A recipe is saved under its name, so one that has a title but no name yet gets it from the title. */
+export function named(draft: RecipeDraft): RecipeDraft {
+  return draft.name ? draft : { ...draft, name: fileName(draft.title) };
+}
+
 export const EMPTY_DRAFT: RecipeDraft = {
   name: '',
   title: '',
