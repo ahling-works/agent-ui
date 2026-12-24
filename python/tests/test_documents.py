@@ -152,9 +152,13 @@ def test_a_surface_carries_its_look_and_can_change_it() -> None:
     exported: dict[str, Any] = saved.to_dict()
     exported["theme"]["tokens"]["--aui-color-accent"] = "red"
     assert saved.theme == look["theme"]
-    first: dict[str, Any] = {**(saved.open().theme or {})}
-    first["tokens"]["--aui-color-accent"] = "red"
-    assert saved.open().theme == look["theme"]
+    first = saved.open()
+    theme: dict[str, Any] = {**(first.theme or {})}
+    theme["tokens"]["--aui-color-accent"] = "red"
+    assert first.page is not None
+    first.page["title"] = "Changed"
+    again = saved.open()
+    assert (again.theme, again.page) == (look["theme"], look["page"])
 
 
 def test_a_look_that_could_load_something_stops_every_output() -> None:

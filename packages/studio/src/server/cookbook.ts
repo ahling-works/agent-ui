@@ -85,7 +85,7 @@ export type CookbookEntry = {
   readonly summaryOf: (tag: string) => { readonly name: string; readonly whenToUse: string } | undefined;
 };
 
-/** Markup holds neither its props nor its look, so the guide lists both. */
+/** Markup cannot hold object props or a theme. */
 function besideMarkup({ data }: CompositionProjection, theme: RecipeTheme | undefined): readonly string[] {
   const listed = (label: string, value: object) => [label, '', '```json', JSON.stringify(value, null, 2), '```', ''];
   return [

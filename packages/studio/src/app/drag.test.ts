@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installDrag, type DragHooks } from './drag.js';
 
 const SOURCE = { kind: 'new', component: 'Badge', label: 'Badge' } as const;
@@ -8,7 +8,8 @@ function press(root: HTMLElement, type: string, pointerId: number, x: number): v
 }
 
 describe('dragging a part', () => {
-  const stop = new AbortController();
+  let stop: AbortController;
+  beforeEach(() => { stop = new AbortController(); });
   afterEach(() => stop.abort());
 
   it('ends only when the pointer that started it lets go', () => {
@@ -23,8 +24,12 @@ describe('dragging a part', () => {
     press(root, 'pointermove', 1, 20);
     expect(onStart).toHaveBeenCalledOnce();
 
-    press(root, 'pointerup', 2, 90);
-    press(root, 'pointercancel', 2, 90);
+    for (const release of ['pointerup', 'pointercancel']) {
+      press(root, 'pointerdown', 2, 90);
+      press(root, 'pointermove', 2, 120);
+      press(root, release, 2, 120);
+    }
+    expect(onStart).toHaveBeenCalledOnce();
     expect(onEnd).not.toHaveBeenCalled();
 
     press(root, 'pointerup', 1, 20);

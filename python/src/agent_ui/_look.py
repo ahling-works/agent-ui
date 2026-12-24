@@ -83,7 +83,7 @@ _CALL = re.compile(rf"([A-Za-z0-9_-]*)[{_SPACE}]*\(")
 _REFERENCE = re.compile(rf"\bvar\([{_SPACE}]*([^{_SPACE},)]*)", re.ASCII | re.IGNORECASE)
 _LANGUAGE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")
 _IMAGE = re.compile(rf"https://[^{_SPACE}\"'<>]+")
-# Text in quotes. CSS ends it at a line break, closed or not.
+# CSS ends a quoted string at a line break, closed or not.
 _QUOTED = re.compile(r"\"[^\"\n\r\f]*\"|'[^'\n\r\f]*'")
 
 

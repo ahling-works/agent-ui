@@ -46,7 +46,7 @@ export function isRecipeTokenName(name: string): boolean {
   return TOKEN_NAME.test(name);
 }
 
-/** Text in quotes. CSS ends it at a line break, closed or not. */
+/** CSS ends a quoted string at a line break, closed or not. */
 const QUOTED = /"[^"\n\r\f]*"|'[^'\n\r\f]*'/g;
 
 /** Whether every quote and bracket closes. An open one would swallow the rest of a stylesheet. */

@@ -116,7 +116,7 @@ describe('editing', () => {
 });
 
 describe('recipes and components', () => {
-  /** What the first message says about the surface. The guard keeps the message's own name inside a2ui.ts. */
+  /** The protocol isolation guard allows the message's own name only in a2ui.ts. */
   const opening = ([first]: ReturnType<ReturnType<typeof stack>['toA2UI']>) => Object.values(first).find((part) => typeof part === 'object');
   const details = { name: 'ship-it', title: 'Ship it', summary: 'One status.', category: 'release', whenToUse: ['A release is ready.'] };
 
