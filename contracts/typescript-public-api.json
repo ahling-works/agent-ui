@@ -1671,7 +1671,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "8453531f104e06d4ce74dc75f182b3faf2283578d07414d95af54a78967907d9",
+          "sha256": "198f50125b8af18651673223dae0667c6f05aa28590535b488b4d2acd3c6bec6",
           "files": [
             "dist/draft/draft.d.ts",
             "dist/draft/operations.d.ts",
