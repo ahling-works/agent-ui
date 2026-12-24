@@ -1,6 +1,7 @@
 import {
   McpAppBridge,
   type AppToolDiagnostic,
+  type JsonObject,
   type JsonValue,
   type LogLevel,
   type MessageEventLike,
@@ -153,8 +154,16 @@ export class HostBridge {
       onTeardown: (reason) => this.#teardown(reason),
     });
     widgetTools.set(this, {
-      callTool: (name, args) => this.#bridge.callTool(name, args),
+      // callTool clones its arguments through the JSON validator, so a value
+      // that is not JSON is refused there rather than trusted here.
+      callTool: (name, args) => this.#bridge.callTool(name, args as JsonObject),
       canCallTools: () => this.#bridge.initializeResult?.hostCapabilities.serverTools !== undefined,
+      sendMessage: async (text) => (await this.#bridge.sendMessage(text)).isError !== true,
+      canSendMessages: () => this.#bridge.initializeResult?.hostCapabilities.message !== undefined,
+      shareContext: (text) => this.#bridge.updateModelContext({ content: [{ type: 'text', text }] }),
+      canShareContext: () => this.#bridge.initializeResult?.hostCapabilities.updateModelContext !== undefined,
+      requestDisplayMode: (mode) => this.requestDisplayMode(mode),
+      canShow: (mode) => this.#context?.availableDisplayModes?.includes(mode) === true,
     });
     this.#bridge.on('hostContextChanged', (context) => {
       // McpAppBridge has merged already, so the patch is the whole context and
