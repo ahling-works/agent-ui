@@ -9,7 +9,7 @@ import {
   parseCustomRecipe,
 } from '@ahling_dev/agent-ui-core/recipes';
 import { z } from 'zod';
-import { EMPTY_DRAFT, type RecipeDraft } from './draft.js';
+import { EMPTY_DRAFT, named, type RecipeDraft } from './draft.js';
 import {
   assignIds,
   assignRootIds,
@@ -157,7 +157,7 @@ function replace(draft: RecipeDraft, { id, node }: OperationOf<'replace'>): Step
 
 function setDetails(draft: RecipeDraft, { op: _op, ...details }: OperationOf<'set-details'>): Step {
   const given = Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined));
-  return { draft: { ...draft, ...given } };
+  return { draft: named({ ...draft, ...given }) };
 }
 
 function rename(draft: RecipeDraft, { id, to }: OperationOf<'rename'>): Step {

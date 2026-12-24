@@ -14,6 +14,15 @@ claude mcp add agent-ui -- npx -y @ahling_dev/agent-ui-studio@latest
 
 `@latest` checks for the newest release each time your assistant starts it, so new components and recipes arrive without changing your setup. To stay on one version, name it instead: `@ahling_dev/agent-ui-studio@0.13.2`.
 
+In the Claude desktop app, add this to `mcpServers` in its config file, with the folder your recipes belong to. Without `--project`, recipes go into the folder the app starts servers in, such as your home folder.
+
+```json
+"agent-ui": {
+  "command": "npx",
+  "args": ["-y", "@ahling_dev/agent-ui-studio@latest", "--project", "/path/to/your/project"]
+}
+```
+
 ## Use it
 
 Ask in your own words:
@@ -48,6 +57,8 @@ An exported file is a copy. To pick up newer components, open the recipe and exp
 Buttons in an exported page show but do nothing until your code handles their events.
 
 **Save recipe** keeps the recipe itself in `agent-ui-recipes/`, so you can open it again. If a newer version changes a component your recipe uses, the recipe stays in the list and says it needs an update.
+
+Until you save, a recipe stays open on your computer, in `~/.local/state/agent-ui-studio`, or `%LOCALAPPDATA%\agent-ui-studio` on Windows. The 32 used last are kept.
 
 ## Share it with everyone
 

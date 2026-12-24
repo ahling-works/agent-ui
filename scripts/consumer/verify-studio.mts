@@ -8,7 +8,8 @@ const TIMEOUT_MS = 20_000;
 
 /** A line-delimited JSON-RPC client over the installed command's own stdio. */
 function connect(command: string, args: readonly string[], cwd: string) {
-  const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'inherit'], shell: process.platform === 'win32' });
+  const env = { ...process.env, XDG_STATE_HOME: join(cwd, 'state') };
+  const child = spawn(command, args, { cwd, env, stdio: ['pipe', 'pipe', 'inherit'], shell: process.platform === 'win32' });
   const waiting = new Map<number, (message: any) => void>();
   createInterface({ input: child.stdout }).on('line', (line) => {
     const message = JSON.parse(line);
@@ -59,8 +60,17 @@ export async function verifyStudio(consumer: string, version: string): Promise<v
     assert.deepEqual(await readdir(join(project, 'recipes')), ['packed-proof.recipe.json']);
     const found = await call('get_recipe', { name: 'packed-proof' });
     assert.match(JSON.stringify(found), /aui-badge/);
+
+    // Claude runs a second copy for the builder on screen, which has to find the same draft.
+    const panel = connect(shim, ['--recipes', 'recipes'], project);
+    try {
+      const seen = await panel.request('tools/call', { name: 'sync_recipe_draft', arguments: { draftId, knownRevision: 1 } });
+      assert.equal(seen.structuredContent?.recipe?.title, 'Packed proof', JSON.stringify(seen));
+    } finally {
+      panel.close();
+    }
   } finally {
     client.close();
   }
-  console.log('VERIFIED packed studio opens, edits and saves a recipe, then serves it back over stdio');
+  console.log('VERIFIED packed studio opens, edits and saves a recipe, serves it back over stdio, and shares its draft with a second copy');
 }
