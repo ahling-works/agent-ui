@@ -1,5 +1,4 @@
-import type { ZodObject, ZodRawShape } from 'zod';
-import { REQUIRED_STATES, type CatalogEntry, type SurfaceState, type StateCopy } from '@ahling_dev/agent-ui-core';
+import { REQUIRED_STATES, type CatalogEntry, type CatalogPropsSchema, type SurfaceState, type StateCopy } from '@ahling_dev/agent-ui-core';
 
 /**
  * Predicates shared by every manifest-iterating guard test (catalog-conformance,
@@ -31,7 +30,7 @@ export function findMissingDescriptions(
  * does.
  *
  * Catching this correctly means unwrapping every ZodOptional / ZodNullable /
- * ZodArray / ZodUnion / ZodEffects wrapper before finding the ZodObject shape
+ * ZodArray / ZodUnion / ZodPipe wrapper before finding the ZodObject shape
  * underneath, recursively, at arbitrary depth — and a version that unwraps
  * only some of those wrapper types is worse than not checking at all: it
  * would report false confidence ("this passed the nested check") on exactly
@@ -196,7 +195,7 @@ export function findMissingStates(
 // construct that exact runtime shape without lying to the type checker with a cast.
 export type PersonalizationCheckable = {
   readonly name: string;
-  readonly personalization: ZodObject<ZodRawShape> | null | undefined;
+  readonly personalization: CatalogPropsSchema | null | undefined;
 };
 
 export function findMissingPersonalization(entries: readonly PersonalizationCheckable[]): string[] {

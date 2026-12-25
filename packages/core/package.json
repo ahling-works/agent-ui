@@ -1,11 +1,11 @@
 {
   "name": "@ahling_dev/agent-ui-core",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Lit components and catalog contracts for Agent UI Kit surfaces.",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/markus41/agent-ui#readme",
+  "homepage": "https://github.com/ahling-works/agent-ui#readme",
   "bugs": {
-    "url": "https://github.com/markus41/agent-ui/issues"
+    "url": "https://github.com/ahling-works/agent-ui/issues"
   },
   "keywords": [
     "agent-ui",
@@ -54,6 +54,10 @@
     "./expandable": {
       "types": "./dist/expandable.d.ts",
       "import": "./dist/expandable.js"
+    },
+    "./prop-schemas": {
+      "types": "./dist/prop-schemas.d.ts",
+      "import": "./dist/prop-schemas.js"
     },
     "./surface-element": {
       "types": "./dist/surface-element.d.ts",
@@ -637,10 +641,10 @@
     }
   },
   "dependencies": {
-    "@ahling_dev/agent-ui-mcp-apps": "0.13.2",
-    "@ahling_dev/agent-ui-tokens": "0.13.2",
+    "@ahling_dev/agent-ui-mcp-apps": "0.14.0",
+    "@ahling_dev/agent-ui-tokens": "0.14.0",
     "lit": "^3.2.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "effect": "^4.1.7"
@@ -654,7 +658,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/markus41/agent-ui.git",
+    "url": "git+https://github.com/ahling-works/agent-ui.git",
     "directory": "packages/core"
   }
 }

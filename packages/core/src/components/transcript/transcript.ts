@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { StateCopy, SurfaceState } from '../../states.js';
@@ -47,8 +48,7 @@ export const TRANSCRIPT_ANNOUNCEMENT_LIMIT = 120;
 const entrySchema = z.object({
   id: z.string().describe('Stable identity for this turn; ids must be unique and non-empty.'),
   speaker: z.enum(TRANSCRIPT_SPEAKERS).describe('Semantic speaker role: user, agent, or system.'),
-  content: z
-    .string()
+  content: limitedText()
     .min(1)
     .max(TRANSCRIPT_CONTENT_LIMIT)
     .describe(`Human-readable message rendered as inert plain text, never HTML or Markdown. Maximum ${TRANSCRIPT_CONTENT_LIMIT} characters.`),

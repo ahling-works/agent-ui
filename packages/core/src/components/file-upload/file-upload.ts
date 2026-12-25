@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state as internalState } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -37,12 +38,12 @@ function boundedText(value: string, limit: number): string {
 }
 
 const uploadItemSchema = z.object({
-  id: z.string().trim().min(1).max(MAX_FILE_ID_LENGTH).describe('Stable host-owned identifier for this selected file.'),
-  name: z.string().trim().min(1).max(MAX_FILE_NAME_LENGTH).describe('Plain-text file name.'),
-  sizeLabel: z.string().max(MAX_FILE_METADATA_LENGTH).optional().describe('Optional host-formatted plain-text size.'),
-  mediaType: z.string().max(MAX_FILE_METADATA_LENGTH).optional().describe('Optional plain-text media type.'),
+  id: limitedText().trim().min(1).max(MAX_FILE_ID_LENGTH).describe('Stable host-owned identifier for this selected file.'),
+  name: limitedText().trim().min(1).max(MAX_FILE_NAME_LENGTH).describe('Plain-text file name.'),
+  sizeLabel: limitedText().max(MAX_FILE_METADATA_LENGTH).optional().describe('Optional host-formatted plain-text size.'),
+  mediaType: limitedText().max(MAX_FILE_METADATA_LENGTH).optional().describe('Optional plain-text media type.'),
   status: z.enum(FILE_UPLOAD_STATUSES).optional().describe('Host-controlled file lifecycle status.'),
-  error: z.string().max(MAX_ERROR_LENGTH).optional().describe('Optional human-readable file-specific error.'),
+  error: limitedText().max(MAX_ERROR_LENGTH).optional().describe('Optional human-readable file-specific error.'),
 });
 
 /** Serializable metadata owned by the host. File and Blob objects never belong here. */
@@ -56,9 +57,9 @@ interface RequestedFileMetadata {
 }
 
 const requestedFileSchema = z.object({
-  name: z.string().max(MAX_FILE_NAME_LENGTH).describe('File name reported by the browser.'),
+  name: limitedText().max(MAX_FILE_NAME_LENGTH).describe('File name reported by the browser.'),
   size: z.number().nonnegative().describe('File size in bytes reported by the browser.'),
-  type: z.string().max(MAX_FILE_METADATA_LENGTH).describe('Media type reported by the browser, or an empty string when unknown.'),
+  type: limitedText().max(MAX_FILE_METADATA_LENGTH).describe('Media type reported by the browser, or an empty string when unknown.'),
   lastModified: z.number().nonnegative().describe('Last-modified timestamp reported by the browser.'),
 });
 
@@ -381,8 +382,8 @@ export class FileUpload extends SurfaceElement {
 
 const requestDetailSchema = z.object({
   files: z.array(requestedFileSchema).max(MAX_SELECTED_FILES).describe('Serializable file metadata only; never File or Blob objects.'),
-  rejectedCount: z.number().int().nonnegative().describe('Files omitted by the single-file or request-size boundary.'),
-  accept: z.string().max(MAX_ACCEPT_LENGTH).describe('The current native accept hint. The host remains responsible for validation.'),
+  rejectedCount: wholeNumber().nonnegative().describe('Files omitted by the single-file or request-size boundary.'),
+  accept: limitedText().max(MAX_ACCEPT_LENGTH).describe('The current native accept hint. The host remains responsible for validation.'),
 });
 
 export const FileUploadEntry = defineComponent({
@@ -408,7 +409,7 @@ export const FileUploadEntry = defineComponent({
   events: {
     SelectionRequested: { browserName: 'aui-file-selection-requested', description: 'Report metadata for native-picker files without retaining or exposing File objects.', detail: requestDetailSchema },
     DropRequested: { browserName: 'aui-file-drop-requested', description: 'Report metadata for dropped files after preventing browser navigation.', detail: requestDetailSchema },
-    ClearRequested: { browserName: 'aui-file-clear-requested', description: 'Ask the host to remove one selected-file record.', detail: z.object({ id: z.string().max(MAX_FILE_ID_LENGTH).describe('Stable host-owned file identifier.'), name: z.string().max(MAX_FILE_NAME_LENGTH).describe('Plain-text file name for request context.') }) },
+    ClearRequested: { browserName: 'aui-file-clear-requested', description: 'Ask the host to remove one selected-file record.', detail: z.object({ id: limitedText().max(MAX_FILE_ID_LENGTH).describe('Stable host-owned file identifier.'), name: limitedText().max(MAX_FILE_NAME_LENGTH).describe('Plain-text file name for request context.') }) },
   },
   acceptsChildren: false,
   parts: ['root', 'heading', 'label', 'help', 'dropzone', 'input', 'prompt', 'browse', 'error', 'files', 'file', 'file-name', 'file-meta', 'file-status', 'file-error', 'clear', 'state', 'state-glyph', 'state-action'],

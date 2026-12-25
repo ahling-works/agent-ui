@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, hasAriaLabel, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -398,8 +399,7 @@ export const ButtonEntry = defineComponent({
     label: z
       .string()
       .describe('The words on the button, naming the action it starts, e.g. "Save".'),
-    accessibleLabel: z
-      .string()
+    accessibleLabel: limitedText()
       .trim()
       .max(MAX_ACCESSIBLE_LABEL_LENGTH)
       .optional()
@@ -418,8 +418,7 @@ export const ButtonEntry = defineComponent({
       .nullable()
       .optional()
       .describe('Controlled disclosure state announced by the inner native button. Null or omission means it does not disclose content.'),
-    controls: z
-      .string()
+    controls: limitedText()
       .trim()
       .max(MAX_CONTROLS_LENGTH)
       .regex(ID_REFERENCE_LIST)

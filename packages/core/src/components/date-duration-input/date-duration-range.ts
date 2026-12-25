@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { canonicalTimeZone } from '@ahling_dev/agent-ui-core';
 
 const minutes = 60_000;
@@ -13,14 +14,14 @@ function civilEpoch(value: string): number {
   return Number.isFinite(epoch) && new Date(epoch).toISOString().slice(0, 16) === value ? epoch : Number.NaN;
 }
 
-export const timeZoneSchema = z.string().max(128).describe('IANA time zone name.')
+export const timeZoneSchema = limitedText().max(128).describe('IANA time zone name.')
   .refine(zone => !/^[+-]/u.test(zone) && canonicalTimeZone(zone) !== undefined);
 
 export const dateDurationValueSchema = z.object({
   startLocal: z.union([z.literal(''), z.string().refine(value => Number.isFinite(civilEpoch(value)))])
     .describe('Start date and time in the selected zone, YYYY-MM-DDTHH:mm. Blank means no start was set.'),
   timeZone: timeZoneSchema.describe('IANA time zone used for the local start and displayed end.'),
-  durationMinutes: z.number().int().min(1).max(MAX_DURATION_MINUTES).describe('Elapsed duration in whole minutes.'),
+  durationMinutes: wholeNumber().min(1).max(MAX_DURATION_MINUTES).describe('Elapsed duration in whole minutes.'),
   occurrence: z.enum(['earlier', 'later']).optional()
     .describe('Which occurrence to use when the selected wall time repeats as the clock changes.'),
 }).strict();

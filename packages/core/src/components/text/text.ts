@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -16,7 +17,7 @@ const STATE_COPY = {
   ready: { title: 'Text' },
 } as const satisfies SurfaceStateCopy;
 
-const textSchema = z.string().trim().min(1).max(600);
+const textSchema = limitedText().trim().min(1).max(600);
 const toneSchema = z.enum(['default', 'muted']);
 
 @customElement('aui-text')

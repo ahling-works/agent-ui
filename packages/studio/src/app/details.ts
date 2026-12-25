@@ -1,4 +1,4 @@
-import { fitName, type RecipeDraft } from '../draft/draft.js';
+import { fileName, type RecipeDraft } from '../draft/draft.js';
 import type { DraftOperation } from '../draft/operations.js';
 import type { Field } from './fields.js';
 import type { Writable } from './writer.js';
@@ -14,11 +14,6 @@ export const DETAILS_FIELDS: readonly Field[] = [
   words('summary', 'What it shows', 'One sentence', 300, true),
   words('whenToUse', 'When to use it', 'One or two sentences that help someone choose this recipe over another', 500, true),
 ];
-
-/** "Storage request!" is saved as storage-request.recipe.json. */
-export function fileName(title: string): string {
-  return fitName(title.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, ''));
-}
 
 /** Whether everything people choose a recipe by is filled in. */
 export function isDescribed({ title, name, summary, whenToUse }: RecipeDraft): boolean {

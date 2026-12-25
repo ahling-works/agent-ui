@@ -1,3 +1,5 @@
+import { checkValue, exceedsJsonValues, MAX_JSON_VALUES } from '@ahling_dev/agent-ui-core';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import {
   COMPOSITION_LIMITS,
   RECIPE_NAMED_SLOTS,
@@ -8,8 +10,8 @@ import {
   parseComposition,
   parseCustomRecipe,
 } from '@ahling_dev/agent-ui-core/recipes';
-import { z } from 'zod';
-import { EMPTY_DRAFT, type RecipeDraft } from './draft.js';
+import * as z from 'zod';
+import { EMPTY_DRAFT, named, type RecipeDraft } from './draft.js';
 import {
   assignIds,
   assignRootIds,
@@ -30,30 +32,30 @@ import {
  */
 
 const slotSchema = z.enum(RECIPE_NAMED_SLOTS);
-const idSchema = z.string().min(1).max(64);
-const indexSchema = z.number().int().min(0).max(COMPOSITION_LIMITS.nodes);
+const idSchema = limitedText().min(1).max(64);
+const indexSchema = wholeNumber().min(0).max(COMPOSITION_LIMITS.nodes);
 
-const nodeSchema: z.ZodType<LooseNode, z.ZodTypeDef, unknown> = z.lazy(() => z.object({
+const nodeSchema: z.ZodType<LooseNode> = z.lazy(() => z.object({
   id: idSchema.optional(),
-  component: z.string().min(1).max(64),
+  component: limitedText().min(1).max(64),
   slot: slotSchema.optional(),
-  props: z.record(z.unknown()).optional(),
+  props: z.record(z.string(), z.unknown()).optional(),
   children: z.array(nodeSchema).max(COMPOSITION_LIMITS.nodes).optional(),
-}).strict()) as z.ZodType<LooseNode, z.ZodTypeDef, unknown>;
+}).strict()) as z.ZodType<LooseNode>;
 
 const operationSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('insert'), parentId: idSchema, index: indexSchema.optional(), slot: slotSchema.optional(), node: nodeSchema }).strict(),
   z.object({ op: z.literal('remove'), id: idSchema }).strict(),
   z.object({ op: z.literal('move'), id: idSchema, parentId: idSchema, index: indexSchema.optional(), slot: slotSchema.nullable().optional() }).strict(),
-  z.object({ op: z.literal('set-props'), id: idSchema, props: z.record(z.unknown()).optional(), unset: z.array(z.string().max(64)).max(64).optional() }).strict(),
+  z.object({ op: z.literal('set-props'), id: idSchema, props: z.record(z.string(), z.unknown()).optional(), unset: z.array(limitedText().max(64)).max(64).optional() }).strict(),
   z.object({ op: z.literal('replace'), id: idSchema, node: nodeSchema }).strict(),
   z.object({
     op: z.literal('set-details'),
-    name: z.string().max(64).optional(),
-    title: z.string().max(120).optional(),
-    summary: z.string().max(300).optional(),
-    category: z.string().max(64).optional(),
-    whenToUse: z.array(z.string().max(500)).max(10).optional(),
+    name: limitedText().max(64).optional(),
+    title: limitedText().max(120).optional(),
+    summary: limitedText().max(300).optional(),
+    category: limitedText().max(64).optional(),
+    whenToUse: z.array(limitedText().max(500)).max(10).optional(),
   }).strict(),
   z.object({ op: z.literal('rename'), id: idSchema, to: idSchema }).strict(),
   z.object({
@@ -67,11 +69,11 @@ const operationSchema = z.discriminatedUnion('op', [
   }).strict(),
   z.object({
     op: z.literal('set-page'),
-    title: z.string().max(120).nullable().optional(),
-    description: z.string().max(300).nullable().optional(),
-    language: z.string().max(35).nullable().optional(),
+    title: limitedText().max(120).nullable().optional(),
+    description: limitedText().max(300).nullable().optional(),
+    language: limitedText().max(35).nullable().optional(),
     direction: z.enum(['ltr', 'rtl']).nullable().optional(),
-    image: z.string().max(2000).nullable().optional(),
+    image: limitedText().max(2000).nullable().optional(),
     replace: z.boolean().optional(),
   }).strict(),
 ]);
@@ -80,6 +82,8 @@ export type DraftOperation = z.infer<typeof operationSchema>;
 type OperationOf<Op extends DraftOperation['op']> = Extract<DraftOperation, { op: Op }>;
 
 export const MAX_OPERATIONS = 100;
+/** The kit has a few hundred tokens, and a change may clear any of them. */
+const MAX_TOKEN_CHANGES = 1_000;
 
 export type OperationsResult =
   | { readonly ok: true; readonly draft: RecipeDraft; readonly touched: readonly string[] }
@@ -157,7 +161,7 @@ function replace(draft: RecipeDraft, { id, node }: OperationOf<'replace'>): Step
 
 function setDetails(draft: RecipeDraft, { op: _op, ...details }: OperationOf<'set-details'>): Step {
   const given = Object.fromEntries(Object.entries(details).filter(([, value]) => value !== undefined));
-  return { draft: { ...draft, ...given } };
+  return { draft: named({ ...draft, ...given }) };
 }
 
 function rename(draft: RecipeDraft, { id, to }: OperationOf<'rename'>): Step {
@@ -222,9 +226,16 @@ function tooDeep(value: unknown): boolean {
     const children = typeof item.value === 'object' && item.value !== null
       ? (item.value as { children?: unknown }).children
       : undefined;
-    if (Array.isArray(children)) for (const child of children) pending.push({ value: child, depth: item.depth + 1 });
+    if (!Array.isArray(children)) continue;
+    if (children.length > COMPOSITION_LIMITS.nodes) return true;
+    for (const child of children) pending.push({ value: child, depth: item.depth + 1 });
   }
   return false;
+}
+
+function tooManyTokens(entry: unknown): boolean {
+  const tokens = typeof entry === 'object' && entry !== null && 'tokens' in entry ? entry.tokens : undefined;
+  return typeof tokens === 'object' && tokens !== null && Object.keys(tokens).length > MAX_TOKEN_CHANGES;
 }
 
 export function parseOperations(value: unknown):
@@ -236,9 +247,11 @@ export function parseOperations(value: unknown):
   if (value.some((entry) => tooDeep((entry as { node?: unknown } | null)?.node))) {
     return { ok: false, message: `A change may add at most ${COMPOSITION_LIMITS.nodes} elements in ${COMPOSITION_LIMITS.depth} levels.` };
   }
-  const result = z.array(operationSchema).safeParse(value);
+  if (value.some(tooManyTokens)) return { ok: false, message: `A change may set at most ${MAX_TOKEN_CHANGES} tokens.` };
+  if (exceedsJsonValues(value)) return { ok: false, message: `The changes hold more than ${MAX_JSON_VALUES} values.` };
+  const result = checkValue(z.array(operationSchema), value);
   if (result.success) return { ok: true, operations: result.data };
-  const issues = result.error.issues.slice(0, 5).map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`);
+  const issues = result.issues.slice(0, 5).map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`);
   return { ok: false, message: `The changes are not valid: ${issues.join('; ')}` };
 }
 
@@ -256,6 +269,7 @@ export function applyOperations(draft: RecipeDraft, operations: readonly DraftOp
       return { ok: false, message: `${operations.length > 1 ? `Change ${index + 1} (${operation.op}) failed: ` : ''}${error.message} Nothing was changed.` };
     }
   }
+  if (exceedsJsonValues(current.root)) return { ok: false, message: `A recipe holds at most ${MAX_JSON_VALUES} values. Nothing was changed.` };
   const shape = parseComposition(current.root);
   if (!shape.ok) return { ok: false, message: `${shape.issues[0]!.message} Nothing was changed.` };
   return { ok: true, draft: current, touched: [...touched].filter((id) => findNode(current.root, id)) };

@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/attachment-chip';
 import '@ahling_dev/agent-ui-core/components/callout';
 import '@ahling_dev/agent-ui-core/components/diff-view';
@@ -35,44 +36,44 @@ export type RecipientWarningTone = (typeof RECIPIENT_WARNING_TONES)[number];
 
 const ATTACHMENT_KINDS = ['text', 'markup', 'spreadsheet', 'document', 'presentation', 'image', 'media', 'archive', 'unknown'] as const;
 
-const keySchema = z.string().trim().min(1).max(256);
-const recipientsSchema = z.array(z.string().max(MESSAGE_THREAD_LIMITS.label)).max(MESSAGE_THREAD_LIMITS.recipients);
+const keySchema = limitedText().trim().min(1).max(256);
+const recipientsSchema = z.array(limitedText().max(MESSAGE_THREAD_LIMITS.label)).max(MESSAGE_THREAD_LIMITS.recipients);
 
 const attachmentSchema = z.object({
   key: keySchema.describe('Opaque host-owned attachment identifier.'),
-  name: z.string().trim().min(1).max(255).describe('File name shown on the chip.'),
+  name: limitedText().trim().min(1).max(255).describe('File name shown on the chip.'),
   kind: z.enum(ATTACHMENT_KINDS).describe('File kind for the chip glyph; "unknown" when not determined.'),
-  sizeBytes: z.number().int().min(0).nullable().describe('Size in bytes, or null when not measured.'),
+  sizeBytes: wholeNumber().min(0).nullable().describe('Size in bytes, or null when not measured.'),
 });
 
 const messageSchema = z.object({
   key: keySchema.describe('Opaque host-owned message identifier, carried on every request.'),
-  senderName: z.string().trim().min(1).max(MESSAGE_THREAD_LIMITS.label).describe('Display name of the sender.'),
-  senderAddress: z.string().max(MESSAGE_THREAD_LIMITS.label).optional().describe('Sender address shown beside the name.'),
-  sentAtLabel: z.string().max(MESSAGE_THREAD_LIMITS.label).describe('Host-formatted send time, such as "Tue 9:41 AM".'),
-  sentAt: z.string().max(64).optional().describe('Machine-readable ISO 8601 send time for the time element.'),
+  senderName: limitedText().trim().min(1).max(MESSAGE_THREAD_LIMITS.label).describe('Display name of the sender.'),
+  senderAddress: limitedText().max(MESSAGE_THREAD_LIMITS.label).optional().describe('Sender address shown beside the name.'),
+  sentAtLabel: limitedText().max(MESSAGE_THREAD_LIMITS.label).describe('Host-formatted send time, such as "Tue 9:41 AM".'),
+  sentAt: limitedText().max(64).optional().describe('Machine-readable ISO 8601 send time for the time element.'),
   to: recipientsSchema.optional().describe('Primary recipients as display strings.'),
   cc: recipientsSchema.optional().describe('Copied recipients as display strings.'),
-  snippet: z.string().max(MESSAGE_THREAD_LIMITS.snippet).optional().describe('One-line preview shown while collapsed. Derived from bodyText when omitted.'),
-  bodyText: z.string().max(MESSAGE_THREAD_LIMITS.body).optional().describe('Plain-text body, rendered as text with line breaks kept. Never parsed as markup.'),
-  quotedText: z.string().max(MESSAGE_THREAD_LIMITS.body).optional().describe('Quoted earlier history the host split from the body. Folded until requested.'),
+  snippet: limitedText().max(MESSAGE_THREAD_LIMITS.snippet).optional().describe('One-line preview shown while collapsed. Derived from bodyText when omitted.'),
+  bodyText: limitedText().max(MESSAGE_THREAD_LIMITS.body).optional().describe('Plain-text body, rendered as text with line breaks kept. Never parsed as markup.'),
+  quotedText: limitedText().max(MESSAGE_THREAD_LIMITS.body).optional().describe('Quoted earlier history the host split from the body. Folded until requested.'),
   unread: z.boolean().optional().describe('Whether the person has not read this message yet.'),
   attachments: z.array(attachmentSchema).max(MESSAGE_THREAD_LIMITS.attachments).optional().describe('Files attached to this message.'),
 });
 
 const draftSchema = z.object({
-  text: z.string().max(MESSAGE_THREAD_LIMITS.body).describe('The draft reply as plain text.'),
-  originalText: z.string().max(MESSAGE_THREAD_LIMITS.body).optional().describe('The text the draft was revised from. When present, the draft renders as a comparison.'),
+  text: limitedText().max(MESSAGE_THREAD_LIMITS.body).describe('The draft reply as plain text.'),
+  originalText: limitedText().max(MESSAGE_THREAD_LIMITS.body).optional().describe('The text the draft was revised from. When present, the draft renders as a comparison.'),
   to: recipientsSchema.optional().describe('Draft primary recipients.'),
   cc: recipientsSchema.optional().describe('Draft copied recipients.'),
-  inReplyToKey: z.string().max(256).optional().describe('Key of the message the draft answers. Defaults to the latest message.'),
+  inReplyToKey: limitedText().max(256).optional().describe('Key of the message the draft answers. Defaults to the latest message.'),
 });
 
 const warningSchema = z.object({
   key: keySchema.describe('Opaque host-owned rule result identifier.'),
   tone: z.enum(RECIPIENT_WARNING_TONES).describe('"caution" for something to check before sending, "info" for a neutral fact.'),
-  title: z.string().trim().min(1).max(MESSAGE_THREAD_LIMITS.label).describe('What the rule found, such as "2 recipients are outside your organization".'),
-  detail: z.string().max(4_096).optional().describe('What to check or do about it.'),
+  title: limitedText().trim().min(1).max(MESSAGE_THREAD_LIMITS.label).describe('What the rule found, such as "2 recipients are outside your organization".'),
+  detail: limitedText().max(4_096).optional().describe('What to check or do about it.'),
 });
 
 export type MessageThreadMessage = z.infer<typeof messageSchema>;
@@ -312,11 +313,11 @@ export const MessageThreadEntry = defineComponent({
     'host that wants formatting sanitizes it itself and projects it into slot "body-<index>" (quoted history: "quoted-<index>"). Reply, reply all, ' +
     'forward, edit draft and send draft are request events only; nothing is sent.',
   props: z.object({
-    subject: z.string().max(MESSAGE_THREAD_LIMITS.label).describe('Conversation subject shown as the heading.'),
+    subject: limitedText().max(MESSAGE_THREAD_LIMITS.label).describe('Conversation subject shown as the heading.'),
     messages: z.array(messageSchema).max(MESSAGE_THREAD_LIMITS.messages).refine((messages) => new Set(messages.map((message) => message.key)).size === messages.length, { message: 'Message keys must be unique.' }).describe('Messages oldest first; the last starts expanded.'),
     draft: draftSchema.nullable().optional().describe('The draft reply awaiting a send, or null for none.'),
     recipientWarnings: z.array(warningSchema).max(MESSAGE_THREAD_LIMITS.warnings).optional().describe('Host-evaluated recipient rule results for the draft, such as external domains or a large distribution.'),
-    sendBlockedReason: z.string().max(4_096).optional().describe('Why the draft cannot be sent yet. Non-empty disables send and shows the reason.'),
+    sendBlockedReason: limitedText().max(4_096).optional().describe('Why the draft cannot be sent yet. Non-empty disables send and shows the reason.'),
     hideReplyActions: z.boolean().optional().describe('Hide reply, reply all and forward on each message.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Messages already received stay visible while streaming or offline.'),
   }),

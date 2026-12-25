@@ -1,6 +1,7 @@
 import { html, render } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '../../select/select.js';
 import '../../stat-tile/stat-tile.js';
 import { readStructuredContent } from './bind-structured-content.js';
@@ -10,7 +11,7 @@ const queueSchema = z.object({
   layout: z.literal('narrow'),
   team: z.string().min(1),
   teamLabel: z.string().min(1),
-  count: z.number().int().nonnegative(),
+  count: wholeNumber().nonnegative(),
   teams: z.array(z.object({ value: z.string().min(1), label: z.string().min(1) })).min(1),
 });
 

@@ -2,7 +2,7 @@ import type {
   input as ZodInput,
   output as ZodOutput,
   ZodObject,
-  ZodRawShape,
+  ZodType,
 } from 'zod';
 import { REQUIRED_STATES, assertStateCopy, type StateCopy, type SurfaceState } from './states.js';
 
@@ -16,11 +16,14 @@ import { REQUIRED_STATES, assertStateCopy, type StateCopy, type SurfaceState } f
  */
 export const CATALOG_ID = 'aui://agent-ui/v1';
 
-export type CatalogPropsSchema = ZodObject<ZodRawShape>;
+/** One schema per field. Zod's own raw shape also admits its core-only schemas, which have no `.describe()` or `.safeParse()`. */
+export type CatalogShape = Readonly<Record<string, ZodType>>;
+
+export type CatalogPropsSchema = ZodObject<CatalogShape>;
 
 export type CatalogPersonalizationSchema = CatalogPropsSchema | null;
 
-export type CatalogEventDetailSchema = ZodObject<ZodRawShape>;
+export type CatalogEventDetailSchema = ZodObject<CatalogShape>;
 
 export type CatalogEvent<
   TDetail extends CatalogEventDetailSchema = CatalogEventDetailSchema,
@@ -246,7 +249,7 @@ export type DefinedCatalogEntry<
   TPersonalization extends CatalogPersonalizationSchema = CatalogPersonalizationSchema,
 > = CatalogEntry<TProps, TEvents, TName, TPersonalization> & {
   readonly props: TProps & {
-    readonly shape: TProps['shape'] & ZodRawShape;
+    readonly shape: TProps['shape'] & CatalogShape;
   };
 };
 

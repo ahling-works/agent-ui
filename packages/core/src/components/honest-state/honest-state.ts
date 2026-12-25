@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, renderArrivingLayout, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -462,44 +463,38 @@ export const HonestStateEntry = defineComponent({
         'Which of the four answers the source gave. "measured" is the only one that draws a ' +
           'figure; never use it to mean "the read finished".',
       ),
-    value: z
-      .string()
+    value: limitedText()
       .max(TEXT_LIMITS.value)
       .optional()
       .describe(
         'The reading, already formatted, e.g. "12" or "3.4 GB". Ignored unless status is ' +
           '"measured", and required when it is.',
       ),
-    label: z
-      .string()
+    label: limitedText()
       .max(TEXT_LIMITS.label)
       .describe('What is being reported on, e.g. "Files waiting in intake".'),
-    emptyCopy: z
-      .string()
+    emptyCopy: limitedText()
       .max(TEXT_LIMITS.copy)
       .optional()
       .describe(
         'What to say when the source answered and held nothing, e.g. "Nothing is waiting in ' +
           'intake." Omit it to take the built-in wording.',
       ),
-    unavailableCopy: z
-      .string()
+    unavailableCopy: limitedText()
       .max(TEXT_LIMITS.copy)
       .optional()
       .describe(
         'What to say when the source could not be read, e.g. "We could not check the intake ' +
           'folder just now." Say what was not read; never imply it was empty.',
       ),
-    unwiredCopy: z
-      .string()
+    unwiredCopy: limitedText()
       .max(TEXT_LIMITS.copy)
       .optional()
       .describe(
         'What to say when nothing is connected to this reading yet. Never an error — nothing ' +
           'has failed, it simply is not built or connected here.',
       ),
-    actionLabel: z
-      .string()
+    actionLabel: limitedText()
       .max(TEXT_LIMITS.actionLabel)
       .optional()
       .describe(
@@ -525,8 +520,7 @@ export const HonestStateEntry = defineComponent({
       browserName: 'aui-honest-state-action-activated',
       description: 'Report that a person pressed the one control this reading offered.',
       detail: z.object({
-        actionLabel: z
-          .string()
+        actionLabel: limitedText()
           .max(TEXT_LIMITS.actionLabel)
           .describe('The label of the control that was pressed.'),
       }),

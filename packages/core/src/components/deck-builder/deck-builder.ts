@@ -1,4 +1,4 @@
-import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
+import { artifactContextProp, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
@@ -8,7 +8,7 @@ import { builderMotion } from '../../builder-motion.js';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
 import '@ahling_dev/agent-ui-core/components/select';
-import { z } from 'zod';
+import * as z from 'zod';
 import { deckSchema, validDeck, SAMPLE_DECK, type DeckDraft } from './deck-model.js';
 import {
   displayModeProp,
@@ -203,7 +203,7 @@ export class DeckBuilder extends SurfaceElement {
 export const DeckBuilderEntry = defineComponent({
   name: 'DeckBuilder', tagName: 'aui-deck-builder',
   description: 'Preview and customize a proposed PowerPoint deck inside chat as an ordered list of slides, each a heading with bullet lines. Show a live slide preview beside a compact editor for the title, slide order and bullet content. Emit the complete draft for host validation; never generate, save, upload or confirm a file directly. This is a structured deck only — no theming, imagery or layout-design props; a designed presentation is explicitly out of scope. Use the controlled adapter or wire the generated MCP Apps resource to host tools.',
-  props: z.object({ artifactContext: artifactContextSchema.optional(),
+  props: z.object({ artifactContext: artifactContextProp,
     deck: deckSchema.describe('The complete proposed deck: a title and an ordered list of slides, each a heading with bullet lines. The host keeps file identity and destination.'),
     disabled: z.boolean().optional().describe('Disable changes during generation or after confirmation.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('The host-provided surface state.'),
@@ -216,7 +216,7 @@ export const DeckBuilderEntry = defineComponent({
     ChangeRequested: {
       browserName: 'aui-deck-builder-change-requested',
       description: 'Propose a complete edited deck for the host to validate and return as the deck property.',
-      detail: z.object({ artifactContext: artifactContextSchema.optional(), deck: deckSchema.describe('The bounded proposed deck; this request never writes a file.') }),
+      detail: z.object({ artifactContext: artifactContextProp, deck: deckSchema.describe('The bounded proposed deck; this request never writes a file.') }),
     },
   },
   acceptsChildren: false, personalization: null, states: STATE_COPY, parts: ['root', 'canvas', 'expand', 'state', 'state-glyph', 'state-action'],

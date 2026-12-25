@@ -12,8 +12,8 @@ const v2Id = 'aui://test-agent-ui/v2';
 
 function definition(
   version: string,
-  props: z.ZodObject<z.ZodRawShape>,
-  personalization?: z.ZodObject<z.ZodRawShape>,
+  props: A2UIComponentDefinition['props'],
+  personalization?: A2UIComponentDefinition['props'],
 ): A2UIComponentDefinition {
   return {
     props,

@@ -1,7 +1,8 @@
 import { LitElement, html, svg, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import {
   formatDate,
   formatMessage,
@@ -937,9 +938,9 @@ export const ChartEntry = defineComponent({
       description: 'Request host-controlled drilldown for a selected series or data point.',
       detail: z.object({
         kind: z.enum(['point', 'series']).describe('Whether the person selected one data point or its whole series.'),
-        categoryIndex: z.number().int().nonnegative().optional().describe('The selected category index; present for point selections.'),
+        categoryIndex: wholeNumber().nonnegative().optional().describe('The selected category index; present for point selections.'),
         category: z.string().optional().describe('The selected category value; present for point selections.'),
-        seriesIndex: z.number().int().nonnegative().describe('The selected series index.'),
+        seriesIndex: wholeNumber().nonnegative().describe('The selected series index.'),
         series: z.string().describe('The selected series name.'),
         value: z.number().finite().optional().describe('The selected numeric value; present for point selections.'),
       }),

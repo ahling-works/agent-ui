@@ -9,6 +9,6 @@
     "@ahling_dev/agent-ui-a2ui": "workspace:*",
     "@ahling_dev/agent-ui-mcp-apps": "workspace:*",
     "lit": "^3.2.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.7"
   }
 }

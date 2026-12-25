@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -97,12 +98,12 @@ const PHASE_COPY: Record<UndoPointPhase, string> = {
 };
 
 const turnSchema = z.object({
-  id: z.string().trim().min(1).max(CONVERSATION_MAP_TEXT_LIMITS.id).describe('Stable opaque step id, unique within the map. Returned on jump.'),
+  id: limitedText().trim().min(1).max(CONVERSATION_MAP_TEXT_LIMITS.id).describe('Stable opaque step id, unique within the map. Returned on jump.'),
   kind: z.enum(CONVERSATION_TURN_KINDS).describe('What this step represents.'),
-  title: z.string().trim().min(1).max(CONVERSATION_MAP_TEXT_LIMITS.title).describe('The step in a person\'s words, e.g. the question asked or the action\'s name.'),
-  at: z.string().max(CONVERSATION_MAP_TEXT_LIMITS.at).optional().describe('A person-visible time, e.g. "09:42".'),
-  detail: z.string().max(CONVERSATION_MAP_TEXT_LIMITS.detail).optional().describe('One supporting line.'),
-  receiptId: z.string().max(CONVERSATION_MAP_TEXT_LIMITS.id).optional().describe('For an undo point: the opaque receipt id returned when undo is chosen.'),
+  title: limitedText().trim().min(1).max(CONVERSATION_MAP_TEXT_LIMITS.title).describe('The step in a person\'s words, e.g. the question asked or the action\'s name.'),
+  at: limitedText().max(CONVERSATION_MAP_TEXT_LIMITS.at).optional().describe('A person-visible time, e.g. "09:42".'),
+  detail: limitedText().max(CONVERSATION_MAP_TEXT_LIMITS.detail).optional().describe('One supporting line.'),
+  receiptId: limitedText().max(CONVERSATION_MAP_TEXT_LIMITS.id).optional().describe('For an undo point: the opaque receipt id returned when undo is chosen.'),
   undoPhase: z.enum(UNDO_POINT_PHASES).optional().describe('For an undo point: where its reversal stands. Only reversible offers undo.'),
 });
 
@@ -110,12 +111,12 @@ export type ConversationTurn = z.infer<typeof turnSchema>;
 
 const runActionSchema = z.object({
   action: z.enum(['cancel', 'retry', 'resume', 'branch']).describe('A capability explicitly supported by this host. Retry is a new attempt, not checkpoint resume.'),
-  requestId: z.string().trim().min(1).max(200).describe('Opaque intent id; use a new id for another attempt.'),
-  runId: z.string().trim().min(1).max(200).describe('Opaque run identity enforced by the host.'),
+  requestId: limitedText().trim().min(1).max(200).describe('Opaque intent id; use a new id for another attempt.'),
+  runId: limitedText().trim().min(1).max(200).describe('Opaque run identity enforced by the host.'),
   phase: z.enum(['idle', 'pending', 'acknowledged', 'rejected', 'unknown']).describe('Host acknowledgment for this exact request. Acknowledged does not imply completion or persistence.'),
-  checkpointId: z.string().trim().min(1).max(200).optional().describe('Required host checkpoint for resume/branch; never inferred.'),
-  parentBranchId: z.string().trim().min(1).max(200).optional().describe('Required for branch: the original branch that the host must preserve.'),
-  turnId: z.string().trim().min(1).max(200).optional().describe('Required for branch: the visible step whose checkpoint starts the alternative.'),
+  checkpointId: limitedText().trim().min(1).max(200).optional().describe('Required host checkpoint for resume/branch; never inferred.'),
+  parentBranchId: limitedText().trim().min(1).max(200).optional().describe('Required for branch: the original branch that the host must preserve.'),
+  turnId: limitedText().trim().min(1).max(200).optional().describe('Required for branch: the visible step whose checkpoint starts the alternative.'),
 }).superRefine((action, context) => {
   if ((action.action === 'resume' || action.action === 'branch') && !action.checkpointId)
     context.addIssue({ code: 'custom', path: ['checkpointId'], message: 'A host checkpoint is required.' });

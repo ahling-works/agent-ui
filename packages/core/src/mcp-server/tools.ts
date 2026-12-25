@@ -12,7 +12,7 @@ import type { CatalogSource } from './source.js';
 import { readString, type JsonObject, type ToolDefinition, type ToolOutcome } from './types.js';
 import { RECIPE_TOOLS, RECIPE_HANDLERS } from './recipes.js';
 import { SCAFFOLDING_TOOLS, SCAFFOLDING_HANDLERS } from './scaffolding.js';
-import { VALIDATION_TOOLS, VALIDATION_HANDLERS } from './validation.js';
+import { VALIDATION_TOOLS, VALIDATION_HANDLERS, oversizedArguments } from './validation.js';
 import { THEMING_TOOLS, THEMING_HANDLERS } from './theming.js';
 import { EMBED_TOOLS, EMBED_HANDLERS } from './embed.js';
 
@@ -427,6 +427,8 @@ const ASYNC_HANDLERS: Readonly<Record<string, AsyncHandler>> = {
  * `server.ts`'s `tools/call` handler passes either shape straight through.
  */
 export function callTool(source: CatalogSource, name: string, args: JsonObject): ToolOutcome | Promise<ToolOutcome> {
+  const oversized = oversizedArguments(args);
+  if (oversized) return oversized;
   const asyncHandler = ASYNC_HANDLERS[name];
   if (asyncHandler) return asyncHandler(source, args);
   const handler = SYNC_HANDLERS[name];

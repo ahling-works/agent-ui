@@ -28,7 +28,10 @@ function fitHeight(shell: HTMLElement, root: HTMLElement): void {
   const { height, maxHeight } = document.documentElement.style;
   const fills = height !== '' || shell.getAttribute('display-mode') === 'fullscreen';
   const limit = Number.parseFloat(maxHeight);
-  root.style.setProperty('--builder-height', fills ? '100dvh' : `${Math.min(INLINE_HEIGHT, Number.isFinite(limit) ? limit : INLINE_HEIGHT)}px`);
+  // The shell keeps the app's own controls clear with padding, which the window's height includes.
+  const { paddingTop, paddingBottom } = shell.style;
+  const room = `calc(100dvh - ${paddingTop || '0px'} - ${paddingBottom || '0px'})`;
+  root.style.setProperty('--builder-height', fills ? room : `${Math.min(INLINE_HEIGHT, Number.isFinite(limit) ? limit : INLINE_HEIGHT)}px`);
 }
 
 export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entries, groups, themes, styles }: MountOptions): RecipeBuilder {
@@ -52,7 +55,7 @@ export function mountRecipeBuilder(shell: HTMLElement, host: BuilderHost, { entr
     builder.setExpanded(shell.getAttribute('display-mode') === 'fullscreen');
   };
   const modes = new MutationObserver(followSize);
-  modes.observe(shell, { attributes: true, attributeFilter: ['display-mode'] });
+  modes.observe(shell, { attributes: true, attributeFilter: ['display-mode', 'style'] });
   modes.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
   signal.addEventListener('abort', () => { modes.disconnect(); style.remove(); root.remove(); }, { once: true });
   followSize();

@@ -30,7 +30,7 @@ actual frame height.
 | `packages/mcp-apps/src/json-schema.test.ts` | The keyword subset, rejection of unsupported keywords, `$ref` resolution and cycle rejection. |
 | `packages/mcp-apps/src/server.test.ts` | `createUiResource` and the validators, CSP and `allow` builders, capability helpers. |
 | `packages/mcp-apps/src/sandbox.test.ts` | The two handshake notifications, the relay's forwarding, source authentication, pre-initialize reporting. |
-| `packages/mcp-apps/src/*.fixture.test.ts` | Each recorded host context in `fixtures/mcp-apps/` parses, and a capability matrix runs every gated method against each host. |
+| `packages/mcp-apps/src/*.fixture.test.ts` | Each host context in `fixtures/mcp-apps/` parses, and a capability matrix runs every gated method against each host. |
 | `packages/core/src/components/surface-shell/host-protocol.test.ts` | The boundary parser returns `null` for every malformed input, including ones that throw while read. |
 | `packages/core/src/components/surface-shell/host-bridge.test.ts` | The single listener, the passive path for legacy hosts, no double delivery. |
 | `packages/core/src/components/surface-shell/embedded/widget-entry.test.ts` | Context application, partial-input coalescing, size reporting, the diagnostics buffer, disposal. |

@@ -240,3 +240,39 @@ describe('the versioned declarative protocol boundary', () => {
     ).toBe(false);
   });
 });
+
+describe('an oversized message', () => {
+  const update = (components: readonly unknown[]) => parseA2UIMessage({ version: 'v0.9', [nodesKey]: { surfaceId: 'profile', components } });
+
+  it('is refused for its size before its components are read', () => {
+    expect(update(Array(300_000).fill({}))).toEqual({
+      success: false,
+      problems: [{ path: '/', message: 'message holds more than 100000 values' }],
+    });
+  });
+
+  it('lists the first problems and stops, however many components are wrong', () => {
+    const reserved = Array.from({ length: 30_000 }, (_, index) => ({ id: `surface-${index}`, component: 'Surface' }));
+    const parsed = update(reserved);
+    if (parsed.success) throw new Error('a reserved component passed');
+    expect(parsed.problems[0]).toEqual({ path: `/${nodesKey}/components/0/component`, message: 'Surface is reserved' });
+    expect(parsed.problems).toHaveLength(256);
+  });
+
+  it('is measured without running a getter', () => {
+    const message = Object.defineProperty({ version: 'v0.9', deleteSurface: { surfaceId: 's' } }, 'extra', {
+      enumerable: true,
+      get: () => { throw new Error('ran the getter'); },
+    });
+    expect(parseA2UIMessage(message)).toEqual({ success: false, problems: [{ path: '/', message: "Unrecognized key(s) in object: 'extra'" }] });
+  });
+
+  it('answers 99,000 empty components instead of throwing', () => {
+    expect(update(Array(99_000).fill({}))).toEqual({ success: false, problems: [{ path: '/', message: 'Invalid input' }] });
+  });
+
+  it('takes a large message of good components', () => {
+    const parsed = update(Array.from({ length: 20_000 }, (_, index) => ({ id: `text-${index}`, component: 'Text' })));
+    expect(parsed.success).toBe(true);
+  });
+});

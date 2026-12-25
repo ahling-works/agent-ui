@@ -1,6 +1,7 @@
 import { html, nothing, render } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '../../fact-grid/fact-grid.js';
 import '../../list-row/list-row.js';
 import '../../status-pill/status-pill.js';
@@ -14,7 +15,7 @@ const sections = [
 ] as const;
 type Pane = (typeof sections)[number]['id'];
 
-const words = z.string().trim().min(1).max(800);
+const words = limitedText().trim().min(1).max(800);
 const recordSchema = z.object({ id: words, label: words, state: words,
   facts: z.array(z.object({ id: words, term: words, value: words })).max(12) });
 const workdaySchema = z.object({

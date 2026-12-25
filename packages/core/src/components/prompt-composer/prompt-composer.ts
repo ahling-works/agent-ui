@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -432,9 +433,7 @@ export const PromptComposerEntry = defineComponent({
       .boolean()
       .optional()
       .describe('Whether the box is out of action entirely — not focusable and not editable.'),
-    maxlength: z
-      .number()
-      .int()
+    maxlength: wholeNumber()
       .nonnegative()
       .optional()
       .describe('The longest value accepted, in characters. Use 0 to leave it unlimited.'),

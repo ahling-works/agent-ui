@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -49,14 +50,12 @@ const MAX_STEP_PROMPT_LENGTH = 2048;
  * lookup entirely.
  */
 const quickPromptStepSchema = z.object({
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_LABEL_LENGTH)
     .describe('What this step is called, for the host to show as the recipe advances. Never rendered on the chip itself.'),
-  prompt: z
-    .string()
+  prompt: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_PROMPT_LENGTH)
@@ -79,8 +78,7 @@ const quickPromptChipSchema = z.object({
     .trim()
     .min(1)
     .describe('Opaque host-owned identity for this chip, carried on the activated event. Never a displayed index.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_CHIP_LABEL_LENGTH)
@@ -383,9 +381,7 @@ export const QuickPromptChipsEntry = defineComponent({
       .string()
       .optional()
       .describe('What the row is, in a person\'s words, e.g. "Quick prompts". Names it for a screen reader.'),
-    max: z
-      .number()
-      .int()
+    max: wholeNumber()
       .nonnegative()
       .optional()
       .describe('How many chips to show before the rest collapse into "+N more". Omit to show all.'),

@@ -1,3 +1,4 @@
+import { checkValue } from '@ahling_dev/agent-ui-core';
 import type { A2UIComponentDefinition } from './catalog.js';
 import { A2UI_NAMED_CHILD_SLOTS, type A2UIProtocolVersion, type A2UIRuntimeNodeInput } from './protocol.js';
 import type { A2UICatalogRegistry, A2UIComponentCatalog, A2UIRuntimeAction, A2UIUnknownComponentMode } from './runtime.js';
@@ -191,7 +192,7 @@ function resolveForValidation(
 }
 
 function issueTouchesDynamic(
-  issuePath: readonly (string | number)[],
+  issuePath: readonly PropertyKey[],
   dynamicPaths: readonly (readonly (string | number)[])[],
 ): boolean {
   return dynamicPaths.some((dynamicPath) => {
@@ -317,9 +318,9 @@ function readProps(
   }
 
   const validation = resolveForValidation(props, surface.data, '/');
-  const result = definition.props.safeParse(validation.value);
+  const result = checkValue(definition.props, validation.value);
   if (result.success) return props;
-  const first = result.error.issues.find(entry => !issueTouchesDynamic(entry.path, validation.dynamicPaths));
+  const first = result.issues.find(entry => !issueTouchesDynamic(entry.path, validation.dynamicPaths));
   if (first !== undefined) {
     throw new RuntimeFault(
       'INVALID_COMPONENT', `${path}/${first.path.map(String).map(escapePointer).join('/')}`,

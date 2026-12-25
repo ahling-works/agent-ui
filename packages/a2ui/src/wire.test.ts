@@ -14,9 +14,12 @@ describe('validateA2UICatalog', () => {
     expect(validateA2UICatalog({ Widget: good })).toEqual([]);
   });
 
-  it('accepts a trusted Zod object contract from another bundled module identity', () => {
+  it.each([
+    ['Zod 4', { type: 'object' }],
+    ['a host still on Zod 3', { typeName: 'ZodObject' }],
+  ])('accepts a trusted object contract from another module identity: %s', (_from, definition) => {
     const foreignProps = {
-      _def: { typeName: z.ZodFirstPartyTypeKind.ZodObject },
+      _def: definition,
       shape: good.props.shape,
       safeParse: good.props.safeParse.bind(good.props),
     };

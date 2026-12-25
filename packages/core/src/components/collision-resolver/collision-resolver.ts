@@ -2,7 +2,8 @@ import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import styles from './collision-resolver.css?inline';
 import { SurfaceElement, type SurfaceStateCopy, renderArrivingLayout } from '../../surface-element.js';
 import type { SurfaceState } from '../../states.js';
@@ -359,8 +360,7 @@ const evidenceItemSchema = z.object({
       'How strong this evidence is: proven, candidate, or unavailable. Only proven evidence ' +
         "of a classification's own kind lets it render ready.",
     ),
-  detail: z
-    .string()
+  detail: limitedText()
     .max(MAX_EVIDENCE_DETAIL_LENGTH)
     .optional()
     .describe('A bounded, plain-language elaboration of this evidence, e.g. when it was checked.'),
@@ -392,8 +392,7 @@ export const CollisionResolverEntry = defineComponent({
     'ordinary preference with no evidence behind it — that is ChoiceRow.',
   alternatives: ['ActionCard', 'ChoiceRow', 'DiffView'],
   props: z.object({
-    collisionKey: z
-      .string()
+    collisionKey: limitedText()
       .trim()
       .min(1)
       .max(MAX_COLLISION_KEY_LENGTH)
@@ -402,8 +401,7 @@ export const CollisionResolverEntry = defineComponent({
           "the target of a resolution — the host's own projected controls already carry that " +
           'context.',
       ),
-    itemName: z
-      .string()
+    itemName: limitedText()
       .trim()
       .min(1)
       .max(MAX_ITEM_NAME_LENGTH)

@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent, warnDev } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -92,14 +93,12 @@ const FALLBACK_REMEDY: Record<Exclude<CapabilityStatus, 'ready'>, string> = {
 };
 
 const remedySchema = z.object({
-  action: z
-    .string()
+  action: limitedText()
     .trim()
     .min(1)
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.action)
     .describe('Opaque host-owned action identity, handed back verbatim when the fix is chosen. Never a URL.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.actionLabel)
@@ -107,14 +106,12 @@ const remedySchema = z.object({
 });
 
 const capabilitySchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.id)
     .describe('Stable opaque capability identity, unique within the checklist. Returned on a remedy request.'),
-  name: z
-    .string()
+  name: limitedText()
     .trim()
     .min(1)
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.name)
@@ -122,13 +119,11 @@ const capabilitySchema = z.object({
   status: z
     .enum(CAPABILITY_STATUSES)
     .describe('Where it stands: ready, needs-your-consent, needs-admin, blocked, checking, or unavailable.'),
-  reason: z
-    .string()
+  reason: limitedText()
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.reason)
     .optional()
     .describe('One line saying why it is in this status, in a person\'s words.'),
-  group: z
-    .string()
+  group: limitedText()
     .max(CAPABILITY_CHECKLIST_TEXT_LIMITS.group)
     .optional()
     .describe('Optional heading this item is listed under. Groups appear in first-seen order.'),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AG_UI_EVENT_TYPES,
+  AG_UI_LIMITS,
   OFFICIAL_AG_UI_CORE_VERSION,
   AgUiProtocolValidationError,
   parseAgUiEvent,
@@ -111,6 +112,11 @@ describe('AG-UI protocol boundary', () => {
   it('parses JSON and distinguishes syntax failures from event failures', () => {
     expect(parseAgUiEventJson('{"type":"TEXT_MESSAGE_END","messageId":"m1"}')).toMatchObject({
       type: 'TEXT_MESSAGE_END',
+    });
+    const oversized = JSON.stringify({ type: 'CUSTOM', name: 'x', value: 'a'.repeat(AG_UI_LIMITS.maxJsonFrameCharacters) });
+    expect(safeParseAgUiEventJson(oversized)).toEqual({
+      success: false,
+      issues: [{ code: 'invalid-json', message: 'AG-UI JSON frame exceeds its supported size limit.', path: [] }],
     });
     const malformed = safeParseAgUiEventJson('{');
     expect(malformed.success).toBe(false);

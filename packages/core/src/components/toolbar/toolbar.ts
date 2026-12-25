@@ -2,7 +2,7 @@ import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { Button } from '@ahling_dev/agent-ui-core/components/button';
-import { z } from 'zod';
+import * as z from 'zod';
 import { RovingTabindexController, type RovingOrientation } from '../../controllers/roving-tabindex-controller.js';
 import { renderArrivingLayout, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import './citation-chip.js';
@@ -64,6 +64,11 @@ async function focusMarker(el: CitationChip): Promise<HTMLElement> {
 }
 
 describe('CitationChip element', () => {
+  // vi.spyOn hands back an existing spy with its old calls, so each test puts the original back.
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(() => {
     document.body.innerHTML = '';
   });

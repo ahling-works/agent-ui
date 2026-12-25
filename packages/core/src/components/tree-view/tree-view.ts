@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -360,16 +361,16 @@ export class TreeView extends SurfaceElement {
 }
 
 export const treeNodeSchema = z.object({
-  key: z.string().min(1).max(200).describe('Opaque host key, unique across the whole tree.'),
-  parentKey: z.string().max(200).optional().describe('Key of the parent node; omit for a root.'),
-  label: z.string().min(1).max(512).describe('Name read and matched by type-ahead.'),
+  key: limitedText().min(1).max(200).describe('Opaque host key, unique across the whole tree.'),
+  parentKey: limitedText().max(200).optional().describe('Key of the parent node; omit for a root.'),
+  label: limitedText().min(1).max(512).describe('Name read and matched by type-ahead.'),
   kind: z.enum(TREE_NODE_KINDS).optional().describe('Icon: folder, file, site, library, list, or item.'),
-  detail: z.string().max(512).optional().describe('Secondary line under the name.'),
+  detail: limitedText().max(512).optional().describe('Secondary line under the name.'),
   hasChildren: z.boolean().optional().describe('True when children exist but are not supplied yet.'),
   childrenStatus: z.enum(['idle', 'loading', 'error']).optional().describe('Lazy-children status of this branch.'),
-  childrenError: z.string().max(512).optional().describe('What went wrong loading children, and what to do.'),
+  childrenError: limitedText().max(512).optional().describe('What went wrong loading children, and what to do.'),
   disabled: z.boolean().optional().describe('Readable but not selectable.'),
-  disabledReason: z.string().max(512).optional().describe('Why the node cannot be selected.'),
+  disabledReason: limitedText().max(512).optional().describe('Why the node cannot be selected.'),
 });
 
 export const TreeViewEntry = defineComponent({
@@ -377,7 +378,7 @@ export const TreeViewEntry = defineComponent({
   tagName: 'aui-tree-view',
   description: 'A keyboard-navigable WAI-ARIA tree of host-supplied nodes with lazy children, single or multiple selection, type-ahead, per-kind icons, and disabled nodes that say why. Opening a branch with unknown children emits aui-tree-view-expand-changed; the host appends children (flat, naming parentKey) or sets a per-branch loading or error status. It never fetches.',
   props: z.object({
-    label: z.string().min(1).max(200).describe('Accessible name for the tree.'),
+    label: limitedText().min(1).max(200).describe('Accessible name for the tree.'),
     nodes: z.array(treeNodeSchema).max(2000).describe('Every known node, flat. Children name their parent; keys are unique.'),
     expandedKeys: z.array(z.string()).max(500).optional().describe('Keys of open branches.'),
     selectedKeys: z.array(z.string()).max(500).optional().describe('Keys of selected nodes.'),

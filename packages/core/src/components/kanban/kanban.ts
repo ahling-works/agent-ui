@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/work-item-card';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
@@ -48,27 +49,27 @@ export const KANBAN_LIMITS = Object.freeze({
 const DRAG_THRESHOLD = 4;
 
 const factSchema = z.object({
-  id: z.string().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable identity unique within the card.'),
-  label: z.string().trim().min(1).max(160).describe('What this fact is, such as Due or Assigned to.'),
-  value: z.string().trim().min(1).max(KANBAN_LIMITS.text).describe('The value in words a person can read.'),
+  id: limitedText().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable identity unique within the card.'),
+  label: limitedText().trim().min(1).max(160).describe('What this fact is, such as Due or Assigned to.'),
+  value: limitedText().trim().min(1).max(KANBAN_LIMITS.text).describe('The value in words a person can read.'),
 });
 
 const cardSchema = z.object({
-  id: z.string().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable card identity, unique across the whole board.'),
-  title: z.string().trim().min(1).max(KANBAN_LIMITS.text).describe('What the card is, such as a task title.'),
-  label: z.string().max(128).optional().describe('Record kind shown above the title, such as "Task". Defaults to the column title.'),
-  statusLabel: z.string().max(128).optional().describe('Short status, such as "In progress (40%)".'),
+  id: limitedText().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable card identity, unique across the whole board.'),
+  title: limitedText().trim().min(1).max(KANBAN_LIMITS.text).describe('What the card is, such as a task title.'),
+  label: limitedText().max(128).optional().describe('Record kind shown above the title, such as "Task". Defaults to the column title.'),
+  statusLabel: limitedText().max(128).optional().describe('Short status, such as "In progress (40%)".'),
   facts: z.array(factSchema).max(KANBAN_LIMITS.facts).optional().describe('A few facts to show on the card, in reading order.'),
-  note: z.string().max(1_024).optional().describe('Optional short note shown under the facts.'),
+  note: limitedText().max(1_024).optional().describe('Optional short note shown under the facts.'),
 });
 
 const columnSchema = z.object({
-  id: z.string().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable column identity, unique on the board.'),
-  title: z.string().trim().min(1).max(160).describe('The column heading, such as a bucket or status name.'),
+  id: limitedText().trim().min(1).max(KANBAN_LIMITS.id).describe('Stable column identity, unique on the board.'),
+  title: limitedText().trim().min(1).max(160).describe('The column heading, such as a bucket or status name.'),
   cards: z.array(cardSchema).max(KANBAN_LIMITS.cardsPerColumn).describe('The cards in this column, top to bottom.'),
-  wipLimit: z.number().int().min(1).max(1_000).optional().describe('Work-in-progress limit. The column says so when it holds more.'),
+  wipLimit: wholeNumber().min(1).max(1_000).optional().describe('Work-in-progress limit. The column says so when it holds more.'),
   collapsed: z.boolean().optional().describe('Whether the column is folded to its heading. The host owns this; the toggle only asks.'),
-  emptyLabel: z.string().max(160).optional().describe('What an empty column says, inviting the next step.'),
+  emptyLabel: limitedText().max(160).optional().describe('What an empty column says, inviting the next step.'),
 });
 
 /** One card on the board. */
@@ -640,7 +641,7 @@ export const KanbanEntry = defineComponent({
     'Do not use it for a read-only list of items with no stages — use RecordList or TaskList — or for one item — use WorkItemCard.',
   alternatives: ['TaskList', 'RecordList', 'WorkItemCard', 'DataGrid'],
   props: z.object({
-    label: z.string().trim().min(1).max(160).describe('Accessible name of the board, such as "Launch plan".'),
+    label: limitedText().trim().min(1).max(160).describe('Accessible name of the board, such as "Launch plan".'),
     columns: z.array(columnSchema).max(KANBAN_LIMITS.columns).describe('Columns in reading order, each with its cards. Card ids must be unique across the board.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Moves are only offered while ready.'),
   }),
@@ -657,7 +658,7 @@ export const KanbanEntry = defineComponent({
         cardId: z.string().describe('The id of the card moved.'),
         fromColumn: z.string().describe('The id of the column it came from.'),
         toColumn: z.string().describe('The id of the column it was dropped in.'),
-        index: z.number().int().describe('Its zero-based position in the destination column once moved.'),
+        index: wholeNumber().describe('Its zero-based position in the destination column once moved.'),
       }),
     },
     ColumnToggleRequested: {

@@ -227,10 +227,13 @@ async function buildCore() {
     'controllers/form-value-controller',
     'controllers/overlay-controller',
     'controllers/roving-tabindex-controller',
+    'check-value',
     'dev-warnings',
     'artifact-context',
+    'prop-schemas',
     'expandable',
     'heading-level',
+    'json-size',
     'keyboard-navigation',
     'localization',
     'manifest',
@@ -238,6 +241,7 @@ async function buildCore() {
     'resolver/resolver',
     'states',
     'surface-element',
+    'validation-messages',
     'browser/agent-ui-elements.node',
     'browser/controlled',
     // The WorkbookBuilder public property declaration imports this model.
@@ -294,6 +298,7 @@ async function buildCore() {
   for (const module of [
     'surface-shell/host-bridge',
     'surface-shell/host-protocol',
+    'surface-shell/embedded/strict-policy',
     'combobox/combobox-model',
     'command-palette/fuzzy-match',
   ]) {

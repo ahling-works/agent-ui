@@ -1,10 +1,11 @@
 import { html, render } from 'lit';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { readStructuredContent } from './bind-structured-content.js';
 import { widgetConnections } from './widget-connection.js';
 
 const searchSchema = z.object({
-  query: z.string().min(1).max(80),
+  query: limitedText().min(1).max(80),
   results: z.array(z.object({
     id: z.string().min(1),
     title: z.string().min(1),

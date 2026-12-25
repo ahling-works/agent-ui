@@ -8,7 +8,7 @@ mediation, and retained surface runtime for Agent UI Kit.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
 ```
 
 ## Quick start
@@ -39,8 +39,8 @@ registered actions.
 `ListRow` is eligible because its model-supplied actions are inert plain data;
 the host receives intent events and remains the only execution authority.
 
-The documentation, one topic per page, is under [`docs/a2ui/`](https://github.com/markus41/agent-ui/blob/main/docs/a2ui/README.md).
+The documentation, one topic per page, is under [`docs/a2ui/`](https://github.com/ahling-works/agent-ui/blob/main/docs/a2ui/README.md).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).

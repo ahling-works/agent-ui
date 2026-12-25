@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { RecipeNode } from '../../../recipes/markup.js';
 import { bindStructuredContent, readStructuredContent } from './bind-structured-content.js';
 import { widgetConnections } from './widget-connection.js';

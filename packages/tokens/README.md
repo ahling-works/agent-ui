@@ -8,7 +8,7 @@ every Agent UI Kit delivery mode.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
 ```
 
 ## Quick start
@@ -38,9 +38,9 @@ contract's own fallback, byte-identical to `TOKEN_DEFAULTS`, so a host that
 passes some variables and not others degrades to the Agent UI Kit value rather than
 to nothing. The mapping table and how each host-context field reaches the
 cascade are in
-[`docs/mcp-apps/theming.md`](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/theming.md);
+[`docs/mcp-apps/theming.md`](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/theming.md);
 the adapter pattern itself is in
-[`docs/tokens/adapters.md`](https://github.com/markus41/agent-ui/blob/main/docs/tokens/adapters.md).
+[`docs/tokens/adapters.md`](https://github.com/ahling-works/agent-ui/blob/main/docs/tokens/adapters.md).
 
 ## Contrast
 
@@ -138,11 +138,11 @@ than its ground, so there a deeper well means a fainter edge.
   `--aui-press-scale`. `pressed` is about twice `hover`; `selected` reads
   through `--aui-color-primary` because selection is semantic.
 
-The documentation, one topic per page, is under [`docs/tokens/`](https://github.com/markus41/agent-ui/blob/main/docs/tokens/README.md).
+The documentation, one topic per page, is under [`docs/tokens/`](https://github.com/ahling-works/agent-ui/blob/main/docs/tokens/README.md).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).
 
 
 ## Stable reading size and density

@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { html as staticHtml } from 'lit/static-html.js';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { slottedControls } from '../../slotted-controls.js';
@@ -271,17 +272,15 @@ export class PageHeader extends SurfaceElement {
   }
 }
 
-const badgeSchema = z.string().trim().min(1).max(MAX_BADGE_LENGTH);
+const badgeSchema = limitedText().trim().min(1).max(MAX_BADGE_LENGTH);
 
 const metaFactSchema = z.object({
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .max(MAX_META_LABEL_LENGTH)
     .optional()
     .describe('What this identifier is, in the words a person reads, e.g. "Branch".'),
-  value: z
-    .string()
+  value: limitedText()
     .trim()
     .min(1)
     .max(MAX_META_VALUE_LENGTH)
@@ -310,8 +309,7 @@ export const PageHeaderEntry = defineComponent({
     'tag and never the size, and it defaults to h2 because whether this page already has an ' +
     'h1 is yours to know, not this component\'s. It draws no card; the page is the card.',
   props: z.object({
-    eyebrow: z
-      .string()
+    eyebrow: limitedText()
       .trim()
       .max(MAX_EYEBROW_LENGTH)
       .optional()
@@ -319,8 +317,7 @@ export const PageHeaderEntry = defineComponent({
         'The quiet line above the title — where this page sits, or what kind of page it is, ' +
           'e.g. "Settings". Leave it out when the title says enough on its own.',
       ),
-    title: z
-      .string()
+    title: limitedText()
       .trim()
       .min(1)
       .max(MAX_TITLE_LENGTH)

@@ -107,6 +107,41 @@ describe('studio server', () => {
     assert.throws(() => readdirSync(directory));
   });
 
+  it('keeps one draft between two copies of the server, which is how Claude runs it', async () => {
+    const options = { projectDirectory: project, recipesDirectory: directory, draftsDirectory: join(scratch, `drafts-${run}`), source };
+    const chat = await createStudioMcpServer(options);
+    const panel = await createStudioMcpServer(options);
+    const on = async (copy: typeof server, name: string, args: Record<string, unknown>) => {
+      server = copy;
+      return (await call(name, args)).structuredContent;
+    };
+    const { draftId, revision } = await on(chat, 'open_recipe_builder', { root: TREE });
+    const mine = await on(panel, 'sync_recipe_draft', { draftId, knownRevision: revision, operations: [DETAILS] });
+    assert.partialDeepStrictEqual(await on(chat, 'get_recipe_draft', { draftId }), { revision: mine.revision, recipe: { title: 'Ship check' } });
+    await on(chat, 'edit_recipe_draft', { draftId, operations: [{ op: 'insert', parentId: 'root', node: { component: 'Badge', props: { label: 'Yours', state: 'ready' } } }], summary: 'Added a badge' });
+    const seen = await on(panel, 'sync_recipe_draft', { draftId, knownRevision: mine.revision });
+    assert.partialDeepStrictEqual(seen, { changed: true, lastChange: { by: 'agent', summary: 'Added a badge' } });
+    assert.equal(seen.recipe.root.children.length, 2);
+    assert.equal((await on(panel, 'save_recipe', { draftId })).name, 'ship-check');
+    assert.equal((await on(chat, 'get_recipe_draft', { draftId })).saved.name, 'ship-check');
+    server = panel;
+    for (const id of ['../../etc', '00000000-0000-4000-8000-000000000000']) {
+      assertContains(errorText(await call('get_recipe_draft', { draftId: id })), 'no longer open');
+    }
+  });
+
+  it('names the file after the title when the assistant gives only a title', async () => {
+    const described = { op: 'set-details', summary: 'Is it ready?', whenToUse: ['Use before a release.'] };
+    const { draftId, recipe } = (await call('open_recipe_builder', { root: TREE, title: 'Weekly sales report' })).structuredContent;
+    assert.equal(recipe.name, 'weekly-sales-report');
+    await call('edit_recipe_draft', { draftId, operations: [{ ...described, title: 'Sales this week' }], summary: 'Described it' });
+    assert.equal((await call('save_recipe', { draftId })).structuredContent.name, 'weekly-sales-report');
+
+    const blank = (await call('open_recipe_builder', { root: TREE })).structuredContent.draftId;
+    await call('edit_recipe_draft', { draftId: blank, operations: [{ ...described, title: 'Ship check' }], summary: 'Titled it' });
+    assert.equal((await call('save_recipe', { draftId: blank })).structuredContent.name, 'ship-check');
+  });
+
   it('refuses to save over a recipe that changed on disk', async () => {
     const { draftId } = await openAndSave();
     const path = join(directory, 'ship-check.recipe.json');
@@ -253,14 +288,14 @@ describe('community recipes', () => {
     const file = 'community/recipes/octocat/ship-check.recipe.json';
     const { code, ...review } = (await call('share_recipe', { draftId })).structuredContent;
     assert.deepEqual(review, {
-      step: 'review', route: 'github', login: 'octocat', file, repository: 'markus41/agent-ui', title: 'Add community recipe: Ship check',
+      step: 'review', route: 'github', login: 'octocat', file, repository: 'ahling-works/agent-ui', title: 'Add community recipe: Ship check',
     });
     assert.equal((await call('share_recipe', { draftId, confirm: 'made-up' })).structuredContent.step, 'review');
     assert.deepEqual(github.writes(), []);
     assert.deepEqual((await call('share_recipe', { draftId, confirm: code })).structuredContent, {
-      step: 'done', url: 'https://github.com/markus41/agent-ui/pull/40', number: 40, updated: false,
+      step: 'done', url: 'https://github.com/ahling-works/agent-ui/pull/40', number: 40, updated: false,
     });
-    const shared = github.repositories.get('markus41/agent-ui').get('community/octocat/ship-check').get(file);
+    const shared = github.repositories.get('ahling-works/agent-ui').get('community/octocat/ship-check').get(file);
     assert.equal(shared, readFileSync(join(directory, 'ship-check.recipe.json'), 'utf8'));
   });
 

@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -50,21 +51,17 @@ const TEXT_LIMITS = {
 } as const;
 
 const optionSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(TEXT_LIMITS.id)
     .describe('The value reported when this filter is picked.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(TEXT_LIMITS.label)
     .describe('The words a person reads. The label carries the meaning; the tone only tints it.'),
-  count: z
-    .number()
-    .int()
+  count: wholeNumber()
     .nonnegative()
     .max(Number.MAX_SAFE_INTEGER)
     .optional()
@@ -344,15 +341,13 @@ export const FilterBarEntry = defineComponent({
         'Filter ids must be unique.',
       )
       .describe('The filters to offer, in the order they should be read.'),
-    selected: z
-      .string()
+    selected: limitedText()
       .max(TEXT_LIMITS.id)
       .describe(
         'The id of the filter currently narrowing the list. Empty, or an id no option carries, ' +
           'leaves every filter unpicked.',
       ),
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(TEXT_LIMITS.label)
@@ -387,8 +382,7 @@ export const FilterBarEntry = defineComponent({
       description:
         'Request a host-controlled filter selection without mutating selected locally.',
       detail: z.object({
-        id: z
-          .string()
+        id: limitedText()
           .max(TEXT_LIMITS.id)
           .describe('The requested filter id.'),
       }),

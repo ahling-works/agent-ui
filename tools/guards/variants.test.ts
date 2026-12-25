@@ -22,10 +22,9 @@ describe('enumValuesOf', () => {
 
   it('unwraps an enum wrapped in .refine()', () => {
     // No current component uses .refine() on an enum prop, so nothing else in
-    // this suite exercises the ZodEffects branch of `unwrap`. Without this
-    // test, a zod version bump that changed how ZodEffects stores its inner
-    // schema (`_def.schema`) could silently break enum detection for that
-    // shape with no test failing to say so.
+    // this suite covers one. Zod 4 returns the refined enum itself; without
+    // this test, a zod version bump that wrapped it again could silently break
+    // enum detection for that shape with no test failing to say so.
     const schema = z.object({
       kind: z.enum(['a', 'b', 'c']).refine((value) => value.length > 0),
     });
@@ -50,7 +49,7 @@ describe('enumValuesOf', () => {
       kind: z.enum(['a', 'b']),
       obj: z.object({ nested: z.string() }),
       arr: z.array(z.string()),
-      rec: z.record(z.string()),
+      rec: z.record(z.string(), z.string()),
       uni: z.union([z.string(), z.number()]),
       lit: z.literal('x'),
       unk: z.unknown(),
@@ -62,31 +61,27 @@ describe('enumValuesOf', () => {
 
   it('throws on an enum wrapped in .catch(), naming the wrapper type', () => {
     // Verified empirically: ZodCatch stores its inner schema under
-    // `_def.innerType`, the same key ZodOptional/ZodNullable/ZodDefault use,
+    // `def.innerType`, the same key ZodOptional/ZodNullable/ZodDefault use,
     // so it trips the same "unhandled wrapper" detection.
     const schema = z.object({ kind: z.enum(['a', 'b']).catch('a') });
     expect(() => enumValuesOf(schema)).toThrow(/ZodCatch/);
   });
 
-  it('throws on an enum wrapped in .brand(), naming the wrapper type', () => {
-    // Verified empirically: ZodBranded stores its inner schema under
-    // `_def.type` -- a key ZodArray and ZodPromise also use for their own
-    // (non-wrapped) element type, so ZodBranded gets its own instanceof
-    // check rather than joining the generic key-based detection.
-    const schema = z.object({ kind: z.enum(['a', 'b']).brand() });
-    expect(() => enumValuesOf(schema)).toThrow(/ZodBranded/);
+  it('sees an enum through .brand(), which adds no wrapper', () => {
+    const schema = z.object({ kind: z.enum(['a', 'b']).brand<'Kind'>() });
+    expect(enumValuesOf(schema)).toEqual({ kind: ['a', 'b'] });
   });
 
   it('throws on an enum wrapped in .pipe(), naming the wrapper type', () => {
-    // Verified empirically: ZodPipeline stores its two schemas under
-    // `_def.in` and `_def.out`; no leaf type has both keys.
-    const schema = z.object({ kind: z.enum(['a', 'b']).pipe(z.string()) });
-    expect(() => enumValuesOf(schema)).toThrow(/ZodPipeline/);
+    // Verified empirically: ZodPipe stores its two schemas under `def.in` and
+    // `def.out`; no leaf type has both keys.
+    const schema = z.object({ kind: z.enum(['a', 'b']).pipe(z.enum(['a', 'b'])) });
+    expect(() => enumValuesOf(schema)).toThrow(/ZodPipe/);
   });
 
   it('throws on an enum wrapped in z.lazy(), naming the wrapper type', () => {
     // Verified empirically: ZodLazy stores its inner schema under
-    // `_def.getter`, a function rather than a schema, but the key alone is
+    // `def.getter`, a function rather than a schema, but the key alone is
     // enough to mark it as an unhandled wrapper.
     const schema = z.object({ kind: z.lazy(() => z.enum(['a', 'b'])) });
     expect(() => enumValuesOf(schema)).toThrow(/ZodLazy/);

@@ -51,7 +51,7 @@ jobs:
           compression-level: 0
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'markus41/agent-ui'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository_id == '1485681641'
     needs: verify
     runs-on: ubuntu-24.04
     environment: npm-publish

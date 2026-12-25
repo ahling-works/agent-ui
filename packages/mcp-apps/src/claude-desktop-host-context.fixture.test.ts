@@ -11,7 +11,9 @@ import {
 
 type ClaudeDesktopHostContextFixture = {
   readonly $comment: string;
-  readonly initializeResult: unknown;
+  readonly initializeResult: {
+    readonly result: { readonly hostContext: { readonly styles: { readonly variables: Readonly<Record<string, string>> } } };
+  };
   readonly hostContextChanged: unknown;
 };
 
@@ -25,8 +27,9 @@ function fixture(): ClaudeDesktopHostContextFixture {
 }
 
 describe('claude-desktop host-context fixture', () => {
-  it('documents its own provenance instead of claiming to be a recorded transcript', () => {
-    expect(fixture().$comment).toMatch(/not recorded/i);
+  it('documents where it was recorded and what is authored', () => {
+    expect(fixture().$comment).toMatch(/^Recorded from Claude .+ on \d{4}-\d{2}-\d{2}/);
+    expect(fixture().$comment).toMatch(/hostContextChanged is authored, not recorded/);
   });
 
   it('accepts the claude-desktop handshake with standardized style variables and full host context', () => {
@@ -37,53 +40,18 @@ describe('claude-desktop host-context fixture', () => {
     }
     const initialized = parseInitializeResult(initializeEnvelope.result);
 
-    expect(initialized.hostInfo).toEqual({ name: 'claude-desktop', version: '1.0.0' });
-    expect(initialized.hostCapabilities).toEqual({
+    expect(initialized.hostInfo).toEqual({ name: 'Claude', version: '1.0.0' });
+    expect(initialized.hostCapabilities).toMatchObject({
       openLinks: {},
-      serverTools: { listChanged: true },
-      serverResources: { listChanged: true },
+      serverTools: {},
+      serverResources: {},
       logging: {},
-      message: { text: {}, image: {} },
+      message: { text: {} },
       updateModelContext: { text: {}, structuredContent: {} },
-      sandbox: {
-        csp: { connectDomains: ['https://api.anthropic.com'] },
-      },
     });
-    expect(initialized.hostContext).toEqual({
-      theme: 'dark',
-      styles: {
-        variables: {
-          '--color-background-primary': 'light-dark(#ffffff, #191919)',
-          '--color-background-secondary': 'light-dark(#f4f3ee, #262625)',
-          '--color-text-primary': 'light-dark(#1a1a19, #f2f0e9)',
-          '--color-text-secondary': 'light-dark(#5e5c57, #b8b6ad)',
-          '--color-text-tertiary': 'light-dark(#8a877e, #86837a)',
-          '--color-border-primary': 'light-dark(#e4e2da, #3a3936)',
-          '--color-border-secondary': 'light-dark(#d3d0c6, #4a4844)',
-          '--color-ring-primary': 'light-dark(#b45309, #d4915f)',
-          '--font-sans': '"Styrene A", ui-sans-serif, system-ui, sans-serif',
-          '--font-mono': '"Berkeley Mono", ui-monospace, SFMono-Regular, monospace',
-          '--font-weight-normal': '400',
-          '--font-weight-medium': '500',
-          '--font-weight-semibold': '600',
-          '--border-radius-sm': '4px',
-          '--border-radius-md': '8px',
-          '--border-radius-lg': '16px',
-          '--border-width-regular': '1px',
-          '--shadow-sm': '0 1px 2px rgba(0,0,0,0.20)',
-          '--shadow-md': '0 8px 24px rgba(0,0,0,0.24)',
-          '--shadow-lg': '0 24px 48px rgba(0,0,0,0.28)',
-        },
-      },
-      displayMode: 'inline',
-      availableDisplayModes: ['inline', 'fullscreen', 'pip'],
-      containerDimensions: { maxWidth: 800, maxHeight: 600 },
-      locale: 'en-US',
-      timeZone: 'America/Los_Angeles',
-      platform: 'desktop',
-      deviceCapabilities: { touch: false, hover: true },
-      safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 },
-    });
+    const sent = contract.initializeResult.result.hostContext;
+    expect(Object.keys(sent.styles.variables)).toHaveLength(76);
+    expect(initialized.hostContext).toEqual(sent);
 
     const changedEnvelope = parseJsonRpcMessage(cloneJsonValue(contract.hostContextChanged));
     if (!changedEnvelope || changedEnvelope.kind !== 'notification') {

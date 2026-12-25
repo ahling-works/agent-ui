@@ -1,7 +1,7 @@
 import { LitElement, html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import styles from './surface-shell.css?inline';
 import type { DisplayMode } from './host-protocol.js';
 import { stateStyles } from '../../state-styles.js';

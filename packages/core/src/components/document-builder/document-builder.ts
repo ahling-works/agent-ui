@@ -1,4 +1,4 @@
-import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
+import { artifactContextProp, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { html, css, unsafeCSS, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
@@ -8,7 +8,7 @@ import { builderMotion } from '../../builder-motion.js';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
 import '@ahling_dev/agent-ui-core/components/select';
-import { z } from 'zod';
+import * as z from 'zod';
 import { documentSchema, validDocument, SAMPLE_DOCUMENT, type DocumentDraft } from './document-model.js';
 import { OFFICE_DOCUMENT_THEMES } from '@ahling_dev/agent-ui-tokens';
 import {
@@ -343,9 +343,9 @@ export class DocumentBuilder extends SurfaceElement {
 export const DocumentBuilderEntry = defineComponent({
   name: 'DocumentBuilder', tagName: 'aui-document-builder',
   description: 'Preview and customize a purpose-specific Word document or PowerPoint deck inside chat. Show its title, subtitle, purpose, organization and intended audience in a live preview; keep those details progressively disclosed beside simple style, page, section and table editing. Emit the complete draft for host validation; never generate, save, upload or confirm a file directly. Use the controlled adapter or wire the generated MCP Apps resource to host tools.',
-  props: z.object({ artifactContext: artifactContextSchema.optional(), document: documentSchema.describe('Complete document content and portable style choices. The host keeps file identity and destination.'), disabled: z.boolean().optional().describe('Disable changes during generation or after confirmation.'), state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('The host-provided surface state.'), expandable: expandableProp, displayMode: displayModeProp }),
+  props: z.object({ artifactContext: artifactContextProp, document: documentSchema.describe('Complete document content and portable style choices. The host keeps file identity and destination.'), disabled: z.boolean().optional().describe('Disable changes during generation or after confirmation.'), state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('The host-provided surface state.'), expandable: expandableProp, displayMode: displayModeProp }),
   elementProperties: [{ name: 'artifactContext', kind: 'json' }, { name: 'document', kind: 'json' }, { name: 'disabled', kind: 'boolean' }, { name: 'state', kind: 'string' }, { name: 'expandable', kind: 'boolean' }, { name: 'displayMode', kind: 'string' }],
-  events: { ChangeRequested: { browserName: 'aui-document-builder-change-requested', description: 'Propose a complete edited document for the host to validate and return as the document property.', detail: z.object({ artifactContext: artifactContextSchema.optional(), document: documentSchema.describe('The bounded proposed document; this request never writes a file.') }) }, Expanded: expandRequestedEvent('document-builder') },
+  events: { ChangeRequested: { browserName: 'aui-document-builder-change-requested', description: 'Propose a complete edited document for the host to validate and return as the document property.', detail: z.object({ artifactContext: artifactContextProp, document: documentSchema.describe('The bounded proposed document; this request never writes a file.') }) }, Expanded: expandRequestedEvent('document-builder') },
   acceptsChildren: false, personalization: null, states: STATE_COPY, parts: ['root', 'canvas', 'expand', 'state', 'state-glyph', 'state-action'],
   preview: { props: { document: SAMPLE_DOCUMENT, state: 'ready', expandable: true } },
   render: ({ props, dispatch }) => html`<aui-document-builder .artifactContext=${props.artifactContext} .document=${props.document} ?disabled=${props.disabled === true} state=${String(props.state)} ?expandable=${props.expandable === true} display-mode=${String(props.displayMode ?? 'inline')} @aui-document-builder-change-requested=${(e: Event) => dispatch?.((e as CustomEvent).detail)} @aui-document-builder-expand-requested=${(e: Event) => dispatch?.((e as CustomEvent).detail)}></aui-document-builder>`,

@@ -1,3 +1,4 @@
+import './strict-policy.js';
 import '../surface-shell.js';
 import {
   DEFAULT_LOCALE_CONTEXT,
@@ -15,6 +16,7 @@ import type {
   HostMessage,
   SafeAreaInsets,
 } from '../host-protocol.js';
+import { applyHostOrder } from './host-order.js';
 
 const HOST_FONTS_ATTRIBUTE = 'data-aui-host-fonts';
 
@@ -232,6 +234,11 @@ function classifyWireMessage(data: unknown): { kind: WireActivityKind; method?: 
   return undefined;
 }
 
+function setOrRemove(element: HTMLElement, name: string, value: string | undefined): void {
+  if (value === undefined) element.removeAttribute(name);
+  else element.setAttribute(name, value);
+}
+
 let activeDisposer: WidgetDisposer | undefined;
 
 export function startWidget(): WidgetDisposer {
@@ -295,75 +302,81 @@ export function startWidget(): WidgetDisposer {
     surface.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
   }
 
+  /** Replaces the host's style variables wholesale, as the wire does. */
+  function applyVariables(shell: HTMLElement, variables: Readonly<Record<string, string>>): void {
+    const next = new Set(Object.keys(variables));
+    for (const name of appliedVariables) {
+      if (!next.has(name)) shell.style.removeProperty(name);
+    }
+    for (const [name, value] of Object.entries(variables)) {
+      shell.style.setProperty(name, value);
+    }
+    appliedVariables = next;
+  }
+
+  function applyHostContext(shell: HTMLElement): void {
+    // The message carries only the changed fields; the bridge merges patches
+    // before delivering, so the accessor is always the full current context.
+    const context = bridge.getHostContext();
+    if (!context) return;
+    applyWidgetLocale(document, context);
+    shell.setAttribute('data-theme', context.theme);
+    // The element's own attribute, not the derived data-display-mode: the
+    // shell reflects displayMode into data-* on every update, so writing the
+    // derived one directly is undone by the next state change.
+    if (context.displayMode) shell.setAttribute('display-mode', context.displayMode);
+    applyVariables(shell, context.variables);
+    applyHostOrder(shell, context);
+    applyContainerDimensions(document.documentElement, context.containerDimensions);
+    applySafeAreaInsets(shell, context.safeAreaInsets, context.displayMode);
+    applyDeviceCapabilities(shell, context);
+    setOrRemove(shell, 'tool-name', context.toolName);
+    applyHostFonts(document, context.fontCss);
+  }
+
+  function applyToolInput(shell: HTMLElement, payload: unknown, partial: boolean): void {
+    shell.setAttribute('state', partial ? 'streaming' : 'loading');
+    // Any cancellation reason on screen describes a call that is over.
+    shell.removeAttribute('state-detail');
+    if (!partial) {
+      // The complete input supersedes whatever fragment is still pending.
+      clearPendingPartial();
+      emit(TOOL_INPUT_EVENT, { arguments: payload, partial: false });
+      return;
+    }
+    pendingPartial = { payload };
+    partialTimer ??= setTimeout(() => {
+      partialTimer = undefined;
+      const latest = pendingPartial;
+      pendingPartial = undefined;
+      if (disposed || !latest) return;
+      emit(TOOL_INPUT_EVENT, { arguments: latest.payload, partial: true });
+    }, PARTIAL_INPUT_WINDOW_MS);
+  }
+
+  function applyToolResult(shell: HTMLElement, payload: unknown): void {
+    clearPendingPartial();
+    // A failed CallToolResult (isError) is the designed error state, not a
+    // ready slot with nothing to bind; its first text block is the detail.
+    const errorDetail = readToolResultError(payload);
+    const failed = isToolResultError(payload);
+    shell.setAttribute('state', failed ? 'error' : payload === undefined ? 'empty' : 'ready');
+    setOrRemove(shell, 'state-detail', errorDetail);
+    // One call site on purpose: everything the built document needs to turn
+    // a result into a rendered component lives in ./bind-structured-content.
+    bindToolResult(shell, payload);
+    emit(TOOL_RESULT_EVENT, { result: payload });
+  }
+
   function apply(message: HostMessage): void {
     if (disposed || !surface) return;
-    if (message.kind === 'host-context') {
-      // The message carries only the changed fields; the bridge merges patches
-      // before delivering, so the accessor is always the full current context.
-      const context = bridge.getHostContext();
-      if (!context) return;
-      applyWidgetLocale(document, context);
-      surface.setAttribute('data-theme', context.theme);
-      // The element's own attribute, not the derived data-display-mode: the
-      // shell reflects displayMode into data-* on every update, so writing the
-      // derived one directly is undone by the next state change.
-      if (context.displayMode) surface.setAttribute('display-mode', context.displayMode);
-      const next = new Set(Object.keys(context.variables));
-      for (const name of appliedVariables) {
-        if (!next.has(name)) surface.style.removeProperty(name);
-      }
-      for (const [name, value] of Object.entries(context.variables)) {
-        surface.style.setProperty(name, value);
-      }
-      appliedVariables = next;
-      applyContainerDimensions(document.documentElement, context.containerDimensions);
-      applySafeAreaInsets(surface, context.safeAreaInsets, context.displayMode);
-      applyDeviceCapabilities(surface, context);
-      if (context.toolName !== undefined) surface.setAttribute('tool-name', context.toolName);
-      else surface.removeAttribute('tool-name');
-      applyHostFonts(document, context.fontCss);
-      return;
-    }
-    if (message.kind === 'tool-input') {
-      surface.setAttribute('state', message.partial ? 'streaming' : 'loading');
-      // Any cancellation reason on screen describes a call that is over.
-      surface.removeAttribute('state-detail');
-      if (!message.partial) {
-        // The complete input supersedes whatever fragment is still pending.
-        clearPendingPartial();
-        emit(TOOL_INPUT_EVENT, { arguments: message.payload, partial: false });
-        return;
-      }
-      pendingPartial = { payload: message.payload };
-      partialTimer ??= setTimeout(() => {
-        partialTimer = undefined;
-        const latest = pendingPartial;
-        pendingPartial = undefined;
-        if (disposed || !latest) return;
-        emit(TOOL_INPUT_EVENT, { arguments: latest.payload, partial: true });
-      }, PARTIAL_INPUT_WINDOW_MS);
-      return;
-    }
-    if (message.kind === 'tool-result') {
-      clearPendingPartial();
-      // A failed CallToolResult (isError) is the designed error state, not a
-      // ready slot with nothing to bind; its first text block is the detail.
-      const errorDetail = readToolResultError(message.payload);
-      const failed = isToolResultError(message.payload);
-      surface.setAttribute('state', failed ? 'error' : message.payload === undefined ? 'empty' : 'ready');
-      if (errorDetail === undefined) surface.removeAttribute('state-detail');
-      else surface.setAttribute('state-detail', errorDetail);
-      // One call site on purpose: everything the built document needs to turn
-      // a result into a rendered component lives in ./bind-structured-content.
-      bindToolResult(surface, message.payload);
-      emit(TOOL_RESULT_EVENT, { result: message.payload });
-      return;
-    }
+    if (message.kind === 'host-context') applyHostContext(surface);
+    if (message.kind === 'tool-input') applyToolInput(surface, message.payload, message.partial);
+    if (message.kind === 'tool-result') applyToolResult(surface, message.payload);
     if (message.kind === 'tool-cancelled') {
       clearPendingPartial();
       surface.setAttribute('state', 'empty');
-      if (message.reason === undefined) surface.removeAttribute('state-detail');
-      else surface.setAttribute('state-detail', message.reason);
+      setOrRemove(surface, 'state-detail', message.reason);
     }
   }
 

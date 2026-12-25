@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { formatMessage } from '../../localization.js';
@@ -280,9 +281,7 @@ export const SourceChipsEntry = defineComponent({
       .string()
       .optional()
       .describe('What the row is, in a person\'s words, e.g. "Read from". Names it for a screen reader.'),
-    max: z
-      .number()
-      .int()
+    max: wholeNumber()
       .nonnegative()
       .optional()
       .describe('How many chips to show before the rest collapse into "+N more". Omit to show all.'),

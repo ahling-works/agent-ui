@@ -6,7 +6,8 @@ import {
   registerComponent,
   warnDev,
 } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { slottedControls } from '../../slotted-controls.js';
@@ -249,8 +250,7 @@ export const UndoReceiptEntry = defineComponent({
     'it from the host\'s own knowledge of whether the reversal handle is still good.',
   alternatives: ['Toast', 'ActionCard', 'ApprovalCard'],
   props: z.object({
-    actionSummary: z
-      .string()
+    actionSummary: limitedText()
       .trim()
       .min(1)
       .max(MAX_SUMMARY_LENGTH)
@@ -258,8 +258,7 @@ export const UndoReceiptEntry = defineComponent({
         'What happened, in the action\'s own words, e.g. "Moved 3 files into Contracts". Never ' +
           '"Action completed" — the name survives into every phase of the receipt.',
       ),
-    completedAt: z
-      .string()
+    completedAt: limitedText()
       .trim()
       .min(1)
       .max(MAX_TIMESTAMP_LENGTH)
@@ -272,8 +271,7 @@ export const UndoReceiptEntry = defineComponent({
           '"reversal-failed" once it settles, or "irreversible" when no reversal is or is no ' +
           'longer available. Never derive this from a timer; it is host-declared.',
       ),
-    statusCopy: z
-      .string()
+    statusCopy: limitedText()
       .trim()
       .max(MAX_STATUS_LENGTH)
       .optional()

@@ -5,7 +5,7 @@
 Report a suspected vulnerability through GitHub's private vulnerability
 reporting on this repository — **Security** tab →
 **Report a vulnerability** (or go directly to
-[github.com/markus41/agent-ui/security/advisories/new](https://github.com/markus41/agent-ui/security/advisories/new)).
+[github.com/ahling-works/agent-ui/security/advisories/new](https://github.com/ahling-works/agent-ui/security/advisories/new)).
 Never file a public issue for a suspected vulnerability; treat draft security
 advisories the same way — private until a fix ships.
 
