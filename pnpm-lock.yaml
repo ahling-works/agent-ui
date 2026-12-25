@@ -69,7 +69,7 @@ importers:
   packages/a2ui:
     dependencies:
       '@ahling_dev/agent-ui-core':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../core
       lit:
         specifier: ^3.2.0
@@ -98,10 +98,10 @@ importers:
   packages/core:
     dependencies:
       '@ahling_dev/agent-ui-mcp-apps':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../mcp-apps
       '@ahling_dev/agent-ui-tokens':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../tokens
       lit:
         specifier: ^3.2.0
@@ -123,23 +123,23 @@ importers:
   packages/sdk:
     dependencies:
       '@ahling_dev/agent-ui-core':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../core
 
   packages/studio:
     dependencies:
       '@ahling_dev/agent-ui-core':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../core
       '@ahling_dev/agent-ui-mcp-apps':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../mcp-apps
       zod:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
       '@ahling_dev/agent-ui-tokens':
-        specifier: 0.13.2
+        specifier: 0.14.0
         version: link:../tokens
       lit:
         specifier: ^3.2.0

@@ -14,7 +14,7 @@ mkdir document-review
 cd document-review
 cp ../agent-ui/examples/first-component/{index.html,main.js,review-queue.mjs,workspace.css,build.mjs} .
 npm init -y
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2 effect@4.2.0
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0 effect@4.2.0
 npm install --save-dev esbuild@0.24.2
 node build.mjs
 ```

@@ -12,7 +12,7 @@ It needs Node 24. Run this in the project your recipes belong to:
 claude mcp add agent-ui -- npx -y @ahling_dev/agent-ui-studio@latest
 ```
 
-`@latest` checks for the newest release each time your assistant starts it, so new components and recipes arrive without changing your setup. To stay on one version, name it instead: `@ahling_dev/agent-ui-studio@0.13.2`.
+`@latest` checks for the newest release each time your assistant starts it, so new components and recipes arrive without changing your setup. To stay on one version, name it instead: `@ahling_dev/agent-ui-studio@0.14.0`.
 
 In the Claude desktop app, add this to `mcpServers` in its config file, with the folder your recipes belong to. Without `--project`, recipes go into the folder the app starts servers in, such as your home folder.
 
