@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -67,28 +68,28 @@ const PRESENCE_LABEL: Record<PersonPresence, string> = {
   unknown: 'Presence unknown',
 };
 
-const idSchema = z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.id);
+const idSchema = limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.id);
 
 const managerSchema = z.object({
   id: idSchema.describe('Opaque person id, returned when this manager is opened.'),
-  name: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.name).describe('The manager\'s display name.'),
-  jobTitle: z.string().max(PERSON_PROFILE_TEXT_LIMITS.jobTitle).optional().describe('The manager\'s job title, when known.'),
+  name: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.name).describe('The manager\'s display name.'),
+  jobTitle: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.jobTitle).optional().describe('The manager\'s job title, when known.'),
 });
 
 const membershipSchema = z.object({
   id: idSchema.describe('Opaque group or team id.'),
-  name: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.label).describe('The group or team name.'),
+  name: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.label).describe('The group or team name.'),
 });
 
 const recentItemSchema = z.object({
   id: idSchema.describe('Opaque item id, returned when the item is opened.'),
-  title: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.itemTitle).describe('The item\'s title.'),
-  source: z.string().max(PERSON_PROFILE_TEXT_LIMITS.source).optional().describe('Where the item lives, as a short chip, e.g. "Mail" or "Files".'),
+  title: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.itemTitle).describe('The item\'s title.'),
+  source: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.source).optional().describe('Where the item lives, as a short chip, e.g. "Mail" or "Files".'),
 });
 
 const contactActionSchema = z.object({
-  action: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.id).describe('Opaque host-owned contact channel, e.g. "chat" or "email". Never a URL.'),
-  label: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.label).describe('The button text, e.g. "Send a message".'),
+  action: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.id).describe('Opaque host-owned contact channel, e.g. "chat" or "email". Never a URL.'),
+  label: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.label).describe('The button text, e.g. "Send a message".'),
 });
 
 export type PersonManager = z.infer<typeof managerSchema>;
@@ -400,17 +401,17 @@ export const PersonProfileEntry = defineComponent({
     'the host opens people and items and starts a chat, call, or email.',
   props: z.object({
     personId: idSchema.describe('Opaque id of this person, returned in every event.'),
-    name: z.string().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.name).describe('The person\'s display name.'),
-    jobTitle: z.string().max(PERSON_PROFILE_TEXT_LIMITS.jobTitle).optional().describe('Their job title.'),
-    department: z.string().max(PERSON_PROFILE_TEXT_LIMITS.department).optional().describe('Their department. Shown when expanded.'),
-    email: z.string().max(PERSON_PROFILE_TEXT_LIMITS.email).optional().describe('Their email address, shown as plain text when expanded.'),
-    imageUrl: z.string().max(PERSON_PROFILE_TEXT_LIMITS.imageUrl).optional().describe('Where their picture lives. Initials show when absent or broken.'),
+    name: limitedText().trim().min(1).max(PERSON_PROFILE_TEXT_LIMITS.name).describe('The person\'s display name.'),
+    jobTitle: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.jobTitle).optional().describe('Their job title.'),
+    department: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.department).optional().describe('Their department. Shown when expanded.'),
+    email: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.email).optional().describe('Their email address, shown as plain text when expanded.'),
+    imageUrl: limitedText().max(PERSON_PROFILE_TEXT_LIMITS.imageUrl).optional().describe('Where their picture lives. Initials show when absent or broken.'),
     presence: z.enum(PERSON_PRESENCES).optional().describe('Whether they are around: available, busy, do-not-disturb, away, offline, or unknown.'),
     variant: z.enum(PERSON_PROFILE_VARIANTS).optional().describe('compact for a list row; expanded (default) for a detail panel.'),
     contactActions: z.array(contactActionSchema).max(PERSON_PROFILE_LIST_LIMITS.contactActions).optional().describe('Contact buttons in order, each an opaque action and a label.'),
     managers: z.array(managerSchema).max(PERSON_PROFILE_LIST_LIMITS.managers).optional().describe('Management chain, nearest manager first.'),
     memberships: z.array(membershipSchema).max(PERSON_PROFILE_LIST_LIMITS.memberships).optional().describe('Groups and teams they belong to.'),
-    maxMemberships: z.number().int().positive().optional().describe('How many memberships show before "+N". Defaults to 4.'),
+    maxMemberships: wholeNumber().positive().optional().describe('How many memberships show before "+N". Defaults to 4.'),
     recentItems: z.array(recentItemSchema).max(PERSON_PROFILE_LIST_LIMITS.recentItems).optional().describe('Items this person recently shared, newest first.'),
     state: z
       .enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready'])

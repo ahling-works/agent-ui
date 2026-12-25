@@ -97,7 +97,7 @@ function bootFrame(frame, app, plan, controller) {
   function initialize(id) {
     send({ id, result: {
       protocolVersion: MCP_APPS_PROTOCOL_VERSION,
-      hostInfo: { name: 'Agent UI Kit browser preview', version: '0.13.2' },
+      hostInfo: { name: 'Agent UI Kit browser preview', version: '0.14.0' },
       hostCapabilities: mayRead ? { serverTools: {} } : {},
       hostContext: hostContext(),
     } });

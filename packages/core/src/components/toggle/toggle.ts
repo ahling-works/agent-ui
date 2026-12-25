@@ -1,7 +1,8 @@
 import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { FormAssociation } from '../../form-association.js';
 import styles from './toggle.css?inline';
 import { stateStyles } from '../../state-styles.js';
@@ -254,29 +255,25 @@ export const ToggleEntry = defineComponent({
     'Form-associated: inside a form an on switch submits on under the element name attribute ' +
     'and an off switch submits nothing at all.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_LABEL_LENGTH)
       .describe('What this switch decides, e.g. "Briefing depth".'),
     checked: z.boolean().describe('Whether the switch is on.'),
-    onLabel: z
-      .string()
+    onLabel: limitedText()
       .trim()
       .min(1)
       .max(MAX_POSITION_LABEL_LENGTH)
       .optional()
       .describe('What the on position means, in a person"s words. Defaults to "On".'),
-    offLabel: z
-      .string()
+    offLabel: limitedText()
       .trim()
       .min(1)
       .max(MAX_POSITION_LABEL_LENGTH)
       .optional()
       .describe('What the off position means, in a person"s words. Defaults to "Off".'),
-    description: z
-      .string()
+    description: limitedText()
       .max(MAX_DESCRIPTION_LENGTH)
       .optional()
       .describe('One line of context under the label, when the two position labels are not enough.'),

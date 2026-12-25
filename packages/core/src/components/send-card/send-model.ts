@@ -1,7 +1,8 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 
 const plainText = (maximum: number) =>
-  z.string().max(maximum).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
+  limitedText().max(maximum).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
 
 /** Outlook (mail) or Teams. Teams offers no Cc, Bcc, subject or attachments. */
 export const SEND_CARD_CHANNELS = ['mail', 'teams'] as const;

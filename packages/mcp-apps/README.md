@@ -8,7 +8,7 @@ needs. It contains no UI runtime and no dependency on Blazor, React, Lit, or an
 MCP SDK, and touches no DOM global at module scope.
 
 This file is the package summary. The documentation lives in the repository
-under [`docs/mcp-apps/`](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/README.md),
+under [`docs/mcp-apps/`](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/README.md),
 one topic per page.
 
 ## Install
@@ -16,20 +16,20 @@ one topic per page.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
 ```
 
 ## Entry points
 
 | Import | Contents | Documentation |
 |---|---|---|
-| `@ahling_dev/agent-ui-mcp-apps` | `McpAppBridge`, `McpAppHostPeer`, error classes, protocol constants, and the bridge, protocol, server, and sandbox exports. | [Bridge reference](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) · [Host integration](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
-| `./bridge` | `McpAppBridge` alone, with `compileJsonSchema` and the app-tool types. | [App tools](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/app-tools.md) |
-| `./protocol` | `cloneJsonValue`, `parseJsonRpcMessage`, `parseInitializeResult`, `parseHostContext`, `mergeHostContext`, the response parsers, `DEFAULT_PROTOCOL_LIMITS`. | [Security](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/security.md) |
-| `./server` | `createUiResource`, `withUiToolMetadata`, `getToolUiResourceUri`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
-| `./sandbox` | `createSandboxResourceReadyNotification`, the two parsers, `SandboxRelay`. | [Sandbox proxy](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md) |
-| `./effect-host` | Scoped acquisition and cleanup for `McpAppBridge`, `McpAppHostPeer`, and `SandboxRelay`. | [Host integration](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
-| `./effect` | `McpAppSurface`, its scoped Layer, shell snapshots, and tagged host-call errors. | [Observe the shell with Effect](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/surface-shell.md#observe-the-shell-with-effect) |
+| `@ahling_dev/agent-ui-mcp-apps` | `McpAppBridge`, `McpAppHostPeer`, error classes, protocol constants, and the bridge, protocol, server, and sandbox exports. | [Bridge reference](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/bridge-reference.md) · [Host integration](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
+| `./bridge` | `McpAppBridge` alone, with `compileJsonSchema` and the app-tool types. | [App tools](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/app-tools.md) |
+| `./protocol` | `cloneJsonValue`, `parseJsonRpcMessage`, `parseInitializeResult`, `parseHostContext`, `mergeHostContext`, the response parsers, `DEFAULT_PROTOCOL_LIMITS`. | [Security](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/security.md) |
+| `./server` | `createUiResource`, `withUiToolMetadata`, `getToolUiResourceUri`, the validators, the capability helpers, `buildMcpAppCsp`, `buildIframeAllow`. | [Publishing](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/publishing.md) |
+| `./sandbox` | `createSandboxResourceReadyNotification`, the two parsers, `SandboxRelay`. | [Sandbox proxy](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md) |
+| `./effect-host` | Scoped acquisition and cleanup for `McpAppBridge`, `McpAppHostPeer`, and `SandboxRelay`. | [Host integration](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/sandbox-proxy.md#host-side) |
+| `./effect` | `McpAppSurface`, its scoped Layer, shell snapshots, and tagged host-call errors. | [Observe the shell with Effect](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/surface-shell.md#observe-the-shell-with-effect) |
 
 All are ESM with type declarations.
 
@@ -97,14 +97,14 @@ capacity exhausted, `-32001` app tool timed out.
 
 | Topic | Page |
 |---|---|
-| The wire, in order | [Lifecycle](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/lifecycle.md) |
-| What the bridge checks and refuses | [Security](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/security.md) |
-| Hosts that never answer initialize | [Legacy hosts](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/legacy-hosts.md) |
-| Deliberate spec choices | [Conformance](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/conformance.md) |
-| Symptom to cause | [Troubleshooting](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/troubleshooting.md) |
+| The wire, in order | [Lifecycle](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/lifecycle.md) |
+| What the bridge checks and refuses | [Security](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/security.md) |
+| Hosts that never answer initialize | [Legacy hosts](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/legacy-hosts.md) |
+| Deliberate spec choices | [Conformance](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/conformance.md) |
+| Symptom to cause | [Troubleshooting](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/troubleshooting.md) |
 
 Protocol source: [MCP Apps stable specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).

@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateStyles } from '../../state-styles.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import type { SurfaceState } from '../../states.js';
@@ -132,14 +133,14 @@ export const TaskEditorEntry = defineComponent({
   props: z.object({
     board: taskBoardSchema.describe('Bounded business task board. Task and checklist ids must be unique.'),
     owners: z.array(taskOwnerSchema).max(100).describe('Available owners. Owner ids must be unique.'),
-    selectedTaskId: z.string().max(200).describe('Host-selected task id. Empty selects the first task for display.'),
+    selectedTaskId: limitedText().max(200).describe('Host-selected task id. Empty selects the first task for display.'),
     disabled: z.boolean().optional().describe('Prevent editing while the host is saving or after confirmation.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),
   elementProperties: [{ name: 'board', kind: 'json' }, { name: 'owners', kind: 'json' }, { name: 'selectedTaskId', kind: 'string' }, { name: 'disabled', kind: 'boolean' }, { name: 'state', kind: 'string' }],
   events: {
     ChangeRequested: { browserName: 'aui-task-editor-change-requested', description: 'Propose a complete updated board and identify the changed task. This event never calls a task provider.', detail: z.object({ board: taskBoardSchema.describe('Complete proposed board for host validation.'), task: businessTaskSchema.describe('The task changed by this interaction.') }) },
-    SelectionRequested: { browserName: 'aui-task-editor-selection-requested', description: 'Ask the host to return a different selectedTaskId. This event never changes a provider record.', detail: z.object({ taskId: z.string().trim().min(1).max(200).describe('Task identity requested for selection.') }) },
+    SelectionRequested: { browserName: 'aui-task-editor-selection-requested', description: 'Ask the host to return a different selectedTaskId. This event never changes a provider record.', detail: z.object({ taskId: limitedText().trim().min(1).max(200).describe('Task identity requested for selection.') }) },
   },
   acceptsChildren: false, personalization: null, states: STATE_COPY, parts: ['root', 'canvas', 'state', 'state-glyph', 'state-action'],
   preview: { props: { board: SAMPLE_TASK_BOARD, owners: SAMPLE_TASK_OWNERS, selectedTaskId: 'campaign', state: 'ready' } },

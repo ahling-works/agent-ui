@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import styles from './spacer.css?inline';
@@ -99,7 +99,7 @@ export const SpacerEntry = defineComponent({
         'Dimension in which space is reserved: "inline" for a row or "block" for a column. Defaults to "inline".',
       ),
     size: z
-      .enum(SPACER_SIZES)
+      .literal(SPACER_SIZES)
       .optional()
       .describe(
         'Minimum reserved space: "none", or token step "1" (4px) through "6" (32px). Defaults to "none".',

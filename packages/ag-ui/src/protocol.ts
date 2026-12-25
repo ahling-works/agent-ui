@@ -6,7 +6,9 @@ import {
   ResumeEntrySchema,
   RunAgentInputSchema,
 } from '@ag-ui/core/schemas';
-import { z } from 'zod';
+import * as z from 'zod';
+import { exceedsNodeLimit, held } from './node-limit.js';
+import { validationMessage } from './validation-messages.js';
 
 /**
  * The one protocol boundary in this package. The official SDK is intentionally
@@ -203,13 +205,30 @@ export type AgUiEvent =
   | E<'SUBAGENT_ERROR', { readonly subagentRunId: string; readonly message: string; readonly code?: string | undefined }>
   | E<'REASONING_ENCRYPTED_VALUE', { readonly subtype: 'tool-call' | 'message'; readonly entityId: string; readonly encryptedValue: string }>;
 
+const MESSAGES = { error: validationMessage };
+
+/** Zod names every event type there is when the type is unknown. The path already says which value is wrong. */
+function shortUnionMessage(issue: z.core.$ZodRawIssue): string | undefined {
+  return issue.code === 'invalid_union' ? 'Invalid input' : undefined;
+}
+
+/** Zod's own paths may hold a symbol. JSON has none, so a wire path never does. */
+function wirePath(path: readonly PropertyKey[]): (string | number)[] {
+  return path.map((segment) => (typeof segment === 'symbol' ? String(segment) : segment));
+}
+
 export const AgUiEventSchema = z.unknown().transform((input, context): AgUiEvent => {
+  const tooLarge = sizeProblem(input);
+  if (tooLarge) {
+    context.addIssue({ code: 'custom', message: tooLarge.message, path: tooLarge.path === undefined ? [] : [tooLarge.path] });
+    return z.NEVER;
+  }
   const legacy = legacyThinkingSchema.safeParse(input);
   if (legacy.success) return legacy.data;
-  const result = EventSchema.safeParse(normalizeLegacyToolParent(input));
+  const result = EventSchema.safeParse(normalizeLegacyToolParent(input), { error: shortUnionMessage });
   if (result.success) return normalizeSdkEvent(result.data);
   for (const issue of result.error.issues) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: issue.message, path: issue.path.map(segment => typeof segment === 'symbol' ? String(segment) : segment) });
+    context.addIssue({ code: 'custom', message: issue.message, path: wirePath(issue.path) });
   }
   return z.NEVER;
 });
@@ -255,7 +274,7 @@ export const JsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
     z.number().finite(),
     z.string(),
     z.array(JsonValueSchema),
-    z.record(JsonValueSchema),
+    z.record(z.string(), JsonValueSchema),
   ]),
 );
 
@@ -357,6 +376,45 @@ function cloneMessages(messages: readonly AgUiMessage[], path: readonly (string 
   return messages.map((message, index) => cloneMessage(message, [...path, index]));
 }
 
+function cloneInterrupt(interrupt: AgUiInterrupt, index: number): AgUiInterrupt {
+  const { responseSchema, metadata } = interrupt;
+  const cloned = (value: unknown, key: string) => cloneJsonValue(value, ['outcome', 'interrupts', index, key]) as Record<string, unknown>;
+  return {
+    ...interrupt,
+    ...(responseSchema === undefined ? {} : { responseSchema: cloned(responseSchema, 'responseSchema') }),
+    ...(metadata === undefined ? {} : { metadata: cloned(metadata, 'metadata') }),
+  };
+}
+
+type RunInput = NonNullable<Extract<AgUiEvent, { readonly type: 'RUN_STARTED' }>['input']>;
+
+function cloneTool(tool: RunInput['tools'][number], index: number): RunInput['tools'][number] {
+  const { parameters, metadata } = tool;
+  const cloned = (value: unknown, key: string) => cloneJsonValue(value, ['input', 'tools', index, key]);
+  return {
+    ...tool,
+    ...(parameters === undefined ? {} : { parameters: cloned(parameters, 'parameters') }),
+    ...(metadata === undefined ? {} : { metadata: cloned(metadata, 'metadata') as Record<string, unknown> }),
+  };
+}
+
+function cloneRunInput(input: RunInput): RunInput {
+  const { state, forwardedProps, resume } = input;
+  return {
+    ...input,
+    ...(state === undefined ? {} : { state: cloneJsonValue(state, ['input', 'state']) }),
+    messages: cloneMessages(input.messages, ['input', 'messages']),
+    tools: input.tools.map(cloneTool),
+    ...(forwardedProps === undefined ? {} : { forwardedProps: cloneJsonValue(forwardedProps, ['input', 'forwardedProps']) }),
+    ...(resume === undefined ? {} : {
+      resume: resume.map((entry, index) => ({
+        ...entry,
+        ...(entry.payload === undefined ? {} : { payload: cloneJsonValue(entry.payload, ['input', 'resume', index, 'payload']) }),
+      })),
+    }),
+  };
+}
+
 /** Converts all protocol-owned arbitrary payloads to immutable JSON data exactly once. */
 function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
   let normalized: AgUiEvent;
@@ -372,12 +430,12 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
       normalized = { ...event, snapshot: cloneJsonValue(event.snapshot, ['snapshot']) };
       break;
     case 'STATE_DELTA': {
-      const parsed = z.array(JsonPatchOperationSchema).parse(event.delta);
+      const parsed = z.array(JsonPatchOperationSchema).parse(event.delta, MESSAGES);
       normalized = { ...event, delta: parsed };
       break;
     }
     case 'ACTIVITY_DELTA': {
-      const parsed = z.array(JsonPatchOperationSchema).parse(event.patch);
+      const parsed = z.array(JsonPatchOperationSchema).parse(event.patch, MESSAGES);
       normalized = { ...event, patch: parsed };
       break;
     }
@@ -396,44 +454,9 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
     case 'RAW':
       normalized = { ...event, event: cloneJsonValue(event.event, ['event']) };
       break;
-    case 'RUN_STARTED': {
-      if (event.input === undefined) {
-        normalized = { ...event };
-        break;
-      }
-      const input = event.input;
-      normalized = {
-        ...event,
-        input: {
-          ...input,
-          ...(input.state === undefined ? {} : { state: cloneJsonValue(input.state, ['input', 'state']) }),
-          messages: cloneMessages(input.messages, ['input', 'messages']),
-          tools: input.tools.map((tool, index) => ({
-            ...tool,
-            ...(tool.parameters === undefined
-              ? {}
-              : { parameters: cloneJsonValue(tool.parameters, ['input', 'tools', index, 'parameters']) }),
-            ...(tool.metadata === undefined
-              ? {}
-              : { metadata: cloneJsonValue(tool.metadata, ['input', 'tools', index, 'metadata']) as Record<string, unknown> }),
-          })),
-          ...(input.forwardedProps === undefined
-            ? {}
-            : { forwardedProps: cloneJsonValue(input.forwardedProps, ['input', 'forwardedProps']) }),
-          ...(input.resume === undefined
-            ? {}
-            : {
-                resume: input.resume.map((entry, index) => ({
-                  ...entry,
-                  ...(entry.payload === undefined
-                    ? {}
-                    : { payload: cloneJsonValue(entry.payload, ['input', 'resume', index, 'payload']) }),
-                })),
-              }),
-        },
-      };
+    case 'RUN_STARTED':
+      normalized = { ...event, ...(event.input === undefined ? {} : { input: cloneRunInput(event.input) }) };
       break;
-    }
     case 'RUN_FINISHED':
       normalized = {
         ...event,
@@ -443,25 +466,7 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
           : {
               outcome: {
                 type: 'interrupt' as const,
-                interrupts: event.outcome.interrupts.map((interrupt, index) => ({
-                  ...interrupt,
-                  ...(interrupt.responseSchema === undefined
-                    ? {}
-                    : {
-                        responseSchema: cloneJsonValue(
-                          interrupt.responseSchema,
-                          ['outcome', 'interrupts', index, 'responseSchema'],
-                        ) as Record<string, unknown>,
-                      }),
-                  ...(interrupt.metadata === undefined
-                    ? {}
-                    : {
-                        metadata: cloneJsonValue(
-                          interrupt.metadata,
-                          ['outcome', 'interrupts', index, 'metadata'],
-                        ) as Record<string, unknown>,
-                      }),
-                })),
+                interrupts: event.outcome.interrupts.map(cloneInterrupt),
               },
             }),
       };
@@ -475,6 +480,25 @@ function normalizeAgUiEvent(event: AgUiEvent): AgUiEvent {
     ...(event.metadata === undefined ? {} : { metadata: structuredClone(event.metadata) }),
     ...(event.rawEvent === undefined ? {} : { rawEvent: cloneJsonValue(event.rawEvent, ['rawEvent']) }),
   };
+}
+
+const MESSAGE_LIST = { limit: AG_UI_LIMITS.maxMessages, message: 'AG-UI message collection exceeds its supported limit.', path: 'messages' };
+const PATCH_LIST = { limit: AG_UI_LIMITS.maxPatchOperations, message: 'AG-UI patch exceeds its supported operation limit.', path: 'delta' };
+/** The list each event type may fill from outside. */
+const MAIN_LISTS: Readonly<Record<string, typeof MESSAGE_LIST & { readonly read: (event: unknown) => unknown }>> = {
+  MESSAGES_SNAPSHOT: { ...MESSAGE_LIST, read: (event) => held(event, 'messages') },
+  RUN_STARTED: { ...MESSAGE_LIST, read: (event) => held(held(event, 'input'), 'messages') },
+  STATE_DELTA: { ...PATCH_LIST, read: (event) => held(event, 'delta') },
+  ACTIVITY_DELTA: { ...PATCH_LIST, read: (event) => held(event, 'patch') },
+};
+
+/** Why an event is too large for a schema to read. A schema describes every bad item, which costs far more than sending one. */
+function sizeProblem(event: unknown): { readonly message: string; readonly path?: string } | undefined {
+  if (exceedsNodeLimit(event, AG_UI_LIMITS.maxJsonNodes)) return { message: 'AG-UI event exceeds its supported node limit.' };
+  const type = held(event, 'type');
+  const main = typeof type === 'string' && Object.hasOwn(MAIN_LISTS, type) ? MAIN_LISTS[type] : undefined;
+  const list = main?.read(event);
+  return main && Array.isArray(list) && list.length > main.limit ? main : undefined;
 }
 
 function enforceEventLimits(event: AgUiEvent): void {
@@ -571,58 +595,49 @@ export function boundAgUiValidationIssues(
     : issues.slice(issues.length - AG_UI_LIMITS.maxValidationIssues);
 }
 
+function schemaIssues({ issues }: z.ZodError, eventType: string | undefined): readonly AgUiValidationIssue[] {
+  return issues.map((issue) => ({
+    code: 'invalid-event',
+    message: issue.message,
+    path: wirePath(issue.path),
+    ...(eventType === undefined ? {} : { eventType }),
+  }));
+}
+
+function payloadIssues(error: unknown, eventType: string): readonly AgUiValidationIssue[] {
+  if (error instanceof z.ZodError) return schemaIssues(error, eventType);
+  return [{
+    code: 'invalid-event',
+    message: error instanceof Error ? error.message : 'Invalid event payload.',
+    path: error instanceof JsonValueError ? error.path : [],
+    eventType,
+  }];
+}
+
+/** The type a refused event names, when it can be read at all. */
+function namedType(input: unknown): string | undefined {
+  try {
+    const type = typeof input === 'object' && input !== null && 'type' in input ? input.type : undefined;
+    return typeof type === 'string' ? type : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readPayload(data: AgUiEvent): AgUiParseResult {
+  try {
+    const event = normalizeAgUiEvent(data);
+    enforceEventLimits(event);
+    return { success: true, event };
+  } catch (error) {
+    return { success: false, issues: payloadIssues(error, data.type) };
+  }
+}
+
 export function safeParseAgUiEvent(input: unknown): AgUiParseResult {
   try {
     const result = AgUiEventSchema.safeParse(input);
-    if (result.success) {
-      try {
-        const event = normalizeAgUiEvent(result.data);
-        enforceEventLimits(event);
-        return { success: true, event };
-      } catch (error) {
-        const jsonError = error instanceof JsonValueError ? error : undefined;
-        const zodError = error instanceof z.ZodError ? error : undefined;
-        return {
-          success: false,
-          issues: zodError
-            ? zodError.issues.map((issue) => ({
-                code: 'invalid-event' as const,
-                message: issue.message,
-                path: issue.path,
-                eventType: result.data.type,
-              }))
-            : [
-                {
-                  code: 'invalid-event',
-                  message: jsonError?.message ?? (error instanceof Error ? error.message : 'Invalid event payload.'),
-                  path: jsonError?.path ?? [],
-                  eventType: result.data.type,
-                },
-              ],
-        };
-      }
-    }
-    let eventType: string | undefined;
-    try {
-      eventType =
-        typeof input === 'object' &&
-        input !== null &&
-        'type' in input &&
-        typeof (input as { type?: unknown }).type === 'string'
-          ? (input as { type: string }).type
-          : undefined;
-    } catch {
-      eventType = undefined;
-    }
-    return {
-      success: false,
-      issues: result.error.issues.map((issue) => ({
-        code: 'invalid-event',
-        message: issue.message,
-        path: issue.path,
-        ...(eventType === undefined ? {} : { eventType }),
-      })),
-    };
+    return result.success ? readPayload(result.data) : { success: false, issues: schemaIssues(result.error, namedType(input)) };
   } catch (error) {
     return {
       success: false,
@@ -645,6 +660,7 @@ export function parseAgUiEvent(input: unknown): AgUiEvent {
 
 export function safeParseAgUiEventJson(json: string): AgUiParseResult {
   try {
+    if (json.length > AG_UI_LIMITS.maxJsonFrameCharacters) throw new Error('AG-UI JSON frame exceeds its supported size limit.');
     return safeParseAgUiEvent(JSON.parse(json));
   } catch (error) {
     return {

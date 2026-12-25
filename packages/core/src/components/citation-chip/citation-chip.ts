@@ -2,7 +2,8 @@ import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ref, createRef, type Ref } from 'lit/directives/ref.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -67,7 +68,7 @@ const citationDescriptorSchema = z.object({
     .describe('When it last changed, as an ISO 8601 timestamp. Rendered on the reader\'s own clock.'),
   modifiedBy: z.string().optional().describe('Who last changed it.'),
   owner: z.string().optional().describe('Who owns it.'),
-  sizeBytes: z.number().int().nonnegative().optional().describe('Its size in bytes.'),
+  sizeBytes: wholeNumber().nonnegative().optional().describe('Its size in bytes.'),
 });
 
 const citationSourceSchema = z.object({
@@ -695,7 +696,7 @@ export const CitationChipEntry = defineComponent({
     'openable marker reports the ordinal and the source url; the host decides what opening it ' +
     'means, this element never navigates.',
   props: z.object({
-    ordinal: z.number().int().positive().describe('The marker\'s ordinal, as the reply numbered it (1, 2, 3, ...).'),
+    ordinal: wholeNumber().positive().describe('The marker\'s ordinal, as the reply numbered it (1, 2, 3, ...).'),
     source: citationSourceSchema
       .nullable()
       .describe('The source this marker stands for, or null when the reply named none.'),
@@ -723,7 +724,7 @@ export const CitationChipEntry = defineComponent({
         'Report that a person asked to open this citation\'s source. The host opens it; the ' +
         'marker never does.',
       detail: z.object({
-        ordinal: z.number().int().describe('The ordinal of the marker that was activated.'),
+        ordinal: wholeNumber().describe('The ordinal of the marker that was activated.'),
         url: z.string().optional().describe('The source\'s url, when it had one.'),
       }),
     },

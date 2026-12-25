@@ -90,6 +90,9 @@ const MIME = ${JSON.stringify({
 })};
 createServer((request, response) => {
   const path = decodeURIComponent((request.url || '/').split('?')[0]);
+  // happy-dom cannot parse the minified module chunks. Refusing them sends the
+  // shell down its own fallback, the classic catalog script, with the same components.
+  if (path.startsWith('/assets/chunks/component/')) { response.writeHead(404); response.end(); return; }
   const target = resolve(join(root, path.endsWith('/') ? path + 'index.html' : path));
   if (!target.startsWith(root) || !existsSync(target) || !statSync(target).isFile()) {
     response.writeHead(404); response.end('not found'); return;
@@ -142,7 +145,12 @@ export async function renderPage(relativeHtmlPath) {
   // asserts on computed style, and parsing them on every page is pure cost.
   const win = new happyDom.Window({
     url: `http://127.0.0.1:${port}/${relativeHtmlPath.split('\\').join('/')}`,
-    settings: { disableCSSFileLoading: true },
+    settings: {
+      disableCSSFileLoading: true,
+      // Off by default since happy-dom 20. The only scripts here are our own build output.
+      enableJavaScriptEvaluation: true,
+      suppressInsecureJavaScriptEnvironmentWarning: true,
+    },
   });
   win.document.write(readFileSync(htmlFile, 'utf8'));
 

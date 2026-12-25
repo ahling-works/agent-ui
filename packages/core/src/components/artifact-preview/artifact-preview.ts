@@ -1,8 +1,8 @@
-import { artifactContextSchema, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
+import { artifactContextProp, artifactContextDetail, validArtifactContext, type ArtifactContext } from '../../artifact-context.js';
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -213,7 +213,7 @@ export const ArtifactPreviewEntry = defineComponent({
   tagName: 'aui-artifact-preview',
   description: 'Show safe metadata and a host-projected preview for an artifact an agent created. Open and download are request events only; the host decides whether and how to navigate, fetch, or save. All metadata renders as inert plain text.',
   props: z.object({
-    artifactContext: artifactContextSchema.optional(),
+    artifactContext: artifactContextProp,
     title: z.string().describe('Plain-text artifact title and accessible name.'),
     description: z.string().optional().describe('Optional plain-text explanation of the artifact.'),
     artifactType: z.string().describe('Plain-text file or artifact type, such as PDF or Spreadsheet.'),
@@ -232,8 +232,8 @@ export const ArtifactPreviewEntry = defineComponent({
     { name: 'expandable', kind: 'boolean' }, { name: 'displayMode', kind: 'string' },
   ],
   events: {
-    OpenRequested: { browserName: 'aui-artifact-open-requested', description: 'Ask the host to open the artifact without performing navigation.', detail: z.object({ artifactContext: artifactContextSchema.optional(), title: z.string().describe('Title of the artifact requested.') }) },
-    DownloadRequested: { browserName: 'aui-artifact-download-requested', description: 'Ask the host to download the artifact without fetching or saving it.', detail: z.object({ artifactContext: artifactContextSchema.optional(), title: z.string().describe('Title of the artifact requested.') }) },
+    OpenRequested: { browserName: 'aui-artifact-open-requested', description: 'Ask the host to open the artifact without performing navigation.', detail: z.object({ artifactContext: artifactContextProp, title: z.string().describe('Title of the artifact requested.') }) },
+    DownloadRequested: { browserName: 'aui-artifact-download-requested', description: 'Ask the host to download the artifact without fetching or saving it.', detail: z.object({ artifactContext: artifactContextProp, title: z.string().describe('Title of the artifact requested.') }) },
     Expanded: expandRequestedEvent('artifact-preview'),
   },
   acceptsChildren: true,

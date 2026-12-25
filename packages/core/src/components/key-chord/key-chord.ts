@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -16,7 +17,7 @@ const stateCopy = {
   ready: { title: 'Keyboard shortcut' },
 } as const satisfies SurfaceStateCopy;
 
-const keySchema = z.object({ label: z.string().trim().min(1).max(24), spoken: z.string().trim().min(1).max(80) });
+const keySchema = z.object({ label: limitedText().trim().min(1).max(24), spoken: limitedText().trim().min(1).max(80) });
 const keysSchema = z.array(keySchema).max(6);
 const kindSchema = z.enum(['chord', 'sequence']);
 

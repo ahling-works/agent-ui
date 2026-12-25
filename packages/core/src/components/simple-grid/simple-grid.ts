@@ -1,7 +1,7 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -103,13 +103,13 @@ export const SimpleGridEntry = defineComponent({
     'arranges content: slotted children retain their own appearance and semantics.',
   props: z.object({
     columns: z
-      .enum(SIMPLE_GRID_COLUMNS)
+      .literal(SIMPLE_GRID_COLUMNS)
       .optional()
       .describe(
         'Column strategy: "auto-fit" (the responsive default), or a fixed "1", "2", "3", or "4" columns.',
       ),
     gap: z
-      .enum(SIMPLE_GRID_GAPS)
+      .literal(SIMPLE_GRID_GAPS)
       .optional()
       .describe(
         'Space between rows and columns: "1" (4px) through "6" (32px), or "none". Defaults to "4" (16px).',

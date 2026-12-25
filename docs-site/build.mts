@@ -56,6 +56,7 @@ async function emitStarter() {
     alias: {
       '@ahling_dev/agent-ui-core/components/select': join(core, 'components/select/select.js'),
       '@ahling_dev/agent-ui-core/components/stat-tile': join(core, 'components/stat-tile/stat-tile.js'),
+      '@ahling_dev/agent-ui-core/prop-schemas': join(core, 'prop-schemas.js'),
       '@ahling_dev/agent-ui-core': join(core, 'index.js'),
       '@ahling_dev/agent-ui-tokens/root.css': join(repoRoot, 'packages/tokens/dist/root.css'),
     },

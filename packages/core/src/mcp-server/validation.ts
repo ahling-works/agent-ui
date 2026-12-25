@@ -1,3 +1,6 @@
+import { checkValue } from '../check-value.js';
+import { MAX_JSON_VALUES, exceedsJsonValues } from '../json-size.js';
+import type { validationMessage } from '../validation-messages.js';
 import type { CatalogComponentRecord } from './catalog-document.js';
 import { findComponent } from './lookup.js';
 import { loadRuntimeCatalog } from './runtime-catalog.js';
@@ -94,6 +97,13 @@ function isOutcome(value: CatalogComponentRecord | ToolOutcome): value is ToolOu
   return 'ok' in value;
 }
 
+/** A model writes the arguments, so their size is settled before any schema reads them. */
+export function oversizedArguments(args: JsonObject): ToolOutcome | undefined {
+  return exceedsJsonValues(args)
+    ? { ok: false, invalidParams: true, message: `Tool arguments hold at most ${MAX_JSON_VALUES} values.` }
+    : undefined;
+}
+
 async function validateProps(source: CatalogSource, args: JsonObject): Promise<ToolOutcome> {
   const found = selectComponent(source, args);
   if (isOutcome(found)) return found;
@@ -109,14 +119,14 @@ async function validateProps(source: CatalogSource, args: JsonObject): Promise<T
       message: `"${found.name}" is in the published catalog but its built module could not be loaded for validation.`,
     };
   }
-  const result = entry.props.safeParse(args['props']);
+  const result = checkValue(entry.props, args['props']);
   if (result.success) return { ok: true, payload: { tag: found.tagName, valid: true } };
   return {
     ok: true,
     payload: {
       tag: found.tagName,
       valid: false,
-      issues: result.error.issues.map((issue) => ({
+      issues: result.issues.map((issue) => ({
         path: issue.path.join('.') || '<root>',
         message: issue.message,
       })),
@@ -135,11 +145,11 @@ async function validateProps(source: CatalogSource, args: JsonObject): Promise<T
  */
 export interface A2uiRuntimeModule {
   readonly a2uiAgentMessageSchema: {
-    readonly safeParse: (value: unknown) =>
+    readonly safeParse: (value: unknown, options?: { readonly error: typeof validationMessage }) =>
       | { readonly success: true }
       | {
           readonly success: false;
-          readonly error: { readonly issues: readonly { readonly path: readonly (string | number)[]; readonly message: string }[] };
+          readonly error: { readonly issues: readonly { readonly path: readonly PropertyKey[]; readonly message: string }[] };
         };
   };
 }
@@ -165,6 +175,8 @@ export async function validateA2uiPayload(
   if (!Object.hasOwn(args, 'payload')) {
     return { ok: false, invalidParams: true, message: '"payload" is required.' };
   }
+  const oversized = oversizedArguments({ payload: args['payload'] });
+  if (oversized) return oversized;
   let a2ui: A2uiRuntimeModule;
   try {
     a2ui = await loadA2ui();
@@ -177,13 +189,13 @@ export async function validateA2uiPayload(
         `@ahling_dev/agent-ui-core and retry. (${error instanceof Error ? error.message : String(error)})`,
     };
   }
-  const result = a2ui.a2uiAgentMessageSchema.safeParse(args['payload']);
+  const result = checkValue(a2ui.a2uiAgentMessageSchema, args['payload']);
   if (result.success) return { ok: true, payload: { valid: true } };
   return {
     ok: true,
     payload: {
       valid: false,
-      issues: result.error.issues.map((issue) => ({
+      issues: result.issues.map((issue) => ({
         path: issue.path.join('.') || '<root>',
         message: issue.message,
       })),

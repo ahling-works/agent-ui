@@ -1,7 +1,8 @@
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/textarea';
 import {
   displayModeProp,
@@ -48,10 +49,10 @@ const STATE_COPY = {
 type StateKind = keyof typeof STATE_COPY;
 
 const fieldValueSchema = z.union([z.string(), z.number(), z.null()]);
-const currencyCodeSchema = z.union([z.literal('USD'), z.string().length(3)]);
+const currencyCodeSchema = z.union([z.literal('USD'), limitedText().length(3)]);
 const fieldChangeSchema = z.object({
-  key: z.string().trim().min(1).max(200).describe('Opaque host-owned key for this business field.'),
-  label: z.string().trim().min(1).max(200).describe('Business field name shown to the person.'),
+  key: limitedText().trim().min(1).max(200).describe('Opaque host-owned key for this business field.'),
+  label: limitedText().trim().min(1).max(200).describe('Business field name shown to the person.'),
   before: fieldValueSchema.describe('Original business value retained by the host.'),
   after: fieldValueSchema.describe('Proposed business value retained by the host.'),
   format: z.enum(['text', 'date', 'number', 'currency']).optional().describe('Readable display format. Defaults to text.'),
@@ -383,7 +384,7 @@ export const DiffViewEntry = defineComponent({
       .describe('The heading over the after pane. Defaults to "After".'),
     editable: z.boolean().optional().describe('Show a controlled Textarea above the proposed pane and emit immediate edit requests.'),
     fieldChanges: z.array(fieldChangeSchema).max(100).optional().describe('Structured business-field comparisons with host-controlled accept or revert state.'),
-    locale: z.string().min(2).max(35).optional().describe('BCP 47 locale used to present dates, numbers, and currencies. Defaults to en-US.'),
+    locale: limitedText().min(2).max(35).optional().describe('BCP 47 locale used to present dates, numbers, and currencies. Defaults to en-US.'),
     currency: currencyCodeSchema.optional().describe('Fallback ISO 4217 currency code. Defaults to USD.'),
     disabled: z.boolean().optional().describe('Keep comparison content visible while preventing edit and decision requests.'),
     state: z

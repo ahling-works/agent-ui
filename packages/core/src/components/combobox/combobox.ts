@@ -2,7 +2,8 @@ import { css, html, noChange, nothing, unsafeCSS, type PropertyValues, type Temp
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { formatMessage, getLocaleContext } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -224,8 +225,8 @@ export const ComboboxEntry = defineComponent({
   tagName: 'aui-combobox',
   description: 'Search a host-provided list and choose one result without leaving the form. Echo the query event requestId in each result. Use Select when all choices are already known.',
   props: z.object({
-    label: z.string().trim().min(1).max(160).describe('Visible name of the picker, such as Assign to.'),
-    query: z.string().max(COMBOBOX_QUERY_LIMIT).optional().describe('Current input text. Set to the selected option label after the host accepts a choice.'),
+    label: limitedText().trim().min(1).max(160).describe('Visible name of the picker, such as Assign to.'),
+    query: limitedText().max(COMBOBOX_QUERY_LIMIT).optional().describe('Current input text. Set to the selected option label after the host accepts a choice.'),
     result: resultSchema.optional().describe('Result for the current request. Echo the requestId and query from the query event. Use 0 for initial results.'),
     disabled: z.boolean().optional().describe('Whether the host prevents editing and selection.'),
     state: z.enum(SURFACE_STATES).describe('Designed state of the control, independent of the lookup result.'),

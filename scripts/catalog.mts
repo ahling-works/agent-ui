@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import type { CatalogEntry } from '../packages/core/src/manifest.ts';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -8,19 +9,19 @@ import controlsPresentations from './catalog-presentations/controls.mts';
 import workspacePresentations from './catalog-presentations/workspace.mts';
 import layoutAndStatePresentations from './catalog-presentations/layout-and-state.mts';
 
+type SchemaDef = z.core.$ZodTypes['_zod']['def'];
+type DefOf<Type extends SchemaDef['type']> = Extract<SchemaDef, { readonly type: Type }>;
+
+function defOf(schema): SchemaDef | undefined {
+  return schema?._zod?.def;
+}
+
 function unwrap(schema) {
   let current = schema;
   for (;;) {
-    const name = current?.constructor?.name;
-    if (name === 'ZodOptional' || name === 'ZodNullable' || name === 'ZodDefault') {
-      current = current._def.innerType;
-      continue;
-    }
-    if (name === 'ZodEffects') {
-      current = current._def.schema;
-      continue;
-    }
-    return current;
+    const def = defOf(current);
+    if (def?.type !== 'optional' && def?.type !== 'nullable' && def?.type !== 'default') return current;
+    current = def.innerType;
   }
 }
 
@@ -36,108 +37,91 @@ function union(types) {
   return [...new Set(types)].sort().join(' | ');
 }
 
-/** A deterministic TypeScript spelling for the Zod shapes in the public catalog. */
-export function schemaTypeText(schema, ancestors = new Set()) {
-  if (!schema || typeof schema !== 'object') return 'unknown';
-  if (ancestors.has(schema)) return 'unknown';
+type SpellInner = (schema: unknown) => string;
 
-  const nextAncestors = new Set(ancestors).add(schema);
-  const name = schema.constructor?.name;
-  if (name === 'ZodOptional' || name === 'ZodDefault') {
-    return union([schemaTypeText(schema._def.innerType, nextAncestors), 'undefined']);
-  }
-  if (name === 'ZodNullable') {
-    return union([schemaTypeText(schema._def.innerType, nextAncestors), 'null']);
-  }
-  if (name === 'ZodEffects') return schemaTypeText(schema._def.schema, nextAncestors);
-  if (name === 'ZodCatch' || name === 'ZodReadonly') {
-    return schemaTypeText(schema._def.innerType, nextAncestors);
-  }
-  if (name === 'ZodBranded') return schemaTypeText(schema._def.type, nextAncestors);
-  if (name === 'ZodPipeline') return schemaTypeText(schema._def.out, nextAncestors);
-  if (name === 'ZodLazy') return schemaTypeText(schema._def.getter(), nextAncestors);
-
-  if (name === 'ZodString' || name === 'ZodEnum' || name === 'ZodNativeEnum') {
-    if (name === 'ZodEnum') return union(schema._def.values.map(literalType));
-    if (name === 'ZodNativeEnum') {
-      const values = Object.values(schema._def.values).filter(
-        (value) => typeof value !== 'string' || !Object.hasOwn(schema._def.values, value),
-      );
-      return union(values.map(literalType));
-    }
-    return 'string';
-  }
-  if (name === 'ZodNumber' || name === 'ZodNaN') return 'number';
-  if (name === 'ZodBigInt') return 'bigint';
-  if (name === 'ZodBoolean') return 'boolean';
-  if (name === 'ZodDate') return 'Date';
-  if (name === 'ZodNull') return 'null';
-  if (name === 'ZodUndefined' || name === 'ZodVoid') return 'undefined';
-  if (name === 'ZodAny') return 'any';
-  if (name === 'ZodUnknown') return 'unknown';
-  if (name === 'ZodNever') return 'never';
-  if (name === 'ZodLiteral') return literalType(schema._def.value);
-  if (name === 'ZodArray') {
-    return `readonly (${schemaTypeText(schema._def.type, nextAncestors)})[]`;
-  }
-  if (name === 'ZodRecord') {
-    return `Readonly<Record<string, ${schemaTypeText(schema._def.valueType, nextAncestors)}>>`;
-  }
-  if (name === 'ZodObject') {
-    const fields = Object.entries<CatalogEntry['props']['shape'][string]>(schema.shape)
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([field, value]) => {
-        const optional = value.safeParse(undefined).success ? '?' : '';
-        return `readonly ${JSON.stringify(field)}${optional}: ${schemaTypeText(value, nextAncestors)}`;
-      });
-    return `{ ${fields.join('; ')} }`;
-  }
-  if (name === 'ZodUnion') {
-    return union(schema._def.options.map((option) => schemaTypeText(option, nextAncestors)));
-  }
-  if (name === 'ZodDiscriminatedUnion') {
-    return union(
-      [...schema._def.options.values()].map((option) => schemaTypeText(option, nextAncestors)),
-    );
-  }
-  if (name === 'ZodIntersection') {
-    return `${schemaTypeText(schema._def.left, nextAncestors)} & ${schemaTypeText(schema._def.right, nextAncestors)}`;
-  }
-  if (name === 'ZodTuple') {
-    const items = schema._def.items.map((item) => schemaTypeText(item, nextAncestors));
-    if (schema._def.rest) items.push(`...${schemaTypeText(schema._def.rest, nextAncestors)}[]`);
-    return `readonly [${items.join(', ')}]`;
-  }
-  if (name === 'ZodMap') {
-    return `ReadonlyMap<${schemaTypeText(schema._def.keyType, nextAncestors)}, ${schemaTypeText(schema._def.valueType, nextAncestors)}>`;
-  }
-  if (name === 'ZodSet') return `ReadonlySet<${schemaTypeText(schema._def.valueType, nextAncestors)}>`;
-  if (name === 'ZodPromise') return `Promise<${schemaTypeText(schema._def.type, nextAncestors)}>`;
-  return 'unknown';
+function objectText({ shape }: DefOf<'object'>, spell: SpellInner): string {
+  const fields = Object.entries(shape as CatalogEntry['props']['shape'])
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([field, value]) => {
+      const optional = value.safeParse(undefined).success ? '?' : '';
+      return `readonly ${JSON.stringify(field)}${optional}: ${spell(value)}`;
+    });
+  return `{ ${fields.join('; ')} }`;
 }
 
-export function schemaKind(schema) {
-  const current = unwrap(schema);
-  const name = current?.constructor?.name;
-  if (name === 'ZodString' || name === 'ZodEnum' || name === 'ZodNativeEnum') return 'string';
-  if (name === 'ZodNumber') return 'number';
-  if (name === 'ZodBoolean') return 'boolean';
-  if (name === 'ZodLiteral') {
-    return typeof current._def.value === 'number' ? 'number' : 'string';
+function tupleText({ items, rest }: DefOf<'tuple'>, spell: SpellInner): string {
+  return `readonly [${[...items.map(spell), ...(rest ? [`...${spell(rest)}[]`] : [])].join(', ')}]`;
+}
+
+const TYPE_TEXT: { readonly [Type in SchemaDef['type']]?: string | ((def: DefOf<Type>, spell: SpellInner) => string) } = {
+  string: 'string',
+  number: 'number',
+  nan: 'number',
+  bigint: 'bigint',
+  boolean: 'boolean',
+  date: 'Date',
+  null: 'null',
+  undefined: 'undefined',
+  void: 'undefined',
+  any: 'any',
+  unknown: 'unknown',
+  never: 'never',
+  optional: ({ innerType }, spell) => union([spell(innerType), 'undefined']),
+  default: ({ innerType }, spell) => union([spell(innerType), 'undefined']),
+  nullable: ({ innerType }, spell) => union([spell(innerType), 'null']),
+  catch: ({ innerType }, spell) => spell(innerType),
+  readonly: ({ innerType }, spell) => spell(innerType),
+  promise: ({ innerType }, spell) => `Promise<${spell(innerType)}>`,
+  pipe: ({ out }, spell) => spell(out),
+  lazy: ({ getter }, spell) => spell(getter()),
+  enum: ({ entries }) => union(Object.values(entries).map(literalType)),
+  literal: ({ values }) => union(values.map(literalType)),
+  array: ({ element }, spell) => `readonly (${spell(element)})[]`,
+  record: ({ valueType }, spell) => `Readonly<Record<string, ${spell(valueType)}>>`,
+  object: objectText,
+  union: ({ options }, spell) => union(options.map(spell)),
+  intersection: ({ left, right }, spell) => `${spell(left)} & ${spell(right)}`,
+  tuple: tupleText,
+  map: ({ keyType, valueType }, spell) => `ReadonlyMap<${spell(keyType)}, ${spell(valueType)}>`,
+  set: ({ valueType }, spell) => `ReadonlySet<${spell(valueType)}>`,
+};
+
+/** A deterministic TypeScript spelling for the Zod shapes in the public catalog. */
+export function schemaTypeText(schema, ancestors = new Set()): string {
+  const def = defOf(schema);
+  if (!def || ancestors.has(schema)) return 'unknown';
+  const text = TYPE_TEXT[def.type] as string | ((def: SchemaDef, spell: SpellInner) => string) | undefined;
+  if (typeof text !== 'function') return text ?? 'unknown';
+  const nextAncestors = new Set(ancestors).add(schema);
+  return text(def, (inner) => schemaTypeText(inner, nextAncestors));
+}
+
+function unionKind(options): string {
+  const kinds = new Set(options.map(schemaKind));
+  return kinds.size === 2 && kinds.has('number') && kinds.has('string') ? 'string-or-number' : 'json';
+}
+
+export function schemaKind(schema): string {
+  const def = defOf(unwrap(schema));
+  switch (def?.type) {
+    case 'string':
+    case 'enum': return 'string';
+    case 'number':
+    case 'boolean': return def.type;
+    case 'literal': return typeof def.values[0] === 'number' ? 'number' : 'string';
+    case 'union': return unionKind(def.options);
+    default: return 'json';
   }
-  if (name === 'ZodUnion') {
-    const kinds = new Set(current._def.options.map(schemaKind));
-    if (kinds.size === 2 && kinds.has('number') && kinds.has('string')) {
-      return 'string-or-number';
-    }
-  }
-  return 'json';
+}
+
+/** Several values in one `z.literal([...])` are a choice too. It keeps their order, where `z.enum` puts number-like text such as '1' first. */
+function choiceValues(def: SchemaDef | undefined): readonly unknown[] | undefined {
+  if (def?.type === 'enum') return Object.values(def.entries);
+  return def?.type === 'literal' && def.values.length > 1 ? def.values : undefined;
 }
 
 function schemaChoices(schema): readonly string[] | undefined {
-  const inner = unwrap(schema);
-  if (inner?.constructor?.name !== 'ZodEnum') return undefined;
-  return inner._def.values.filter((choice) => schema.safeParse(choice).success);
+  return choiceValues(defOf(unwrap(schema)))?.map(String).filter((choice) => schema.safeParse(choice).success);
 }
 
 const PRESENTATION_PROPS = new Set([

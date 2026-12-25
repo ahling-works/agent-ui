@@ -2,6 +2,7 @@ import { CATALOG_TOOLS, callTool, type JsonObject, type ToolDefinition, type Too
 import { listResources, readResource, type ResourceContents, type ResourceDescriptor } from './resources.js';
 import { MCP_PROMPTS, renderPrompt, type PromptDefinition } from './prompts.js';
 import type { CatalogSource } from './source.js';
+import { oversizedArguments } from './validation.js';
 
 /**
  * A read-only Model Context Protocol server over the installed catalog.
@@ -180,7 +181,7 @@ export function createCatalogMcpServer(
         : {};
 
     const outcome = extension && extensionToolNames.has(name)
-      ? extension.callTool(name, args)
+      ? oversizedArguments(args) ?? extension.callTool(name, args)
       : callTool(currentSource(), name, args);
     if (outcome instanceof Promise) return outcome.then((resolved) => toolCallResponse(id, resolved));
     return toolCallResponse(id, outcome);

@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -249,19 +250,13 @@ export const PaginationEntry = defineComponent({
     'and replaces larger gaps with inert ellipses. Use this only when the total page count is known; ' +
     'use a continuation control when results are cursor-based.',
   props: z.object({
-    page: z
-      .number()
-      .int()
+    page: wholeNumber()
       .min(1)
       .describe('The one-based page currently accepted and shown by the host.'),
-    pageCount: z
-      .number()
-      .int()
+    pageCount: wholeNumber()
       .min(0)
       .describe('The total number of available pages. Zero renders the empty state.'),
-    siblingCount: z
-      .number()
-      .int()
+    siblingCount: wholeNumber()
       .min(0)
       .optional()
       .describe('How many page numbers to retain on each side of the current page. Defaults to one.'),
@@ -280,7 +275,7 @@ export const PaginationEntry = defineComponent({
       browserName: 'aui-page-requested',
       description: 'Report the one-based page a person wants the host to load and accept.',
       detail: z.object({
-        page: z.number().int().min(1).describe('The one-based page requested by the person.'),
+        page: wholeNumber().min(1).describe('The one-based page requested by the person.'),
       }),
     },
   },

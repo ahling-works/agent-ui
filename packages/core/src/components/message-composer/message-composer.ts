@@ -4,7 +4,8 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import {
   messageDraftSchema,
   SAMPLE_MESSAGE_DRAFT,
@@ -205,8 +206,8 @@ export const MessageComposerEntry = defineComponent({
       browserName: 'aui-message-composer-attachments-requested',
       description: 'Ask the host to open its governed attachment workflow.',
       detail: z.object({
-        currentCount: z.number().int().min(0).max(20).describe('Number of host-controlled attachments already displayed.'),
-        remainingCount: z.number().int().min(0).max(20).describe('Remaining metadata slots before the component boundary is reached.'),
+        currentCount: wholeNumber().min(0).max(20).describe('Number of host-controlled attachments already displayed.'),
+        remainingCount: wholeNumber().min(0).max(20).describe('Remaining metadata slots before the component boundary is reached.'),
       }),
     },
   },

@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -128,8 +129,7 @@ export const EyebrowEntry = defineComponent({
     'variant "compact-accent" for the smaller, heavier, accent-coloured product hierarchy. Not a ' +
     'heading itself: pair it with a real heading immediately after for the section title.',
   props: z.object({
-    text: z
-      .string()
+    text: limitedText()
       .trim()
       .min(1)
       .max(MAX_TEXT_LENGTH)

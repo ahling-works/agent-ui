@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 
 /** How a custom recipe looks, and what the page around it says. Both are optional and neither changes the elements. */
 
@@ -72,20 +73,26 @@ export function isRecipeTokenValue(value: string): boolean {
   return isClosed(value) && functions.every((name) => name === '' || TOKEN_FUNCTIONS.has(name)) && references.every(isRecipeTokenName);
 }
 
+/** Asked before any token is read, so a theme full of wrong ones is refused for its size alone, as the Python SDK does. */
+const tokenCount = z.custom<Record<string, string>>(
+  (tokens) => typeof tokens !== 'object' || tokens === null || Object.keys(tokens).length <= MAX_TOKENS,
+  `must hold at most ${MAX_TOKENS} tokens`,
+);
+
 export const recipeThemeSchema = z.object({
   base: z.enum(RECIPE_THEME_BASES).optional(),
-  tokens: z.record(
+  tokens: tokenCount.pipe(z.record(
     z.string().refine(isRecipeTokenName, 'must be an --aui-* token name'),
     z.string().refine(isRecipeTokenValue, 'must be one plain CSS value, without url()'),
-  ).refine((tokens) => Object.keys(tokens).length <= MAX_TOKENS, `must hold at most ${MAX_TOKENS} tokens`).optional(),
+  )).optional(),
 }).strict();
 
 export const recipePageSchema = z.object({
-  title: z.string().trim().min(1).max(120).optional(),
-  description: z.string().trim().min(1).max(300).optional(),
-  language: z.string().max(35).regex(LANGUAGE, 'must be a language tag, e.g. "en" or "pt-BR"').optional(),
+  title: limitedText().trim().min(1).max(120).optional(),
+  description: limitedText().trim().min(1).max(300).optional(),
+  language: limitedText().max(35).regex(LANGUAGE, 'must be a language tag, e.g. "en" or "pt-BR"').optional(),
   direction: z.enum(['ltr', 'rtl']).optional(),
-  image: z.string().max(2000).regex(/^https:\/\/[^\s"'<>]+$/, 'must be an https address').optional(),
+  image: limitedText().max(2000).regex(/^https:\/\/[^\s"'<>]+$/, 'must be an https address').optional(),
 }).strict();
 
 export const recipeLookSchema = z.object({ theme: recipeThemeSchema.optional(), page: recipePageSchema.optional() }).strict();

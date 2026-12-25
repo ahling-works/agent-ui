@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/attachment-chip';
 import '@ahling_dev/agent-ui-core/components/avatar';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
@@ -36,21 +37,21 @@ export const CHANNEL_MESSAGE_PREVIEW_LIMITS = Object.freeze({
 const ATTACHMENT_KINDS = ['text', 'markup', 'spreadsheet', 'document', 'presentation', 'image', 'media', 'archive', 'unknown'] as const;
 
 const segmentSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('text').describe('Literal text; line breaks inside it are kept.'), text: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.segmentText).describe('Plain text, never parsed as markup.') }),
-  z.object({ type: z.literal('mention').describe('A person, tag, team or channel the message mentions.'), id: z.string().max(256).describe('Opaque host-owned mention target identifier.'), label: z.string().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Name shown in the mention pill, without the @.') }),
+  z.object({ type: z.literal('text').describe('Literal text; line breaks inside it are kept.'), text: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.segmentText).describe('Plain text, never parsed as markup.') }),
+  z.object({ type: z.literal('mention').describe('A person, tag, team or channel the message mentions.'), id: limitedText().max(256).describe('Opaque host-owned mention target identifier.'), label: limitedText().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Name shown in the mention pill, without the @.') }),
   z.object({ type: z.literal('break').describe('An explicit line break.') }),
 ]);
 
 const attachmentSchema = z.object({
-  key: z.string().trim().min(1).max(256).describe('Opaque host-owned attachment identifier.'),
-  name: z.string().trim().min(1).max(255).describe('File name shown on the chip.'),
+  key: limitedText().trim().min(1).max(256).describe('Opaque host-owned attachment identifier.'),
+  name: limitedText().trim().min(1).max(255).describe('File name shown on the chip.'),
   kind: z.enum(ATTACHMENT_KINDS).describe('File kind for the chip glyph; "unknown" when not determined.'),
-  sizeBytes: z.number().int().min(0).nullable().describe('Size in bytes, or null when not measured.'),
+  sizeBytes: wholeNumber().min(0).nullable().describe('Size in bytes, or null when not measured.'),
 });
 
 const replyToSchema = z.object({
-  authorName: z.string().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Author of the message being replied to.'),
-  snippet: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Plain-text excerpt of the message being replied to.'),
+  authorName: limitedText().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Author of the message being replied to.'),
+  snippet: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Plain-text excerpt of the message being replied to.'),
 });
 
 export type ChannelMessageSegment = z.infer<typeof segmentSchema>;
@@ -229,17 +230,17 @@ export const ChannelMessagePreviewEntry = defineComponent({
     'Edit and Send are request events only; set blockedReason to disable Send and say why.',
   props: z.object({
     destinationKind: z.enum(CHANNEL_DESTINATION_KINDS).describe('"channel" for a team channel post, "chat" for a chat message.'),
-    teamName: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Team name, for a channel destination.'),
-    channelName: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Channel name; required for a channel destination.'),
-    participants: z.array(z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label)).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.participants).optional().describe('Participant display names; required for a chat destination.'),
-    authorName: z.string().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Display name of the author.'),
-    authorImageUrl: z.string().max(2_048).optional().describe('Optional author picture URL; initials show when absent or broken.'),
-    subject: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Optional post subject shown above the body.'),
+    teamName: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Team name, for a channel destination.'),
+    channelName: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Channel name; required for a channel destination.'),
+    participants: z.array(limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label)).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.participants).optional().describe('Participant display names; required for a chat destination.'),
+    authorName: limitedText().trim().min(1).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).describe('Display name of the author.'),
+    authorImageUrl: limitedText().max(2_048).optional().describe('Optional author picture URL; initials show when absent or broken.'),
+    subject: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.label).optional().describe('Optional post subject shown above the body.'),
     segments: z.array(segmentSchema).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.segments).describe('Body as ordered text, mention and break segments. All render as text.'),
     attachments: z.array(attachmentSchema).max(CHANNEL_MESSAGE_PREVIEW_LIMITS.attachments).optional().describe('Files that will be attached.'),
     importance: z.enum(CHANNEL_MESSAGE_IMPORTANCE).optional().describe('Delivery importance: normal, high, or urgent.'),
     replyTo: replyToSchema.nullable().optional().describe('The message this post replies to, or null for a new post.'),
-    blockedReason: z.string().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.reason).optional().describe('Why the post cannot be sent. Non-empty disables Send and shows the reason.'),
+    blockedReason: limitedText().max(CHANNEL_MESSAGE_PREVIEW_LIMITS.reason).optional().describe('Why the post cannot be sent. Non-empty disables Send and shows the reason.'),
     disabled: z.boolean().optional().describe('Disable Edit and Send, for example while the host is sending.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. The preview stays visible while streaming or offline.'),
   }),

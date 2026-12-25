@@ -9,12 +9,12 @@ Build a review queue with a Select and a StatTile. Changing the team updates the
 Clone the repository for [the example](../../examples/first-component), copy it into a new folder, and install the published packages it uses at the same version:
 
 ```sh
-git clone https://github.com/markus41/agent-ui.git
+git clone https://github.com/ahling-works/agent-ui.git
 mkdir document-review
 cd document-review
 cp ../agent-ui/examples/first-component/{index.html,main.js,review-queue.mjs,workspace.css,build.mjs} .
 npm init -y
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2 effect@4.2.0
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0 effect@4.2.0
 npm install --save-dev esbuild@0.24.2
 node build.mjs
 ```

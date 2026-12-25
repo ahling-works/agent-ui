@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { stateMark, SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { StateCopy, SurfaceState } from '../../states.js';
@@ -363,9 +364,7 @@ export const TimelineEntryDefinition = defineComponent({
       .enum(TIMELINE_ORDERS)
       .optional()
       .describe('Host order: newest-first prepends live events; oldest-first appends them.'),
-    windowSize: z
-      .number()
-      .int()
+    windowSize: wholeNumber()
       .min(1)
       .max(MAX_WINDOW_SIZE)
       .optional()

@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/tree-view';
 import '@ahling_dev/agent-ui-core/components/field';
 import '@ahling_dev/agent-ui-core/components/text-input';
@@ -31,11 +32,11 @@ export type FilingConflictResolution = '' | 'rename' | 'overwrite';
 export type FilingFieldValue = string | number | boolean | null;
 
 const fieldSchema = z.object({
-  key: z.string().min(1).max(200).describe('Opaque host key for this field.'),
-  label: z.string().min(1).max(200).describe('Field name shown to the person.'),
+  key: limitedText().min(1).max(200).describe('Opaque host key for this field.'),
+  label: limitedText().min(1).max(200).describe('Field name shown to the person.'),
   kind: z.enum(['text', 'number', 'date', 'choice', 'boolean']).describe('Which form control renders it.'),
   required: z.boolean().optional().describe('Confirm waits until this has a value.'),
-  hint: z.string().max(200).optional().describe('Short help under the control.'),
+  hint: limitedText().max(200).optional().describe('Short help under the control.'),
   options: z.array(z.object({ value: z.string().describe('Reported value.'), label: z.string().describe('Words shown.') })).max(100).optional().describe('Choices for a choice field.'),
 });
 export type FilingField = z.infer<typeof fieldSchema>;
@@ -279,18 +280,18 @@ export const FilingDestinationEntry = defineComponent({
   tagName: 'aui-filing-destination',
   description: 'Choose where an approved document is filed: a location from a host-supplied tree (such as site › library › folder, children loaded on request), the file name with a host-run conflict check and a keep-both or replace choice, host-described metadata fields rendered with the catalog form controls, then a summary and confirm. Confirm stays disabled and names what is missing. Every change is a request; nothing is saved here.',
   props: z.object({
-    label: z.string().min(1).max(200).describe('Name of the filing form.'),
+    label: limitedText().min(1).max(200).describe('Name of the filing form.'),
     locations: z.array(treeNodeSchema).max(2000).describe('Every known location, flat; a child names its parentKey.'),
     expandedKeys: z.array(z.string()).max(500).optional().describe('Open location branches.'),
-    locationKey: z.string().max(200).optional().describe('Accepted location key, or blank.'),
-    name: z.string().max(400).optional().describe('Accepted file name.'),
+    locationKey: limitedText().max(200).optional().describe('Accepted location key, or blank.'),
+    name: limitedText().max(400).optional().describe('Accepted file name.'),
     nameStatus: z.enum(FILING_NAME_STATUSES).optional().describe('Host name check: unchecked, checking, available, or exists.'),
-    suggestedName: z.string().max(400).optional().describe('Name used to keep both files.'),
+    suggestedName: limitedText().max(400).optional().describe('Name used to keep both files.'),
     allowOverwrite: z.boolean().optional().describe('Offer replacing the existing file.'),
     conflictResolution: z.enum(['', 'rename', 'overwrite']).optional().describe('Accepted choice when the name exists.'),
     fields: z.array(fieldSchema).max(24).optional().describe('Metadata fields to fill.'),
-    values: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional().describe('Accepted metadata values by field key.'),
-    confirmLabel: z.string().max(60).optional().describe('Confirm button words.'),
+    values: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional().describe('Accepted metadata values by field key.'),
+    confirmLabel: limitedText().max(60).optional().describe('Confirm button words.'),
     disabled: z.boolean().optional().describe('Readable but refuses requests.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),
@@ -314,7 +315,7 @@ export const FilingDestinationEntry = defineComponent({
         locationKey: z.string().describe('Accepted location key.'),
         name: z.string().describe('Final name, the suggested one when keeping both.'),
         conflictResolution: z.enum(['', 'rename', 'overwrite']).describe('Accepted choice, blank when no conflict.'),
-        values: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).describe('Accepted metadata values.'),
+        values: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).describe('Accepted metadata values.'),
       }),
     },
   },

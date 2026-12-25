@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { getLocaleContext, formatMessage } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
@@ -20,7 +21,7 @@ const stateCopy = {
 const seconds = z.number().min(0).max(604_800);
 const cueSchema = z.object({
   startSeconds: seconds.describe('Timestamp at which this transcript cue begins.'),
-  text: z.string().trim().min(1).max(1_024).describe('Plain transcript text at this timestamp.'),
+  text: limitedText().trim().min(1).max(1_024).describe('Plain transcript text at this timestamp.'),
 });
 const cuesSchema = z.array(cueSchema).max(100).refine(cues =>
   cues.every((cue, index) => index === 0 || cue.startSeconds > cues[index - 1]!.startSeconds),
@@ -120,7 +121,7 @@ export const AudioPlaybackEntry = defineComponent({
   tagName: 'aui-audio-playback',
   description: 'Control a host-owned recording, play or pause audio, seek by time, and follow transcript cues when available. Forward interactions to the host media transport, then reflect the real position and playing state.',
   props: z.object({
-    label: z.string().trim().min(1).max(160).describe('Heading for the recording and its playback controls.'),
+    label: limitedText().trim().min(1).max(160).describe('Heading for the recording and its playback controls.'),
     durationSeconds: seconds.describe('Duration of the recording in seconds. A zero duration has no playable audio.'),
     positionSeconds: seconds.default(0).describe('Current acknowledged position in seconds, at most the total duration.'),
     playing: z.boolean().default(false).describe('Whether the host is actually playing audio.'),

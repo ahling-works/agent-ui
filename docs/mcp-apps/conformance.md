@@ -49,9 +49,9 @@ decision; the page exists so nobody re-argues one by accident.
 
 ## Interop record
 
-`fixtures/mcp-apps/` holds the handshake each known host sends. Each fixture
-documents its own provenance rather than claiming to be a recorded
-transcript, and the suite parses each one and runs a capability matrix
+`fixtures/mcp-apps/` holds a handshake for each known host. Claude Desktop's is
+recorded from the app and says what was left out; ChatGPT's is written from its
+documentation and says so. The suite parses each one and runs a capability matrix
 against it on every gate.
 
 Protocol source: the

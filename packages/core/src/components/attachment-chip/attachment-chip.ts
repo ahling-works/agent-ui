@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -258,7 +259,7 @@ export class AttachmentChip extends SurfaceElement {
   }
 }
 
-const keySchema = z.string().max(MAX_KEY_LENGTH).describe('Opaque host-owned identifier for this attachment. Never a displayed index.');
+const keySchema = limitedText().max(MAX_KEY_LENGTH).describe('Opaque host-owned identifier for this attachment. Never a displayed index.');
 
 export const AttachmentChipEntry = defineComponent({
   name: 'AttachmentChip',
@@ -266,16 +267,16 @@ export const AttachmentChipEntry = defineComponent({
   description: 'A receipt for one file riding along with a message: its name, kind, size, and whatever became of it, plus zero or more host-labelled remedies (remove, recover, store a second copy). Never decides what a file is or what should happen to it — every remedy is a request the host honors. Kind "unknown" and a null size are distinct, real values for a file the host has not finished inspecting, never a fallback for an omitted prop. Never fetches, decodes, or navigates; a preview thumbnail is host-projected into the preview slot, already sanitized.',
   props: z.object({
     itemKey: keySchema,
-    name: z.string().trim().min(1).max(MAX_NAME_LENGTH).describe('The file\'s display name.'),
+    name: limitedText().trim().min(1).max(MAX_NAME_LENGTH).describe('The file\'s display name.'),
     kind: z.enum(ATTACHMENT_KINDS).describe('The file\'s kind, for the fallback glyph and description. "unknown" when the host has not determined it — a real value, not an omission.'),
-    sizeBytes: z.number().int().min(0).nullable().describe('The file\'s size in bytes, or null when the host has not measured it yet. null and 0 render different copy.'),
-    statusText: z.string().max(MAX_STATUS_LENGTH).optional().describe('What became of this file, in the host\'s words. Empty while it is simply queued.'),
+    sizeBytes: wholeNumber().min(0).nullable().describe('The file\'s size in bytes, or null when the host has not measured it yet. null and 0 render different copy.'),
+    statusText: limitedText().max(MAX_STATUS_LENGTH).optional().describe('What became of this file, in the host\'s words. Empty while it is simply queued.'),
     failed: z.boolean().optional().describe('Whether this chip describes a refusal. Styling only; the words are the host\'s.'),
     busy: z.boolean().optional().describe('Whether the file\'s upload or store is in flight.'),
     removable: z.boolean().optional().describe('Whether this file is still the customer\'s to withdraw. False once an upload is in flight or the file is already stored.'),
-    recoveryLabel: z.string().max(MAX_LABEL_LENGTH).optional().describe('Words on the recovery control, or empty for none.'),
+    recoveryLabel: limitedText().max(MAX_LABEL_LENGTH).optional().describe('Words on the recovery control, or empty for none.'),
     recoveryBusy: z.boolean().optional().describe('Whether the recovery request is already running for this chip.'),
-    copyLabel: z.string().max(MAX_LABEL_LENGTH).optional().describe('Words on the second-copy control, or empty for none.'),
+    copyLabel: limitedText().max(MAX_LABEL_LENGTH).optional().describe('Words on the second-copy control, or empty for none.'),
     copyBusy: z.boolean().optional().describe('Whether the store-copy request is already running for this chip.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),

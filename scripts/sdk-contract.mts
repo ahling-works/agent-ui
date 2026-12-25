@@ -8,13 +8,12 @@
  * files are projections of the live registry. Nothing in them is hand-written
  * except the rejected compositions below.
  */
-import { zodToJsonSchema } from 'zod-to-json-schema';
 import type { CatalogEntry } from '../packages/core/src/manifest.ts';
 import type * as RecipeModule from '../packages/core/src/recipes/index.ts';
 import type { CompositionIssue, CompositionNode, Recipe } from '../packages/core/src/recipes/index.ts';
 import type { readBuiltCatalog } from './catalog.mts';
+import { propsJsonSchema, refinedPaths } from './props-json-schema.mts';
 
-type ZodTypeAny = CatalogEntry['props']['shape'][string];
 type BuiltCatalog = Awaited<ReturnType<typeof readBuiltCatalog>>;
 type BuiltComponent = BuiltCatalog['components'][number];
 type Props = Record<string, unknown>;
@@ -25,73 +24,6 @@ type ContractOptions = {
 };
 
 export const SDK_CONTRACT_SCHEMA_VERSION = 1;
-
-function innerSchemas(schema: ZodTypeAny): readonly (readonly [string, ZodTypeAny])[] {
-  const def = schema._def;
-  switch (schema.constructor.name) {
-    case 'ZodOptional': case 'ZodNullable': case 'ZodDefault': case 'ZodCatch': case 'ZodReadonly':
-      return [['', def.innerType]];
-    case 'ZodBranded': return [['', def.type]];
-    case 'ZodEffects': return [['', def.schema]];
-    case 'ZodArray': return [['[]', def.type]];
-    case 'ZodRecord': return [['{}', def.valueType]];
-    case 'ZodObject': return Object.entries<ZodTypeAny>(def.shape()).map(([key, value]) => [`.${key}`, value] as const);
-    case 'ZodUnion': return def.options.map((option: ZodTypeAny) => ['', option] as const);
-    case 'ZodDiscriminatedUnion': return [...def.options.values()].map((option: ZodTypeAny) => ['', option] as const);
-    case 'ZodIntersection': return [['', def.left], ['', def.right]];
-    case 'ZodTuple': return def.items.map((item: ZodTypeAny) => ['[]', item] as const);
-    default: return [];
-  }
-}
-
-/**
- * The prop paths carrying a rule JSON Schema cannot express, such as "option
- * values are unique". An SDK that validates with the schema alone must say so
- * for these rather than report a clean result it did not earn.
- */
-export function refinedPaths(schema: ZodTypeAny, path = '', seen: ReadonlySet<ZodTypeAny> = new Set()): readonly string[] {
-  if (seen.has(schema)) return [];
-  const next = new Set(seen).add(schema);
-  const own = schema.constructor.name === 'ZodEffects' ? [path.replace(/^\./, '')] : [];
-  const nested = innerSchemas(schema).flatMap(([segment, inner]) => refinedPaths(inner, path + segment, next));
-  return [...new Set([...own, ...nested])].sort();
-}
-
-type StringCheck = { readonly kind: string; readonly value?: number };
-
-/**
- * The pattern that stands in for a minimum length measured after `.trim()`.
- * JSON Schema measures the text as sent, so without it "   " passes a schema
- * that the catalog refuses.
- */
-function trimmedMinimumPattern(checks: readonly StringCheck[]): string | undefined {
-  const trimAt = checks.findLastIndex((check) => check.kind === 'trim');
-  if (trimAt < 0) return undefined;
-  const minimum = Math.max(0, ...checks.slice(trimAt).filter((check) => check.kind === 'min').map((check) => check.value ?? 0));
-  if (minimum === 0) return undefined;
-  return minimum === 1 ? '\\S' : `\\S[\\s\\S]{${minimum - 2},}\\S`;
-}
-
-function withTrimmedMinimum(schema: Record<string, unknown>, checks: readonly StringCheck[]): Record<string, unknown> {
-  const pattern = trimmedMinimumPattern(checks);
-  if (!pattern) return schema;
-  // A string that already has a pattern keeps it, along with its type and description.
-  return 'pattern' in schema ? { ...schema, allOf: [{ pattern }] } : { ...schema, pattern };
-}
-
-export function propsJsonSchema(schema: ZodTypeAny): Record<string, unknown> {
-  const { $schema: _dialect, ...body } = zodToJsonSchema(schema, {
-    target: 'jsonSchema7',
-    $refStrategy: 'none',
-    // Zod drops an undeclared key instead of rejecting the object.
-    removeAdditionalStrategy: 'strict',
-    postProcess: (converted, def) => {
-      const { typeName, checks } = def as unknown as { readonly typeName: string; readonly checks?: readonly StringCheck[] };
-      return converted && typeName === 'ZodString' ? withTrimmedMinimum(converted as Record<string, unknown>, checks ?? []) : converted;
-    },
-  }) as Record<string, unknown>;
-  return body;
-}
 
 function entryLookup(entries: readonly CatalogEntry[]): (name: string) => CatalogEntry {
   const byName = new Map(entries.map((entry) => [entry.name, entry]));

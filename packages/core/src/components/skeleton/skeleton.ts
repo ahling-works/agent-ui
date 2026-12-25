@@ -1,7 +1,8 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import styles from './skeleton.css?inline';
@@ -138,10 +139,7 @@ export const SkeletonEntry = defineComponent({
     'the wait — so use a Spinner instead when nothing is known about what arrives, and ' +
     'never leave a Skeleton on screen as a substitute for saying that something failed.',
   props: z.object({
-    lines: z
-      .number()
-      .finite()
-      .int()
+    lines: wholeNumber()
       .min(1)
       .max(MAX_LINES)
       .optional()

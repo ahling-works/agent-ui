@@ -31,7 +31,7 @@ await test('pins the source commit and hashes the tarball bytes on disk', () => 
   }));
   const pin = yield* writtenPackPin(dir, rows, { commit: 'abc123', dirty: false });
   assert.equal(pin.schema, PACK_PIN_SCHEMA);
-  assert.deepEqual(pin.source, { repository: 'https://github.com/markus41/agent-ui', commit: 'abc123', dirty: false });
+  assert.deepEqual(pin.source, { repository: 'https://github.com/ahling-works/agent-ui', commit: 'abc123', dirty: false });
   assert.equal(pin.packages[0]?.sha256, createHash('sha256').update(bytes).digest('hex'));
   assert.equal(pin.packages[0]?.bytes, bytes.length);
   yield* fs.writeFileString(join(dir, PACK_PIN_FILE), JSON.stringify(pin));

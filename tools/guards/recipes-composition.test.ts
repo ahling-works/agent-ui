@@ -9,6 +9,7 @@ import {
   parseCustomRecipe,
   projectComposition,
   validateComposition,
+  validateRecipeLook,
   type CompositionNode,
 } from '../../packages/core/src/recipes/index.js';
 
@@ -79,5 +80,33 @@ describe('composition format', () => {
       schemaVersion: 1, name: 'Not Kebab', title: 'T', summary: 'S', category: 'custom', whenToUse: ['Use it.'], root: stack(),
     });
     expect(result.ok ? [] : result.issues.map((issue) => issue.path)).toEqual(['name']);
+  });
+});
+
+describe('an oversized recipe', () => {
+  const recipe = (extra: Record<string, unknown>) => ({ root: stack(), ...extra });
+  const messages = (value: unknown) => {
+    const parsed = parseCustomRecipe(value);
+    return parsed.ok ? [] : parsed.issues.map((issue) => issue.message);
+  };
+  const theme = (count: number) => ({ tokens: Object.fromEntries(Array.from({ length: count }, (_, index) => [`--x-${index}`, 7])) });
+
+  it('is refused for its size alone', () => {
+    expect(messages(recipe({ theme: theme(300_000) }))).toEqual(['A recipe holds at most 100000 values.']);
+    const composition = parseComposition(stack([], { rows: Array(300_000).fill(0) }));
+    expect(composition.ok ? [] : composition.issues.map((issue) => issue.message)).toEqual(['A recipe holds at most 100000 values.']);
+    expect(messages({ root: stack([], { rows: Array(300_000).fill(0) }) })).toEqual(['A recipe holds at most 100000 values.']);
+    expect(validateRecipeLook({ theme: theme(300_000) } as never).map((issue) => issue.message)).toEqual(['A recipe holds at most 100000 values.']);
+  });
+
+  it('is refused for a list of children too long to hold, without reading the list', () => {
+    const children = Object.assign(Array(501), { [Symbol.iterator]: () => { throw new Error('read the list'); } });
+    const parsed = parseComposition({ ...stack(), children });
+    expect(parsed.ok ? [] : parsed.issues.map((issue) => issue.message)).toEqual(['A composition holds at most 500 elements.']);
+  });
+
+  it('is not told about each of its tokens when there are too many', () => {
+    const issues = validateRecipeLook({ theme: theme(5_000) } as never);
+    expect(issues.map((issue) => issue.message)).toEqual([expect.stringContaining('must hold at most 200 tokens')]);
   });
 });

@@ -72,7 +72,8 @@ function readFile(path: string, file: string): StoreResult<SavedRecipe> {
   return { ok: true, value: { recipe: parsed.value, revision: revisionOf(text), path } };
 }
 
-export function createRecipeStore(directoryPath: string): RecipeStore {
+/** `exclusive` keeps another copy of the server from saving between a check and the write that relies on it. */
+export function createRecipeStore(directoryPath: string, exclusive: <T>(work: () => T) => T = (work) => work()): RecipeStore {
   const directory = resolve(directoryPath);
 
   const read: RecipeStore['read'] = (name) =>
@@ -130,7 +131,11 @@ export function createRecipeStore(directoryPath: string): RecipeStore {
     return { ok: true, value: { name } };
   };
 
-  return { directory, list, read, save, remove };
+  return {
+    directory, list, read,
+    save: (recipe, baseRevision) => exclusive(() => save(recipe, baseRevision)),
+    remove: (name, revision) => exclusive(() => remove(name, revision)),
+  };
 }
 
 function conflict(name: string, current: string | undefined, base: string | undefined): StoreFailure {

@@ -1,7 +1,7 @@
 import { html, css, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
 import {
   renderArrivingLayout,
   SurfaceElement,
@@ -150,7 +150,7 @@ export const BoxEntry = defineComponent({
     'heading and can be opened; a Box is just a surface.',
   props: z.object({
     pad: z
-      .enum(BOX_PADS)
+      .literal(BOX_PADS)
       .optional()
       .describe(
         'Room between the edge and the contents, as a step on the space scale: "1" (4px) ' +

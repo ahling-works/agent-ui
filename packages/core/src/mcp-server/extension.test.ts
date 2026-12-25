@@ -43,6 +43,11 @@ describe('catalog server extension', () => {
     expect(request(server, 'tools/call', { name: 'list_components' }).result!['structuredContent']).toMatchObject({ count: 0 });
   });
 
+  it('refuses oversized arguments before the extension sees them', () => {
+    const response = request(server, 'tools/call', { name: 'save_recipe', arguments: { rows: Array(300_000).fill(0) } });
+    expect(response.error?.code).toBe(-32602);
+  });
+
   it('reads a live source on every call', () => {
     let version = '1.0.0';
     const live = createCatalogMcpServer(() => ({ ...source, catalog: { ...source.catalog, packageVersion: version } }));

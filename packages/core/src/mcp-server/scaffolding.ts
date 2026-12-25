@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { checkValue } from '../check-value.js';
 import { importSpecifier, type CatalogComponentRecord } from './catalog-document.js';
 import { findComponent } from './lookup.js';
 import { loadRuntimeCatalog } from './runtime-catalog.js';
@@ -131,9 +132,9 @@ async function validateAgainstSchema(
   const runtime = await loadRuntimeCatalog(source);
   const entry = runtime.get(component.name);
   if (!entry) return undefined;
-  const result = entry.props.safeParse(props);
+  const result = checkValue(entry.props, props);
   if (result.success) return undefined;
-  const issues = result.error.issues.map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`).join('; ');
+  const issues = result.issues.map((issue) => `${issue.path.join('.') || '<root>'}: ${issue.message}`).join('; ');
   return { ok: false, invalidParams: true, message: `props do not satisfy "${component.name}"'s schema: ${issues}` };
 }
 

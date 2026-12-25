@@ -1,7 +1,8 @@
 import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { formatMessage } from '../../localization.js';
 import { LocaleController } from '../../locale-controller.js';
 import styles from './stepper.css?inline';
@@ -52,14 +53,12 @@ const MAX_STEP_ID_LENGTH = 128;
 const MAX_STEP_LABEL_LENGTH = 300;
 
 const stepSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_ID_LENGTH)
     .describe('A stable id for this step, matched against current. ids must be unique.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_STEP_LABEL_LENGTH)
@@ -259,8 +258,7 @@ export const StepperEntry = defineComponent({
         }
       })
       .describe('At most 100 steps, in the order they are worked through. ids must be unique.'),
-    current: z
-      .string()
+    current: limitedText()
       .trim()
       .max(MAX_STEP_ID_LENGTH)
       .describe('The id of the step being asked now. Wins over any status a step carries.'),

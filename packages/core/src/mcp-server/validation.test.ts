@@ -97,6 +97,14 @@ describe('validate_a2ui_payload — with an injected loader (unit)', () => {
     expect(!outcome.ok && outcome.message).toContain('@ahling_dev/agent-ui-a2ui');
   });
 
+  it('refuses an oversized payload before loading the schema that would read it', async () => {
+    const unread: A2uiLoader = () => Promise.reject(new Error('loaded the schema'));
+    const outcome = await validateA2uiPayload({ payload: Array(100_000).fill({}) }, unread);
+    expect(outcome).toEqual({ ok: false, invalidParams: true, message: 'Tool arguments hold at most 100000 values.' });
+    const hidden = Object.defineProperty({}, 'payload', { value: Array(100_000).fill({}) });
+    expect(await validateA2uiPayload(hidden, unread)).toEqual(outcome);
+  });
+
   it('requires "payload", as invalid params', async () => {
     const outcome = await validateA2uiPayload({}, fakeLoader);
     expect(outcome).toEqual({ ok: false, invalidParams: true, message: '"payload" is required.' });

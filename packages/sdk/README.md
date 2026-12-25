@@ -6,7 +6,7 @@ A2UI messages, HTML, Effect code or a saved recipe.
 ## Install
 
 ```sh
-npm install @ahling_dev/agent-ui-sdk@0.13.2
+npm install @ahling_dev/agent-ui-sdk@0.14.0
 ```
 
 It installs the matching `@ahling_dev/agent-ui-core`. Keep every `@ahling_dev`
@@ -64,6 +64,6 @@ const ui = await createAgentUi({ catalog: getCatalog(), recipes: await getRecipe
 
 The SDK makes no network requests and writes no files.
 
-[Full guide](https://github.com/markus41/agent-ui/blob/main/docs/agents/typescript-sdk.md) ·
-[Support](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md) ·
-[Upgrading](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md)
+[Full guide](https://github.com/ahling-works/agent-ui/blob/main/docs/agents/typescript-sdk.md) ·
+[Support](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md) ·
+[Upgrading](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md)

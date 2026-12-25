@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const PACKAGE_VERSION = '0.13.2';
+export const PACKAGE_VERSION = '0.14.0';
 export const COMPONENTS = [
   'citation-chip',
   'rich-composer',

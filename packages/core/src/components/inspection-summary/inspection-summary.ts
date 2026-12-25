@@ -1,7 +1,8 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -121,11 +122,9 @@ const MAX_SAMPLE_ROWS = 20;
 const MAX_SAMPLE_CELL_LENGTH = 500;
 
 const countItemSchema = z.object({
-  id: z.string().trim().min(1).max(MAX_COUNT_ID_LENGTH).describe('Stable identity for this count. Unique within its set.'),
-  label: z.string().trim().min(1).max(MAX_COUNT_LABEL_LENGTH).describe('What was counted, e.g. "Rows" or "Text blocks".'),
-  value: z
-    .number()
-    .int()
+  id: limitedText().trim().min(1).max(MAX_COUNT_ID_LENGTH).describe('Stable identity for this count. Unique within its set.'),
+  label: limitedText().trim().min(1).max(MAX_COUNT_LABEL_LENGTH).describe('What was counted, e.g. "Rows" or "Text blocks".'),
+  value: wholeNumber()
     .min(0)
     .max(MAX_COUNT_VALUE)
     .nullable()
@@ -136,32 +135,28 @@ const countItemSchema = z.object({
 export type CountItem = z.infer<typeof countItemSchema>;
 
 const worksheetSchema = z.object({
-  name: z.string().trim().min(1).max(MAX_WORKSHEET_NAME_LENGTH).describe('The worksheet name, exactly as the file names it.'),
-  position: z.number().int().min(0).describe('The worksheet’s 0-based position in the workbook. Unique within this list.'),
+  name: limitedText().trim().min(1).max(MAX_WORKSHEET_NAME_LENGTH).describe('The worksheet name, exactly as the file names it.'),
+  position: wholeNumber().min(0).describe('The worksheet’s 0-based position in the workbook. Unique within this list.'),
   visibility: z.enum(WORKSHEET_VISIBILITIES).describe('Whether the file itself shows this sheet, hides it, or hides it from its own UI too.'),
-  totalRows: z
-    .number()
-    .int()
+  totalRows: wholeNumber()
     .min(0)
     .max(MAX_COUNT_VALUE)
     .nullable()
     .optional()
     .describe('Total rows the read counted, even if not all are sampled below. null if not measured.'),
-  totalColumns: z
-    .number()
-    .int()
+  totalColumns: wholeNumber()
     .min(0)
     .max(MAX_COUNT_VALUE)
     .nullable()
     .optional()
     .describe('Total columns the read counted, even if not all are sampled below. null if not measured.'),
   headers: z
-    .array(z.string().max(MAX_SAMPLE_CELL_LENGTH))
+    .array(limitedText().max(MAX_SAMPLE_CELL_LENGTH))
     .max(MAX_SAMPLE_COLUMNS)
     .optional()
     .describe('Header cells actually sampled, in column order.'),
   sampleRows: z
-    .array(z.array(z.string().max(MAX_SAMPLE_CELL_LENGTH)).max(MAX_SAMPLE_COLUMNS))
+    .array(z.array(limitedText().max(MAX_SAMPLE_CELL_LENGTH)).max(MAX_SAMPLE_COLUMNS))
     .max(MAX_SAMPLE_ROWS)
     .optional()
     .describe('Data rows actually sampled, bounded to a small prefix of the sheet.'),
@@ -547,11 +542,10 @@ export const InspectionSummaryEntry = defineComponent({
     'rows renders as "Showing 20 of 4,812 rows"). This component never calls Microsoft Graph and ' +
     'never re-reads the file — it renders a result the host already produced.',
   props: z.object({
-    label: z.string().trim().min(1).max(MAX_LABEL_LENGTH).describe('Accessible name for this summary, e.g. the file name.'),
+    label: limitedText().trim().min(1).max(MAX_LABEL_LENGTH).describe('Accessible name for this summary, e.g. the file name.'),
     kind: z.enum(INSPECTION_KINDS).describe('Which document family this bounded read covers.'),
     readOutcome: z.enum(READ_OUTCOMES).describe('Which of the three honest outcomes this read produced.'),
-    unreadableReason: z
-      .string()
+    unreadableReason: limitedText()
       .trim()
       .min(1)
       .max(MAX_REASON_LENGTH)
@@ -563,7 +557,7 @@ export const InspectionSummaryEntry = defineComponent({
       .optional()
       .describe('Document-level counts. Omit a figure this format cannot measure rather than sending zero.'),
     previewLines: z
-      .array(z.string().max(MAX_PREVIEW_LINE_LENGTH))
+      .array(limitedText().max(MAX_PREVIEW_LINE_LENGTH))
       .max(MAX_PREVIEW_LINES)
       .optional()
       .describe('A bounded prefix of the file’s own text, in reading order.'),

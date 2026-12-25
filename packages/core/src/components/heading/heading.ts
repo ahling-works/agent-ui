@@ -2,7 +2,8 @@ import { css, html, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { html as staticHtml } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { DEFAULT_HEADING_LEVEL, HEADING_LEVELS, headingTag, type HeadingLevel } from '../../heading-level.js';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { SURFACE_STATES, type SurfaceState } from '../../states.js';
@@ -53,7 +54,7 @@ export const HeadingEntry = defineComponent({
   tagName: 'aui-heading',
   description: 'Name the content that follows with a native heading. Set headingLevel for the surrounding document outline, and rank for the visual hierarchy. Use PageHeader for a full page header with supporting information.',
   props: z.object({
-    text: z.string().trim().min(1).max(512).describe('The words that name the content that follows.'),
+    text: limitedText().trim().min(1).max(512).describe('The words that name the content that follows.'),
     headingLevel: z.enum(HEADING_LEVELS).optional().describe('Native heading level from h1 to h6. Defaults to h2.'),
     rank: z.enum(RANKS).optional().describe('Visual rank independently of the heading level. Defaults to section.'),
     state: z.enum(SURFACE_STATES).describe('Which designed state to render.'),

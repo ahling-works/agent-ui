@@ -2,7 +2,8 @@ import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, stateMark, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { StateCopy, SurfaceState } from '../../states.js';
@@ -513,20 +514,17 @@ export class StatePanel extends SurfaceElement {
 }
 
 const fieldSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.path)
     .describe('Stable row identity, normally the JSON pointer. Must be unique within fields.'),
-  path: z
-    .string()
+  path: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.path)
     .describe('Where this value lives in the shared state, e.g. "/approvals/call-1/status".'),
-  value: z
-    .string()
+  value: limitedText()
     .max(STATE_PANEL_LIMITS.value)
     .describe('The current value, already rendered as text. Empty string means an empty value.'),
   change: z
@@ -543,14 +541,12 @@ const fieldSchema = z.object({
 });
 
 const changeSchema = z.object({
-  id: z
-    .string()
+  id: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.path)
     .describe('Stable identity for this history entry. Must be unique within changes.'),
-  path: z
-    .string()
+  path: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.path)
@@ -558,8 +554,7 @@ const changeSchema = z.object({
   change: z
     .enum(STATE_FIELD_CHANGES)
     .describe('What happened to that path: added, changed, removed, or unchanged.'),
-  at: z
-    .string()
+  at: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.at)
@@ -567,8 +562,7 @@ const changeSchema = z.object({
       'A human-visible time for the change. Pass the placeholder the host uses when the ' +
         'event carried no timestamp; never a raw epoch and never a value invented here.',
     ),
-  summary: z
-    .string()
+  summary: limitedText()
     .trim()
     .min(1)
     .max(STATE_PANEL_LIMITS.summary)
@@ -596,8 +590,7 @@ export const StatePanelEntry = defineComponent({
     'Do not use for a run\'s chronological record, or for a list of steps with progress.',
   alternatives: ['Timeline', 'TaskList', 'FactGrid'],
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(STATE_PANEL_LIMITS.label)
@@ -610,8 +603,7 @@ export const StatePanelEntry = defineComponent({
       .array(changeSchema)
       .max(STATE_PANEL_LIMITS.changes)
       .describe('Recent changes, newest first. Empty hides the history disclosure entirely.'),
-    conflict: z
-      .string()
+    conflict: limitedText()
       .max(STATE_PANEL_LIMITS.conflict)
       .describe(
         'Why a change was refused, in words. Empty string means nothing was refused. Name the ' +

@@ -6,20 +6,21 @@ import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import '@ahling_dev/agent-ui-core/components/button';
 import '@ahling_dev/agent-ui-core/components/select';
-import { z } from 'zod';
+import * as z from 'zod';
+import { instant, limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import styles from './availability-picker.css?inline';
 
 export const AVAILABILITY_STATUSES = ['free', 'tentative', 'busy', 'conflict'] as const;
 
 const boundedText = (length: number, description: string) =>
-  z.string().trim().min(1).max(length).describe(description);
+  limitedText().trim().min(1).max(length).describe(description);
 
 export const availabilitySlotSchema = z.object({
   id: boundedText(128, 'Stable host id for this proposed time.'),
-  start: z.string().datetime({ offset: true }).describe('Inclusive proposed start as an ISO 8601 instant with an offset.'),
-  end: z.string().datetime({ offset: true }).describe('Exclusive proposed end as an ISO 8601 instant with an offset.'),
+  start: instant('Inclusive proposed start as an ISO 8601 instant with an offset.'),
+  end: instant('Exclusive proposed end as an ISO 8601 instant with an offset.'),
   status: z.enum(AVAILABILITY_STATUSES).describe('Host-calculated free/busy result for the proposed time.'),
-  statusDetail: z.string().trim().max(240).optional().describe('Short explanation such as "Avery is tentative" or "2 conflicts".'),
+  statusDetail: limitedText().trim().max(240).optional().describe('Short explanation such as "Avery is tentative" or "2 conflicts".'),
 }).superRefine((slot, context) => {
   if (Date.parse(slot.end) <= Date.parse(slot.start)) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['end'], message: 'Slot end must be after its start.' });
@@ -28,12 +29,12 @@ export const availabilitySlotSchema = z.object({
 
 export const availabilityProposalSchema = z.object({
   title: boundedText(300, 'Meeting title kept visible while a time is chosen.'),
-  attendeeSummary: z.string().trim().max(300).optional().describe('Compact attendee summary, for example "4 people" or a bounded list of names.'),
+  attendeeSummary: limitedText().trim().max(300).optional().describe('Compact attendee summary, for example "4 people" or a bounded list of names.'),
   timeZone: boundedText(100, 'IANA time zone used to render every proposed time, for example America/Los_Angeles.'),
-  durationMinutes: z.number().int().min(5).max(480).describe('Current meeting duration in minutes.'),
-  durationOptions: z.array(z.number().int().min(5).max(480)).min(1).max(8).describe('Bounded duration choices in minutes.'),
+  durationMinutes: wholeNumber().min(5).max(480).describe('Current meeting duration in minutes.'),
+  durationOptions: z.array(wholeNumber().min(5).max(480)).min(1).max(8).describe('Bounded duration choices in minutes.'),
   slots: z.array(availabilitySlotSchema).min(1).max(12).describe('At most twelve host-calculated proposed times.'),
-  selectedSlotId: z.string().max(128).optional().describe('Host-confirmed selected slot id, if one has been accepted.'),
+  selectedSlotId: limitedText().max(128).optional().describe('Host-confirmed selected slot id, if one has been accepted.'),
 }).superRefine((proposal, context) => {
   if (new Set(proposal.durationOptions).size !== proposal.durationOptions.length) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['durationOptions'], message: 'Duration choices must be unique.' });
@@ -197,14 +198,14 @@ export const AvailabilityPickerEntry = defineComponent({
       description: 'Request a proposed time without creating or updating a meeting.',
       detail: z.object({
         slotId: z.string().describe('Stable id of the proposed time the person chose.'),
-        start: z.string().datetime({ offset: true }).describe('Inclusive ISO 8601 start of the chosen proposal.'),
-        end: z.string().datetime({ offset: true }).describe('Exclusive ISO 8601 end of the chosen proposal.'),
+        start: instant('Inclusive ISO 8601 start of the chosen proposal.'),
+        end: instant('Exclusive ISO 8601 end of the chosen proposal.'),
       }),
     },
     ChangeRequested: {
       browserName: 'aui-availability-change-requested',
       description: 'Request a new duration so the host can recalculate availability.',
-      detail: z.object({ durationMinutes: z.number().int().min(5).max(480).describe('Requested meeting duration in minutes.') }),
+      detail: z.object({ durationMinutes: wholeNumber().min(5).max(480).describe('Requested meeting duration in minutes.') }),
     },
   },
   acceptsChildren: false,

@@ -2,7 +2,8 @@ import { LitElement, html, css, unsafeCSS, nothing, type TemplateResult } from '
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { FormAssociation, asStrings, formDataOf } from '../../form-association.js';
 import styles from './choice-row.css?inline';
@@ -379,20 +380,17 @@ export class ChoiceRow extends LitElement {
 }
 
 const optionSchema = z.object({
-  value: z
-    .string()
+  value: limitedText()
     .trim()
     .min(1)
     .max(MAX_OPTION_VALUE_LENGTH)
     .describe('The value reported when this chip is chosen.'),
-  label: z
-    .string()
+  label: limitedText()
     .trim()
     .min(1)
     .max(MAX_OPTION_LABEL_LENGTH)
     .describe('The words a person reads on the chip.'),
-  description: z
-    .string()
+  description: limitedText()
     .max(MAX_OPTION_DESCRIPTION_LENGTH)
     .optional()
     .describe('A second line under the label, for when the label alone is ambiguous.'),
@@ -414,8 +412,7 @@ export const ChoiceRowEntry = defineComponent({
     'Form-associated: inside a form it submits the chosen value under the element name ' +
     'attribute, one entry per chip when multiple is set.',
   props: z.object({
-    label: z
-      .string()
+    label: limitedText()
       .trim()
       .min(1)
       .max(MAX_GROUP_LABEL_LENGTH)
@@ -439,9 +436,9 @@ export const ChoiceRowEntry = defineComponent({
       .describe('At most 100 chips, in reading order. Values must be unique.'),
     value: z
       .union([
-        z.string().max(MAX_OPTION_VALUE_LENGTH),
+        limitedText().max(MAX_OPTION_VALUE_LENGTH),
         z
-          .array(z.string().max(MAX_OPTION_VALUE_LENGTH))
+          .array(limitedText().max(MAX_OPTION_VALUE_LENGTH))
           .max(MAX_OPTIONS)
           .superRefine((values, context) => {
             if (new Set(values).size !== values.length) {

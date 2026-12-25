@@ -1,21 +1,22 @@
-import { z } from 'zod';
-const text = z.string().max(512).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
+const text = limitedText().max(512).regex(/^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/);
 export const workbookSchema = z.object({
     title: text.min(1).refine(value => value.trim().length > 0), subtitle: text.default(''),
     output: z.enum(['table', 'dashboard']).optional(),
     theme: z.enum(['executive', 'modern', 'analytical']).default('executive'),
     layout: z.enum(['balanced', 'spotlight', 'report']).default('balanced'),
     sheets: z.array(z.object({
-        name: z.string().min(1).max(31), note: text.default(''),
+        name: limitedText().min(1).max(31), note: text.default(''),
         table: z.object({ columns: z.array(text.min(1)).min(1).max(32), rows: z.array(z.array(text).max(32)).max(4096) }),
-        columns: z.array(z.object({ index: z.number().int().min(0).max(31),
+        columns: z.array(z.object({ index: wholeNumber().min(0).max(31),
             kind: z.enum(['auto', 'text', 'number', 'currency', 'percentage', 'date']).default('auto'),
-            unit: text.default(''), decimals: z.number().int().min(0).max(6).default(2),
+            unit: text.default(''), decimals: wholeNumber().min(0).max(6).default(2),
             width: z.number().min(10).max(80).nullish(), emphasis: z.enum(['none', 'dataBar', 'colorScale']).default('none'), total: z.boolean().default(false),
         })).max(32).nullish(),
     })).min(1).max(8),
-    cards: z.array(z.object({ label: text, sheet: text, row: z.number().int().min(0), column: z.number().int().min(0).max(31), note: text.default(''), tone: z.enum(['neutral', 'positive', 'warning', 'negative']).default('neutral') })).max(12).nullish(),
-    charts: z.array(z.object({ sheet: text, chart: z.object({ kind: z.enum(['bar', 'horizontalBar', 'stackedBar', 'line', 'area', 'pie', 'doughnut']), title: text, categoryColumn: z.number().int().min(0).max(31), valueColumns: z.array(z.number().int().min(0).max(31)).min(1).max(8), showLegend: z.boolean().default(true), showDataLabels: z.boolean().default(false) }) })).max(8).nullish(),
+    cards: z.array(z.object({ label: text, sheet: text, row: wholeNumber().min(0), column: wholeNumber().min(0).max(31), note: text.default(''), tone: z.enum(['neutral', 'positive', 'warning', 'negative']).default('neutral') })).max(12).nullish(),
+    charts: z.array(z.object({ sheet: text, chart: z.object({ kind: z.enum(['bar', 'horizontalBar', 'stackedBar', 'line', 'area', 'pie', 'doughnut']), title: text, categoryColumn: wholeNumber().min(0).max(31), valueColumns: z.array(wholeNumber().min(0).max(31)).min(1).max(8), showLegend: z.boolean().default(true), showDataLabels: z.boolean().default(false) }) })).max(8).nullish(),
 });
 export type WorkbookDesign = z.infer<typeof workbookSchema>;
 export type WorkbookSheet = WorkbookDesign['sheets'][number];

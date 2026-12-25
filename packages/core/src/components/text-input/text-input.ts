@@ -2,7 +2,8 @@ import { html, css, unsafeCSS, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import { z } from 'zod';
+import * as z from 'zod';
+import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -370,11 +371,11 @@ export const TextInputEntry = defineComponent({
       .describe(
         'The control"s accessible name, e.g. "Work email". Give it the same words as the wrapping Field"s label.',
       ),
-    inputId: z.string().max(128).refine((value) => value === '' || INPUT_ID.test(value)).optional()
+    inputId: limitedText().max(128).refine((value) => value === '' || INPUT_ID.test(value)).optional()
       .describe('ID of the inner native input, independent of the custom element id. Use a bounded ASCII identifier; omitted leaves the native id unset.'),
-    describedBy: z.string().max(2063).refine((value) => value === '' || DESCRIPTION_IDS.test(value)).optional()
+    describedBy: limitedText().max(2063).refine((value) => value === '' || DESCRIPTION_IDS.test(value)).optional()
       .describe('Up to 16 space-separated description IDs in the custom element host tree. Element reflection links them to the inner input, including notices inserted later. Other components\' private shadow content is not reachable.'),
-    autocomplete: z.string().max(256).regex(AUTOCOMPLETE).optional()
+    autocomplete: limitedText().max(256).regex(AUTOCOMPLETE).optional()
       .describe('Native autocomplete token string, for example "off", "name" or "section-profile given-name". Letters, digits, spaces and hyphens only; omitted leaves browser policy unchanged.'),
     spellcheck: z.boolean().optional()
       .describe('Whether the browser may check spelling on the inner input. Defaults to true; set false for identifiers and deterministic previews.'),
@@ -401,9 +402,7 @@ export const TextInputEntry = defineComponent({
       .boolean()
       .optional()
       .describe('Whether the current value has been rejected. Put the reason in the Field"s error.'),
-    maxlength: z
-      .number()
-      .int()
+    maxlength: wholeNumber()
       .nonnegative()
       .optional()
       .describe('The longest value accepted, in characters. Use 0 to leave it unlimited.'),

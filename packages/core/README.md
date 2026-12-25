@@ -9,7 +9,7 @@ point.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.13.2 @ahling_dev/agent-ui-core@0.13.2 @ahling_dev/agent-ui-mcp-apps@0.13.2 @ahling_dev/agent-ui-ag-ui@0.13.2 @ahling_dev/agent-ui-a2ui@0.13.2
+npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
 ```
 
 ## Quick start
@@ -47,7 +47,7 @@ Five tools — `list_components`, `get_component_schema`,
 `dist/` it shipped in, makes no network call, and writes nothing. The same
 server is importable as `@ahling_dev/agent-ui-core/mcp-server` for a host that
 owns its own transport. Full reference:
-[catalog server](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/catalog-server.md).
+[catalog server](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/catalog-server.md).
 
 ## Embedded MCP Apps widget
 
@@ -59,7 +59,7 @@ documents from `artifacts/widgets/manifest.json` with their MCP server.
 Only `components/surface-shell/` is protocol-aware. `host-protocol.ts` maps
 wire shapes onto the framework's own `HostContext` and `HostMessage` types;
 `host-bridge.ts` is the only file that imports `@ahling_dev/agent-ui-mcp-apps`,
-declared as an exact coordinated dependency (`0.13.2`). The document's
+declared as an exact coordinated dependency (`0.14.0`). The document's
 bootstrap, `startWidget()` from `components/surface-shell/embedded/widget-entry`,
 applies host context to the shell, binds `structuredContent` onto the slotted
 component's declared properties, reports size, and returns a disposer that
@@ -67,12 +67,12 @@ also carries content-free `diagnostics()`.
 
 | Topic | Page |
 |---|---|
-| The five pieces and the two boundaries | [Architecture](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/architecture.md) |
-| What the widget does with each host-context field | [Host context](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/host-context.md) |
-| How a tool result becomes properties | [Data binding](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/data-binding.md) |
-| The shell's states, attributes and events | [Surface shell](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/surface-shell.md) |
-| `HostBridge` and hosts that never answer initialize | [Legacy hosts](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/legacy-hosts.md) |
-| Reading `diagnostics()` | [Diagnostics](https://github.com/markus41/agent-ui/blob/main/docs/mcp-apps/diagnostics.md) |
+| The five pieces and the two boundaries | [Architecture](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/architecture.md) |
+| What the widget does with each host-context field | [Host context](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/host-context.md) |
+| How a tool result becomes properties | [Data binding](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/data-binding.md) |
+| The shell's states, attributes and events | [Surface shell](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/surface-shell.md) |
+| `HostBridge` and hosts that never answer initialize | [Legacy hosts](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/legacy-hosts.md) |
+| Reading `diagnostics()` | [Diagnostics](https://github.com/ahling-works/agent-ui/blob/main/docs/mcp-apps/diagnostics.md) |
 
 Editors and web-component tooling discover the elements through the
 standard `package.json#customElements` field. The generated
@@ -80,8 +80,8 @@ standard `package.json#customElements` field. The generated
 events, slots, CSS parts, designed states, and the semantic tokens each element
 consumes; it is also exported as `@ahling_dev/agent-ui-core/custom-elements.json`.
 
-The documentation, one topic per page, is under [`docs/components/`](https://github.com/markus41/agent-ui/blob/main/docs/components/README.md).
+The documentation, one topic per page, is under [`docs/components/`](https://github.com/ahling-works/agent-ui/blob/main/docs/components/README.md).
 
 This package is ESM-only and unlicensed for public use. See the repository's
-[support matrix](https://github.com/markus41/agent-ui/blob/main/SUPPORT.md)
-and [upgrade notes](https://github.com/markus41/agent-ui/blob/main/UPGRADING.md).
+[support matrix](https://github.com/ahling-works/agent-ui/blob/main/SUPPORT.md)
+and [upgrade notes](https://github.com/ahling-works/agent-ui/blob/main/UPGRADING.md).

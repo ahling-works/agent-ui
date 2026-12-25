@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ahling-agent-ui"
+name = "agent-ui-sdk"
 description = "Build, validate and send Agent UI surfaces from Python."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,8 +25,8 @@ dependencies = ["jsonschema>=4.18"]
 dynamic = ["version"]
 
 [project.urls]
-Documentation = "https://github.com/markus41/agent-ui/blob/main/docs/agents/python-sdk.md"
-Source = "https://github.com/markus41/agent-ui/tree/main/python"
+Documentation = "https://github.com/ahling-works/agent-ui/blob/main/docs/agents/python-sdk.md"
+Source = "https://github.com/ahling-works/agent-ui/tree/main/python"
 
 [dependency-groups]
 dev = [
