@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "102ac6d",
+  "commit": "6d6afab",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -554,6 +554,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "ClipReview": {
+      "tagName": "aui-clip-review",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "CollisionResolver": {
       "tagName": "aui-collision-resolver",
       "states": [
@@ -1076,6 +1091,21 @@
       ],
       "variants": 5,
       "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "LiveScreen": {
+      "tagName": "aui-live-screen",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
       "rulesEvaluated": 87,
       "violations": 0
     },

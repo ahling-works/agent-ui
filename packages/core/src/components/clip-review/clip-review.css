@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  padding: var(--aui-space-4, 16px) var(--aui-space-5, 24px) var(--aui-space-5, 24px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  box-sizing: border-box;
+}
+
+.label {
+  margin: 0;
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+  overflow-wrap: anywhere;
+}
+
+/* Side by side when there is room, stacked when there is not; the two frames always share one size. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--aui-space-3, 12px);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  overflow: hidden;
+}
+
+/* The image's own box, centred in the frame. The marker is placed in it, so it stays on the
+   same point of the image whatever the image's shape. Out of flow, so it never stretches the frame. */
+.picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.side-label {
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* A ring, not a filled dot, so the point it marks stays visible through it. */
+.point,
+.point-key {
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--aui-color-warning, #f2b544);
+  outline: 2px solid var(--aui-surface-raised, #0b1521);
+}
+
+.point {
+  position: absolute;
+  inline-size: 28px;
+  block-size: 28px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.point-key {
+  display: inline-block;
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  border-width: 2px;
+  outline: none;
+}
+
+.moment {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 70ch;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* The shared loading rule sizes silhouette pieces along a column, which leaves the ones in a row
+   with no height. */
+.state-keep > .state[data-kind='loading'] .sk-row > .sk-line {
+  block-size: var(--aui-space-3, 12px);
+}
+
+.state-keep > .state[data-kind='loading'] .sk-row:first-child {
+  flex: 1 1 auto;
+  align-items: stretch;
+}
+
+@media (forced-colors: active) {
+  .point,
+  .point-key {
+    border-color: Highlight;
+    outline: none;
+  }
+}

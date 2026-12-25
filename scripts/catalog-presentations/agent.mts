@@ -272,6 +272,34 @@ export default {
       },
     },
   ],
+  LiveScreen: [
+    {
+      name: 'live-frame',
+      label: 'Live run',
+      description: 'Show the latest frame with the step and frame rate while a session runs.',
+      props: { label: 'Run 4 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'live', step: 'Step 12: entering the plaza', fps: 58 },
+    },
+    {
+      name: 'ended-run',
+      label: 'Ended run',
+      description: 'Keep the last frame on screen after a session stops.',
+      props: { label: 'Run 3 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'ended', step: 'Step 40: plaza complete' },
+    },
+  ],
+  ClipReview: [
+    {
+      name: 'marked-regression',
+      label: 'Marked regression',
+      description: 'Ring the point that changed and say what to look for.',
+      props: { label: 'Plaza deck, run 3 and run 4', beforeUrl: './run-before.png', beforeLabel: 'Run 3', beforeAlt: 'Player standing on the plaza deck', afterUrl: './run-after.png', afterLabel: 'Run 4', afterAlt: 'Player falling through a gap where the deck was', marker: { x: 62, y: 70, label: 'Player falls below the deck' } },
+    },
+    {
+      name: 'without-marker',
+      label: 'Whole-frame comparison',
+      description: 'Compare two frames when no single point matters.',
+      props: { label: 'Plaza lighting, build 12 and build 13', beforeUrl: './run-before.png', beforeLabel: 'Build 12', beforeAlt: 'Plaza with its deck', afterUrl: './run-after.png', afterLabel: 'Build 13', afterAlt: 'Plaza with a gap in its deck' },
+    },
+  ],
   ConversationMap: [
     {
       name: 'outputs-only',

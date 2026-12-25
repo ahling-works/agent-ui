@@ -378,6 +378,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/clip-review": {
+          "declaration": "dist/components/clip-review/clip-review.d.ts",
+          "sha256": "78bd79385c4093500cd4bffbc3d0ae204cae8973bcd581171a19ee30f98c791a",
+          "files": [
+            "dist/components/clip-review/clip-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/clipboard": {
           "declaration": "dist/components/clipboard/clipboard.d.ts",
           "sha256": "ccc121e05af96ee7391ca7a8e1eab3fe037373a9e1c88c6fe757f39387da8ab5",
@@ -697,6 +706,15 @@
           "sha256": "3ffb4d2b21adf05dadde7b70e4707fe763d0d84e673e6f1605ff8c8299224f47",
           "files": [
             "dist/components/list-row/list-row.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/live-screen": {
+          "declaration": "dist/components/live-screen/live-screen.d.ts",
+          "sha256": "8f3c03c0b16ebe7f8ef5fbff96c6952cd93bba9add072e21ff5c9f05f496e381",
+          "files": [
+            "dist/components/live-screen/live-screen.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1362,7 +1380,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "a503df6c9045d322791a6f5736cc0b737094f3ce83c0c8f77a12197a86ecc6f5",
+          "sha256": "e2bf4c43bd8649a68b5c3c4728e9053166929134fa1eab94bb54f75ca837d0a0",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1394,6 +1412,7 @@
             "dist/components/checkbox/checkbox.d.ts",
             "dist/components/choice-row/choice-row.d.ts",
             "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/components/clip-review/clip-review.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
             "dist/components/combobox/combobox-model.d.ts",
@@ -1435,6 +1454,7 @@
             "dist/components/kanban/kanban.d.ts",
             "dist/components/key-chord/key-chord.d.ts",
             "dist/components/list-row/list-row.d.ts",
+            "dist/components/live-screen/live-screen.d.ts",
             "dist/components/meeting-brief/meeting-brief.d.ts",
             "dist/components/meeting-list/meeting-list.d.ts",
             "dist/components/members-table/members-table.d.ts",
@@ -1664,7 +1684,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "4966526e57ce512a14919aa721c05b79354251213a7597261e8d34a27822787a",
+          "sha256": "b99e5f26ef69f63db0bfec54eedeb95b9e3b5f5085ffc3158754a5e959fcc82f",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",

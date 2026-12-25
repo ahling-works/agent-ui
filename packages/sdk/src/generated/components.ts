@@ -514,6 +514,29 @@ export interface ClipboardProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface ClipReviewProps {
+  /** What is being compared, e.g. "Main Street plaza, run 3 and run 4". */
+  readonly label: string;
+  /** The before frame. A relative URL, or an https URL the host approves. */
+  readonly beforeUrl: string;
+  /** Names the before frame, e.g. "Run 3". */
+  readonly beforeLabel?: string | undefined;
+  /** What the before frame shows, for people who cannot see it. */
+  readonly beforeAlt?: string | undefined;
+  /** The after frame. A relative URL, or an https URL the host approves. */
+  readonly afterUrl: string;
+  /** Names the after frame, e.g. "Run 4". */
+  readonly afterLabel?: string | undefined;
+  /** What the after frame shows, for people who cannot see it. */
+  readonly afterAlt?: string | undefined;
+  /** The point that matters on the after frame, with what happens there. */
+  readonly marker?: undefined | { readonly "label": string; readonly "x": number; readonly "y": number };
+  /** What to look for, in one or two sentences. */
+  readonly note?: string | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface CollisionResolverProps {
   /** Opaque host-owned key identifying this collision. Never displayed, and never itself the target of a resolution — the host's own projected controls already carry that context. */
   readonly collisionKey: string;
@@ -1110,6 +1133,23 @@ export interface ListRowProps {
   /** Whether the host"s menu for this row is open right now. Set it back while the menu is showing so the trigger announces the truth. Defaults to false. */
   readonly menuOpen?: boolean | undefined;
   /** Which designed state to render. Use "ready" once the row can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface LiveScreenProps {
+  /** What this screen belongs to, e.g. "Run 4 · Legion Go". */
+  readonly label: string;
+  /** The latest frame. A relative URL, or an https URL the host approves. */
+  readonly frameUrl?: string | undefined;
+  /** What the frame shows, for people who cannot see it. */
+  readonly frameAlt?: string | undefined;
+  /** Whether the session is live, paused or ended. */
+  readonly status: "ended" | "live" | "paused";
+  /** The step the frame was taken at, e.g. "Step 12: entering the plaza". */
+  readonly step?: string | undefined;
+  /** Frames per second the session is running at. Omit when unknown. */
+  readonly fps?: number | undefined;
+  /** Which designed state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -2219,6 +2259,8 @@ export interface ComponentFactories {
   readonly CitationChip: ComponentFactory<CitationChipProps>;
   /** Show a labelled plain-text or code-like value and let a person request that the host copy it. The component never writes to the clipboard itself: the host handles permission and failure, then sets copied only after a successful write. Value renders as inert text, never HTML or Markdown. Loading and streaming retain the value but disable copying until it is settled; offline retains the last value with a warning. Do not put secrets in a declarative payload. */
   readonly Clipboard: ComponentFactory<ClipboardProps>;
+  /** Compare two frames of the same moment, before and after a change, and mark the point that matters on the after frame. Use it to show a person what a finding looks like so they can decide on it, e.g. a visual regression between two test runs. Name both frames and give each an alt text. Do not use it for a single picture or for more than two frames. */
+  readonly ClipReview: ComponentFactory<ClipReviewProps>;
   /**
    * Presents one detected collision: its classification (exact-duplicate, filename-collision, or concurrent-edit), the evidence for that classification, and a fixed pair of named slots for the host's own resolution controls. Never calls Graph, never classifies from evidence itself, and never resolves anything — classification and evidence come from the host, and this element falls back to an error state rather than rendering ready when the classification lacks proven evidence of its own kind. Every resolution control is the host's own light-DOM child (skip/keep-both for exact-duplicate, a separately-named-copy/replace pair for filename-collision, review-difference/overwrite for concurrent-edit), so a blocked or failed element can never remove the gate on a destructive choice.
    * Use when: Use once a host has already detected a collision and needs to show a person the evidence before they choose. Project the two resolution controls the current classification exposes into their named slots, and for concurrent-edit optionally project a comparison, e.g. aui-diff-view, into the "comparison" slot.
@@ -2317,6 +2359,8 @@ export interface ComponentFactories {
   readonly KeyChord: ComponentFactory<KeyChordProps>;
   /** Draw one thing in a list a person acts on — a conversation, a document waiting to be reviewed, a message waiting to be triaged. Give it a title and the row is openable; add time, snippet and meta to make the list scannable without opening anything. Use rowState for where that one thing has got to, and tone to colour it — the word is always shown, so the colour only repeats it. Put the two or three actions worth reaching for in actions, and everything else in menuItems: the row draws a menu button and reports WHERE to open it, and the host owns the menu itself. Reach for a DataGrid instead when the point is comparing values down a column rather than opening one thing. Set href only when native link semantics are useful; the component still reports activation to the host. */
   readonly ListRow: ComponentFactory<ListRowProps>;
+  /** Show one running session's screen as a tile: its latest frame, what it is, whether it is live, paused or ended, the step the frame was taken at, and its frame rate. Put several in a Grid to watch a wall of runs. Give each frame an alt text that says what is on screen. Do not use it for a static picture or a chart; it is for a session that keeps producing frames. */
+  readonly LiveScreen: ComponentFactory<LiveScreenProps>;
   /** Show a pre-meeting brief: title, time and location, agenda items, attendees with their response, related mail, files and links as chips, and follow-ups with owners and due dates. Send the whole brief at once with stable ids. Opening an item and toggling a follow-up are requests only; the host opens, records, and sends the updated brief. */
   readonly MeetingBrief: ComponentFactory<MeetingBriefProps>;
   /** Show the meetings found in a requested date range BEFORE any of them are acted on. Give every meeting an opaque key, a subject, a start and end as ISO 8601 instants with an offset, and isOrganizer so the row can offer the right verb: an organised meeting offers Cancel, an invited meeting offers Decline. Never calls Graph or any network, and never cancels or declines anything itself — activating a row requests against its key, and the host resolves, confirms, and acts. Set a meeting’s outcome once the host has completed the request. Always states the searched range, including when no meetings matched it. */
@@ -2536,6 +2580,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'ChoiceRow',
   'CitationChip',
   'Clipboard',
+  'ClipReview',
   'CollisionResolver',
   'Combobox',
   'CommandPalette',
@@ -2571,6 +2616,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Kanban',
   'KeyChord',
   'ListRow',
+  'LiveScreen',
   'MeetingBrief',
   'MeetingList',
   'MembersTable',

@@ -175,6 +175,10 @@
       "types": "./dist/components/choice-row/choice-row.d.ts",
       "import": "./dist/components/choice-row/choice-row.js"
     },
+    "./components/clip-review": {
+      "types": "./dist/components/clip-review/clip-review.d.ts",
+      "import": "./dist/components/clip-review/clip-review.js"
+    },
     "./components/clipboard": {
       "types": "./dist/components/clipboard/clipboard.d.ts",
       "import": "./dist/components/clipboard/clipboard.js"
@@ -290,6 +294,10 @@
     "./components/list-row": {
       "types": "./dist/components/list-row/list-row.d.ts",
       "import": "./dist/components/list-row/list-row.js"
+    },
+    "./components/live-screen": {
+      "types": "./dist/components/live-screen/live-screen.d.ts",
+      "import": "./dist/components/live-screen/live-screen.js"
     },
     "./components/meeting-brief": {
       "types": "./dist/components/meeting-brief/meeting-brief.d.ts",
