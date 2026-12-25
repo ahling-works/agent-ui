@@ -45,11 +45,15 @@ it('resyncs when a button recovers via a property change', async () => {
   try {
     await toolbar.updateComplete;
     await save.updateComplete;
-    expect(save.shadowRoot?.querySelector('button')?.tabIndex).toBe(-1);
+    // Without a label the button draws its error state, so there is no action to give a tab stop.
+    expect(save.shadowRoot?.querySelector('[part~="state-action"]')).not.toBeNull();
+    expect(save.shadowRoot?.querySelector('[part~="root"]')).toBeNull();
 
     save.label = 'Save';
     await save.updateComplete;
-    expect(save.shadowRoot?.querySelector('button')?.getAttribute('tabindex')).toBeNull();
+    const action = save.shadowRoot?.querySelector<HTMLButtonElement>('[part~="root"]');
+    expect(action?.getAttribute('aria-label')).toBe('Save');
+    expect(action?.getAttribute('tabindex')).toBeNull();
   } finally {
     toolbar.remove();
   }
