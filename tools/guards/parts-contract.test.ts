@@ -273,5 +273,6 @@ describe('parts contract', () => {
     expect(observed, 'no parts were observed in any shadow root').toBeGreaterThan(
       getCatalog().length,
     );
-  });
+    // Mounts the whole catalog, which takes 10 to 20 s; vitest 4 fails a test that overruns.
+  }, 60_000);
 });

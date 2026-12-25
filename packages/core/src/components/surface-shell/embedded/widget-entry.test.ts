@@ -596,7 +596,7 @@ describe('widget observability', () => {
       '*',
     );
     // The raw malformed payload never appears anywhere in what was logged.
-    expect(postMessage.mock.calls.some(([data]) => JSON.stringify(data).includes('"method":""'))).toBe(false);
+    expect(postMessage.mock.calls.some(([data]: unknown[]) => JSON.stringify(data).includes('"method":""'))).toBe(false);
   });
 
   it('bounds the wire-activity ring buffer to the last 32 entries', async () => {

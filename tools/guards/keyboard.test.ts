@@ -118,7 +118,8 @@ describe('keyboard traversal guard', () => {
     console.log(`propVariants dropped ${totalDropped} combination(s) across the catalog (bounded by VARIANT_CAP)`);
     expect(uncoveredByEntry, `uncovered enum values:\n${uncoveredByEntry.join('\n')}`).toEqual([]);
     expect(failures, failures.join('\n')).toEqual([]);
-  });
+    // Mounts the whole catalog, which takes 10 to 20 s; vitest 4 fails a test that overruns.
+  }, 60_000);
 
   it('no element is removed from the tab order with a negative tabindex while still being interactive, in every prop variant', async () => {
     // The one legitimate `tabindex="-1"`: a member of a WAI-ARIA composite
