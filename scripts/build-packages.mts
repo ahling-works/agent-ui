@@ -302,6 +302,8 @@ async function buildCore() {
     'surface-shell/embedded/strict-policy',
     'combobox/combobox-model',
     'command-palette/fuzzy-match',
+    'markdown/markdown-parser',
+    'people-picker/people-picker-model',
   ]) {
     await bundle(
       `packages/core/src/components/${module}.ts`,
