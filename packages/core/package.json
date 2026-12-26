@@ -595,6 +595,10 @@
       "types": "./dist/components/option-cards/option-cards.d.ts",
       "import": "./dist/components/option-cards/option-cards.js"
     },
+    "./components/section-index": {
+      "types": "./dist/components/section-index/section-index.d.ts",
+      "import": "./dist/components/section-index/section-index.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

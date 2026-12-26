@@ -154,6 +154,29 @@ export default {
       ],
     },
   }],
+  SectionIndex: [{
+    name: 'settings-page',
+    label: 'Settings page',
+    description: 'List the parts of one settings page without group headings or counts.',
+    props: {
+      label: 'Settings on this page', currentId: 'notifications',
+      groups: [{ sections: [
+        { id: 'profile', label: 'Profile' }, { id: 'notifications', label: 'Notifications' },
+        { id: 'privacy', label: 'Privacy' }, { id: 'export', label: 'Export your data' },
+      ] }],
+    },
+  }, {
+    name: 'review-with-counts',
+    label: 'Review with counts',
+    description: 'Show how much is left to read in each part of a long review.',
+    props: {
+      label: 'In this review', currentId: 'changes',
+      groups: [
+        { label: 'To read', sections: [{ id: 'changes', label: 'Changed clauses', count: 14 }, { id: 'questions', label: 'Open questions', count: 5 }] },
+        { label: 'For reference', sections: [{ id: 'unchanged', label: 'Unchanged clauses', count: 62 }, { id: 'definitions', label: 'Definitions', count: 0 }] },
+      ],
+    },
+  }],
   RadioGroup: [{
     name: 'record-density',
     label: 'Choose a record density',

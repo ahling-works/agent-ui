@@ -25,7 +25,7 @@ export const CATEGORIES = [
     id: 'navigation',
     label: 'Navigation and structure',
     blurb: 'Where a person is and where they can go: headers, breadcrumbs, tabs, menus, steppers, flows, paging.',
-    members: ['Heading', 'PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
+    members: ['Heading', 'PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'SectionIndex', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
   },
   {
     id: 'data',

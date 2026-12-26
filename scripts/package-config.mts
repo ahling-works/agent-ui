@@ -16,6 +16,7 @@ export const COMPONENTS = [
   'live-frame',
   'segmented-control',
   'option-cards',
+  'section-index',
   'decision-card',
   'decision-log',
   'attachment-chip',
