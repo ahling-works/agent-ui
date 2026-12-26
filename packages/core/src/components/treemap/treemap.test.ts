@@ -241,6 +241,17 @@ describe('Treemap levels', () => {
     expect(el.shadowRoot!.activeElement).toBe(crumbs);
   });
 
+  it('moves focus on when the host itself goes up to the level under it', async () => {
+    const path = [PATH[0]!, { id: 'b', label: 'Bravo' }, { id: 'deep', label: 'Deep' }];
+    const el = await mount({ items: many(3), path });
+    const crumbs = $<HTMLElement & { updateComplete: Promise<boolean> }>(el, 'aui-breadcrumb')!;
+    await crumbs.updateComplete;
+    [...crumbs.shadowRoot!.querySelectorAll<HTMLElement>('button')].at(-1)!.focus();
+    await set(el, { path: path.slice(0, 2) });
+    await set(el, {});
+    expect((el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.focusKey).toMatch(/^tile:/);
+  });
+
   it('leaves focus on a breadcrumb nobody pressed while parts and levels arrive', async () => {
     const path = [PATH[0]!, { id: 'b', label: 'Bravo' }];
     const el = await mount({ items: many(3), path, state: 'streaming' });
