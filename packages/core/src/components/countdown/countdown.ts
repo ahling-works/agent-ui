@@ -1,4 +1,4 @@
-import { css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from 'lit';
+import { css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
@@ -139,7 +139,8 @@ export class Countdown extends SurfaceElement {
   }
 
   private get counting(): boolean {
-    return this.isConnected && (this.stateKind === 'ready' || this.stateKind === 'offline');
+    const kind = this.stateKind;
+    return this.isConnected && (kind === 'ready' || kind === 'offline' || kind === 'streaming');
   }
 
   override connectedCallback(): void {
@@ -157,13 +158,14 @@ export class Countdown extends SurfaceElement {
     super.disconnectedCallback();
   }
 
-  protected override willUpdate(changed: PropertyValues<this>): void {
+  protected override willUpdate(): void {
     const { label, target, variant } = this;
-    this.valid = propsSchema.safeParse({ label, target, variant, elapsedLabel: this.elapsedLabel || undefined, state: 'ready' }).success;
-    if (!changed.has('target')) return;
-    const next = this.valid ? instantMs(target) : Number.NaN;
+    const accepted = propsSchema.safeParse({ label, target, variant, elapsedLabel: this.elapsedLabel || undefined, state: 'ready' }).success;
+    const next = accepted ? instantMs(target) : Number.NaN;
+    // The schema reads the shape of an instant; `+99:00` has the shape and is no time.
+    this.valid = Number.isFinite(next);
     // The same instant written another way is the same target.
-    if (next === this.targetMs) return;
+    if (!this.valid || next === this.targetMs) return;
     this.targetMs = next;
     this.lastLeft = undefined;
     this.announcement = '';
@@ -183,6 +185,8 @@ export class Countdown extends SurfaceElement {
     // Wake when the drawn second changes, not a second after whenever this ran.
     if (left > 0) this.timer = setTimeout(this.look, left % SECOND || SECOND);
     if (secondsLeft(left) !== this.drawnSeconds) this.requestUpdate();
+    // The target may still change, so its end is not yet something to say or report.
+    if (this.stateKind === 'streaming') return;
     if (before !== undefined && SPOKEN_AT.some((mark) => before > mark && left <= mark)) this.announcement = this.spoken(left);
     if (left > 0 || this.reported.has(this.targetMs)) return;
     this.reported.add(this.targetMs);

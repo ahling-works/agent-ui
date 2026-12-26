@@ -233,3 +233,51 @@ describe('Countdown', () => {
     expect(CountdownEntry.props.safeParse(CountdownEntry.preview!.props).success).toBe(true);
   });
 });
+
+describe('Countdown with props that arrive in parts or make no time', () => {
+  it('starts once the label arrives after the target, and reports nothing early', async () => {
+    const heard: CountdownElapsedDetail[] = [];
+    const el = await mount({ label: '' }, heard);
+    expect(stateKind(el)).toBe('error');
+    // More than a few update rounds here means it is asking for itself for ever.
+    let rounds = 0;
+    const request = el.requestUpdate.bind(el);
+    el.requestUpdate = (...args: Parameters<typeof request>) => {
+      if ((rounds += 1) < 50) request(...args);
+    };
+    await set(el, { label: 'Voting closes' });
+    expect(rounds).toBeLessThan(5);
+    expect(stateKind(el)).toBe('ready');
+    expect(remaining(el)).toContain('1');
+    expect(heard).toEqual([]);
+  });
+
+  it.each(['+99:00', '+24:00'])('shows the error state for the impossible offset %s', async (offset) => {
+    const heard: CountdownElapsedDetail[] = [];
+    const el = document.createElement('aui-countdown') as Countdown;
+    el.addEventListener('aui-countdown-elapsed', (event) => heard.push((event as CustomEvent).detail));
+    let rounds = 0;
+    const request = el.requestUpdate.bind(el);
+    el.requestUpdate = (...args: Parameters<typeof request>) => {
+      if ((rounds += 1) < 50) request(...args);
+    };
+    Object.assign(el, { label: 'x', target: `2030-05-01T09:00:00${offset}` });
+    document.body.append(el);
+    await settle(el);
+    expect(rounds).toBeLessThan(10);
+    expect(stateKind(el)).toBe('error');
+    expect(heard).toEqual([]);
+  });
+
+  it('keeps counting while the target may still change, and reports the end only once it is settled', async () => {
+    const heard: CountdownElapsedDetail[] = [];
+    const el = await mount({ target: at(5 * SECOND), state: 'streaming' }, heard);
+    const before = remaining(el);
+    await pass(el, 2 * SECOND);
+    expect(remaining(el)).not.toBe(before);
+    await pass(el, 5 * SECOND);
+    expect(heard).toEqual([]);
+    await set(el, { state: 'ready' });
+    expect(heard).toHaveLength(1);
+  });
+});
