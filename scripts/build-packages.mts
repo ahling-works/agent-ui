@@ -236,6 +236,8 @@ async function buildCore() {
     'heading-level',
     'json-size',
     'keyboard-navigation',
+    'passage-anchor',
+    'controllers/focus-return-controller',
     'localization',
     'manifest',
     'resolver/index',
