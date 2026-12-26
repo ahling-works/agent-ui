@@ -583,6 +583,10 @@
       "types": "./dist/components/control-tile/control-tile.d.ts",
       "import": "./dist/components/control-tile/control-tile.js"
     },
+    "./components/attention-list": {
+      "types": "./dist/components/attention-list/attention-list.d.ts",
+      "import": "./dist/components/attention-list/attention-list.js"
+    },
     "./components/sortable-list": {
       "types": "./dist/components/sortable-list/sortable-list.d.ts",
       "import": "./dist/components/sortable-list/sortable-list.js"

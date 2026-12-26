@@ -747,4 +747,30 @@ export default {
       },
     },
   ],
+  AttentionList: [
+    {
+      name: 'one-condition',
+      label: 'One condition',
+      description: 'A single condition with one safe action and nothing folded away.',
+      props: {
+        label: 'Waiting on you', visibleCount: 3,
+        items: [
+          { id: 'card', title: 'The payment card ends this month', nextStep: 'Add the new card so invoices keep going out.', actionLabel: 'Open billing' },
+        ],
+      },
+    },
+    {
+      name: 'hideable-notices',
+      label: 'Notices a person can hide',
+      description: 'Three conditions shown at once, each with a way to hide the notice without fixing the cause.',
+      props: {
+        visibleCount: 3,
+        items: [
+          { id: 'import', title: 'Last night\'s import stopped halfway', nextStep: 'Read the log, then start it again.', actionLabel: 'Read the log', hideable: true },
+          { id: 'printer', title: 'The label printer is out of paper', nextStep: 'Load a new roll.', hideable: true },
+          { id: 'invite', title: 'Two invitations came back undelivered', nextStep: 'Check the addresses and send them again.', actionLabel: 'See addresses', hideable: true },
+        ],
+      },
+    },
+  ],
 };

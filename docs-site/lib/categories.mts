@@ -43,7 +43,7 @@ export const CATEGORIES = [
     id: 'status',
     label: 'Status and feedback',
     blurb: 'One word or one line about the state of a thing: badges, pills, dots, avatars, banners, toasts, empty and loading states, progress.',
-    members: ['Badge', 'Tag', 'StatusPill', 'ControlTile', 'UnreadDot', 'Avatar', 'Eyebrow', 'Banner', 'Toast', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress', 'Countdown'],
+    members: ['Badge', 'Tag', 'StatusPill', 'ControlTile', 'UnreadDot', 'Avatar', 'Eyebrow', 'Banner', 'Toast', 'AttentionList', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress', 'Countdown'],
   },
   {
     id: 'overlays',
