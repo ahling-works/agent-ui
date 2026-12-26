@@ -94,7 +94,6 @@ export class AttentionList extends SurfaceElement {
   private hiding: { readonly id: string; readonly title: string } | undefined;
 
   private readonly focusReturn = new FocusReturnController(this, {
-    available: () => this.stateKind === 'ready',
     fallback: (key) => this.focusAfter(key),
   });
 

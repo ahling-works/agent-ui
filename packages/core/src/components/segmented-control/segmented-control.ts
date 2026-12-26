@@ -21,7 +21,7 @@ const STATE_COPY = {
   },
   error: {
     title: 'Could not show these options',
-    detail: 'It needs a name and two to six options, each with its own value and label.',
+    detail: 'It needs a name and up to six options, each with its own value and label.',
     action: 'Retry',
   },
   offline: {
@@ -65,7 +65,7 @@ const propsSchema = z.object({
         context.addIssue({ code: 'custom', message: 'Option values must be unique.' });
       }
     })
-    .describe('Two to six options in reading order. Values must be unique.'),
+    .describe('Up to six options in reading order; one alone is no choice. Values must be unique.'),
   value: limitedText().max(LIMITS.value).describe('The chosen value, set by the host. Empty when nothing is chosen.'),
   size: z.enum(['sm', 'md']).optional().describe('Height of the strip: "md" by default, "sm" for a dense toolbar.'),
   stretch: z.boolean().optional().describe('Whether the options share the full width of the container. Defaults to false.'),
@@ -186,7 +186,7 @@ export const SegmentedControlEntry = defineComponent({
   name: 'SegmentedControl',
   tagName: 'aui-segmented-control',
   description:
-    'Let a person choose one value from two to six short options in one compact strip, such as a time range, ' +
+    'Let a person choose one value from up to six short options in one compact strip, such as a time range, ' +
     'a unit or a density. Keep each label to one or two words and pass the chosen value. The strip reports ' +
     'what was asked for and changes only when the host sets value. It chooses a VALUE: to switch between ' +
     'views of the same thing use Tabs, whose "pill" variant looks similar, and for longer options, ' +

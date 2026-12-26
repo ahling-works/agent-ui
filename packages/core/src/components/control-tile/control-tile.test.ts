@@ -272,3 +272,13 @@ describe('ControlTile entry', () => {
     expect(parse({ until: 'tonight' })).toBe(false);
   });
 });
+
+describe('ControlTile focus through a dropped connection', () => {
+  it.each(['offline', 'streaming'] as const)('stays on the switch when the state becomes %s', async (state) => {
+    const el = await mount();
+    el.focus();
+    el.state = state;
+    await el.updateComplete;
+    expect((el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.focusKey).toBe('switch');
+  });
+});

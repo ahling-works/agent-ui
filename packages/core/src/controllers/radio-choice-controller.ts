@@ -1,5 +1,5 @@
 import type { ReactiveController } from 'lit';
-import { horizontalArrowStep } from '../keyboard-navigation.js';
+import { horizontalArrowStep, ignoreHeldPress } from '../keyboard-navigation.js';
 import { FocusReturnController, type FocusReturnHost } from './focus-return-controller.js';
 
 export type RadioChoice = { readonly value: string; readonly disabled?: boolean | undefined };
@@ -33,7 +33,6 @@ export class RadioChoiceController implements ReactiveController {
     private readonly options: RadioChoiceOptions,
   ) {
     this.focusReturn = new FocusReturnController(host, {
-      available: () => this.radios().some((radio) => !radio.closest('[inert]')),
       fallback: () => (this.tabStop === undefined ? [] : [this.tabStop]),
     });
     host.addController(this);
@@ -79,11 +78,7 @@ export class RadioChoiceController implements ReactiveController {
 
   readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.altKey || event.ctrlKey || event.metaKey || !this.options.interactive()) return;
-    // A held Enter presses a button over and over. One press is one request.
-    if (event.key === 'Enter' && event.repeat) {
-      event.preventDefault();
-      return;
-    }
+    ignoreHeldPress(event);
     const from = (event.currentTarget as HTMLElement).dataset.focusKey;
     const next = this.target(event.key, from);
     if (!next) return;

@@ -4,8 +4,8 @@ import { whenPersonMoves } from './person-moved.js';
 export type FocusReturnHost = ReactiveControllerHost & HTMLElement;
 
 export interface FocusReturnOptions {
-  /** Whether the surface's controls can take focus right now. */
-  readonly available: () => boolean;
+  /** False while the controls on show are not the ones to choose from, so a claim waits. Defaults to true. */
+  readonly available?: () => boolean;
   /** Where focus goes when the control named by `key` is gone, best first. `order` is the keys as last drawn. */
   readonly fallback: (key: string, order: readonly string[]) => readonly string[];
 }
@@ -51,23 +51,19 @@ export class FocusReturnController implements ReactiveController {
       this.release();
       return;
     }
+    const same = this.find(pending.key);
+    if (same) {
+      this.release();
+      same.focus({ preventScroll: true });
+      return;
+    }
     // Inert or not drawn: wait for the render that brings the controls back.
-    if (!this.options.available()) {
+    if (!this.ready) {
       this.wait();
       return;
     }
     this.release();
-    const same = this.find(pending.key);
-    if (same) {
-      same.focus({ preventScroll: true });
-      return;
-    }
-    for (const key of this.options.fallback(pending.key, pending.order)) {
-      const target = this.find(key);
-      if (!target) continue;
-      target.focus();
-      return;
-    }
+    this.next(pending)?.focus();
   }
 
   hostDisconnected(): void {
@@ -77,13 +73,25 @@ export class FocusReturnController implements ReactiveController {
   /** Focuses a control by key, waiting for it if the host has not drawn it yet. */
   focus(key: string, options?: FocusOptions): void {
     if (!this.host.isConnected) return;
-    const target = this.options.available() ? this.find(key) : undefined;
-    if (target) {
-      target.focus(options);
+    const claim = this.claim(key);
+    if (this.ready) {
+      (this.find(key) ?? this.next(claim))?.focus(options);
       return;
     }
-    this.pending = this.claim(key);
+    this.pending = claim;
     this.wait();
+  }
+
+  private get ready(): boolean {
+    return this.options.available?.() !== false && this.controls().some((control) => !control.closest('[inert]'));
+  }
+
+  private next({ key, order }: Pending): HTMLElement | undefined {
+    for (const candidate of this.options.fallback(key, order)) {
+      const target = this.find(candidate);
+      if (target) return target;
+    }
+    return undefined;
   }
 
   private claim(key: string): Pending {
@@ -114,6 +122,6 @@ export class FocusReturnController implements ReactiveController {
   }
 
   private find(key: string): HTMLElement | undefined {
-    return this.controls().find((node) => node.dataset.focusKey === key && !node.matches(':disabled'));
+    return this.controls().find((node) => node.dataset.focusKey === key && !node.matches(':disabled') && !node.closest('[inert]'));
   }
 }

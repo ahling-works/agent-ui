@@ -162,3 +162,21 @@ describe('SectionIndex', () => {
     expect(SectionIndexEntry.props.safeParse(SectionIndexEntry.preview!.props).success).toBe(true);
   });
 });
+
+describe('SectionIndex focus before it is drawn', () => {
+  it('lands on the current section', async () => {
+    const el = document.createElement('aui-section-index') as SectionIndex;
+    Object.assign(el, { label: 'On this page', groups: GROUPS, currentId: 'findings' });
+    document.body.append(el);
+    el.focus();
+    await el.updateComplete;
+    expect(focused(el)).toBe('findings');
+  });
+
+  it('lands on the section that is current once the list arrives', async () => {
+    const el = await mount({ groups: [], currentId: '', state: 'loading' });
+    el.focus();
+    await set(el, { groups: GROUPS, currentId: 'findings', state: 'ready' });
+    expect(focused(el)).toBe('findings');
+  });
+});

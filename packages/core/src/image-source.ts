@@ -15,7 +15,8 @@ export function imageSource(raw: string): { readonly url: string; readonly remot
   if (OBJECT_URL.test(url)) return { url, remote: false };
   try {
     const absolute = /^[a-z][a-z\d+.-]*:/iu.test(url);
-    const parsed = new URL(url, RELATIVE_IMAGE_BASE);
+    // Without a base, or `https:user:pw@host/a` would read as a path on it.
+    const parsed = absolute ? new URL(url) : new URL(url, RELATIVE_IMAGE_BASE);
     if (parsed.username || parsed.password) return undefined;
     if (absolute) return parsed.protocol === 'https:' ? { url, remote: true } : undefined;
     return parsed.origin === RELATIVE_IMAGE_BASE.origin ? { url, remote: false } : undefined;

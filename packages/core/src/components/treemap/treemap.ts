@@ -144,7 +144,8 @@ export class Treemap extends SurfaceElement {
   private observed: Element | null = null;
 
   private readonly focusReturn = new FocusReturnController(this, {
-    available: () => this.stateKind === 'ready' || this.stateKind === 'empty',
+    // The way up stays drawn under these, but the parts to land on are still to come.
+    available: () => this.stateKind !== 'loading' && this.stateKind !== 'error',
     fallback: () => this.arrivalKeys(),
   });
 

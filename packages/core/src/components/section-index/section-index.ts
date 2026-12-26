@@ -7,6 +7,7 @@ import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { FocusReturnController } from '../../controllers/focus-return-controller.js';
 import { formatNumber, getLocaleContext, type LocaleContext } from '../../localization.js';
+import { ignoreHeldPress } from '../../keyboard-navigation.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import styles from './section-index.css?inline';
@@ -95,11 +96,11 @@ export class SectionIndex extends SurfaceElement {
   @property({ type: String, attribute: 'current-id' }) accessor currentId = '';
 
   private readonly focusReturn = new FocusReturnController(this, {
-    available: () => this.rows().some((row) => !row.closest('[inert]')),
     // The row that took the removed one's place, else the one before it.
     fallback: (key, order) => {
       const at = order.indexOf(key);
-      return [...order.slice(at + 1), ...order.slice(0, Math.max(at, 0)).reverse(), this.firstId ?? ''];
+      const near = at < 0 ? [this.currentId] : [...order.slice(at + 1), ...order.slice(0, at).reverse()];
+      return [...near, this.firstId ?? ''];
     },
   });
 
@@ -136,8 +137,7 @@ export class SectionIndex extends SurfaceElement {
 
   /** Focus the current section's row, or the first one. */
   override focus(options?: FocusOptions): void {
-    const current = this.rows().some((row) => row.dataset.focusKey === this.currentId) ? this.currentId : this.firstId;
-    this.focusReturn.focus(current ?? '', options);
+    this.focusReturn.focus(this.currentId, options);
   }
 
   private rows(): HTMLElement[] {
@@ -166,10 +166,7 @@ export class SectionIndex extends SurfaceElement {
         aria-current=${section.id === this.currentId ? 'location' : nothing}
         aria-disabled=${this.interactive ? nothing : 'true'}
         @click=${() => this.request(section.id)}
-        @keydown=${(event: KeyboardEvent) => {
-          // A held Enter presses a button over and over. One press is one request.
-          if (event.key === 'Enter' && event.repeat) event.preventDefault();
-        }}
+        @keydown=${ignoreHeldPress}
       ><span class="label" part="label" dir="auto">${section.label}</span
         >${section.count === undefined
           ? nothing

@@ -82,7 +82,6 @@ export class PresenceStack extends SurfaceElement {
 
   private model: readonly PresenceStackPerson[] | undefined;
   private readonly focusReturn = new FocusReturnController(this, {
-    available: () => this.drawsPeople,
     fallback: () => [],
   });
 

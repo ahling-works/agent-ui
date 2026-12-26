@@ -87,7 +87,6 @@ export class ControlTile extends SurfaceElement {
   private spoken = '';
   private expiry: ReturnType<typeof setTimeout> | undefined;
   private readonly focusReturn = new FocusReturnController(this, {
-    available: () => this.stateKind === 'ready',
     fallback: () => ['switch'],
   });
 

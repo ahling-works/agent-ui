@@ -120,7 +120,7 @@ const propsSchema = z.object({
         context.addIssue({ code: 'custom', message: 'Option values must be unique.' });
       }
     })
-    .describe('Two to twelve cards in reading order. Values must be unique. Give every card the same kind of preview.'),
+    .describe('Up to twelve cards in reading order; one alone is no choice. Values must be unique. Give every card the same kind of preview.'),
   value: limitedText().max(LIMITS.value).describe('The chosen value, set by the host. Empty when nothing is chosen.'),
   disabled: z.boolean().optional().describe('Whether the whole set is unavailable while its choice stays readable. Defaults to false.'),
   state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Use "ready" once the options can be shown.'),
