@@ -802,7 +802,7 @@
         },
         "./components/media-gallery": {
           "declaration": "dist/components/media-gallery/media-gallery.d.ts",
-          "sha256": "f8a97bcf558c41c30c3f12ff499c9c32a131cb29fa7c7020a030b4a37bc2d54c",
+          "sha256": "b48ec1c15e88ea6f71e65e724c318ae2969dac4476a023ebf2f16d1c985afa8c",
           "files": [
             "dist/components/media-gallery/media-gallery.d.ts",
             "dist/states.d.ts"
@@ -1534,7 +1534,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "dd2b27c70aac749b5523a59a0ed1b76f516edc45214a3cf613068a06794c628c",
+          "sha256": "11083eef2fd0ac0b42b5ea9de735bad029039628b56d679c0dc0163912c0c13c",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
