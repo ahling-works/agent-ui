@@ -329,6 +329,20 @@ export default {
       },
     },
   ],
+  GuidedReader: [
+    {
+      name: 'first-stop',
+      label: 'At the start',
+      description: 'Open on the first stop, with nothing before it.',
+      props: { currentId: '' },
+    },
+    {
+      name: 'locked-next',
+      label: 'Next stop not open yet',
+      description: 'Say why the next stop cannot be opened, in the list and beside Next.',
+      props: { currentId: 'counter' },
+    },
+  ],
   MediaGallery: [
     {
       name: 'nothing-made-yet',

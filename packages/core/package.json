@@ -627,6 +627,10 @@
       "types": "./dist/components/relationship-map/relationship-map.d.ts",
       "import": "./dist/components/relationship-map/relationship-map.js"
     },
+    "./components/guided-reader": {
+      "types": "./dist/components/guided-reader/guided-reader.d.ts",
+      "import": "./dist/components/guided-reader/guided-reader.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"
