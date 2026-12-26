@@ -147,7 +147,7 @@ export class SegmentedControl extends SurfaceElement {
       part="option"
       type="button"
       role="radio"
-      data-key=${option.value}
+      data-focus-key=${option.value}
       aria-checked=${String(option.value === this.value)}
       aria-disabled=${inert ? 'true' : nothing}
       tabindex=${option.value === tabStop ? 0 : -1}

@@ -12,7 +12,8 @@ import { formatMessage, getLocaleContext, type LocaleContext } from '../../local
 import { isSafeNavigationTarget } from '../../navigation-target.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { RequestedFocus, ignoreHeldPress, renderSteadyContent } from '../../steady-surface.js';
+import { ignoreHeldPress } from '../../keyboard-navigation.js';
+import { RequestedFocus, renderSteadyContent } from '../../steady-surface.js';
 import styles from './media-gallery.css?inline';
 
 const STATE_COPY = {

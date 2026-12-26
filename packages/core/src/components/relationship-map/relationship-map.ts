@@ -8,7 +8,8 @@ import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core
 import { formatMessage, getLocaleContext, type LocaleContext } from '../../localization.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { RequestedFocus, ignoreHeldPress, renderSteadyContent } from '../../steady-surface.js';
+import { ignoreHeldPress } from '../../keyboard-navigation.js';
+import { RequestedFocus, renderSteadyContent } from '../../steady-surface.js';
 import styles from './relationship-map.css?inline';
 
 const STATE_COPY = {

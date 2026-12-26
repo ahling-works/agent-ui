@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
 import { RadioChoiceController } from '../../controllers/radio-choice-controller.js';
+import { imageSource } from '../../image-source.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import styles from './option-cards.css?inline';
@@ -57,26 +58,6 @@ const BLOCKS: Record<OptionCardArrangement, number> = {
   rows: 3,
   grid: 4,
 };
-
-const RELATIVE_IMAGE_BASE = new URL('https://aui.invalid/');
-
-/**
- * The sources Avatar accepts: a relative same-origin address renders directly,
- * and a credential-free HTTPS address waits for the host to approve it.
- */
-function imageSource(raw: string): { url: string; remote: boolean } | undefined {
-  const url = raw.trim();
-  if (url === '') return undefined;
-  const remote = /^[a-z][a-z\d+.-]*:/iu.test(url);
-  try {
-    const parsed = new URL(url, RELATIVE_IMAGE_BASE);
-    if (parsed.username || parsed.password) return undefined;
-    if (remote) return parsed.protocol === 'https:' ? { url, remote } : undefined;
-    return parsed.origin === RELATIVE_IMAGE_BASE.origin ? { url, remote } : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const channel = () => wholeNumber().min(0).max(255);
 const colorSchema = z.object({ red: channel(), green: channel(), blue: channel() }).strict();
@@ -279,7 +260,7 @@ export class OptionCards extends SurfaceElement {
       part="card"
       type="button"
       role="radio"
-      data-key=${option.value}
+      data-focus-key=${option.value}
       aria-checked=${String(option.value === this.value)}
       aria-disabled=${inert ? 'true' : nothing}
       aria-labelledby=${`label-${index}`}

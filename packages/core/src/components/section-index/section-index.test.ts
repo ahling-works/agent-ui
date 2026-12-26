@@ -25,9 +25,9 @@ async function set(el: SectionIndex, props: Partial<SectionIndex>): Promise<void
 }
 
 const rows = (el: SectionIndex) => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.section')];
-const row = (el: SectionIndex, id: string) => rows(el).find((item) => item.dataset.key === id)!;
-const focused = (el: SectionIndex) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.key;
-const current = (el: SectionIndex) => rows(el).filter((item) => item.hasAttribute('aria-current')).map((item) => item.dataset.key);
+const row = (el: SectionIndex, id: string) => rows(el).find((item) => item.dataset.focusKey === id)!;
+const focused = (el: SectionIndex) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.focusKey;
+const current = (el: SectionIndex) => rows(el).filter((item) => item.hasAttribute('aria-current')).map((item) => item.dataset.focusKey);
 const stateKind = (el: SectionIndex) => el.shadowRoot!.querySelector('.state')?.getAttribute('data-kind') ?? 'ready';
 const without = (id: string): SectionIndexGroup[] =>
   GROUPS.map((group) => ({ ...group, sections: group.sections.filter((section) => section.id !== id) }));

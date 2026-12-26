@@ -32,16 +32,6 @@ export function renderSteadyContent(
   </div>`;
 }
 
-/**
- * Drop the presses a held Enter or Space keeps sending to a button, so one
- * long press is one request.
- */
-export function ignoreHeldPress(event: KeyboardEvent): void {
-  if (!event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
-  const target = event.composedPath()[0];
-  if (target instanceof HTMLElement && target.matches('button, summary')) event.preventDefault();
-}
-
 type FocusHost = LitElement & { readonly state: SurfaceState };
 
 /**

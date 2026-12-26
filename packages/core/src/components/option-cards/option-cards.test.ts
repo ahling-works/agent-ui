@@ -37,8 +37,8 @@ async function set(el: OptionCards, props: Partial<OptionCards>): Promise<void> 
 }
 
 const cards = (el: OptionCards) => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-const card = (el: OptionCards, value: string) => cards(el).find((item) => item.dataset.key === value)!;
-const focused = (el: OptionCards) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.key;
+const card = (el: OptionCards, value: string) => cards(el).find((item) => item.dataset.focusKey === value)!;
+const focused = (el: OptionCards) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.focusKey;
 const images = (el: OptionCards) => [...el.shadowRoot!.querySelectorAll('img')].map((item) => item.getAttribute('src'));
 const stateKind = (el: OptionCards) => el.shadowRoot!.querySelector('.state')?.getAttribute('data-kind') ?? 'ready';
 

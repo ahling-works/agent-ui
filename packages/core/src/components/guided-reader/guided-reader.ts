@@ -11,7 +11,8 @@ import { DEFAULT_HEADING_LEVEL, HEADING_LEVELS, headingTag, type HeadingLevel } 
 import { formatMessage, getLocaleContext, type LocaleContext } from '../../localization.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { RequestedFocus, ignoreHeldPress, renderSteadyContent } from '../../steady-surface.js';
+import { ignoreHeldPress } from '../../keyboard-navigation.js';
+import { RequestedFocus, renderSteadyContent } from '../../steady-surface.js';
 import styles from './guided-reader.css?inline';
 
 const STATE_COPY = {

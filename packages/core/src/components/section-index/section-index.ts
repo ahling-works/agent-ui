@@ -5,7 +5,7 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
 import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
-import { FocusKeeperController } from '../../controllers/focus-keeper-controller.js';
+import { FocusReturnController } from '../../controllers/focus-return-controller.js';
 import { formatNumber, getLocaleContext, type LocaleContext } from '../../localization.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
@@ -94,13 +94,12 @@ export class SectionIndex extends SurfaceElement {
   /** The section being read now. Only the host changes it. */
   @property({ type: String, attribute: 'current-id' }) accessor currentId = '';
 
-  private readonly keeper = new FocusKeeperController(this, {
-    find: (key) => this.rows().find((row) => row.dataset.key === key),
+  private readonly focusReturn = new FocusReturnController(this, {
+    available: () => this.rows().some((row) => !row.closest('[inert]')),
     // The row that took the removed one's place, else the one before it.
     fallback: (key, order) => {
-      const left = new Set(this.rows().map((row) => row.dataset.key));
       const at = order.indexOf(key);
-      return order.slice(at + 1).find((id) => left.has(id)) ?? order.slice(0, Math.max(at, 0)).reverse().find((id) => left.has(id)) ?? this.firstId;
+      return [...order.slice(at + 1), ...order.slice(0, Math.max(at, 0)).reverse(), this.firstId ?? ''];
     },
   });
 
@@ -137,8 +136,8 @@ export class SectionIndex extends SurfaceElement {
 
   /** Focus the current section's row, or the first one. */
   override focus(options?: FocusOptions): void {
-    const current = this.rows().some((row) => row.dataset.key === this.currentId) ? this.currentId : this.firstId;
-    this.keeper.focus(current, options);
+    const current = this.rows().some((row) => row.dataset.focusKey === this.currentId) ? this.currentId : this.firstId;
+    this.focusReturn.focus(current ?? '', options);
   }
 
   private rows(): HTMLElement[] {
@@ -163,7 +162,7 @@ export class SectionIndex extends SurfaceElement {
         class="section"
         part="section"
         type="button"
-        data-key=${section.id}
+        data-focus-key=${section.id}
         aria-current=${section.id === this.currentId ? 'location' : nothing}
         aria-disabled=${this.interactive ? nothing : 'true'}
         @click=${() => this.request(section.id)}

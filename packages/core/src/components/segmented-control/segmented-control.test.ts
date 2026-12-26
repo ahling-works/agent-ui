@@ -28,9 +28,9 @@ async function settle(el: SegmentedControl): Promise<void> {
 }
 
 const radios = (el: SegmentedControl) => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-const radio = (el: SegmentedControl, value: string) => radios(el).find((item) => item.dataset.key === value)!;
-const focused = (el: SegmentedControl) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.key;
-const tabStops = (el: SegmentedControl) => radios(el).filter((item) => item.tabIndex === 0).map((item) => item.dataset.key);
+const radio = (el: SegmentedControl, value: string) => radios(el).find((item) => item.dataset.focusKey === value)!;
+const focused = (el: SegmentedControl) => (el.shadowRoot!.activeElement as HTMLElement | null)?.dataset.focusKey;
+const tabStops = (el: SegmentedControl) => radios(el).filter((item) => item.tabIndex === 0).map((item) => item.dataset.focusKey);
 const stateKind = (el: SegmentedControl) => el.shadowRoot!.querySelector('.state')?.getAttribute('data-kind') ?? 'ready';
 
 function requests(el: SegmentedControl): string[] {

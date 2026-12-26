@@ -1,6 +1,6 @@
 import type { ReactiveController } from 'lit';
 import { horizontalArrowStep } from '../keyboard-navigation.js';
-import { FocusKeeperController, type FocusKeeperHost } from './focus-keeper-controller.js';
+import { FocusReturnController, type FocusReturnHost } from './focus-return-controller.js';
 
 export type RadioChoice = { readonly value: string; readonly disabled?: boolean | undefined };
 
@@ -15,7 +15,7 @@ export interface RadioChoiceOptions {
 /**
  * One host-controlled answer drawn as `role="radio"` buttons.
  *
- * The buttons carry their value in `data-key`. Arrow keys move and ask, as a
+ * The buttons carry their value in `data-focus-key`. Arrow keys move and ask, as a
  * native radio group does; nothing is chosen until the host changes the value.
  */
 export class RadioChoiceController implements ReactiveController {
@@ -26,15 +26,15 @@ export class RadioChoiceController implements ReactiveController {
    * current answer to take back an unanswered request would say nothing.
    */
   private asked: string | undefined;
-  private readonly keeper: FocusKeeperController;
+  private readonly focusReturn: FocusReturnController;
 
   constructor(
-    private readonly host: FocusKeeperHost,
+    private readonly host: FocusReturnHost,
     private readonly options: RadioChoiceOptions,
   ) {
-    this.keeper = new FocusKeeperController(host, {
-      find: (key) => this.radios().find((radio) => radio.dataset.key === key),
-      fallback: () => this.tabStop,
+    this.focusReturn = new FocusReturnController(host, {
+      available: () => this.radios().some((radio) => !radio.closest('[inert]')),
+      fallback: () => (this.tabStop === undefined ? [] : [this.tabStop]),
     });
     host.addController(this);
   }
@@ -56,7 +56,7 @@ export class RadioChoiceController implements ReactiveController {
   }
 
   focus(options?: FocusOptions): void {
-    this.keeper.focus(this.tabStop, options);
+    this.focusReturn.focus(this.tabStop ?? '', options);
   }
 
   choose(choice: RadioChoice): void {
@@ -68,7 +68,7 @@ export class RadioChoiceController implements ReactiveController {
   }
 
   readonly onFocus = (event: FocusEvent): void => {
-    this.focused = (event.currentTarget as HTMLElement).dataset.key;
+    this.focused = (event.currentTarget as HTMLElement).dataset.focusKey;
     this.host.requestUpdate();
   };
 
@@ -84,12 +84,12 @@ export class RadioChoiceController implements ReactiveController {
       event.preventDefault();
       return;
     }
-    const from = (event.currentTarget as HTMLElement).dataset.key;
+    const from = (event.currentTarget as HTMLElement).dataset.focusKey;
     const next = this.target(event.key, from);
     if (!next) return;
     event.preventDefault();
     if (event.repeat || next.value === from) return;
-    this.radios().find((radio) => radio.dataset.key === next.value)?.focus();
+    this.radios().find((radio) => radio.dataset.focusKey === next.value)?.focus();
     this.choose(next);
   };
 

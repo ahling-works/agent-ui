@@ -11,7 +11,8 @@ import { formatMessage, getLocaleContext } from '../../localization.js';
 import { anchorPassage, locatePassage, type AnchoredPassage, type PassageAnchor, type PassageMatch, type PassageRange } from '../../passage-anchor.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
-import { KeptFocus, ignoreHeldPress, renderSteadyContent } from '../../steady-surface.js';
+import { ignoreHeldPress } from '../../keyboard-navigation.js';
+import { KeptFocus, renderSteadyContent } from '../../steady-surface.js';
 import { readSelection, wordsIn, type Word } from './selection.js';
 import styles from './anchored-comments.css?inline';
 
