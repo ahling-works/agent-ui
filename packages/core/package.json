@@ -587,6 +587,10 @@
       "types": "./dist/components/attention-list/attention-list.d.ts",
       "import": "./dist/components/attention-list/attention-list.js"
     },
+    "./components/presence-stack": {
+      "types": "./dist/components/presence-stack/presence-stack.d.ts",
+      "import": "./dist/components/presence-stack/presence-stack.js"
+    },
     "./components/sortable-list": {
       "types": "./dist/components/sortable-list/sortable-list.d.ts",
       "import": "./dist/components/sortable-list/sortable-list.js"

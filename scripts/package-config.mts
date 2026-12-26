@@ -13,6 +13,7 @@ export const COMPONENTS = [
   'item-selector',
   'kanban',
   'sortable-list',
+  'presence-stack',
   'attention-list',
   'control-tile',
   'live-frame',

@@ -290,4 +290,25 @@ export default {
     description: 'Use a one-item window to show the current milestone in a narrow sidebar.',
     props: { label: 'Latest briefing milestone', windowSize: 1 },
   }],
+  PresenceStack: [
+    {
+      name: 'two-people',
+      label: 'Two people, small',
+      description: 'A quiet header mark for two people with the same document open.',
+      props: { size: 'sm', people: [{ id: 'amara', name: 'Amara Okafor', detail: 'Editing' }, { id: 'mei', name: 'Mei Tanaka' }] },
+    },
+    {
+      name: 'busy-room',
+      label: 'A busy room, large',
+      description: 'Five avatars and a count for everyone else in a shared workspace.',
+      props: {
+        size: 'lg', visibleCount: 5,
+        people: [
+          { id: 'amara', name: 'Amara Okafor', detail: 'Presenting' }, { id: 'jonas', name: 'Jonas Lindqvist' }, { id: 'mei', name: 'Mei Tanaka' },
+          { id: 'rafael', name: 'Rafael Souza' }, { id: 'priya', name: 'Priya Nair' }, { id: 'tomas', name: 'Tomas Novak' },
+          { id: 'leila', name: 'Leila Haddad' }, { id: 'oskar', name: 'Oskar Berg' }, { id: 'nia', name: 'Nia Campbell' },
+        ],
+      },
+    },
+  ],
 };
