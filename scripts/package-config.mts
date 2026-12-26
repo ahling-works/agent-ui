@@ -5,7 +5,6 @@ export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PACKAGE_VERSION = '0.14.0';
 export const COMPONENTS = [
   'action-bar',
-  'action-bar',
   'chat-panel',
   'thread-list',
   'citation-list',
