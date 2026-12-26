@@ -195,7 +195,7 @@ export const SegmentedControlEntry = defineComponent({
   doNotUse:
     'Do not use it to switch views (Tabs), for more than six options (Select), for options that need explaining ' +
     '(RadioGroup) or a preview (OptionCards), for on and off (Toggle), or to approve anything (ActionCard).',
-  alternatives: ['Tabs', 'RadioGroup', 'Select', 'Toggle'],
+  alternatives: ['Tabs', 'RadioGroup', 'OptionCards', 'Select', 'Toggle'],
   props: propsSchema,
   elementProperties: [
     { name: 'label', kind: 'string' },

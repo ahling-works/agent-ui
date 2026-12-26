@@ -591,6 +591,10 @@
       "types": "./dist/components/segmented-control/segmented-control.d.ts",
       "import": "./dist/components/segmented-control/segmented-control.js"
     },
+    "./components/option-cards": {
+      "types": "./dist/components/option-cards/option-cards.d.ts",
+      "import": "./dist/components/option-cards/option-cards.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

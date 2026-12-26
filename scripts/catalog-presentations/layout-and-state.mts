@@ -129,6 +129,31 @@ export default {
     description: 'Share the width of a narrow panel between two units.',
     props: { label: 'Units', stretch: true, value: 'metric', options: [{ value: 'metric', label: 'Metric' }, { value: 'imperial', label: 'Imperial' }] },
   }],
+  OptionCards: [{
+    name: 'theme-swatches',
+    label: 'Theme with colour swatches',
+    description: 'Compare themes by the colours they use.',
+    props: {
+      label: 'Theme', value: 'harbour',
+      options: [
+        { value: 'harbour', label: 'Harbour', description: 'Cool greys with a teal accent.', preview: { kind: 'swatch', colors: [{ red: 16, green: 32, blue: 43 }, { red: 61, green: 214, blue: 208 }, { red: 233, green: 241, blue: 244 }] } },
+        { value: 'orchard', label: 'Orchard', description: 'Warm paper with a leaf green accent.', preview: { kind: 'swatch', colors: [{ red: 250, green: 246, blue: 239 }, { red: 62, green: 124, blue: 70 }, { red: 58, green: 46, blue: 36 }] } },
+        { value: 'dusk', label: 'Dusk', description: 'Deep violet with a soft coral accent.', preview: { kind: 'swatch', colors: [{ red: 38, green: 28, blue: 58 }, { red: 240, green: 138, blue: 120 }, { red: 244, green: 236, blue: 246 }] } },
+      ],
+    },
+  }, {
+    name: 'plans-without-pictures',
+    label: 'Plans compared in words',
+    description: 'Compare plans by price and what each includes, with one that cannot be chosen.',
+    props: {
+      label: 'Plan', value: 'team',
+      options: [
+        { value: 'solo', label: 'Solo', meta: '$8 a month', description: 'One person and five projects.' },
+        { value: 'team', label: 'Team', meta: '$24 a month', description: 'Up to ten people and shared projects.' },
+        { value: 'large', label: 'Organisation', meta: 'Priced on request', description: 'Not available until your address is verified.', disabled: true },
+      ],
+    },
+  }],
   RadioGroup: [{
     name: 'record-density',
     label: 'Choose a record density',
