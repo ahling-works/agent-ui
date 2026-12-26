@@ -168,16 +168,24 @@ export class Calendar extends SurfaceElement {
   private pendingFocus: CalendarDate | undefined;
   /** The month on screen when that key was pressed; any third month is the host's own choice. */
   private requestedFrom: CalendarMonth | undefined;
+  /** Whether that key was pressed on a focused day. */
+  private requestedFromDay = false;
   private refocus = false;
 
   protected override willUpdate(): void {
     this.model = this.readModel();
     const view = this.model?.view;
+    // A month that changes under a still pointer sends no leave event.
+    if (this.hoverDate && view && !this.hoverDate.startsWith(isoMonth(view))) this.hoverDate = undefined;
     if (!this.pendingFocus) return;
     if (view && sameMonth(this.pendingFocus, view)) {
+      // The days are inert while loading and cannot take focus yet.
+      if (this.stateKind === 'loading') return;
       this.holdFocus(this.pendingFocus);
-      // A person who has since moved to another control keeps their place.
-      this.refocus = this.renderRoot instanceof ShadowRoot && this.renderRoot.activeElement?.matches('[role="gridcell"]') === true;
+      // A person who has since moved to another control keeps their place. One whose focus was
+      // dropped because the days went inert has not moved.
+      const { activeElement, body } = this.ownerDocument;
+      this.refocus = this.dayFocused || (this.requestedFromDay && (activeElement === null || activeElement === body));
       this.pendingFocus = undefined;
     } else if (!view || !sameMonth(view, this.requestedFrom ?? view)) {
       this.pendingFocus = undefined;
@@ -191,6 +199,10 @@ export class Calendar extends SurfaceElement {
     this.focusDay();
   }
 
+  private get dayFocused(): boolean {
+    return this.renderRoot instanceof ShadowRoot && this.renderRoot.activeElement?.matches('[role="gridcell"]') === true;
+  }
+
   private readModel(): Model | undefined {
     const parsed = dataSchema.safeParse({
       value: this.value ?? '', month: blank(this.month), today: blank(this.today), min: blank(this.min), max: blank(this.max),
@@ -201,11 +213,13 @@ export class Calendar extends SurfaceElement {
     const { min, max, today, month, unavailableDates = [], markedDates = [] } = parsed.data;
     if (min && max && min > max) return undefined;
     const value = blank(parsed.data.value);
+    const marked = new Map<string, string>();
+    for (const { date, label } of markedDates) marked.set(date, marked.has(date) ? `${marked.get(date)}, ${label}` : label);
     return {
       view: parseShownMonth(month) ?? parseIsoDate(value) ?? parseIsoDate(today),
       value, today, min, max, weekStartsOn: parsed.data.weekStartsOn,
       unavailable: new Map(unavailableDates.map(({ date, reason }) => [date, reason])),
-      marked: new Map(markedDates.map(({ date, label }) => [date, label])),
+      marked,
     };
   }
 
@@ -248,7 +262,8 @@ export class Calendar extends SurfaceElement {
   private get formatters(): Formats {
     const { locale } = this.locale.context;
     if (this.formats?.locale === locale) return this.formats;
-    const utc = { timeZone: 'UTC' } as const;
+    // Gregorian whatever the locale prefers: the grid's days are, and a heading in another calendar would contradict them.
+    const utc = { timeZone: 'UTC', calendar: 'gregory' } as const;
     this.formats = {
       locale,
       heading: new Intl.DateTimeFormat(locale, { ...utc, month: 'long', year: 'numeric' }),
@@ -287,6 +302,7 @@ export class Calendar extends SurfaceElement {
     if (this.blocked || !this.model?.view || !this.monthAllowed(month)) return;
     this.pendingFocus = focus;
     this.requestedFrom = this.model.view;
+    this.requestedFromDay = this.dayFocused;
     this.dispatchEvent(new CustomEvent(MONTH_EVENT, { detail: { month: isoMonth(month) }, bubbles: true, composed: true }));
   }
 

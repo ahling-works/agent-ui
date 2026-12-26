@@ -216,6 +216,50 @@ describe('Calendar element', () => {
     expect(el.shadowRoot!.activeElement).toBe(day(el, '2026-04-01'));
   });
 
+  it('lands on the asked-for day after the host loads the month', async () => {
+    const el = await mount({ value: '2026-03-31' });
+    day(el, '2026-03-31').focus();
+    await press(el, 'ArrowRight');
+    el.state = 'loading';
+    await el.updateComplete;
+    // What a browser does to focus inside content that goes inert.
+    (el.shadowRoot!.activeElement as HTMLElement | null)?.blur();
+    el.month = '2026-04';
+    await el.updateComplete;
+    el.state = 'ready';
+    await el.updateComplete;
+    expect(el.shadowRoot!.activeElement).toBe(day(el, '2026-04-01'));
+  });
+
+  it('drops the note of a day under a still pointer when the month changes', async () => {
+    const el = await mount({ unavailableDates: [{ date: '2026-03-20', reason: 'Closed' }] });
+    day(el, '2026-03-20').dispatchEvent(new Event('pointerenter'));
+    await el.updateComplete;
+    expect($(el, '[part="note"]')!.textContent).toContain('Closed');
+    el.month = '2026-04';
+    await el.updateComplete;
+    expect($(el, '[part="note"]')!.textContent).toBe('');
+  });
+
+  it('reads out every mark given for one day', async () => {
+    const el = await mount({ markedDates: [{ date: '2026-03-16', label: '2 meetings' }, { date: '2026-03-16', label: 'Release day' }] });
+    expect(day(el, '2026-03-16').getAttribute('aria-label')).toContain('2 meetings, Release day');
+  });
+
+  it('names Gregorian days in a locale that prefers another calendar', async () => {
+    for (const locale of ['fa-IR', 'th-TH']) {
+      setLocaleContext(document, { locale });
+      const el = await mount();
+      const named = (options: Intl.DateTimeFormatOptions) =>
+        new Intl.DateTimeFormat(locale, { calendar: 'gregory', timeZone: 'UTC', ...options }).format(Date.UTC(2026, 2, 18));
+      expect($(el, 'h2')!.textContent).toBe(named({ month: 'long', year: 'numeric' }));
+      expect(day(el, '2026-03-18').getAttribute('aria-label')).toBe(
+        named({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+      );
+      el.remove();
+    }
+  });
+
   it('forgets the pending day when the host shows some other month', async () => {
     const el = await mount({ value: '2026-03-31' });
     await press(el, 'ArrowRight');
