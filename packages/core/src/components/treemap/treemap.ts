@@ -138,8 +138,6 @@ export class Treemap extends SurfaceElement {
   private rects: readonly Rect[] = [];
   /** The levels of the last picture drawn, to find the way back after going up. */
   private drawnPath: readonly string[] = [];
-  /** Whether the person asked to move from the breadcrumb, whose own controls change with the level. */
-  private viaCrumb = false;
   private observer: ResizeObserver | undefined;
   private observed: Element | null = null;
 
@@ -174,15 +172,15 @@ export class Treemap extends SurfaceElement {
 
   protected override updated(): void {
     this.watchSize();
-    if (this.stateKind !== 'ready' && this.stateKind !== 'empty') return;
+    const drawn = this.stateKind === 'ready' || this.stateKind === 'empty';
     const path = this.crumbs.map(({ id }) => id);
-    const moved = path.at(-1) !== this.drawnPath.at(-1);
-    if (moved && this.viaCrumb) {
-      this.viaCrumb = false;
-      // Before the breadcrumb redraws and drops the control under the person's keyboard.
-      if (this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') this.focusFirst(this.arrivalKeys());
+    // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
+    if (path.at(-1) !== this.drawnPath.at(-1) && this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') {
+      if (drawn) this.focusFirst(this.arrivalKeys());
+      // No control has this key: once the level is drawn, the fallback picks where to arrive.
+      else this.focusReturn.focus('arrival');
     }
-    this.drawnPath = path;
+    if (drawn) this.drawnPath = path;
   }
 
   private watchSize(): void {
@@ -276,7 +274,6 @@ export class Treemap extends SurfaceElement {
   private onCrumb(event: Event): void {
     event.stopPropagation();
     const { id } = (event as CustomEvent<{ id: string }>).detail;
-    this.viaCrumb = true;
     this.report('level-requested', id);
   }
 
@@ -300,8 +297,14 @@ export class Treemap extends SurfaceElement {
 
   private size(value: number, context: LocaleContext): string {
     if (this.format === 'bytes') {
-      const step = value < 1 ? 0 : Math.min(BYTE_UNITS.length - 1, Math.floor(Math.log10(value) / 3));
-      return formatNumber(value / 1000 ** step, context, {
+      let step = 0;
+      let size = value;
+      // Judged as it will be written: 999,960 is "1 MB", not "1,000 kB".
+      while (step < BYTE_UNITS.length - 1 && Number(size.toFixed(step === 0 ? 0 : 1)) >= 1000) {
+        size /= 1000;
+        step += 1;
+      }
+      return formatNumber(size, context, {
         style: 'unit', unit: BYTE_UNITS[step], unitDisplay: 'short', maximumFractionDigits: step === 0 ? 0 : 1,
       });
     }
@@ -349,7 +352,7 @@ export class Treemap extends SurfaceElement {
         aria-label=${formatMessage(context, 'treemap.upTo', 'Up to {label}', { label: parent.label })}
         @keydown=${ignoreHeldPress} @click=${() => this.report('level-requested', parent.id)}
       ><span class="chevron" aria-hidden="true"></span>${formatMessage(context, 'treemap.up', 'Up')}</button>
-      <aui-breadcrumb live-region-mode="delegated" .items=${crumbs.map(({ id, label }) => ({ id, label }))}
+      <aui-breadcrumb live-region-mode="delegated" data-focus-key="crumbs" .items=${crumbs.map(({ id, label }) => ({ id, label }))}
         @aui-breadcrumb-item-activated=${(event: Event) => this.onCrumb(event)}></aui-breadcrumb>
     </div>`;
   }

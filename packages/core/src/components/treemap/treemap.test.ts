@@ -98,6 +98,20 @@ describe('Treemap', () => {
     expect(tiles(el)[1]).toMatch(/12 Byte.*Under 0,1/);
   });
 
+  it('moves to the next byte unit when rounding would write a thousand', async () => {
+    const el = await mount({ format: 'bytes' });
+    const written = async (value: number) => {
+      await set(el, { items: [{ id: 'a', label: 'A', value }] });
+      return $(el, '[part="tile-size"]')!.textContent!.replace(/\s/g, ' ');
+    };
+    expect(await written(999)).toBe('999 byte');
+    expect(await written(999.6)).toBe('1 kB');
+    expect(await written(999_940)).toBe('999.9 kB');
+    expect(await written(999_960)).toBe('1 MB');
+    expect(await written(999_999_999)).toBe('1 GB');
+    expect(await written(Number.MAX_SAFE_INTEGER)).toBe('9 PB');
+  });
+
   it('reads out the tile focused or pointed at, then the total again', async () => {
     const el = await mount();
     key(el, 'tile:a').focus();
@@ -197,6 +211,22 @@ describe('Treemap levels', () => {
     key(el, 'up').focus();
     await set(el, { items: ITEMS, path: [PATH[0]!] });
     expect(focused(el)).toBe('tile:b');
+  });
+
+  it.each([
+    ['the top', 0, false], ['the top, after loading', 0, true], ['a middle level', 1, false], ['a middle level, after loading', 1, true],
+  ])('moves focus from the breadcrumb to the part just left on the way to %s', async (_name, to, loads) => {
+    const path = [PATH[0]!, { id: 'b', label: 'Bravo' }, { id: 'deep', label: 'Deep' }];
+    const el = await mount({ items: many(3), path });
+    const crumbs = $<HTMLElement & { updateComplete: Promise<boolean> }>(el, 'aui-breadcrumb')!;
+    await crumbs.updateComplete;
+    const crumb = crumbs.shadowRoot!.querySelectorAll<HTMLElement>('a, button')[to]!;
+    crumb.focus();
+    crumb.click();
+    const items = to === 0 ? ITEMS : [{ id: 'big', label: 'Big', value: 9 }, { id: 'deep', label: 'Deep', value: 1, hasParts: true }];
+    if (loads) await set(el, { state: 'loading', path: path.slice(0, to + 1) });
+    await set(el, { state: 'ready', items, path: path.slice(0, to + 1) });
+    expect(focused(el)).toBe(to === 0 ? 'tile:b' : 'tile:deep');
   });
 
   it('leaves focus where the person went while a level loaded', async () => {
