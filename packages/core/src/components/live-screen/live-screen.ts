@@ -81,7 +81,7 @@ export class LiveScreen extends SurfaceElement {
     const alt = boundedText(this.frameAlt, MAX_DETAIL_LENGTH);
     if (!this.drawableUrl || this.frameFailed) {
       const why = this.frameUrl.trim() === '' ? 'No frame captured yet' : 'This frame could not be shown';
-      return html`<div class="frame placeholder" part="frame"><span>${why}</span></div>`;
+      return html`<div class="frame placeholder" part="frame"><span class="screen" aria-hidden="true"></span><span>${why}</span></div>`;
     }
     return html`<div class="frame" part="frame">
       <img src=${this.drawableUrl} alt=${alt} referrerpolicy="no-referrer" @error=${() => { this.frameFailed = true; }} />
@@ -101,12 +101,10 @@ export class LiveScreen extends SurfaceElement {
       <figcaption class="meta">
         <span class="title-row">
           <span class="label" part="label" dir="auto">${this.label}</span>
-          <span class="status" part="status" data-status=${this.status}><span class="dot" aria-hidden="true"></span>${STATUS_COPY[this.status]}</span>
-        </span>
-        <span class="detail-row">
-          ${step ? html`<span class="step" dir="auto">${step}</span>` : nothing}
           ${this.renderFps()}
         </span>
+        ${step ? html`<span class="step" dir="auto">${step}</span>` : nothing}
+        <span class="status" part="status" data-status=${this.status}><span class="dot" aria-hidden="true"></span>${STATUS_COPY[this.status]}</span>
       </figcaption>
     </figure>`;
   }
@@ -143,10 +141,9 @@ export const LiveScreenEntry = defineComponent({
   parts: ['root', 'frame', 'label', 'status', 'fps', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  // No frame here: a full-width picture against the page edge does not screenshot identically twice.
   // The `ended-run` presentation shows one.
   preview: {
-    props: { label: 'Run 4 · Legion Go', status: 'live', step: 'Step 12: entering the plaza', fps: 58, state: 'ready' },
+    props: { label: 'Run 4 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'live', step: 'Step 12: entering the plaza', fps: 58, state: 'ready' },
   },
   render: ({ props }) => html`<aui-live-screen
     label=${String(props.label ?? '')}

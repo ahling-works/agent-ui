@@ -4,7 +4,15 @@
   color: var(--aui-text, #f7f9fc);
 }
 
+/* A tile, not a page: past this width the frame outgrows the words that explain it.
+   The host still fills its slot. */
+.root,
+.state {
+  max-inline-size: 640px;
+}
+
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -23,7 +31,6 @@
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
-  border-block-end: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
 }
 
 /* Out of flow, so a tall or wide picture can never stretch the 16:9 box. */
@@ -38,9 +45,20 @@
 
 .frame.placeholder {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: var(--aui-space-3, 12px);
   font-size: var(--aui-fs-caption, 14px);
   color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* An unlit screen, so an empty tile reads as waiting rather than broken. */
+.screen {
+  inline-size: 40px;
+  aspect-ratio: 16 / 10;
+  border: 2px solid currentColor;
+  border-radius: var(--aui-radius-sm, 4px);
+  opacity: 0.5;
 }
 
 .meta {
@@ -50,28 +68,33 @@
   padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px) var(--aui-space-4, 16px);
 }
 
-.title-row,
-.detail-row {
+.title-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--aui-space-2, 8px);
-  min-inline-size: 0;
+  gap: var(--aui-space-3, 12px);
 }
 
 .label {
   font-size: var(--aui-fs-body, 16px);
-  font-weight: var(--aui-weight-medium, 500);
+  font-weight: var(--aui-weight-strong, 650);
   overflow-wrap: anywhere;
 }
 
+/* Sits on the picture, on its own ground, so it reads over any frame. */
 .status {
+  position: absolute;
+  inset-block-start: var(--aui-space-3, 12px);
+  inset-inline-start: var(--aui-space-3, 12px);
   display: inline-flex;
   align-items: center;
-  gap: var(--aui-space-1, 4px);
-  flex: none;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-surface-raised, #0b1521);
   font-size: var(--aui-fs-caption, 14px);
-  color: var(--aui-text-muted, #7f91a5);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-soft, #b9c5d2);
 }
 
 /* The status reads as a word first; the dot only repeats it, so greyscale and forced colours lose nothing. */
@@ -94,7 +117,6 @@
 
 .fps {
   flex: none;
-  margin-inline-start: auto;
   font-size: var(--aui-fs-caption, 14px);
   color: var(--aui-text-muted, #7f91a5);
   font-variant-numeric: tabular-nums;
@@ -106,6 +128,10 @@
 }
 
 @media (forced-colors: active) {
+  .status {
+    border: 1px solid CanvasText;
+  }
+
   .dot {
     background: CanvasText;
   }

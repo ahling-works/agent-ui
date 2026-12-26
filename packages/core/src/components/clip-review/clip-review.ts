@@ -103,8 +103,8 @@ export class ClipReview extends SurfaceElement {
   }
 
   protected override renderLoading(): TemplateResult {
-    // Two frames side by side, then the moment line, which starts with its round key.
-    return html`<span class="sk-row"><span class="sk-block"></span><span class="sk-block"></span></span><span class="sk-row"><span class="sk-circle"></span><span class="sk-line"></span></span>`;
+    // The moment line, which starts with its round key, then two frames side by side.
+    return html`<span class="sk-row"><span class="sk-circle"></span><span class="sk-line"></span></span><span class="sk-row"><span class="sk-block"></span><span class="sk-block"></span></span>`;
   }
 
   private renderMarker(): TemplateResult | typeof nothing {
@@ -138,11 +138,11 @@ export class ClipReview extends SurfaceElement {
     const note = boundedText(this.note, MAX_NOTE_LENGTH);
     return html`<section class="root" part="root" aria-label=${this.label}>
       <h3 class="label" part="label" dir="auto">${this.label}</h3>
+      ${marker ? html`<p class="moment" part="moment" dir="auto"><span class="point-key" aria-hidden="true"></span>${marker.label}</p>` : nothing}
       <div class="pair">
         ${this.renderSide('before', this.beforeLabel, this.beforeAlt)}
         ${this.renderSide('after', this.afterLabel, this.afterAlt)}
       </div>
-      ${marker ? html`<p class="moment" part="moment" dir="auto"><span class="point-key" aria-hidden="true"></span>${marker.label}</p>` : nothing}
       ${note ? html`<p class="note" part="note" dir="auto">${note}</p>` : nothing}
     </section>`;
   }
@@ -194,7 +194,7 @@ export const ClipReviewEntry = defineComponent({
       afterUrl: './run-after.png',
       afterAlt: 'Player falling through a gap where the deck was',
       afterLabel: 'Run 4',
-      marker: { x: 62, y: 70, label: 'Player falls below the deck' },
+      marker: { x: 60, y: 74, label: 'Player falls below the deck' },
       note: 'The deck collision is missing in run 4 after the plaza streaming change.',
       state: 'ready',
     },

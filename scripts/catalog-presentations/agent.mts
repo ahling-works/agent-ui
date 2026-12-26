@@ -274,10 +274,10 @@ export default {
   ],
   LiveScreen: [
     {
-      name: 'live-frame',
-      label: 'Live run',
-      description: 'Show the latest frame with the step and frame rate while a session runs.',
-      props: { label: 'Run 4 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'live', step: 'Step 12: entering the plaza', fps: 58 },
+      name: 'waiting-for-frame',
+      label: 'Waiting for a frame',
+      description: 'Hold the tile before the first frame arrives.',
+      props: { label: 'Run 5 · Steam Deck', status: 'paused', step: 'Waiting for the first frame' },
     },
     {
       name: 'ended-run',
@@ -291,7 +291,7 @@ export default {
       name: 'marked-regression',
       label: 'Marked regression',
       description: 'Ring the point that changed and say what to look for.',
-      props: { label: 'Plaza deck, run 3 and run 4', beforeUrl: './run-before.png', beforeLabel: 'Run 3', beforeAlt: 'Player standing on the plaza deck', afterUrl: './run-after.png', afterLabel: 'Run 4', afterAlt: 'Player falling through a gap where the deck was', marker: { x: 62, y: 70, label: 'Player falls below the deck' } },
+      props: { label: 'Plaza deck, run 3 and run 4', beforeUrl: './run-before.png', beforeLabel: 'Run 3', beforeAlt: 'Player standing on the plaza deck', afterUrl: './run-after.png', afterLabel: 'Run 4', afterAlt: 'Player falling through a gap where the deck was', marker: { x: 60, y: 74, label: 'Player falls below the deck' } },
     },
     {
       name: 'without-marker',
