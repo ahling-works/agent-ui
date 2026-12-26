@@ -714,6 +714,178 @@
     "./components/audio-playback": {
       "types": "./dist/components/audio-playback/audio-playback.d.ts",
       "import": "./dist/components/audio-playback/audio-playback.js"
+    },
+    "./components/patient-summary": {
+      "types": "./dist/components/patient-summary/patient-summary.d.ts",
+      "import": "./dist/components/patient-summary/patient-summary.js"
+    },
+    "./components/care-plan": {
+      "types": "./dist/components/care-plan/care-plan.d.ts",
+      "import": "./dist/components/care-plan/care-plan.js"
+    },
+    "./components/medication-list": {
+      "types": "./dist/components/medication-list/medication-list.d.ts",
+      "import": "./dist/components/medication-list/medication-list.js"
+    },
+    "./components/appointment-board": {
+      "types": "./dist/components/appointment-board/appointment-board.d.ts",
+      "import": "./dist/components/appointment-board/appointment-board.js"
+    },
+    "./components/vitals-panel": {
+      "types": "./dist/components/vitals-panel/vitals-panel.d.ts",
+      "import": "./dist/components/vitals-panel/vitals-panel.js"
+    },
+    "./components/clinical-timeline": {
+      "types": "./dist/components/clinical-timeline/clinical-timeline.d.ts",
+      "import": "./dist/components/clinical-timeline/clinical-timeline.js"
+    },
+    "./components/ledger-table": {
+      "types": "./dist/components/ledger-table/ledger-table.d.ts",
+      "import": "./dist/components/ledger-table/ledger-table.js"
+    },
+    "./components/invoice-review": {
+      "types": "./dist/components/invoice-review/invoice-review.d.ts",
+      "import": "./dist/components/invoice-review/invoice-review.js"
+    },
+    "./components/cashflow-chart": {
+      "types": "./dist/components/cashflow-chart/cashflow-chart.d.ts",
+      "import": "./dist/components/cashflow-chart/cashflow-chart.js"
+    },
+    "./components/budget-variance": {
+      "types": "./dist/components/budget-variance/budget-variance.d.ts",
+      "import": "./dist/components/budget-variance/budget-variance.js"
+    },
+    "./components/risk-badge": {
+      "types": "./dist/components/risk-badge/risk-badge.d.ts",
+      "import": "./dist/components/risk-badge/risk-badge.js"
+    },
+    "./components/approval-matrix": {
+      "types": "./dist/components/approval-matrix/approval-matrix.d.ts",
+      "import": "./dist/components/approval-matrix/approval-matrix.js"
+    },
+    "./components/matter-overview": {
+      "types": "./dist/components/matter-overview/matter-overview.d.ts",
+      "import": "./dist/components/matter-overview/matter-overview.js"
+    },
+    "./components/clause-review": {
+      "types": "./dist/components/clause-review/clause-review.d.ts",
+      "import": "./dist/components/clause-review/clause-review.js"
+    },
+    "./components/case-timeline": {
+      "types": "./dist/components/case-timeline/case-timeline.d.ts",
+      "import": "./dist/components/case-timeline/case-timeline.js"
+    },
+    "./components/evidence-list": {
+      "types": "./dist/components/evidence-list/evidence-list.d.ts",
+      "import": "./dist/components/evidence-list/evidence-list.js"
+    },
+    "./components/privilege-banner": {
+      "types": "./dist/components/privilege-banner/privilege-banner.d.ts",
+      "import": "./dist/components/privilege-banner/privilege-banner.js"
+    },
+    "./components/jobsite-daily-log": {
+      "types": "./dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
+      "import": "./dist/components/jobsite-daily-log/jobsite-daily-log.js"
+    },
+    "./components/safety-checklist": {
+      "types": "./dist/components/safety-checklist/safety-checklist.d.ts",
+      "import": "./dist/components/safety-checklist/safety-checklist.js"
+    },
+    "./components/punch-list": {
+      "types": "./dist/components/punch-list/punch-list.d.ts",
+      "import": "./dist/components/punch-list/punch-list.js"
+    },
+    "./components/production-board": {
+      "types": "./dist/components/production-board/production-board.d.ts",
+      "import": "./dist/components/production-board/production-board.js"
+    },
+    "./components/work-order-card": {
+      "types": "./dist/components/work-order-card/work-order-card.d.ts",
+      "import": "./dist/components/work-order-card/work-order-card.js"
+    },
+    "./components/inventory-heatmap": {
+      "types": "./dist/components/inventory-heatmap/inventory-heatmap.d.ts",
+      "import": "./dist/components/inventory-heatmap/inventory-heatmap.js"
+    },
+    "./components/shipment-tracker": {
+      "types": "./dist/components/shipment-tracker/shipment-tracker.d.ts",
+      "import": "./dist/components/shipment-tracker/shipment-tracker.js"
+    },
+    "./components/route-plan": {
+      "types": "./dist/components/route-plan/route-plan.d.ts",
+      "import": "./dist/components/route-plan/route-plan.js"
+    },
+    "./components/delivery-proof": {
+      "types": "./dist/components/delivery-proof/delivery-proof.d.ts",
+      "import": "./dist/components/delivery-proof/delivery-proof.js"
+    },
+    "./components/knowledge-search": {
+      "types": "./dist/components/knowledge-search/knowledge-search.d.ts",
+      "import": "./dist/components/knowledge-search/knowledge-search.js"
+    },
+    "./components/document-review": {
+      "types": "./dist/components/document-review/document-review.d.ts",
+      "import": "./dist/components/document-review/document-review.js"
+    },
+    "./components/meeting-agenda": {
+      "types": "./dist/components/meeting-agenda/meeting-agenda.d.ts",
+      "import": "./dist/components/meeting-agenda/meeting-agenda.js"
+    },
+    "./components/project-status": {
+      "types": "./dist/components/project-status/project-status.d.ts",
+      "import": "./dist/components/project-status/project-status.js"
+    },
+    "./components/decision-log-panel": {
+      "types": "./dist/components/decision-log-panel/decision-log-panel.d.ts",
+      "import": "./dist/components/decision-log-panel/decision-log-panel.js"
+    },
+    "./components/handoff-brief": {
+      "types": "./dist/components/handoff-brief/handoff-brief.d.ts",
+      "import": "./dist/components/handoff-brief/handoff-brief.js"
+    },
+    "./components/automation-run": {
+      "types": "./dist/components/automation-run/automation-run.d.ts",
+      "import": "./dist/components/automation-run/automation-run.js"
+    },
+    "./components/integration-health": {
+      "types": "./dist/components/integration-health/integration-health.d.ts",
+      "import": "./dist/components/integration-health/integration-health.js"
+    },
+    "./components/policy-acknowledgment": {
+      "types": "./dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
+      "import": "./dist/components/policy-acknowledgment/policy-acknowledgment.js"
+    },
+    "./components/org-directory": {
+      "types": "./dist/components/org-directory/org-directory.d.ts",
+      "import": "./dist/components/org-directory/org-directory.js"
+    },
+    "./components/workload-board": {
+      "types": "./dist/components/workload-board/workload-board.d.ts",
+      "import": "./dist/components/workload-board/workload-board.js"
+    },
+    "./components/form-builder": {
+      "types": "./dist/components/form-builder/form-builder.d.ts",
+      "import": "./dist/components/form-builder/form-builder.js"
+    },
+    "./components/data-quality-report": {
+      "types": "./dist/components/data-quality-report/data-quality-report.d.ts",
+      "import": "./dist/components/data-quality-report/data-quality-report.js"
+    },
+    "./components/access-review": {
+      "types": "./dist/components/access-review/access-review.d.ts",
+      "import": "./dist/components/access-review/access-review.js"
+    },
+    "./components/notification-preferences": {
+      "types": "./dist/components/notification-preferences/notification-preferences.d.ts",
+      "import": "./dist/components/notification-preferences/notification-preferences.js"
+    },
+    "./components/research-brief": {
+      "types": "./dist/components/research-brief/research-brief.d.ts",
+      "import": "./dist/components/research-brief/research-brief.js"
+    },
+    "./components/portfolio-overview": {
+      "types": "./dist/components/portfolio-overview/portfolio-overview.d.ts",
+      "import": "./dist/components/portfolio-overview/portfolio-overview.js"
     }
   },
   "dependencies": {
