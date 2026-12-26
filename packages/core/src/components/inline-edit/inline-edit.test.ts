@@ -418,6 +418,95 @@ describe('InlineEdit element', () => {
       expect(q(el, '.value')?.textContent).toBe('Theirs');
     });
 
+    it('follows the host value in an untouched editor, and leaving it reports nothing', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      el.value = 'Renamed elsewhere';
+      await el.updateComplete;
+      expect(inputOf(el)!.value).toBe('Renamed elsewhere');
+      inputOf(el)!.dispatchEvent(new FocusEvent('blur'));
+      await el.updateComplete;
+      expect(events).toEqual([]);
+      expect(q(el, '.value')?.textContent).toBe('Renamed elsewhere');
+    });
+
+    it('reports nothing for words typed back to where the edit started', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      await type(el, 'Mine');
+      el.value = 'Renamed elsewhere';
+      await el.updateComplete;
+      await type(el, 'Q3 renewal review');
+      await press(el, inputOf(el)!, 'Enter');
+      expect(events).toEqual([]);
+      expect(q(el, '.value')?.textContent).toBe('Renamed elsewhere');
+    });
+
+    it('commits an edit left while the host was busy once it no longer is', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      await type(el, 'Roadmap');
+      el.busy = true;
+      await el.updateComplete;
+      inputOf(el)!.dispatchEvent(new FocusEvent('blur'));
+      expect(events).toEqual([]);
+      el.busy = false;
+      await el.updateComplete;
+      await el.updateComplete;
+      expect(events.map((event) => event.detail)).toEqual([
+        { value: 'Roadmap', previousValue: 'Q3 renewal review', reason: 'blur' },
+      ]);
+      expect(inputOf(el)).toBeNull();
+    });
+
+    it('does not commit after busy when the person came back to the input', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      await type(el, 'Roadmap');
+      el.busy = true;
+      await el.updateComplete;
+      inputOf(el)!.dispatchEvent(new FocusEvent('blur'));
+      inputOf(el)!.dispatchEvent(new FocusEvent('focus'));
+      el.busy = false;
+      await el.updateComplete;
+      expect(events).toEqual([]);
+      expect(inputOf(el)!.value).toBe('Roadmap');
+    });
+
+    it('reopens on the refused words after the host shows them and rolls back', async () => {
+      const el = await mount();
+      await open(el);
+      await type(el, 'Roadmap');
+      await press(el, inputOf(el)!, 'Enter');
+      el.value = 'Roadmap';
+      await el.updateComplete;
+      el.value = 'Q3 renewal review';
+      el.errorMessage = 'A project with this name already exists.';
+      await el.updateComplete;
+      expect(inputOf(el)!.value).toBe('Roadmap');
+    });
+
+    it('closes when a refused edit is typed back to the accepted value', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      await type(el, 'Roadmap');
+      await press(el, inputOf(el)!, 'Enter');
+      el.errorMessage = 'A project with this name already exists.';
+      await el.updateComplete;
+      await type(el, 'Q3 renewal review');
+      await press(el, inputOf(el)!, 'Enter');
+      expect(inputOf(el)).toBeNull();
+      expect(events).toHaveLength(1);
+      el.errorMessage = 'Another refusal.';
+      await el.updateComplete;
+      expect(messageOf(el)).toBe('Another refusal.');
+    });
+
     it('never writes its own public properties', async () => {
       const el = await mount({ required: true });
       await open(el);
@@ -454,6 +543,39 @@ describe('InlineEdit element', () => {
       await el.updateComplete;
       expect(inputOf(el)).toBeNull();
       expect(events).toEqual([]);
+    });
+
+    it('reopens on the typed words when the surface is ready again', async () => {
+      for (const away of [{ state: 'offline' }, { state: 'loading' }, { readOnly: true }] as Partial<InlineEdit>[]) {
+        const el = await mount();
+        const events = record(el);
+        await open(el);
+        await type(el, 'Draft');
+        Object.assign(el, away);
+        await el.updateComplete;
+        expect(inputOf(el)).toBeNull();
+        Object.assign(el, { state: 'ready', readOnly: false });
+        await el.updateComplete;
+        expect(inputOf(el)?.value).toBe('Draft');
+        expect(el.shadowRoot!.activeElement).toBe(inputOf(el));
+        expect(events).toEqual([]);
+        el.remove();
+      }
+    });
+
+    it('takes Enter again after a composition the surface cut short', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      inputOf(el)!.dispatchEvent(new CompositionEvent('compositionstart'));
+      el.state = 'offline';
+      await el.updateComplete;
+      el.state = 'ready';
+      await el.updateComplete;
+      await open(el);
+      await type(el, 'Roadmap');
+      await press(el, inputOf(el)!, 'Enter');
+      expect(events).toHaveLength(1);
     });
 
     it('localizes its own words', async () => {

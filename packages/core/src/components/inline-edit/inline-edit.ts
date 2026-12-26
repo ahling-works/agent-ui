@@ -62,6 +62,14 @@ type Validation = '' | 'required' | 'tooLong';
  * A commit that would change nothing reports nothing. Composition keys are
  * left to the input method.
  *
+ * ### When the host changes something mid-edit
+ *
+ * An editor nobody has typed in follows `value`, and leaving it reports
+ * nothing. Once there are typed words, they stay and `value` waits behind them.
+ * Leaving while `busy` commits when `busy` clears, unless the person came back.
+ * An editor closed by `readOnly` or by leaving `ready` keeps its typed words
+ * and reopens on them, without reporting anything, once editing is possible.
+ *
  * ### One tab stop
  *
  * The value is text, so it can be selected and copied; the edit button beside
@@ -103,6 +111,14 @@ export class InlineEdit extends SurfaceElement {
   @state() private accessor draft = '';
   @state() private accessor validation: Validation = '';
 
+  /** The host value the draft started from. A draft equal to it is not an edit. */
+  private base = '';
+  /** An edit with typed words, closed because the surface could not be edited. */
+  private held: { readonly focused: boolean } | null = null;
+  private leftWhileBusy = false;
+  /** The person withdrew the refused edit, so its message no longer holds the editor open. */
+  @state() private accessor withdrawn = false;
+
   private composing = false;
   private focusAfterUpdate: 'input' | 'caret' | 'button' | null = null;
   private wasOpen = false;
@@ -128,7 +144,7 @@ export class InlineEdit extends SurfaceElement {
   }
 
   private get hostError(): string {
-    return typeof this.errorMessage === 'string' ? this.errorMessage.trim() : '';
+    return typeof this.errorMessage === 'string' && !this.withdrawn ? this.errorMessage.trim() : '';
   }
 
   private get editorOpen(): boolean {
@@ -136,11 +152,45 @@ export class InlineEdit extends SurfaceElement {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    // A value the host changed while nobody was typing replaces the draft, so a
-    // later rejection reopens on the accepted text rather than on stale words.
-    if (changed.has('value') && !this.editing) this.draft = typeof this.value === 'string' ? this.value : '';
-    if (this.editing && (this.readOnly || this.state !== 'ready')) this.editing = false;
+    if (changed.has('errorMessage')) this.withdrawn = false;
+    if (changed.has('value')) this.followValue();
+    this.holdOrResume();
+    if (!this.editorOpen) this.composing = false;
     this.keepFocusAcrossSwap();
+  }
+
+  /**
+   * A value the host changed while nobody was typing replaces the draft, so a
+   * later rejection reopens on the accepted text rather than on stale words.
+   * A value put back to what the draft started from is a rollback: the draft
+   * is what the rejection is about, and stays.
+   */
+  private followValue(): void {
+    const value = typeof this.value === 'string' ? this.value : '';
+    const typed = this.draft !== this.base;
+    // The host showing the person's own words has not settled them yet: it may still roll back.
+    if (this.composing || value === this.draft || (typed && (this.editing || this.held !== null || value === this.base))) return;
+    this.draft = value;
+    this.base = value;
+    // The untouched text was selected to be typed over; its replacement is too.
+    if (this.editing && this.shadowRoot?.activeElement) this.focusAfterUpdate = 'input';
+  }
+
+  /** Close an edit the surface can no longer take, and reopen it on its typed words when it can. */
+  private holdOrResume(): void {
+    const open = !this.readOnly && this.state === 'ready';
+    const focused = Boolean(this.shadowRoot?.activeElement);
+    if (this.editing && !open) {
+      this.editing = false;
+      this.leftWhileBusy = false;
+      if (this.draft !== this.base) this.held = { focused };
+    } else if (this.held !== null && open) {
+      const { activeElement, body } = this.ownerDocument;
+      const nowhere = activeElement === null || activeElement === body;
+      if (focused || (this.held.focused && nowhere)) this.focusAfterUpdate = 'caret';
+      this.held = null;
+      this.editing = true;
+    }
   }
 
   /**
@@ -159,6 +209,10 @@ export class InlineEdit extends SurfaceElement {
   }
 
   protected override updated(): void {
+    if (this.leftWhileBusy && !this.busy) {
+      this.leftWhileBusy = false;
+      if (this.editing) this.commit('blur');
+    }
     const target = this.focusAfterUpdate;
     this.focusAfterUpdate = null;
     if (target === 'input' || target === 'caret') {
@@ -206,6 +260,7 @@ export class InlineEdit extends SurfaceElement {
   private startEditing(): void {
     if (!this.canEdit) return;
     this.draft = this.value;
+    this.base = this.value;
     this.validation = '';
     this.editing = true;
     this.focusAfterUpdate = 'input';
@@ -222,14 +277,22 @@ export class InlineEdit extends SurfaceElement {
     const draft = this.draft;
     // Unchanged comes first: a person who opened the editor and left it as it
     // was has asked for nothing, even where the untouched value would not pass.
-    this.validation = draft === this.value ? '' : this.validate(draft);
+    // So has one whose value the host replaced while the draft stayed as it was.
+    const unchanged = draft === this.value || draft === this.base;
+    this.validation = unchanged ? '' : this.validate(draft);
     if (this.validation !== '') {
       this.editing = true;
       return;
     }
     this.editing = false;
     if (reason === 'enter') this.focusAfterUpdate = 'button';
-    if (draft === this.value) return;
+    if (unchanged) {
+      this.draft = this.value;
+      this.base = this.value;
+      this.withdrawn = true;
+      return;
+    }
+    this.withdrawn = false;
     this.dispatchEvent(
       new CustomEvent('aui-inline-edit-commit-requested', {
         detail: { value: draft, previousValue: this.value, reason },
@@ -245,6 +308,7 @@ export class InlineEdit extends SurfaceElement {
     this.editing = false;
     this.validation = '';
     this.draft = this.value;
+    this.base = this.value;
     this.focusAfterUpdate = 'button';
     this.dispatchEvent(
       new CustomEvent('aui-inline-edit-cancel-requested', {
@@ -278,7 +342,9 @@ export class InlineEdit extends SurfaceElement {
 
   /** Leaving commits an edit in progress; a commit already handled is not repeated. */
   private onBlur(): void {
-    if (this.editing && !this.composing) this.commit('blur');
+    if (!this.editing || this.composing) return;
+    if (this.busy) this.leftWhileBusy = true;
+    else this.commit('blur');
   }
 
   private onReadingKeydown(event: KeyboardEvent): void {
@@ -316,6 +382,7 @@ export class InlineEdit extends SurfaceElement {
           @input=${(event: Event) => this.onInput(event)}
           @keydown=${(event: KeyboardEvent) => this.onEditorKeydown(event)}
           @blur=${() => this.onBlur()}
+          @focus=${() => { this.leftWhileBusy = false; }}
           @compositionstart=${() => { this.composing = true; }}
           @compositionend=${() => { this.composing = false; }}
         />
