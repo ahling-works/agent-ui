@@ -22,6 +22,7 @@ export const COMPONENTS = [
   'option-cards',
   'section-index',
   'countdown',
+  'relationship-map',
   'media-gallery',
   'decision-card',
   'decision-log',

@@ -349,6 +349,22 @@ export default {
       props: { openId: 'plan' },
     },
   ],
+  RelationshipMap: [
+    {
+      name: 'plain-list',
+      label: 'Plain list',
+      description: 'Read every link of the middle record as a sentence.',
+      props: { view: 'list' },
+    },
+    {
+      name: 'one-direction',
+      label: 'Nothing points here',
+      description: 'Say plainly that one side has no links, beside a side that does.',
+      props: {
+        centerId: 'reservoir',
+      },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',

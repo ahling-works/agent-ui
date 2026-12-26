@@ -623,6 +623,10 @@
       "types": "./dist/components/media-gallery/media-gallery.d.ts",
       "import": "./dist/components/media-gallery/media-gallery.js"
     },
+    "./components/relationship-map": {
+      "types": "./dist/components/relationship-map/relationship-map.d.ts",
+      "import": "./dist/components/relationship-map/relationship-map.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"
