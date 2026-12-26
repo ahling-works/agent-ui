@@ -695,4 +695,24 @@ export default {
       },
     },
   ],
+  ControlTile: [
+    {
+      name: 'waiting-for-an-answer',
+      label: 'Waiting for an answer',
+      description: 'A change was asked for and the service has not answered, so the last reported position stays on screen.',
+      props: {
+        label: 'Nightly import', detail: 'Runs at two in the morning', checked: false, condition: 'pending',
+        reason: undefined, until: undefined, now: undefined,
+      },
+    },
+    {
+      name: 'not-responding',
+      label: 'Not responding',
+      description: 'A device that cannot be reached, with what was last known about it and why the switch is paused.',
+      props: {
+        label: 'Garden pump', detail: 'Behind the greenhouse', checked: true, condition: 'unavailable',
+        reason: 'It has not answered since this morning. Check that it has power.', until: undefined, now: undefined,
+      },
+    },
+  ],
 };

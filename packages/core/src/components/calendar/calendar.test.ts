@@ -231,6 +231,36 @@ describe('Calendar element', () => {
     expect(el.shadowRoot!.activeElement).toBe(day(el, '2026-04-01'));
   });
 
+  it('leaves focus alone when the person pressed the empty page while waiting for the month', async () => {
+    const el = await mount({ month: '2026-03' });
+    day(el, '2026-03-31').focus();
+    await press(el, 'ArrowRight');
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    (el.shadowRoot!.activeElement as HTMLElement | null)?.blur();
+    el.month = '2026-04';
+    await el.updateComplete;
+    expect(el.shadowRoot!.activeElement).toBeNull();
+  });
+
+  it('follows a held key to the new month, but not past a control that took focus meanwhile', async () => {
+    const el = await mount({ month: '2026-03' });
+    day(el, '2026-03-31').focus();
+    await press(el, 'ArrowRight');
+    day(el, '2026-03-31').blur();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true, bubbles: true }));
+    el.month = '2026-04';
+    await el.updateComplete;
+    expect(el.shadowRoot!.activeElement).toBe(day(el, '2026-04-01'));
+
+    day(el, '2026-04-30').focus();
+    await press(el, 'ArrowRight');
+    const next = el.shadowRoot!.querySelectorAll<HTMLElement>('button')[1]!;
+    next.focus();
+    el.month = '2026-05';
+    await el.updateComplete;
+    expect(el.shadowRoot!.activeElement?.matches('[role="gridcell"]')).toBe(false);
+  });
+
   it('drops the note of a day under a still pointer when the month changes', async () => {
     const el = await mount({ unavailableDates: [{ date: '2026-03-20', reason: 'Closed' }] });
     day(el, '2026-03-20').dispatchEvent(new Event('pointerenter'));

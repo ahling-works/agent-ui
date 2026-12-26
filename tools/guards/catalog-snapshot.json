@@ -141,6 +141,54 @@
         "validation"
       ]
     },
+    "AnchoredComments": {
+      "props": {
+        "label": {
+          "optional": false
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "save": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        },
+        "threads": {
+          "optional": true
+        }
+      },
+      "events": {
+        "NoteRequested": {
+          "browserName": "aui-anchored-comments-note-requested"
+        },
+        "ResolutionRequested": {
+          "browserName": "aui-anchored-comments-resolution-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "add",
+        "composer",
+        "lost",
+        "note",
+        "passage",
+        "quote",
+        "ref",
+        "resolve",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "text",
+        "thread",
+        "threads"
+      ]
+    },
     "AnswerCard": {
       "props": {
         "answerId": {
@@ -534,6 +582,52 @@
         "state-action",
         "state-glyph",
         "status"
+      ]
+    },
+    "AttentionList": {
+      "props": {
+        "headingLevel": {
+          "optional": true
+        },
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "visibleCount": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ActionRequested": {
+          "browserName": "aui-attention-list-action-requested"
+        },
+        "HideRequested": {
+          "browserName": "aui-attention-list-hide-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "announcer",
+        "count",
+        "fold",
+        "heading",
+        "hide",
+        "item",
+        "items",
+        "next-step",
+        "note",
+        "pending",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "title"
       ]
     },
     "AudioPlayback": {
@@ -1555,6 +1649,57 @@
         "state-glyph"
       ]
     },
+    "ControlTile": {
+      "props": {
+        "checked": {
+          "optional": true
+        },
+        "condition": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "now": {
+          "optional": true
+        },
+        "reason": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "until": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ChangeRequested": {
+          "browserName": "aui-control-tile-change-requested"
+        },
+        "TimerCancelRequested": {
+          "browserName": "aui-control-tile-timer-cancel-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "announcer",
+        "detail",
+        "label",
+        "reason",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "switch",
+        "timer",
+        "timer-cancel"
+      ]
+    },
     "ConversationMap": {
       "props": {
         "current": {
@@ -1607,6 +1752,41 @@
         "turn",
         "turns",
         "undo"
+      ]
+    },
+    "Countdown": {
+      "props": {
+        "elapsedLabel": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "target": {
+          "optional": false
+        },
+        "variant": {
+          "optional": true
+        }
+      },
+      "events": {
+        "Elapsed": {
+          "browserName": "aui-countdown-elapsed"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "announcer",
+        "label",
+        "remaining",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "target"
       ]
     },
     "DataGrid": {
@@ -2581,6 +2761,47 @@
         "state-glyph"
       ]
     },
+    "GuidedReader": {
+      "props": {
+        "currentId": {
+          "optional": true
+        },
+        "headingLevel": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "stops": {
+          "optional": false
+        }
+      },
+      "events": {
+        "StopRequested": {
+          "browserName": "aui-guided-reader-stop-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "body",
+        "contents",
+        "eyebrow",
+        "label",
+        "page",
+        "position",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "step",
+        "stop",
+        "stop-title",
+        "stops"
+      ]
+    },
     "Heading": {
       "props": {
         "headingLevel": {
@@ -3132,6 +3353,52 @@
         "table"
       ]
     },
+    "MediaGallery": {
+      "props": {
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "openId": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CloseRequested": {
+          "browserName": "aui-media-gallery-close-requested"
+        },
+        "OpenRequested": {
+          "browserName": "aui-media-gallery-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "counts",
+        "facts",
+        "facts-toggle",
+        "image",
+        "item",
+        "items",
+        "kind",
+        "label",
+        "note",
+        "open",
+        "placeholder",
+        "root",
+        "source-link",
+        "state",
+        "state-action",
+        "state-glyph",
+        "step",
+        "title",
+        "view"
+      ]
+    },
     "MeetingBrief": {
       "props": {
         "brief": {
@@ -3558,6 +3825,43 @@
         "state-glyph"
       ]
     },
+    "OptionCards": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "options": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SelectionRequested": {
+          "browserName": "aui-option-cards-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "card",
+        "description",
+        "label",
+        "mark",
+        "meta",
+        "preview",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "OutputTray": {
       "props": {
         "items": {
@@ -3836,6 +4140,33 @@
         "state",
         "state-action",
         "state-glyph"
+      ]
+    },
+    "PresenceStack": {
+      "props": {
+        "people": {
+          "optional": false
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "visibleCount": {
+          "optional": true
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "avatar",
+        "more",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "trigger"
       ]
     },
     "ProcessMap": {
@@ -4202,6 +4533,56 @@
         "title"
       ]
     },
+    "RelationshipMap": {
+      "props": {
+        "centerId": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "links": {
+          "optional": false
+        },
+        "records": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        },
+        "view": {
+          "optional": true
+        }
+      },
+      "events": {
+        "CenterRequested": {
+          "browserName": "aui-relationship-map-center-requested"
+        },
+        "ViewRequested": {
+          "browserName": "aui-relationship-map-view-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "center",
+        "center-title",
+        "label",
+        "link-label",
+        "list",
+        "map",
+        "more",
+        "neighbour",
+        "record",
+        "root",
+        "sentence",
+        "side",
+        "state",
+        "state-action",
+        "state-glyph",
+        "summary",
+        "view"
+      ]
+    },
     "RenderedPageViewer": {
       "props": {
         "acceptedRevision": {
@@ -4431,6 +4812,79 @@
       "events": {},
       "slots": [],
       "parts": [
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SectionIndex": {
+      "props": {
+        "currentId": {
+          "optional": true
+        },
+        "groups": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SectionRequested": {
+          "browserName": "aui-section-index-section-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "count",
+        "group",
+        "group-label",
+        "label",
+        "root",
+        "section",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "SegmentedControl": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "options": {
+          "optional": false
+        },
+        "size": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "stretch": {
+          "optional": true
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "SelectionRequested": {
+          "browserName": "aui-segmented-control-selection-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "count",
+        "label",
+        "option",
         "root",
         "state",
         "state-action",
@@ -5107,6 +5561,9 @@
         "current": {
           "optional": false
         },
+        "label": {
+          "optional": true
+        },
         "state": {
           "optional": false
         },
@@ -5749,6 +6206,58 @@
         "state-glyph",
         "status",
         "toggle"
+      ]
+    },
+    "Treemap": {
+      "props": {
+        "format": {
+          "optional": true
+        },
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "path": {
+          "optional": true
+        },
+        "preferTable": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "total": {
+          "optional": true
+        },
+        "unit": {
+          "optional": true
+        }
+      },
+      "events": {
+        "LevelRequested": {
+          "browserName": "aui-treemap-level-requested"
+        },
+        "OpenRequested": {
+          "browserName": "aui-treemap-open-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "label",
+        "map",
+        "readout",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "tile",
+        "tile-label",
+        "tile-size",
+        "up",
+        "view-toggle",
+        "way"
       ]
     },
     "UndoReceipt": {

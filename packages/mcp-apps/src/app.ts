@@ -13,6 +13,7 @@ import {
   type HostContext,
   type JsonObject,
 } from './types.js';
+import { measurePage } from './page-size.js';
 
 /**
  * One call that turns a hand-built view into an MCP App: it connects the
@@ -151,16 +152,6 @@ export type McpApp = {
   close(): void;
 };
 
-/** The size a host should give the frame: the width it already has, and the height the content wants. */
-function measure(page: HTMLElement): { readonly width: number; readonly height: number } {
-  // A document stretched to its frame reports the frame's height back, so the frame could never shrink.
-  const height = page.style.height;
-  page.style.height = 'max-content';
-  const box = page.getBoundingClientRect();
-  page.style.height = height;
-  return { width: Math.ceil(page.ownerDocument.defaultView?.innerWidth ?? box.width), height: Math.ceil(box.height) };
-}
-
 /** Reports the whole document whichever element is styled: a narrower element's width would shrink the frame. */
 function observeSize(bridge: McpAppBridge, page: HTMLElement): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
@@ -168,7 +159,7 @@ function observeSize(bridge: McpAppBridge, page: HTMLElement): () => void {
   const report = (): void => {
     frame = undefined;
     if (bridge.state !== 'connected') return;
-    const { width, height } = measure(page);
+    const { width, height } = measurePage(page);
     bridge.reportSize(width, height);
   };
   // One report per frame: a layout pass can fire the observer several times.

@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-snug, 1.3);
+}
+
+/* Each line sets its own direction from its text and starts at the inline
+   start, so one language on another's page stays under the line above. */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+.label,
+.remaining,
+.target {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
+.label {
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+/* Figures of one width, so the line does not shiver as it counts. */
+.remaining {
+  font-size: var(--aui-fs-heading, 28px);
+  font-weight: var(--aui-weight-strong, 650);
+  font-variant-numeric: tabular-nums;
+}
+
+.target {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+:host([variant='inline']) .root {
+  flex-flow: row wrap;
+  align-items: baseline;
+  column-gap: var(--aui-space-2, 8px);
+}
+
+:host([variant='inline']) .remaining {
+  font-size: inherit;
+}
+
+.root[data-elapsed] .remaining {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

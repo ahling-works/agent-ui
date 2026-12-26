@@ -462,6 +462,50 @@ describe('InlineEdit element', () => {
       expect(inputOf(el)).toBeNull();
     });
 
+    it('withdraws an edit on Escape while the host is busy, and never commits it later', async () => {
+      const el = await mount();
+      const events = record(el);
+      await open(el);
+      await type(el, 'Roadmap');
+      el.busy = true;
+      await el.updateComplete;
+      await press(el, inputOf(el)!, 'Escape');
+      el.busy = false;
+      await el.updateComplete;
+      expect(events.map((event) => event.type)).toEqual(['aui-inline-edit-cancel-requested']);
+      expect(inputOf(el)).toBeNull();
+    });
+
+    it('reports words typed back to the first value after the host showed the refused ones', async () => {
+      const el = await mount();
+      await open(el);
+      await type(el, 'Roadmap');
+      await press(el, inputOf(el)!, 'Enter');
+      el.value = 'Roadmap';
+      await el.updateComplete;
+      el.errorMessage = 'Could not save.';
+      await el.updateComplete;
+      const events = record(el);
+      await type(el, 'Q3 renewal review');
+      await press(el, inputOf(el)!, 'Enter');
+      expect(events.map((event) => event.detail)).toEqual([
+        { value: 'Q3 renewal review', previousValue: 'Roadmap', reason: 'enter' },
+      ]);
+    });
+
+    it('does not reopen a held edit whose words the host already shows', async () => {
+      const el = await mount();
+      await open(el);
+      await type(el, 'Roadmap');
+      el.readOnly = true;
+      await el.updateComplete;
+      el.value = 'Roadmap';
+      await el.updateComplete;
+      el.readOnly = false;
+      await el.updateComplete;
+      expect(inputOf(el)).toBeNull();
+    });
+
     it('does not commit after busy when the person came back to the input', async () => {
       const el = await mount();
       const events = record(el);

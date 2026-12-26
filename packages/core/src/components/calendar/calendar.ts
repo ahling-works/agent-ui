@@ -4,6 +4,7 @@ import { html as staticHtml } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
 import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
+import { focusIsNowhere, whenPersonMoves } from '../../controllers/person-moved.js';
 import { DEFAULT_HEADING_LEVEL, HEADING_LEVELS, headingTag, type HeadingLevel } from '../../heading-level.js';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { LocaleController } from '../../locale-controller.js';
@@ -168,8 +169,8 @@ export class Calendar extends SurfaceElement {
   private pendingFocus: CalendarDate | undefined;
   /** The month on screen when that key was pressed; any third month is the host's own choice. */
   private requestedFrom: CalendarMonth | undefined;
-  /** Whether that key was pressed on a focused day. */
-  private requestedFromDay = false;
+  /** Set while focus, dropped by days going inert, still belongs to the day that key was pressed on. */
+  private stopAwaiting: (() => void) | undefined;
   private refocus = false;
 
   protected override willUpdate(): void {
@@ -182,14 +183,22 @@ export class Calendar extends SurfaceElement {
       // The days are inert while loading and cannot take focus yet.
       if (this.stateKind === 'loading') return;
       this.holdFocus(this.pendingFocus);
-      // A person who has since moved to another control keeps their place. One whose focus was
-      // dropped because the days went inert has not moved.
-      const { activeElement, body } = this.ownerDocument;
-      this.refocus = this.dayFocused || (this.requestedFromDay && (activeElement === null || activeElement === body));
-      this.pendingFocus = undefined;
+      this.refocus = this.dayFocused || (this.stopAwaiting !== undefined && focusIsNowhere(this.ownerDocument));
+      this.forgetRequest();
     } else if (!view || !sameMonth(view, this.requestedFrom ?? view)) {
-      this.pendingFocus = undefined;
+      this.forgetRequest();
     }
+  }
+
+  override disconnectedCallback(): void {
+    this.forgetRequest();
+    super.disconnectedCallback();
+  }
+
+  private forgetRequest(): void {
+    this.pendingFocus = undefined;
+    this.stopAwaiting?.();
+    this.stopAwaiting = undefined;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -300,9 +309,10 @@ export class Calendar extends SurfaceElement {
 
   private requestMonth(month: CalendarMonth, focus?: CalendarDate): void {
     if (this.blocked || !this.model?.view || !this.monthAllowed(month)) return;
+    this.forgetRequest();
     this.pendingFocus = focus;
     this.requestedFrom = this.model.view;
-    this.requestedFromDay = this.dayFocused;
+    if (focus && this.dayFocused) this.stopAwaiting = whenPersonMoves(this.ownerDocument, () => { this.stopAwaiting = undefined; });
     this.dispatchEvent(new CustomEvent(MONTH_EVENT, { detail: { month: isoMonth(month) }, bubbles: true, composed: true }));
   }
 

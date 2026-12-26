@@ -13,7 +13,7 @@ export const CATEGORIES = [
     id: 'agent',
     label: 'Agent surfaces',
     blurb: 'What an agent run looks like while it happens: transcript, streamed text, reasoning, tool calls, approvals, interrupts, tasks, sources, artifacts.',
-    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown'],
+    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'AnchoredComments', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown'],
   },
   {
     id: 'layout',
@@ -25,25 +25,25 @@ export const CATEGORIES = [
     id: 'navigation',
     label: 'Navigation and structure',
     blurb: 'Where a person is and where they can go: headers, breadcrumbs, tabs, menus, steppers, flows, paging.',
-    members: ['Heading', 'PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
+    members: ['Heading', 'PageHeader', 'RecordHeader', 'Breadcrumb', 'NavItem', 'Tabs', 'SectionIndex', 'Pagination', 'Menu', 'CommandPalette', 'Stepper', 'GuidedReader', 'Flow', 'UserCard', 'TreeView', 'KeyChord'],
   },
   {
     id: 'data',
     label: 'Data display',
     blurb: 'Records, figures and comparisons: grids, lists, facts, tiles, charts, timelines, diffs.',
-    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'SortableList', 'FactGrid', 'StatTile', 'Chart', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text'],
+    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'SortableList', 'FactGrid', 'StatTile', 'Chart', 'Treemap', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'MediaGallery', 'RelationshipMap', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text'],
   },
   {
     id: 'forms',
     label: 'Forms and input',
     blurb: 'Every way a person answers: fields, text, numbers, choices, toggles, sliders, files, filters, the button.',
-    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
+    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'SegmentedControl', 'OptionCards', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
   },
   {
     id: 'status',
     label: 'Status and feedback',
     blurb: 'One word or one line about the state of a thing: badges, pills, dots, avatars, banners, toasts, empty and loading states, progress.',
-    members: ['Badge', 'Tag', 'StatusPill', 'UnreadDot', 'Avatar', 'Eyebrow', 'Banner', 'Toast', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress'],
+    members: ['Badge', 'Tag', 'StatusPill', 'ControlTile', 'UnreadDot', 'Avatar', 'PresenceStack', 'Eyebrow', 'Banner', 'Toast', 'AttentionList', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress', 'Countdown'],
   },
   {
     id: 'overlays',

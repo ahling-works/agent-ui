@@ -187,9 +187,12 @@ export class InlineEdit extends SurfaceElement {
     } else if (this.held !== null && open) {
       const { activeElement, body } = this.ownerDocument;
       const nowhere = activeElement === null || activeElement === body;
-      if (focused || (this.held.focused && nowhere)) this.focusAfterUpdate = 'caret';
+      const { focused: wasFocused } = this.held;
       this.held = null;
-      this.editing = true;
+      // The host took the words meanwhile, so there is nothing left to edit.
+      const accepted = this.draft === this.value;
+      if (focused || (wasFocused && nowhere)) this.focusAfterUpdate = accepted ? 'button' : 'caret';
+      this.editing = !accepted;
     }
   }
 
@@ -303,7 +306,8 @@ export class InlineEdit extends SurfaceElement {
   }
 
   private cancel(): void {
-    if (!this.canEdit) return;
+    // Withdrawing an open edit asks the host for nothing, so a save in progress does not hold it up.
+    if (!this.canEdit && !(this.busy && this.editing)) return;
     const draft = this.draft;
     this.editing = false;
     this.validation = '';
@@ -325,6 +329,8 @@ export class InlineEdit extends SurfaceElement {
     this.draft = input.value;
     this.validation = '';
     // Typing after a rejection is a new edit, so leaving the input commits it.
+    // It starts from the value on show, which may be the refused words.
+    if (!this.editing) this.base = this.value;
     this.editing = true;
   }
 

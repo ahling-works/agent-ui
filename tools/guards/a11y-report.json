@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "cc57573",
+  "commit": "35ec39d",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -164,6 +164,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "AnchoredComments": {
+      "tagName": "aui-anchored-comments",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "AnswerCard": {
       "tagName": "aui-answer-card",
       "states": [
@@ -251,6 +266,21 @@
       ],
       "variants": 9,
       "surfaces": 54,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AttentionList": {
+      "tagName": "aui-attention-list",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -629,6 +659,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "ControlTile": {
+      "tagName": "aui-control-tile",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 5,
+      "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "ConversationMap": {
       "tagName": "aui-conversation-map",
       "states": [
@@ -641,6 +686,21 @@
       ],
       "variants": 7,
       "surfaces": 42,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Countdown": {
+      "tagName": "aui-countdown",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -974,6 +1034,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "GuidedReader": {
+      "tagName": "aui-guided-reader",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Heading": {
       "tagName": "aui-heading",
       "states": [
@@ -1139,6 +1214,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "MediaGallery": {
+      "tagName": "aui-media-gallery",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "MeetingBrief": {
       "tagName": "aui-meeting-brief",
       "states": [
@@ -1274,6 +1364,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "OptionCards": {
+      "tagName": "aui-option-cards",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "OutputTray": {
       "tagName": "aui-output-tray",
       "states": [
@@ -1361,6 +1466,21 @@
       ],
       "variants": 4,
       "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PresenceStack": {
+      "tagName": "aui-presence-stack",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 3,
+      "surfaces": 18,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1499,6 +1619,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "RelationshipMap": {
+      "tagName": "aui-relationship-map",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "RenderedPageViewer": {
       "tagName": "aui-rendered-page-viewer",
       "states": [
@@ -1586,6 +1721,36 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SectionIndex": {
+      "tagName": "aui-section-index",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SegmentedControl": {
+      "tagName": "aui-segmented-control",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -2111,6 +2276,21 @@
       ],
       "variants": 1,
       "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Treemap": {
+      "tagName": "aui-treemap",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 2,
+      "surfaces": 12,
       "rulesEvaluated": 87,
       "violations": 0
     },

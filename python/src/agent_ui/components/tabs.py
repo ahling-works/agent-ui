@@ -24,6 +24,7 @@ def Tabs(
     tabs: Sequence[TabsTabsItem],
     current: str,
     state: Literal["loading", "streaming", "empty", "error", "offline", "ready"],
+    label: str | None = None,
     variant: Literal["line", "pill"] | None = None,
     children: Sequence[Element] = (),
     id: str | None = None,
@@ -42,6 +43,9 @@ def Tabs(
         tabs: At most 100 views, in reading order. ids must be unique. At most 100 items.
         current: The id of the view currently on screen. An unknown id falls back to the
             first. At most 128 characters.
+        label: What the views are of, e.g. "Run details", announced as the name of the strip
+            and not drawn. Set it whenever a page has more than one strip. Defaults to
+            "Views". At most 300 characters.
         variant: Which idiom the strip is drawn in: "line" for an underlined page-level nav
             strip, "pill" for a compact segmented group inside a card. Defaults to "line".
         state: Which designed state to render. Use "ready" once the views can be shown.
@@ -52,7 +56,7 @@ def Tabs(
     return _build(
         "Tabs",
         {"tabs": tabs, "current": current, "state": state},
-        {"variant": variant},
+        {"label": label, "variant": variant},
         children=children,
         id=id,
         slot=slot,

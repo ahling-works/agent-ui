@@ -43,7 +43,34 @@ describe('buildMcpAppDocument', () => {
     expect(new RegExp(source, 'u').test('<!--x-->')).toBe(true);
   });
 
+  it('keeps what an already escaped comment opener or NUL means', async () => {
+    const program = 'globalThis.out = ["a<!-- b -->c".replace(/\\<!--[^]*?-->/g, ""), "\\\\<!--", "\\\0"];';
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: program });
+    const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)?.[1] ?? '';
+    const run = new Function('globalThis', script) as (scope: { out?: unknown }) => void;
+    const scope: { out?: unknown } = {};
+    run(scope);
+
+    expect(html).not.toContain('<!--');
+    expect(scope.out).toEqual(['ac', '\\<!--', '\0']);
+  });
+
+  it('refuses an inline handler after a quoted value that contains a bracket', async () => {
+    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>', '<img src="x"onerror=x()>', "<p title=it's onclick=x()>", '<!-- <a title="x> --><b onclick="go()">', '<!--><b onclick=x()>-->']) {
+      await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body })).rejects.toThrow('inline event handlers');
+    }
+  });
+
+  it('reads long markup once, whatever is left open in it', async () => {
+    const started = performance.now();
+    for (const body of ['<a '.repeat(40_000), `<div data-x="${'<a '.repeat(40_000)}"></div>`, '<a x="'.repeat(20_000), '<!--'.repeat(40_000)]) {
+      await buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body });
+    }
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
   it('accepts body text that only looks like an inline handler', async () => {
+    await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<a href=/x/online=1 title=" on=1">x</a>' })).resolves.toContain('online');
     await expect(
       buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<p>Set only = true</p>' }),
     ).resolves.toContain('Set only = true');

@@ -329,6 +329,70 @@ export default {
       },
     },
   ],
+  AnchoredComments: [
+    {
+      name: 'read-only',
+      label: 'Notes to read',
+      description: 'Show the notes to a person who may not add one.',
+      props: { readOnly: true },
+    },
+    {
+      name: 'no-notes',
+      label: 'No notes yet',
+      description: 'Invite the first note on a text that has none.',
+      props: { threads: [] },
+    },
+  ],
+  GuidedReader: [
+    {
+      name: 'first-stop',
+      label: 'At the start',
+      description: 'Open on the first stop, with nothing before it.',
+      props: { currentId: '' },
+    },
+    {
+      name: 'locked-next',
+      label: 'Next stop not open yet',
+      description: 'Say why the next stop cannot be opened, in the list and beside Next.',
+      props: { currentId: 'counter' },
+    },
+  ],
+  MediaGallery: [
+    {
+      name: 'nothing-made-yet',
+      label: 'Requested images',
+      description: 'List images that have been asked for and do not exist yet, without a stand-in picture for any of them.',
+      props: {
+        label: 'Images for the opening page',
+        items: [
+          { id: 'front', title: 'Front entrance', status: 'pending', kindLabel: 'Photograph', note: 'The photographer visits on Thursday.' },
+          { id: 'map', title: 'How to find us', status: 'pending', kindLabel: 'Map', note: 'Waiting for the new street names.', source: 'Design office' },
+        ],
+      },
+    },
+    {
+      name: 'larger-view',
+      label: 'Larger view',
+      description: 'Show one image larger with its source, date and rights beside it.',
+      props: { openId: 'plan' },
+    },
+  ],
+  RelationshipMap: [
+    {
+      name: 'plain-list',
+      label: 'Plain list',
+      description: 'Read every link of the middle record as a sentence.',
+      props: { view: 'list' },
+    },
+    {
+      name: 'one-direction',
+      label: 'Nothing points here',
+      description: 'Say plainly that one side has no links, beside a side that does.',
+      props: {
+        centerId: 'reservoir',
+      },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',
@@ -948,6 +1012,27 @@ export default {
         unavailableFields: ['Status', 'Assigned to', 'Due date'],
         actionLabel: '',
       },
+    },
+  ],
+  Treemap: [
+    {
+      name: 'hours-by-project',
+      label: 'Hours by project',
+      description: 'One level with a unit and no way further down, for seeing where a month of work went.',
+      props: {
+        label: 'Hours by project, March', format: 'number', unit: 'hours', total: undefined, path: undefined,
+        items: [
+          { id: 'site', label: 'Website refresh', value: 142 }, { id: 'support', label: 'Customer support', value: 96 },
+          { id: 'onboarding', label: 'Onboarding', value: 58 }, { id: 'research', label: 'Research', value: 41, detail: 'Eight interviews' },
+          { id: 'admin', label: 'Admin', value: 22 }, { id: 'training', label: 'Training', value: 14 }, { id: 'events', label: 'Events', value: 9 },
+        ],
+      },
+    },
+    {
+      name: 'as-a-table',
+      label: 'Starting with the table',
+      description: 'The same breakdown for someone who would rather read the numbers, with the unlisted rest as Other.',
+      props: { preferTable: true },
     },
   ],
 };

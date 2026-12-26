@@ -1,0 +1,365 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+  --_wire: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  --_gap: var(--aui-space-5, 24px);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-4, 16px);
+  min-inline-size: 0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+}
+
+.label {
+  min-inline-size: 0;
+  font-weight: var(--aui-weight-strong, 650);
+  overflow-wrap: anywhere;
+}
+
+.waiting {
+  min-block-size: calc(var(--aui-space-7, 48px) * 4);
+}
+
+.views {
+  display: flex;
+  gap: var(--aui-space-1, 4px);
+}
+
+.view,
+.more {
+  box-sizing: border-box;
+  min-block-size: var(--aui-space-6, 32px);
+  padding: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  background: transparent;
+  color: var(--aui-text-soft, #b9c5d2);
+  font: inherit;
+  font-size: var(--aui-fs-caption, 14px);
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+.view[aria-pressed='true'] {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  color: var(--aui-text, #f7f9fc);
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'incoming center outgoing';
+  column-gap: calc(var(--_gap) * 2);
+  align-items: center;
+}
+
+.center {
+  grid-area: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  padding: var(--aui-space-3, 12px) var(--aui-space-4, 16px);
+  border: calc(2 * var(--aui-border-width-hairline, 1px)) solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+.center-title {
+  border-radius: var(--aui-radius-sm, 4px);
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-snug, 1.3);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: var(--aui-space-1, 4px) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.kind,
+.summary,
+.none,
+.count,
+.side-title,
+.link-labels {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+}
+
+.incoming {
+  grid-area: incoming;
+}
+
+.outgoing {
+  grid-area: outgoing;
+}
+
+.side-title {
+  font-weight: var(--aui-weight-medium, 500);
+}
+
+.none {
+  margin: 0;
+}
+
+.neighbours,
+.sentences {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The wires. Each row draws its half of the trunk beside it and a stub to its
+   record; the first and last rows draw only the half that leads inward. The
+   side then reaches the middle record from the trunk. */
+.neighbour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding-block: var(--aui-space-1, 4px);
+}
+
+.neighbour::before,
+.neighbour::after,
+.neighbours::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.neighbours {
+  position: relative;
+}
+
+.neighbour::before {
+  inset-block: 0;
+  border-inline-start: var(--aui-border-width-hairline, 1px) solid var(--_wire);
+}
+
+.neighbour:first-child::before {
+  inset-block-start: 50%;
+}
+
+.neighbour:last-child::before {
+  inset-block-end: 50%;
+}
+
+.neighbour::after,
+.neighbours::after {
+  inset-block-start: 50%;
+  inline-size: var(--_gap);
+  border-block-start: var(--aui-border-width-hairline, 1px) solid var(--_wire);
+}
+
+.outgoing .neighbour::before,
+.outgoing .neighbour::after {
+  inset-inline-start: calc(var(--_gap) * -1);
+}
+
+.outgoing .neighbours::after {
+  inset-inline-start: calc(var(--_gap) * -2);
+}
+
+.incoming .neighbour::before,
+.incoming .neighbour::after {
+  inset-inline-end: calc(var(--_gap) * -1);
+}
+
+.incoming .neighbour::before {
+  border-inline-start: 0;
+  border-inline-end: var(--aui-border-width-hairline, 1px) solid var(--_wire);
+}
+
+.incoming .neighbours::after {
+  inset-inline-end: calc(var(--_gap) * -2);
+}
+
+.link-labels {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.record {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.record-title {
+  max-inline-size: 100%;
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-snug, 1.3);
+  overflow-wrap: anywhere;
+}
+
+button.record {
+  cursor: var(--aui-cursor-button, pointer);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+button.record:hover,
+.more:hover {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+button.record:active,
+.view:active,
+.more:active {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+}
+
+.missing {
+  border-style: dashed;
+  background: transparent;
+}
+
+.more {
+  align-self: flex-start;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+}
+
+.sentence {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+  padding-block: var(--aui-space-2, 8px);
+  border-block-start: var(--aui-border-width-hairline, 1px) solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+}
+
+.sentence .link-labels {
+  align-self: center;
+  text-align: center;
+}
+
+/* The middle record is already named above every sentence, so in a sentence it
+   is plain words and the other end is the thing to press. */
+.self {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Narrow: the middle record first, then each side under it on one trunk. */
+@container (max-width: 38rem) {
+  .map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'center' 'incoming' 'outgoing';
+    row-gap: var(--aui-space-4, 16px);
+  }
+
+  .side {
+    padding-inline-start: var(--_gap);
+  }
+
+  .neighbours::after {
+    display: none;
+  }
+
+  .incoming .neighbour::before,
+  .incoming .neighbour::after,
+  .outgoing .neighbour::before,
+  .outgoing .neighbour::after {
+    inset-inline: calc(var(--_gap) * -1) auto;
+  }
+
+  .incoming .neighbour::before {
+    border-inline: var(--aui-border-width-hairline, 1px) solid var(--_wire);
+    border-inline-end: 0;
+  }
+
+  .neighbour:first-child::before {
+    inset-block-start: 0;
+  }
+
+  .sentence {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--aui-space-1, 4px);
+  }
+
+  .sentence .link-labels {
+    text-align: start;
+  }
+
+  .self {
+    padding-block: 0;
+  }
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.record {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .view[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

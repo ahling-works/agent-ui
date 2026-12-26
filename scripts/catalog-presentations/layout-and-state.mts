@@ -112,6 +112,77 @@ export default {
     description: 'Show a finished run with a known number of items.',
     props: { label: '24 files copied', value: 24, max: 24, tone: 'success' },
   }],
+  SegmentedControl: [{
+    name: 'small-toolbar-range',
+    label: 'Small strip for a toolbar',
+    description: 'Pick a time range beside a chart, with one range not available yet.',
+    props: {
+      label: 'Time range', size: 'sm', value: 'week',
+      options: [
+        { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' },
+        { value: 'month', label: 'Month' }, { value: 'year', label: 'Year', disabled: true },
+      ],
+    },
+  }, {
+    name: 'full-width-units',
+    label: 'Full width',
+    description: 'Share the width of a narrow panel between two units.',
+    props: { label: 'Units', stretch: true, value: 'metric', options: [{ value: 'metric', label: 'Metric' }, { value: 'imperial', label: 'Imperial' }] },
+  }],
+  OptionCards: [{
+    name: 'theme-swatches',
+    label: 'Theme with colour swatches',
+    description: 'Compare themes by the colours they use.',
+    props: {
+      label: 'Theme', value: 'harbour',
+      options: [
+        { value: 'harbour', label: 'Harbour', description: 'Cool greys with a teal accent.', preview: { kind: 'swatch', colors: [{ red: 16, green: 32, blue: 43 }, { red: 61, green: 214, blue: 208 }, { red: 233, green: 241, blue: 244 }] } },
+        { value: 'orchard', label: 'Orchard', description: 'Warm paper with a leaf green accent.', preview: { kind: 'swatch', colors: [{ red: 250, green: 246, blue: 239 }, { red: 62, green: 124, blue: 70 }, { red: 58, green: 46, blue: 36 }] } },
+        { value: 'dusk', label: 'Dusk', description: 'Deep violet with a soft coral accent.', preview: { kind: 'swatch', colors: [{ red: 38, green: 28, blue: 58 }, { red: 240, green: 138, blue: 120 }, { red: 244, green: 236, blue: 246 }] } },
+      ],
+    },
+  }, {
+    name: 'plans-without-pictures',
+    label: 'Plans compared in words',
+    description: 'Compare plans by price and what each includes, with one that cannot be chosen.',
+    props: {
+      label: 'Plan', value: 'team',
+      options: [
+        { value: 'solo', label: 'Solo', meta: '$8 a month', description: 'One person and five projects.' },
+        { value: 'team', label: 'Team', meta: '$24 a month', description: 'Up to ten people and shared projects.' },
+        { value: 'large', label: 'Organisation', meta: 'Priced on request', description: 'Not available until your address is verified.', disabled: true },
+      ],
+    },
+  }],
+  SectionIndex: [{
+    name: 'settings-page',
+    label: 'Settings page',
+    description: 'List the parts of one settings page without group headings or counts.',
+    props: {
+      label: 'Settings on this page', currentId: 'notifications',
+      groups: [{ sections: [
+        { id: 'profile', label: 'Profile' }, { id: 'notifications', label: 'Notifications' },
+        { id: 'privacy', label: 'Privacy' }, { id: 'export', label: 'Export your data' },
+      ] }],
+    },
+  }, {
+    name: 'review-with-counts',
+    label: 'Review with counts',
+    description: 'Show how much is left to read in each part of a long review.',
+    props: {
+      label: 'In this review', currentId: 'changes',
+      groups: [
+        { label: 'To read', sections: [{ id: 'changes', label: 'Changed clauses', count: 14 }, { id: 'questions', label: 'Open questions', count: 5 }] },
+        { label: 'For reference', sections: [{ id: 'unchanged', label: 'Unchanged clauses', count: 62 }, { id: 'definitions', label: 'Definitions', count: 0 }] },
+      ],
+    },
+  }],
+  Countdown: [{
+    name: 'one-line',
+    label: 'On one line',
+    description: 'Fit a finished countdown into a row of text.',
+    props: { label: 'Draft review', elapsedLabel: 'Review has closed', variant: 'inline' },
+  }],
   RadioGroup: [{
     name: 'record-density',
     label: 'Choose a record density',
@@ -219,4 +290,25 @@ export default {
     description: 'Use a one-item window to show the current milestone in a narrow sidebar.',
     props: { label: 'Latest briefing milestone', windowSize: 1 },
   }],
+  PresenceStack: [
+    {
+      name: 'two-people',
+      label: 'Two people, small',
+      description: 'A quiet header mark for two people with the same document open.',
+      props: { size: 'sm', people: [{ id: 'amara', name: 'Amara Okafor', detail: 'Editing' }, { id: 'mei', name: 'Mei Tanaka' }] },
+    },
+    {
+      name: 'busy-room',
+      label: 'A busy room, large',
+      description: 'Five avatars and a count for everyone else in a shared workspace.',
+      props: {
+        size: 'lg', visibleCount: 5,
+        people: [
+          { id: 'amara', name: 'Amara Okafor', detail: 'Presenting' }, { id: 'jonas', name: 'Jonas Lindqvist' }, { id: 'mei', name: 'Mei Tanaka' },
+          { id: 'rafael', name: 'Rafael Souza' }, { id: 'priya', name: 'Priya Nair' }, { id: 'tomas', name: 'Tomas Novak' },
+          { id: 'leila', name: 'Leila Haddad' }, { id: 'oskar', name: 'Oskar Berg' }, { id: 'nia', name: 'Nia Campbell' },
+        ],
+      },
+    },
+  ],
 };

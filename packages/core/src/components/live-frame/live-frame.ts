@@ -12,6 +12,7 @@ import {
   type DisplayMode,
 } from '@ahling_dev/agent-ui-core/expandable';
 import { expandControlStyles } from '../../expandable-styles.js';
+import { imageSource } from '../../image-source.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { formatMessage, getLocaleContext, type LocaleContext } from '../../localization.js';
@@ -78,41 +79,6 @@ export type LiveFramePlaybackRequestDetail = { readonly status: 'paused' | 'live
  * undrawn; nothing is fetched.
  */
 export type LiveFrameImageUrlRequest = Readonly<{ url: string; approve(): void }>;
-
-const RELATIVE_IMAGE_BASE = new URL('https://aui.invalid/');
-
-/**
- * The sources RenderedPageViewer and Avatar accept, plus one: a relative
- * same-origin address renders directly, and a credential-free HTTPS address
- * is a candidate the host must approve. A `blob:` object URL also renders
- * directly, because that is how a host holding each frame's bytes hands them
- * over without a request leaving the page: only this document can have
- * minted it. `data:` stays out because a screenshot does not fit a bounded
- * text prop; `http:` and everything else never reach the `src` sink.
- */
-const OBJECT_URL = /^blob:(?:https?:\/\/[^\s/]+|null)\/[\w-]+$/iu;
-
-function imageSource(raw: string): { url: string; remote: boolean } | undefined {
-  const url = raw.trim();
-  if (url === '' || url.length > LIVE_FRAME_LIMITS.frameUrl) return undefined;
-  if (OBJECT_URL.test(url)) return { url, remote: false };
-  if (/^[a-z][a-z\d+.-]*:/iu.test(url)) {
-    try {
-      const parsed = new URL(url);
-      return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? { url, remote: true } : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-  try {
-    const parsed = new URL(url, RELATIVE_IMAGE_BASE);
-    return parsed.origin === RELATIVE_IMAGE_BASE.origin && !parsed.username && !parsed.password
-      ? { url, remote: false }
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const propsSchema = z.object({
   label: limitedText().trim().min(1).max(LIVE_FRAME_LIMITS.label).describe('Accessible name of the session, such as "Browser session".'),
