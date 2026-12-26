@@ -82,14 +82,20 @@ export type LiveFrameImageUrlRequest = Readonly<{ url: string; approve(): void }
 const RELATIVE_IMAGE_BASE = new URL('https://aui.invalid/');
 
 /**
- * The same sources RenderedPageViewer and Avatar accept, and no others: a
- * relative same-origin address renders directly, and a credential-free HTTPS
- * address is a candidate the host must approve. `data:`, `blob:`, `http:` and
- * everything else never reach the `src` sink.
+ * The sources RenderedPageViewer and Avatar accept, plus one: a relative
+ * same-origin address renders directly, and a credential-free HTTPS address
+ * is a candidate the host must approve. A `blob:` object URL also renders
+ * directly, because that is how a host holding each frame's bytes hands them
+ * over without a request leaving the page: only this document can have
+ * minted it. `data:` stays out because a screenshot does not fit a bounded
+ * text prop; `http:` and everything else never reach the `src` sink.
  */
+const OBJECT_URL = /^blob:(?:https?:\/\/[^\s/]+|null)\/[\w-]+$/iu;
+
 function imageSource(raw: string): { url: string; remote: boolean } | undefined {
   const url = raw.trim();
   if (url === '' || url.length > LIVE_FRAME_LIMITS.frameUrl) return undefined;
+  if (OBJECT_URL.test(url)) return { url, remote: false };
   if (/^[a-z][a-z\d+.-]*:/iu.test(url)) {
     try {
       const parsed = new URL(url);
@@ -113,7 +119,7 @@ const propsSchema = z.object({
   frameUrl: limitedText()
     .max(LIVE_FRAME_LIMITS.frameUrl)
     .optional()
-    .describe('Address of the latest frame: a relative same-origin path, or a credential-free HTTPS address the host approves. The host replaces it for each new frame.'),
+    .describe('Address of the latest frame: a relative same-origin path, a blob: object URL the host made from the frame, or a credential-free HTTPS address the host approves. The host replaces it for each new frame.'),
   frameAlt: limitedText().max(LIVE_FRAME_LIMITS.frameAlt).optional().describe('What the frame shows, in a sentence. Required when frameUrl is set.'),
   width: dimension().optional().describe('Width of the captured frame in pixels. Set it with height so the box is reserved before the frame loads.'),
   height: dimension().optional().describe('Height of the captured frame in pixels. Set it with width.'),

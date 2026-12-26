@@ -94,10 +94,11 @@ describe('LiveFrame', () => {
 });
 
 describe('LiveFrame image sources', () => {
-  it('never puts data, blob, http, credentialed or script addresses in src', async () => {
+  it('never puts data, http, credentialed or script addresses in src', async () => {
     const refused = [
       'data:image/png;base64,iVBORw0KGgo=',
-      'blob:https://example.com/3f1c',
+      'blob:javascript:alert(1)',
+      'blob:https://example.com/3f1c/../x y',
       'http://example.com/frame.png',
       'https://user:secret@example.com/frame.png',
       'javascript:alert(1)',
@@ -110,6 +111,15 @@ describe('LiveFrame image sources', () => {
       expect(stateKind(el), frameUrl.slice(0, 40)).toBe('error');
       expect(image(el), frameUrl.slice(0, 40)).toBeNull();
     }
+  });
+
+  it('draws an object URL the host made from the frame without asking', async () => {
+    const asked: string[] = [];
+    const el = await mount({ frameUrl: 'blob:https://app.example.com/3f1c9a52-7d0e-4b6a-9c1e-2f4b8d6a0e11' }, (target) =>
+      target.addEventListener('aui-live-frame-image-url-requested', () => asked.push('asked')));
+    expect(stateKind(el)).toBeNull();
+    expect(image(el)?.getAttribute('src')).toBe('blob:https://app.example.com/3f1c9a52-7d0e-4b6a-9c1e-2f4b8d6a0e11');
+    expect(asked).toEqual([]);
   });
 
   it('asks the host before using an HTTPS address, and draws it only when approved', async () => {
