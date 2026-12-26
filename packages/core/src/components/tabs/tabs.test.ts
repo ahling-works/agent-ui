@@ -295,4 +295,10 @@ describe('Tabs entry', () => {
   it('ignores focus before it is connected', () => {
     expect(() => document.createElement('aui-tabs').focus()).not.toThrow();
   });
+
+  it('names the strip from label, and as "Views" when none is given', async () => {
+    const name = (el: Tabs) => el.shadowRoot?.querySelector('[role=tablist]')?.getAttribute('aria-label');
+    expect(name(await mount({ label: 'Run details' }))).toBe('Run details');
+    expect(name(await mount({ label: '  ' }))).toBe('Views');
+  });
 });

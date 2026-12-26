@@ -161,6 +161,13 @@ export class Kanban extends SurfaceElement {
   private readonly onWindowPointerMove = (event: PointerEvent) => this.pointerMove(event);
   private readonly onWindowPointerUp = (event: PointerEvent) => this.pointerUp(event);
   private readonly onWindowPointerCancel = () => this.cancelPointer();
+  /** Ends the press too, or the next pointer move would pick the card up again. On the window, because focus may be elsewhere during a drag. */
+  private readonly onWindowKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || this.grab?.via !== 'pointer') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.cancelPointer();
+  };
 
   override disconnectedCallback(): void {
     this.cancelPointer();
@@ -405,6 +412,7 @@ export class Kanban extends SurfaceElement {
     window.addEventListener('pointermove', this.onWindowPointerMove);
     window.addEventListener('pointerup', this.onWindowPointerUp);
     window.addEventListener('pointercancel', this.onWindowPointerCancel);
+    window.addEventListener('keydown', this.onWindowKeyDown, true);
   }
 
   private pointerMove(event: PointerEvent): void {
@@ -460,6 +468,7 @@ export class Kanban extends SurfaceElement {
     window.removeEventListener('pointermove', this.onWindowPointerMove);
     window.removeEventListener('pointerup', this.onWindowPointerUp);
     window.removeEventListener('pointercancel', this.onWindowPointerCancel);
+    window.removeEventListener('keydown', this.onWindowKeyDown, true);
   }
 
   protected override renderLoading(): TemplateResult {

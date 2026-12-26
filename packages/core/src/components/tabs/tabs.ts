@@ -120,6 +120,9 @@ export class Tabs extends SurfaceElement {
   /** The id of the view currently on screen. */
   @property({ type: String }) accessor current = '';
 
+  /** What the views are of, for assistive technology. */
+  @property({ type: String }) accessor label = '';
+
   /** Which idiom the strip is drawn in: an underlined nav list or a pill group. */
   @property({ type: String, reflect: true }) accessor variant: TabVariant = 'line';
 
@@ -305,7 +308,7 @@ export class Tabs extends SurfaceElement {
     // would announce as an extra stop on the way to the content itself.
     return html`
       <div class="root" part="root">
-        <div class="list" part="list" role="tablist" aria-label="Views">
+        <div class="list" part="list" role="tablist" aria-label=${this.label.trim() || 'Views'}>
           ${repeat(
             tabs,
             (tab) => tab.id,
@@ -377,6 +380,13 @@ export const TabsEntry = defineComponent({
     current: limitedText()
       .max(MAX_TAB_ID_LENGTH)
       .describe('The id of the view currently on screen. An unknown id falls back to the first.'),
+    label: limitedText()
+      .max(MAX_TAB_LABEL_LENGTH)
+      .optional()
+      .describe(
+        'What the views are of, e.g. "Run details", announced as the name of the strip and not drawn. ' +
+          'Set it whenever a page has more than one strip. Defaults to "Views".',
+      ),
     variant: z
       .enum(TAB_VARIANTS)
       .optional()
@@ -391,6 +401,7 @@ export const TabsEntry = defineComponent({
   elementProperties: [
     { name: 'tabs', kind: 'json' },
     { name: 'current', kind: 'string' },
+    { name: 'label', kind: 'string' },
     { name: 'variant', kind: 'string' },
     { name: 'state', kind: 'string' },
   ],
@@ -424,6 +435,7 @@ export const TabsEntry = defineComponent({
     <aui-tabs
       .tabs=${(props.tabs as Tab[]) ?? []}
       current=${String(props.current ?? '')}
+      label=${String(props.label ?? '')}
       variant=${String(props.variant ?? 'line')}
       state=${String(props.state ?? 'ready')}
       @aui-tab-selected=${(event: Event) => dispatch?.((event as CustomEvent).detail)}
