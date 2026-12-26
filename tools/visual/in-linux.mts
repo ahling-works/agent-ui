@@ -57,6 +57,8 @@ const repoRoot = join(here, '../..');
 const playwrightVersion = JSON.parse(
   readFileSync(join(repoRoot, 'node_modules/@playwright/test/package.json'), 'utf8'),
 ).version;
+// The one pnpm version this repository names, so the container cannot lag behind it.
+const { packageManager } = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
 const image = `mcr.microsoft.com/playwright:v${playwrightVersion}-noble`;
 
 /**
@@ -90,7 +92,7 @@ const githubActionsEnvironment =
 // directory it did not create (one a different pnpm version wrote) when there
 // is no TTY to ask on, and aborts the whole run.
 const script = [
-  'npm i -g pnpm@10.17.1 --silent >/dev/null 2>&1',
+  `npm i -g ${packageManager} --silent >/dev/null 2>&1`,
   'pnpm install --frozen-lockfile --config.store-dir=/pnpm-store --config.confirmModulesPurge=false',
   'pnpm build:packages',
   'pnpm exec playwright test "$@"',

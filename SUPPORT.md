@@ -21,7 +21,7 @@ reasoned allowlist.
 
 | Surface | Supported contract | Verified baseline |
 |---|---|---|
-| Development and release | Node `24.18.1`; pnpm `10.17.1` | Use the pinned versions for local builds. |
+| Development and release | Node `24.18.1`; pnpm `10.34.5` | Use the pinned versions for local builds. |
 | npm execution | Node `24.x`; ESM only | Every packed root export is installed and executed from isolated tarballs. |
 | Browser components | ES2022; modern Chromium | Playwright `1.62.1` in the pinned Noble container plus an isolated esbuild browser bundle. |
 

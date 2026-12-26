@@ -27,7 +27,7 @@ The script bind-mounts the repository at `/work` and masks each workspace
 platform-native binary and a host install would be the wrong platform inside
 the container. Those volumes are namespaced per run and removed afterwards; the
 content-addressed pnpm store is shared. Inside the container it installs pnpm
-10.17.1, runs `pnpm install --frozen-lockfile`, `pnpm build:packages`, then
+10.34.5, runs `pnpm install --frozen-lockfile`, `pnpm build:packages`, then
 `playwright test` with any arguments you passed through.
 
 `CI=1` is always set. Playwright writes a missing snapshot silently and reports
