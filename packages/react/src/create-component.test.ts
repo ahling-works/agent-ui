@@ -10,7 +10,7 @@ class FakeMeter extends HTMLElement {
 }
 
 interface FakeProps {
-  readonly label?: string;
+  readonly label?: string | undefined;
   readonly rows?: readonly string[];
   readonly onPick?: (event: CustomEvent<{ id: string }>) => void;
 }

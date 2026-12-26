@@ -22,7 +22,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "c9a6000cfd76089cee177f084b0db41ef505def5d828def30f87973a2b70af5d",
+          "sha256": "979ae25c10d2d316c85b389fc997ea8a5fd43a76b002f18638da1dc49a781176",
           "files": [
             "dist/app.d.ts",
             "dist/bridge.d.ts",
@@ -39,7 +39,7 @@
         },
         "./app": {
           "declaration": "dist/app.d.ts",
-          "sha256": "fb3f125ae2b3a9c411d679e7d59c647d022b27c2452ed780ebf942c9816bb3d7",
+          "sha256": "584a7b438b578e6aaa36eb65748f1da5ce8b0bf38e2e12aad1ee63e61f29429f",
           "files": [
             "dist/app.d.ts",
             "dist/bridge.d.ts",
@@ -50,7 +50,7 @@
         },
         "./bridge": {
           "declaration": "dist/bridge.d.ts",
-          "sha256": "ccb85866a0314a6ad536449f11994d08e49d468ef1e69293bb57be21754def76",
+          "sha256": "bb9f53352473348cdf8d7f23b791e2dbd55494e257c7af75fd3e3e2d0eb7097c",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -67,7 +67,7 @@
         },
         "./effect": {
           "declaration": "dist/effect.d.ts",
-          "sha256": "7df507aeb029c3a61cea3212d46af900279b5818687af64bdaf96ee5d3253918",
+          "sha256": "25aaca59c29bf47aca7a654f49635154a996eefd8da71979c50fe6293b243bbe",
           "files": [
             "dist/bridge.d.ts",
             "dist/effect-bridge.d.ts",
@@ -80,7 +80,7 @@
         },
         "./effect-host": {
           "declaration": "dist/effect-host.d.ts",
-          "sha256": "dfb7028b5b41906495f53419fc140d886c56bf8d7d155f5bde9a6b147041b891",
+          "sha256": "32392ff7017607c0e42321ed32701d108e3e7d724509924276b7548b4e15bc59",
           "files": [
             "dist/bridge.d.ts",
             "dist/effect-host.d.ts",
@@ -103,7 +103,7 @@
         },
         "./sandbox": {
           "declaration": "dist/sandbox.d.ts",
-          "sha256": "75a280a126b778220d6dcf95bd8d3d31176c1fa8e08751324bc5d6689d47106d",
+          "sha256": "efcf098e41ba732b4416f39456da4b833928b42948d23059abe3022a92105ff7",
           "files": [
             "dist/bridge.d.ts",
             "dist/json-schema.d.ts",
@@ -305,7 +305,7 @@
         },
         "./components/calendar": {
           "declaration": "dist/components/calendar/calendar.d.ts",
-          "sha256": "ec16f0ca59c15f55c83b066b9ec7d17596f4483ff56fa72d9e535709dff14ef0",
+          "sha256": "e358ce9e775f61b64663f9a1b48004f2e8a216723a823a37a3f19b65a571fda2",
           "files": [
             "dist/components/calendar/calendar.d.ts",
             "dist/heading-level.d.ts",
@@ -679,7 +679,7 @@
         },
         "./components/inline-edit": {
           "declaration": "dist/components/inline-edit/inline-edit.d.ts",
-          "sha256": "add55d79b33cc7c7f831c09d2d527b4802e992813ca2547e06cfb7b756ae193e",
+          "sha256": "858be80cb86b0d054a4bbe21a78ae18f691a87c86f71eafd1b2d7528c9a5e026",
           "files": [
             "dist/components/inline-edit/inline-edit.d.ts",
             "dist/states.d.ts",
@@ -741,7 +741,7 @@
         },
         "./components/live-frame": {
           "declaration": "dist/components/live-frame/live-frame.d.ts",
-          "sha256": "403795f183f03fd7a2a1b9a9137da5f0e3432bf233f5f8107110f225a2cf8486",
+          "sha256": "acc3ebbd833fc8ce3939d7eff6c880ece0a28425723a2cf65c7b9249ed31f069",
           "files": [
             "dist/components/live-frame/live-frame.d.ts",
             "dist/states.d.ts"
@@ -749,7 +749,7 @@
         },
         "./components/markdown": {
           "declaration": "dist/components/markdown/markdown.d.ts",
-          "sha256": "98492fb5fcb47ce37e13130404857b5a70e93a1addaa72747af9101c9e8905bb",
+          "sha256": "b6beed088ed51f9fdc19e555ced892770a05bac86c1555d8589f6948b10d7447",
           "files": [
             "dist/components/markdown/markdown-parser.d.ts",
             "dist/components/markdown/markdown.d.ts",
@@ -868,7 +868,7 @@
         },
         "./components/people-picker": {
           "declaration": "dist/components/people-picker/people-picker.d.ts",
-          "sha256": "1fff1107a92ce3f6d135fc32b61641cf1787a054890904ce1d4b0c066b06d2cc",
+          "sha256": "f84b55b25a08db1088153f9bf1669c1aa1d1517a2e430514ccf404a7ebc07ee1",
           "files": [
             "dist/components/people-picker/people-picker-model.d.ts",
             "dist/components/people-picker/people-picker.d.ts",
@@ -1085,7 +1085,7 @@
         },
         "./components/sortable-list": {
           "declaration": "dist/components/sortable-list/sortable-list.d.ts",
-          "sha256": "d7545e604a29474b80c1200e5a596a85162c3e1e91b7d2120f0fb59e1cfaf247",
+          "sha256": "430e1a31c4a82bca9e12249b7604aaa51b1262cdc252fb48ea982aa89b70d721",
           "files": [
             "dist/components/sortable-list/sortable-list.d.ts",
             "dist/states.d.ts"
@@ -1435,7 +1435,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "e180faeb540cb733de120be64f9dcd5e8c2893575530ed964406a1d339846e7a",
+          "sha256": "689ca0f52ad985d8f538ae12712fff088a233390e3f93a90afff8db2fbea8dbd",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1765,7 +1765,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "5b47250d3983cdddbbd77aff8ffa23ba05fa80a02840024724d5d4ed5bca076e",
+          "sha256": "1cfa24f0d5c0fa82d06a3a379c0355c91ba71174583945f5b3fb9b4ee7eeb8ff",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"
@@ -1773,7 +1773,7 @@
         },
         "./create-component": {
           "declaration": "dist/create-component.d.ts",
-          "sha256": "5138fde44216d43bc9a9016e9d79252d3be237926f9fcba53034fdbc86a3812b",
+          "sha256": "7a31582e8263a74303e39f12fe18a6413ac6c27d70cca46cc64bdb0c1d8cbc19",
           "files": [
             "dist/create-component.d.ts"
           ]
