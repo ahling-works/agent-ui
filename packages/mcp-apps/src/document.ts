@@ -60,10 +60,13 @@ const TAG = /<[a-z][^\s/>]*/gi;
 const ATTRIBUTE = /[\s/]*([^\s/>][^\s/>=]*)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?/y;
 
 function hasInlineHandler(body: string): boolean {
-  for (const tag of body.matchAll(TAG)) {
-    ATTRIBUTE.lastIndex = tag.index + tag[0].length;
+  TAG.lastIndex = 0;
+  while (TAG.test(body)) {
+    ATTRIBUTE.lastIndex = TAG.lastIndex;
     for (let found = ATTRIBUTE.exec(body); found; found = ATTRIBUTE.exec(body)) {
       if (found[2] !== undefined && /^on[a-z]+$/i.test(found[1]!)) return true;
+      // The search for the next tag goes on after this one's attributes, so nothing is read twice.
+      TAG.lastIndex = ATTRIBUTE.lastIndex;
     }
   }
   return false;

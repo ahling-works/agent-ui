@@ -61,6 +61,14 @@ describe('buildMcpAppDocument', () => {
     }
   });
 
+  it('reads long markup once, whatever is left open in it', async () => {
+    const started = performance.now();
+    for (const body of ['<a '.repeat(40_000), `<div data-x="${'<a '.repeat(40_000)}"></div>`, '<a x="'.repeat(20_000)]) {
+      await buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body });
+    }
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
   it('accepts body text that only looks like an inline handler', async () => {
     await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<a href=/x/online=1 title=" on=1">x</a>' })).resolves.toContain('online');
     await expect(
