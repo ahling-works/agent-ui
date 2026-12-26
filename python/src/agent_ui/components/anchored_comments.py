@@ -49,7 +49,7 @@ class AnchoredCommentsSave(TypedDict):
     """The answer to the last NoteRequested."""
 
     requestId: str
-    """Repeat it in save. An unanswered note keeps its id, so store each once."""
+    """Repeat it in save."""
     status: Literal["saving", "saved", "refused"]
     """Only "saved" clears the field."""
     message: NotRequired[str]
@@ -69,11 +69,9 @@ def AnchoredComments(
 ) -> Element:
     """Show plain text with threads of notes on exact passages, and let a person select one and
     write a note. On NoteRequested, store the anchor unchanged, add the thread to threads and
-    answer in save. Nothing resolves until threads says so. A thread follows its words when
-    the text changes.
+    answer in save. Nothing resolves until threads says so.
 
-    When to use it: Use it when notes on a text must point at particular words, such as
-    reviewing a draft policy.
+    When to use it: Use it to review a draft with notes on particular words.
 
     When not to: Do not use it for a conversation (use MessageThread), changes between two
     versions (use DiffView), or editing the text (use DocumentBuilder).

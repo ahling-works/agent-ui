@@ -180,7 +180,7 @@
         },
         "./components/anchored-comments": {
           "declaration": "dist/components/anchored-comments/anchored-comments.d.ts",
-          "sha256": "7dca528ada8cf5194aff2ad3e39fd85d74c7e47e5d31ecd6152475663ea11c1b",
+          "sha256": "84b4cb771640f6e80da40e8a1071f94d039c0fc7c2842f14c31e7b0775e37cb7",
           "files": [
             "dist/components/anchored-comments/anchored-comments.d.ts",
             "dist/passage-anchor.d.ts",
@@ -243,7 +243,7 @@
         },
         "./components/attention-list": {
           "declaration": "dist/components/attention-list/attention-list.d.ts",
-          "sha256": "ae83562b37409a26569fc708fc7f5677b33214f1a323359ddc7dbf8e428c34ef",
+          "sha256": "8beec3a5e0fbcd6189aa4a2599c8d84cf510547a188b187cfaf481d1c3bfc73d",
           "files": [
             "dist/components/attention-list/attention-list.d.ts",
             "dist/heading-level.d.ts",
@@ -802,7 +802,7 @@
         },
         "./components/media-gallery": {
           "declaration": "dist/components/media-gallery/media-gallery.d.ts",
-          "sha256": "c652910e625482e3a084d25dd62477f2a06a0cb2d8ac525348be84ba4708245b",
+          "sha256": "f8a97bcf558c41c30c3f12ff499c9c32a131cb29fa7c7020a030b4a37bc2d54c",
           "files": [
             "dist/components/media-gallery/media-gallery.d.ts",
             "dist/states.d.ts"
@@ -1471,7 +1471,7 @@
         },
         "./components/treemap": {
           "declaration": "dist/components/treemap/treemap.d.ts",
-          "sha256": "1fc20c7a2d5793ed8ab43eb5eb48cca979f8f848cb6545f8b1349a2bcb4752ed",
+          "sha256": "7e1367add387f63307a23a3ccc65d9b3bed9b1c2397af2e72fd11158f65b3213",
           "files": [
             "dist/components/treemap/treemap.d.ts",
             "dist/states.d.ts"
@@ -1534,7 +1534,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "7e6bba2314e5e495a52c0aa8d74b1479a862d8c10f9d206ac4a0f3f45269066a",
+          "sha256": "dd2b27c70aac749b5523a59a0ed1b76f516edc45214a3cf613068a06794c628c",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1857,7 +1857,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "b2bcb307281d09aea127d97a0b50290e5da123b5ab2788e6dfc92f9d848f4438",
+          "sha256": "e72c9e53a7d65be007f94d28b367a2063a11c57216092da1061fbd55db28097a",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -1877,7 +1877,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "01fbfaa43227bdc975b29ed402cb9a5f4b80622e98c01f6619854a3ee479a964",
+          "sha256": "8307bc3cf9992fc56641f4c0aa0071f7a236e8338037e3e91fab66cd26dc6380",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

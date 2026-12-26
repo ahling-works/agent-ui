@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "388f58a",
+  "commit": "040bd68",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",

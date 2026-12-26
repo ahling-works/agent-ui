@@ -2454,8 +2454,8 @@ export interface ComponentFactories {
   /** Wrap host-owned fields in a native form landmark with a label, instructions, validation summary, and conventional submit/cancel controls. AgentForm reports intent only: it does not generate fields from a schema, serialize projected controls, validate, persist, navigate, or perform side effects. The host keeps every field controlled, supplies validationErrors, and decides how to respond to each request. */
   readonly AgentForm: ContainerFactory<AgentFormProps>;
   /**
-   * Show plain text with threads of notes on exact passages, and let a person select one and write a note. On NoteRequested, store the anchor unchanged, add the thread to threads and answer in save. Nothing resolves until threads says so. A thread follows its words when the text changes.
-   * Use when: Use it when notes on a text must point at particular words, such as reviewing a draft policy.
+   * Show plain text with threads of notes on exact passages, and let a person select one and write a note. On NoteRequested, store the anchor unchanged, add the thread to threads and answer in save. Nothing resolves until threads says so.
+   * Use when: Use it to review a draft with notes on particular words.
    * Do not use when: Do not use it for a conversation (use MessageThread), changes between two versions (use DiffView), or editing the text (use DocumentBuilder).
    */
   readonly AnchoredComments: ComponentFactory<AnchoredCommentsProps>;
