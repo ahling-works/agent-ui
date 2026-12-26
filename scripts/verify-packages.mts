@@ -1,6 +1,7 @@
 import { verifyHosts } from "./consumer/verify-hosts.mts";
 import { SDK_EXAMPLES, verifySdk, writeSdkExamples } from './consumer/verify-sdk.mts';
 import { verifyStarter } from './consumer/verify-starter.mts';
+import { verifyReact } from './consumer/verify-react.mts';
 import { verifyStudio } from './consumer/verify-studio.mts';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import { Effect } from 'effect';
@@ -135,6 +136,10 @@ const packManifest = await Effect.runPromise(verifyPackManifest(artifactDir, tar
   .pipe(Effect.provide(NodeFileSystem.layer)));
 
 const rootPackageJson = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
+const reactPackageJson = JSON.parse(await readFile(join(REPO_ROOT, 'packages/react/package.json'), 'utf8'));
+// The consumer brings its own React, at the versions the wrapper is built and tested against.
+const reactConsumerPackages = ['react', 'react-dom', '@types/react', '@types/react-dom']
+  .map((name) => `${name}@${reactPackageJson.devDependencies[name]}`);
 const exactNodeVersion = (await readFile(join(REPO_ROOT, '.node-version'), 'utf8')).trim();
 const exactPnpmVersion = requiredMatch(rootPackageJson.packageManager, /^pnpm@(.+)$/, 'pnpm version');
 const packageNodeEngine = JSON.parse(
@@ -419,7 +424,7 @@ try {
     'utf8',
   );
   runNpm(
-    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs.map(entry => entry.path), `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`],
+    ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', ...tarballs.map(entry => entry.path), `esbuild@${rootPackageJson.devDependencies.esbuild}`, `effect@${rootPackageJson.devDependencies.effect}`, ...reactConsumerPackages],
     consumerDir,
   );
   for (const pkg of PACKAGES) {
@@ -770,6 +775,16 @@ try {
   runNode(['build.mjs'], starter);
   await verifyStarter(join(starter, 'dist'));
   console.log('VERIFIED packed starter renders, responds to keyboard input and switches themes at 1320px and 390px');
+
+  const workboard = join(consumerDir, 'react-workboard');
+  await mkdir(workboard);
+  for (const file of ['board.ts', 'build.mjs', 'index.html', 'main.tsx', 'tsconfig.json', 'workboard.css']) {
+    await cp(join(REPO_ROOT, 'examples/react-workboard', file), join(workboard, file));
+  }
+  runTypeScript('tsconfig.json', workboard);
+  runNode(['build.mjs'], workboard);
+  await verifyReact(join(workboard, 'dist'));
+  console.log('VERIFIED packed React components typecheck, render and report catalog events at 1320px and 390px');
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

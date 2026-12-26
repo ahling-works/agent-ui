@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "pnpm verify:package-boundaries && pnpm verify:api-contract && pnpm verify:third-party-notices && vitest run && pnpm test:package-cli && pnpm verify:clean-visual",
-    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/pack-pin.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./scripts/package-boundaries.test.mts ./scripts/sdk-contract.test.mts ./scripts/sdk-types.test.mts ./scripts/studio-server.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
+    "test:package-cli": "node --test --test-concurrency=1 ./scripts/run-cli.test.mts ./scripts/pack-pin.test.mts ./scripts/css-layer.test.mts ./scripts/summarize-playwright.test.mts ./scripts/custom-elements-manifest.test.mts ./scripts/typescript-api-contract.test.mts ./scripts/build-widgets.test.mts ./scripts/editor-custom-data.test.mts ./scripts/llm-surfaces.test.mts ./scripts/package-boundaries.test.mts ./scripts/sdk-contract.test.mts ./scripts/sdk-types.test.mts ./scripts/react-bindings.test.mts ./scripts/studio-server.test.mts ./docs-site/site.test.mts ./docs-site/theme-controls.test.mts ./docs-site/projected-slots.test.mts ./docs-site/landmark-uniqueness.test.mts ./docs-site/a2ui-snippets.test.mts",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "new:component": "tsx tools/generator/cli.ts",

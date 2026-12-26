@@ -1680,6 +1680,26 @@
       }
     },
     {
+      "name": "@ahling_dev/agent-ui-react",
+      "exports": {
+        ".": {
+          "declaration": "dist/index.d.ts",
+          "sha256": "77f19d49a6574b3f5cba11a241092d41a1661464269225ae40f8bbe40d16304e",
+          "files": [
+            "dist/create-component.d.ts",
+            "dist/index.d.ts"
+          ]
+        },
+        "./create-component": {
+          "declaration": "dist/create-component.d.ts",
+          "sha256": "5138fde44216d43bc9a9016e9d79252d3be237926f9fcba53034fdbc86a3812b",
+          "files": [
+            "dist/create-component.d.ts"
+          ]
+        }
+      }
+    },
+    {
       "name": "@ahling_dev/agent-ui-studio",
       "exports": {
         ".": {
