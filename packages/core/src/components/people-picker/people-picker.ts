@@ -6,6 +6,7 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
 import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/avatar';
+import { whenPersonMoves } from '../../controllers/person-moved.js';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
@@ -102,8 +103,10 @@ export class PeoplePicker extends SurfaceElement {
   private pendingAdd: string | undefined;
   /** The focused chip whose removal was asked for, so focus has somewhere to go when it disappears. */
   private pendingRemove: { readonly id: string; readonly index: number } | undefined;
-  /** Whether focus was still on that chip, or nowhere, just before the render that dropped it. */
+  /** Whether focus was still that chip's just before the render that dropped it. */
   private refocusRemoved = false;
+  /** Set until the person focuses or presses anything after asking for that removal. */
+  private stopAwaiting: (() => void) | undefined;
   private announceCleared = false;
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -137,12 +140,22 @@ export class PeoplePicker extends SurfaceElement {
     this.announceCleared = true;
   }
 
-  /** Someone who has moved on to another control keeps their place. */
+  override disconnectedCallback(): void {
+    this.forgetRemoval();
+    super.disconnectedCallback();
+  }
+
+  private forgetRemoval(): void {
+    this.pendingRemove = undefined;
+    this.stopAwaiting?.();
+    this.stopAwaiting = undefined;
+  }
+
+  /** Someone who has moved on keeps their place. */
   private focusStayedOnRemoved(): boolean {
     const active = this.renderRoot instanceof ShadowRoot ? this.renderRoot.activeElement : null;
     if (active) return active instanceof HTMLElement && active.dataset.id === this.pendingRemove?.id;
-    const { activeElement, body } = this.ownerDocument;
-    return activeElement === null || activeElement === body;
+    return this.stopAwaiting !== undefined;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -154,7 +167,7 @@ export class PeoplePicker extends SurfaceElement {
     if (!changed.has('selected') || !this.pendingRemove) return;
     const { id, index } = this.pendingRemove;
     if (this.chosen?.some((person) => person.id === id)) return;
-    this.pendingRemove = undefined;
+    this.forgetRemoval();
     if (!this.refocusRemoved) return;
     const buttons = this.removeButtons();
     (buttons[Math.min(index, buttons.length - 1)] ?? this.input)?.focus();
@@ -247,7 +260,7 @@ export class PeoplePicker extends SurfaceElement {
     this.query = input.value;
     this.requestId += 1;
     this.pendingAdd = undefined;
-    this.pendingRemove = undefined;
+    this.forgetRemoval();
     this.activeId = undefined;
     this.open = true;
     this.reportQuery();
@@ -273,7 +286,11 @@ export class PeoplePicker extends SurfaceElement {
   private requestRemove(person: PeoplePickerPerson, index: number): void {
     if (!this.editable) return;
     const focused = this.renderRoot instanceof ShadowRoot && this.renderRoot.activeElement?.matches('[part="remove"]');
-    this.pendingRemove = focused ? { id: person.id, index } : undefined;
+    this.forgetRemoval();
+    if (focused) {
+      this.pendingRemove = { id: person.id, index };
+      this.stopAwaiting = whenPersonMoves(this.ownerDocument, () => { this.stopAwaiting = undefined; });
+    }
     this.emit(REMOVE_EVENT, { id: person.id, name: person.name });
   }
 

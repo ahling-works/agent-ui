@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { whenPersonMoves } from './person-moved.js';
 
 export type FocusReturnHost = ReactiveControllerHost & HTMLElement;
 
@@ -28,7 +29,7 @@ type Pending = {
  */
 export class FocusReturnController implements ReactiveController {
   private pending: Pending | undefined;
-  private watch: AbortController | undefined;
+  private stopWaiting: (() => void) | undefined;
 
   constructor(
     private readonly host: FocusReturnHost,
@@ -99,19 +100,13 @@ export class FocusReturnController implements ReactiveController {
   }
 
   private wait(): void {
-    if (this.watch) return;
-    this.watch = new AbortController();
-    const { signal } = this.watch;
-    const moveOn = () => this.release();
-    for (const type of ['focusin', 'pointerdown', 'keydown'] as const) {
-      this.host.ownerDocument.addEventListener(type, moveOn, { capture: true, signal });
-    }
+    this.stopWaiting ??= whenPersonMoves(this.host.ownerDocument, () => this.release());
   }
 
   private release(): void {
     this.pending = undefined;
-    this.watch?.abort();
-    this.watch = undefined;
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
   }
 
   private controls(): HTMLElement[] {

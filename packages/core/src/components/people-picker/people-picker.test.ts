@@ -258,6 +258,18 @@ describe('PeoplePicker', () => {
     expect(document.activeElement).toBe(other);
   });
 
+  it('leaves focus alone when the person pressed the empty page before a removal is accepted', async () => {
+    const { picker } = await mount({ selected: [maria, marcus] });
+    const remove = $$(picker, '[part="remove"]')[0]!;
+    remove.focus();
+    remove.click();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    remove.blur();
+    picker.selected = [marcus];
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.activeElement ?? null).toBeNull();
+  });
+
   it('remembers an add and a removal across an equal list passed back first', async () => {
     const { picker, input } = await mount({ selected: [maria, marcus] });
     input.focus();
