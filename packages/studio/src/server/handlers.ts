@@ -9,6 +9,7 @@ import {
 import { EMPTY_DRAFT, named, type RecipeDraft } from '../draft/draft.js';
 import { EXPORT_FORMATS, exportEnding, exportFileName, type ExportFormat } from '../draft/export-format.js';
 import { applyOperations, parseOperations } from '../draft/operations.js';
+import { activities, filterWorkflows, industries, workflowDraft, workflows } from '../draft/workflows.js';
 import { outline } from '../draft/tree.js';
 import { COMMUNITY_NOTICE } from './community.js';
 import { codeFor, cookbookGuide, cookbookIndex } from './cookbook.js';
@@ -141,7 +142,33 @@ function startingDraft({ library }: StudioContext, args: JsonObject):
   return root.ok ? { ok: true, draft: titled({ ...EMPTY_DRAFT, root: root.root }) } : root;
 }
 
+const searchWorkflows: Handler = (_, args) => {
+  const offset = args['offset'] ?? 0;
+  const query = args['query'] ?? '';
+  const industry = args['industry'] ?? '';
+  const kind = args['kind'] ?? '';
+  if (typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0) return invalid('Invalid offset.');
+  if (typeof query !== 'string' || query.length > 160 || typeof industry !== 'string' || industry.length > 80 ||
+    typeof kind !== 'string' || (kind && !Object.hasOwn(activities, kind))) return invalid('Invalid workflow filters.');
+  const matches = filterWorkflows({ query, industry, kind });
+  const hits = matches.slice(offset, offset + 12).map(({ id, name, industry, role, kind, task }) =>
+    ({ id, name, industry, role, kind, task }));
+  const next = offset + hits.length;
+  return ok({ hits, total: matches.length, nextOffset: next < matches.length ? next : null, industries, activities });
+};
+
 const openBuilder: Handler = (context, args) => {
+  if (args['workflow'] !== undefined) {
+    if (['root', 'recipe', 'variant', 'draftId'].some(key => args[key] !== undefined)) {
+      return refuse('Choose a workflow or another starting point, not both.');
+    }
+    const example = workflows.find(w => w.id === args['workflow']);
+    if (!example) return refuse('Unknown workflow. Use search_workflows to find an example.');
+    const draft = workflowDraft(example);
+    if (hasErrors(context.library.validate(draft.root))) return refuse('This example needs an updated catalog.');
+    const title = text(args, 'title');
+    return ok(describeDraft(context, context.sessions.open(title ? named({ ...draft, title, name: '' }) : draft)));
+  }
   const draftId = text(args, 'draftId');
   if (draftId) return sessionOutcome(context, context.sessions.read(draftId));
   const start = startingDraft(context, args);
@@ -317,6 +344,7 @@ const deleteSaved: Handler = ({ store }, args) => {
 
 const HANDLERS: Readonly<Record<string, Handler>> = {
   cookbook,
+  search_workflows: searchWorkflows,
   open_recipe_builder: openBuilder,
   edit_recipe_draft: editDraft,
   get_recipe_draft: readDraft,

@@ -1,6 +1,7 @@
 import type { JsonObject, ToolDefinition } from '@ahling_dev/agent-ui-core/mcp-server';
 import { withUiToolMetadata } from '@ahling_dev/agent-ui-mcp-apps/server';
 import { RECIPE_NAMED_SLOTS, RECIPE_THEME_BASES } from '@ahling_dev/agent-ui-core/recipes';
+import { activities } from '../draft/workflows.js';
 import { EXPORT_FORMATS } from '../draft/export-format.js';
 
 export const BUILDER_URI = 'ui://agent-ui/recipe-builder';
@@ -73,6 +74,38 @@ const DRAFT_OUTPUT: JsonObject = {
 
 const TOOLS: readonly StudioTool[] = [
   {
+    name: 'search_workflows',
+    title: 'Find industry workflows',
+    description: 'Find sample workflows by industry, profession or task. Pass a result id as "workflow" to open_recipe_builder to edit a fresh copy. Use nextOffset for more matches.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', maxLength: 160, description: 'Search a job title, task or source, e.g. freight auditor.' },
+        industry: { type: 'string', maxLength: 80, description: 'Exact industry from the returned industries list.' },
+        kind: { type: 'string', enum: Object.keys(activities) },
+        offset: { type: 'integer', minimum: 0 },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        hits: { type: 'array', items: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' }, name: { type: 'string' }, industry: { type: 'string' },
+            role: { type: 'string' }, kind: { type: 'string' }, task: { type: 'string' },
+          },
+          required: ['id', 'name', 'industry', 'role', 'kind', 'task'],
+        } },
+        total: { type: 'integer' }, nextOffset: { type: ['integer', 'null'] },
+        industries: { type: 'array', items: { type: 'string' } }, activities: { type: 'object' },
+      },
+      required: ['hits', 'total', 'nextOffset', 'industries', 'activities'],
+    },
+    annotations: READ_ONLY,
+  },
+  {
     name: 'cookbook',
     title: 'Learn how to build it',
     description:
@@ -97,6 +130,7 @@ const TOOLS: readonly StudioTool[] = [
     inputSchema: {
       type: 'object',
       properties: {
+        workflow: { type: 'string', description: 'Start from a search_workflows id. Use without recipe, variant, root or draftId.' },
         recipe: { type: 'string', description: 'Start from this shipped or saved recipe.' },
         variant: { type: 'string', description: 'A variant of a shipped recipe.' },
         root: { ...NODE, description: 'Start from this tree. Its top element becomes "root".' },

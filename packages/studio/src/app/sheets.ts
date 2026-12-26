@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { RecipeDraft } from '../draft/draft.js';
+import { activities, filterWorkflows, industries, type WorkflowFilters } from '../draft/workflows.js';
 import { DETAILS_FIELDS, detailsEdit, detailsValues, isDescribed, type DetailsEdit } from './details.js';
 import { onEnter } from './enter-key.js';
 import { icon } from './icons.js';
@@ -20,6 +21,9 @@ export function sheet(title: string, close: () => void, body: TemplateResult): T
 export type OpenSheetProps = {
   readonly recipes: readonly RecipeSummary[] | undefined;
   readonly unsaved: boolean;
+  readonly filters: WorkflowFilters | undefined;
+  readonly change: (filters: WorkflowFilters | undefined) => void;
+  readonly start: (id: string) => void;
   readonly close: () => void;
   readonly open: (name: string | undefined) => void;
 };
@@ -32,15 +36,51 @@ function recipeList(label: string, recipes: readonly RecipeSummary[], open: Open
   </li>`)}</ul>`;
 }
 
-export function openSheet({ recipes, unsaved, close, open }: OpenSheetProps): TemplateResult {
+function workflowPicker({ filters, change, start }: OpenSheetProps): TemplateResult {
+  const matches = filterWorkflows(filters);
+  return html`
+    <div class="workflow-filters">
+      <input class="input" type="search" aria-label="Search workflows" placeholder="Job title, task or source" maxlength="160"
+        .value=${filters.query ?? ''} @input=${(e: Event) => change({ ...filters, query: (e.target as HTMLInputElement).value })}>
+      <select class="input" aria-label="Industry"
+        @change=${(e: Event) => change({ ...filters, industry: (e.target as HTMLSelectElement).value })}>
+        <option value="">All industries</option>
+        ${industries.map(name => html`<option ?selected=${filters.industry === name}>${name}</option>`)}
+      </select>
+      <select class="input" aria-label="Activity"
+        @change=${(e: Event) => change({ ...filters, kind: (e.target as HTMLSelectElement).value })}>
+        <option value="">All activities</option>
+        ${Object.entries(activities).map(([id, label]) => html`<option value=${id} ?selected=${filters.kind === id}>${label}</option>`)}
+      </select>
+    </div>
+    <div class="workflow-count">
+      <span role="status">${matches.length === 1 ? '1 workflow' : matches.length + ' workflows'}</span>
+      <button type="button" class="text-button" @click=${() => change({})}>Clear filters</button>
+    </div>
+    <div class="sheet-scroll">
+      ${matches.length ? html`<ul class="recipe-list workflow-list">${matches.map(w => html`
+        <li><button type="button" @click=${() => start(w.id)}>
+          <span>${w.industry} · ${w.role}</span>
+          <strong>${w.name}</strong><span>${w.task}</span>
+        </button></li>`)}
+      </ul>` : html`<p class="sheet-note">Try a different role or clear the filters.</p>`}
+    </div>`;
+}
+
+export function openSheet(props: OpenSheetProps): TemplateResult {
+  const { recipes, unsaved, close, open, filters, change } = props;
   return sheet('Open a recipe', close, html`
     ${unsaved ? html`<p class="sheet-note">You have changes you haven’t saved. Opening another recipe leaves them behind.</p>` : nothing}
-    <div class="sheet-scroll">
+    <div class="segments" role="group" aria-label="Browse templates">
+      <label><input type="radio" name="collection" .checked=${!filters} @change=${() => change(undefined)}><span>Recipes</span></label>
+      <label><input type="radio" name="collection" .checked=${!!filters} @change=${() => change({})}><span>By industry</span></label>
+    </div>
+    ${filters ? workflowPicker(props) : html`<div class="sheet-scroll">
       <button class="text-button" type="button" @click=${() => open(undefined)}>${icon('add')}Start a blank recipe</button>
       ${recipes
         ? html`${recipeList('Yours', recipes.filter((recipe) => recipe.saved), open)}${recipeList('Community', recipes.filter((recipe) => !recipe.saved && recipe.author), open)}${recipeList('Ready-made', recipes.filter((recipe) => !recipe.saved && !recipe.author), open)}`
         : html`<p class="sheet-note">Loading recipes…</p>`}
-    </div>`);
+    </div>`}`);
 }
 
 export type DetailsProps = {

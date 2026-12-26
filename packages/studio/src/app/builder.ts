@@ -2,6 +2,7 @@ import { html, nothing, render, type TemplateResult } from 'lit';
 import { flattenComposition, validateComposition, type CompositionCatalogEntry, type CompositionNode } from '@ahling_dev/agent-ui-core/recipes';
 import type { DraftOperation } from '../draft/operations.js';
 import { findNode, findParent } from '../draft/tree.js';
+import type { WorkflowFilters } from '../draft/workflows.js';
 import { askBox } from './ask-box.js';
 import { ask, type AskStatus } from './ask.js';
 import { suspendTopLayer } from './canvas-view.js';
@@ -54,6 +55,7 @@ type Ui = {
   /** Whether the panel is slid up over the recipe. Only the narrow layout has a drawer. */
   readonly drawer: boolean;
   readonly query: string;
+  readonly workflowFilters: WorkflowFilters | undefined;
   readonly sheet: 'open' | 'save' | 'export' | 'share' | undefined;
   readonly trying: boolean;
   readonly expanded: boolean;
@@ -72,7 +74,7 @@ type Ui = {
 type Commands = Partial<Record<Shortcut, () => void>>;
 
 const START: Ui = {
-  panel: 'parts', size: 'narrow', drawer: false, query: '', sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
+  panel: 'parts', size: 'narrow', drawer: false, query: '', workflowFilters: undefined, sheet: undefined, trying: false, expanded: false, request: '', askStatus: { kind: 'idle' }, recipes: undefined,
   saving: false, saveMessage: undefined, project: undefined, dragging: undefined, spoken: '', allSettings: false,
 };
 
@@ -263,12 +265,12 @@ export class RecipeBuilder {
     if (list) this.#set(list);
   }
 
-  async #openRecipe(name: string | undefined): Promise<void> {
+  async #openRecipe(start: { recipe: string } | { workflow: string } | Record<string, never>): Promise<void> {
     await this.#store.flush();
-    const answer = await callHostTool(this.#host, 'open_recipe_builder', name ? { recipe: name } : {});
+    const answer = await callHostTool(this.#host, 'open_recipe_builder', start);
     if (answer.ok && this.open(answer.value)) {
       this.#parts.release();
-      this.#set({ sheet: undefined, panel: 'parts', drawer: false, spoken: 'Opened.' });
+      this.#set({ sheet: undefined, workflowFilters: undefined, panel: 'parts', drawer: false, spoken: 'Opened.' });
     }
     if (!answer.ok) this.#set({ spoken: answer.message });
   }
@@ -694,7 +696,12 @@ export class RecipeBuilder {
     const { sheet, recipes, saving, saveMessage, project } = this.#ui;
     const { draft, unsaved, saved, issues } = this.#store.state;
     const close = () => this.#set({ sheet: undefined });
-    if (sheet === 'open') return openSheet({ recipes, unsaved, close, open: (name) => void this.#openRecipe(name) });
+    if (sheet === 'open') return openSheet({
+      recipes, unsaved, close, filters: this.#ui.workflowFilters,
+      change: (workflowFilters) => this.#set({ workflowFilters }),
+      start: (workflow) => void this.#openRecipe({ workflow }),
+      open: (name) => void this.#openRecipe(name ? { recipe: name } : {}),
+    });
     if (sheet === 'export') return this.#exporter.sheet(project, close, () => this.#share());
     if (sheet === 'share') return this.#sharer.sheet(close, () => this.#set({ sheet: 'save' }));
     if (sheet !== 'save') return nothing;
