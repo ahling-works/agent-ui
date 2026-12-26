@@ -20,11 +20,14 @@ export function wordsIn(text: string, blocks: readonly PassageRange[], locale: s
  */
 function selectedRange(root: ShadowRoot): AbstractRange | undefined {
   const selection = root.ownerDocument.getSelection() as (Selection & { getComposedRanges?: (options: object) => readonly StaticRange[] }) | null;
-  try {
-    const range = selection?.getComposedRanges?.({ shadowRoots: [root] })[0];
-    if (range) return range;
-  } catch {
-    // An earlier form of the method takes the roots themselves, and refuses this.
+  // An earlier form of the method takes the roots themselves, and refuses the first call.
+  for (const options of [{ shadowRoots: [root] }, root]) {
+    try {
+      const range = selection?.getComposedRanges?.(options)[0];
+      if (range) return range;
+    } catch {
+      // Try the next way.
+    }
   }
   const inner = (root as ShadowRoot & { getSelection?: () => Selection | null }).getSelection?.() ?? selection;
   return inner?.rangeCount ? inner.getRangeAt(0) : undefined;

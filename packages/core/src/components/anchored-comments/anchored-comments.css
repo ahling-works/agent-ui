@@ -16,7 +16,8 @@
   gap: var(--aui-space-5, 24px);
 }
 
-.text {
+.text,
+.composer {
   max-inline-size: 72ch;
 }
 
@@ -73,7 +74,6 @@ mark {
   position: sticky;
   inset-block-end: var(--aui-space-2, 8px);
   z-index: 1;
-  max-inline-size: 72ch;
 }
 
 .composer,
@@ -102,7 +102,6 @@ strong,
 .ref:hover {
   background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
 }
-
 
 .reading,
 .threads,

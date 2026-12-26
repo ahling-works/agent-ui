@@ -24,19 +24,36 @@ describe('locatePassage', () => {
     const anchor = anchorPassage(TEXT, second);
     const moved = `Note. ${TEXT}`;
     expect(locatePassage(moved, anchor)).toEqual({ status: 'found', range: find(moved, 'The pump', 12) });
-    const headChanged = `Note. ${TEXT.replace('valve', 'gate')}`;
+  });
+
+  it('knows a passage by one side when that side is long enough to be proof', () => {
+    const long = `${TEXT} Nobody may enter the pump room while it runs.`;
+    const anchor = anchorPassage(long, find(long, 'The pump', 5));
+    const headChanged = `Note. ${long.replace('valve', 'gate')}`;
     expect(locatePassage(headChanged, anchor)).toEqual({ status: 'found', range: find(headChanged, 'The pump', 12) });
+    const tailChanged = `Note. ${long.replace('at one', 'at two')}`;
+    expect(locatePassage(tailChanged, anchor)).toEqual({ status: 'found', range: find(tailChanged, 'The pump', 12) });
+  });
+
+  it.each([
+    ['The fee is refundable.\n\nCancel in writing. If you are late, The fee doubles.', 'fee', 'Cancel in writing. If you are late, The fee doubles.'],
+    ['Pay the fee.\n\nVisitors wear a badge.', 'badge', 'Pay the fee.\n\nStaff may lend a badge.'],
+    ['Adults must sign in before entry.\n\nChildren must sign in before visiting.', 'sign in', 'Children must sign in before visiting.'],
+    ['Members must pay a deposit of 50 euros.\n\nGuests must pay a deposit of 50 dollars.', '50', 'Guests must pay a deposit of 50 dollars.'],
+  ])('does not move a passage to another sentence on a few shared characters: %s', (before, part, after) => {
+    expect(locatePassage(after, anchorPassage(before, find(before, part)))).toEqual({ status: 'uncertain' });
   });
 
   it('does not guess between repeated words', () => {
-    expect(locatePassage(TEXT, { quote: 'The pump' })).toEqual({ status: 'ambiguous' });
-    expect(locatePassage(TEXT, { quote: 'The pump', start: 0 })).toEqual({ status: 'ambiguous' });
-    expect(locatePassage('x. The pump. y. The pump.', anchorPassage(TEXT, find(TEXT, 'The pump')))).toEqual({ status: 'ambiguous' });
+    expect(locatePassage(TEXT, { quote: 'The pump' })).toEqual({ status: 'uncertain' });
+    expect(locatePassage(TEXT, { quote: 'The pump', start: 0 })).toEqual({ status: 'uncertain' });
+    expect(locatePassage('x. The pump. y. The pump.', anchorPassage(TEXT, find(TEXT, 'The pump')))).toEqual({ status: 'uncertain' });
   });
 
   it('does not settle for the same short words in another sentence', () => {
     const anchor = anchorPassage(TEXT, find(TEXT, 'valve'));
-    expect(locatePassage('We removed that line. Buy a valve soon.', anchor)).toEqual({ status: 'missing' });
+    expect(locatePassage('We removed that line. Buy a valve soon.', anchor)).toEqual({ status: 'uncertain' });
+    expect(locatePassage('We removed that line.', anchor)).toEqual({ status: 'missing' });
   });
 
   it('does not believe a place whose words changed', () => {

@@ -58,8 +58,8 @@ const LIMITS = ANCHORED_COMMENTS_LIMITS;
 const requiredText = (max: number) => limitedText().trim().min(1).max(max);
 
 const anchorSchema = z.object({
-  quote: limitedText().min(1).max(LIMITS.quote).describe('The exact words, copied from text.'),
-  start: wholeNumber().min(0).optional().describe('Where they started in text, as a string index.'),
+  quote: requiredText(LIMITS.quote).describe('The exact words, copied from text.'),
+  start: wholeNumber().min(0).optional().describe('Their string index in text.'),
   prefix: limitedText().max(LIMITS.context).optional().describe('The text just before, which tells repeated passages apart.'),
   suffix: limitedText().max(LIMITS.context).optional().describe('The text just after.'),
 });
@@ -168,17 +168,19 @@ export class AnchoredComments extends SurfaceElement {
   private placed: readonly PlacedThread[] = [];
   private blocks: readonly Block[] = [];
   private words: readonly Word[] | undefined;
-  /** The words picked from the keyboard. A selection without one was made with a pointer. */
-  private cursor: { readonly from: number; readonly to: number } | undefined;
+  /** The text when it can be shown, and otherwise nothing, so that nothing is searched for in it. */
+  private content = '';
+  /** Where the keyboard is: the start of the word a pick began at, and of the word it moved to with its length. A selection without one was made with a pointer. */
+  private cursor: { readonly from: number; readonly to: number; readonly size: number } | undefined;
   private asked: AnchoredCommentsResolutionDetail | undefined;
   private readonly focusing = new KeptFocus(this);
 
   protected override get stateKind(): SurfaceState {
     const supplied = super.stateKind;
     if (supplied === 'error') return supplied;
-    if (typeof this.label !== 'string' || this.label.trim() === '' || !this.valid || (this.save && !saveSchema.safeParse(this.save).success)) return 'error';
-    if (typeof this.text !== 'string' || this.text.length > LIMITS.text) return 'error';
-    return supplied === 'ready' && this.text.trim() === '' ? 'empty' : supplied;
+    // A host without types may pass a name that is not text.
+    if (!this.label?.trim?.() || !this.valid || this.text !== this.content) return 'error';
+    return supplied === 'ready' && this.content.trim() === '' ? 'empty' : supplied;
   }
 
   protected override renderStateView(kind: SurfaceState): TemplateResult {
@@ -208,23 +210,29 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private readText(): void {
-    const text = typeof this.text === 'string' && this.text.length <= LIMITS.text ? this.text : '';
-    this.blocks = blocksOf(text);
+    const { content, selection, cursor, draft } = this;
+    this.content = typeof this.text === 'string' && this.text.length <= LIMITS.text ? this.text : '';
+    this.blocks = blocksOf(this.content);
     this.words = undefined;
-    this.cursor = undefined;
-    this.selection = undefined;
-    if (!this.draft) return;
-    const match = locatePassage(text, this.draft.anchor);
-    this.draft = { ...this.draft, range: match.status === 'found' ? match.range : undefined };
+    const follow = (anchor: PassageAnchor) => {
+      const match = locatePassage(this.content, anchor);
+      return match.status === 'found' ? match.range : undefined;
+    };
+    if (draft) this.draft = { ...draft, range: follow(draft.anchor) };
+    if (!selection) return;
+    const moved = follow(anchorPassage(content, selection));
+    this.selection = moved;
+    if (!moved || !cursor) return;
+    const by = moved.start - selection.start;
+    this.cursor = { ...cursor, from: cursor.from + by, to: cursor.to + by };
   }
 
   /** Threads in the order their passages are read, and those without a place last. */
   private placeThreads(): void {
-    const at = (match: PassageMatch) => (match.status === 'found' ? match.range.start : Number.POSITIVE_INFINITY);
-    const text = typeof this.text === 'string' ? this.text : '';
+    const at = (match: PassageMatch) => (match.status === 'found' ? match.range.start : Infinity);
     this.placed = (this.valid ?? [])
-      .map((thread) => ({ thread, match: locatePassage(text, thread.anchor) }))
-      .sort((a, b) => (at(a.match) === at(b.match) ? 0 : at(a.match) - at(b.match)))
+      .map((thread) => ({ thread, match: locatePassage(this.content, thread.anchor) }))
+      .sort((a, b) => at(a.match) - at(b.match) || 0)
       .map((entry, index) => ({ ...entry, number: index + 1 }));
   }
 
@@ -239,8 +247,8 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private readSave(): void {
-    const { draft, save } = this;
-    if (!draft?.sent || save?.requestId !== draft.sent.id || save.status !== 'saved') return;
+    const { draft } = this;
+    if (!draft?.sent || this.saveAnswer?.status !== 'saved') return;
     this.announcement = this.say('didSave', 'Note saved');
     // Words typed after the request went out were not in it, so they stay.
     this.draft = draft.body === draft.sent.body ? undefined : { ...draft, sent: undefined };
@@ -256,6 +264,14 @@ export class AnchoredComments extends SurfaceElement {
 
   protected override updated(): void {
     if (this.focusing.lost) void this.go(this.draft ? 'textarea' : '.text');
+    const { selection } = this;
+    if (!selection || this.cursor || this.readOnly) return;
+    const drawn = this.pointed();
+    if (drawn?.start === selection.start && drawn.end === selection.end) return;
+    // Drawing new text over a pointer selection cut it short. It is drawn like a pick from the keyboard instead.
+    this.cursor = { from: selection.start, to: selection.start, size: 0 };
+    this.selection = { ...selection };
+    this.ownerDocument.getSelection()?.removeAllRanges();
   }
 
   /** Once drawn, focus the first match and bring it into view. A passage takes no focus. */
@@ -268,10 +284,14 @@ export class AnchoredComments extends SurfaceElement {
 
   /* ── Selecting ─────────────────────────────────────────────────────── */
 
-  private readonly onSelectionChange = (): void => {
-    if (this.readOnly || !(this.renderRoot instanceof ShadowRoot)) return;
+  /** What the browser has selected in the text. */
+  private pointed(): PassageRange | undefined {
     const region = this.renderRoot.querySelector<HTMLElement>('.text');
-    const range = region ? readSelection(this.renderRoot, region, this.text) : undefined;
+    return region ? readSelection(this.renderRoot as ShadowRoot, region, this.content) : undefined;
+  }
+
+  private readonly onSelectionChange = (): void => {
+    const range = this.pointed();
     if (range) this.cursor = undefined;
     if (range || !this.cursor) this.selection = range;
   };
@@ -282,40 +302,36 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private get wordList(): readonly Word[] {
-    this.words ??= wordsIn(this.text, this.blocks, getLocaleContext(this).locale);
+    this.words ??= wordsIn(this.content, this.blocks, getLocaleContext(this).locale);
     return this.words;
+  }
+
+  /** The first word that ends after this place, or the last word. */
+  private wordAt(place: number): number {
+    const index = this.wordList.findIndex((word) => word.end > place);
+    return index < 0 ? this.wordList.length - 1 : index;
   }
 
   /** The word a key press moves to, or undefined for a key that moves nothing. */
   private wordAfterKey(key: string, from: number): number | undefined {
     const words = this.wordList;
     const { block } = words[from]!;
-    const firstOf = (wanted: number) => {
-      const index = words.findIndex((word) => word.block >= wanted);
-      return index < 0 ? words.length : index;
-    };
+    const firstOf = (wanted: number) => this.wordAt(this.blocks[wanted]?.start ?? Infinity);
     const paragraph = this.renderRoot.querySelectorAll('.text p')[block]!;
     const step = getComputedStyle(paragraph).direction === 'rtl' ? -1 : 1;
-    switch (key) {
-      case 'ArrowRight':
-        return from + step;
-      case 'ArrowLeft':
-        return from - step;
-      case 'ArrowDown':
-        return firstOf(block + 1);
-      case 'ArrowUp':
-        return firstOf(from === firstOf(block) ? block - 1 : block);
-      case 'Home':
-        return firstOf(block);
-      case 'End':
-        return firstOf(block + 1) - 1;
-      default:
-        return undefined;
-    }
+    const moves: Record<string, number | undefined> = {
+      ArrowRight: from + step,
+      ArrowLeft: from - step,
+      ArrowDown: firstOf(block + 1),
+      ArrowUp: firstOf(from === firstOf(block) ? (words[from - 1]?.block ?? 0) : block),
+      Home: firstOf(block),
+      End: words.filter((word) => word.block <= block).length - 1,
+    };
+    return moves[key];
   }
 
   private readonly onTextKey = (event: KeyboardEvent): void => {
-    if (event.target !== event.currentTarget || event.altKey) return;
+    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       if (!event.repeat) this.startNote();
@@ -323,42 +339,39 @@ export class AnchoredComments extends SurfaceElement {
     }
     if (event.key === 'Escape' && this.selection) {
       event.preventDefault();
-      this.cursor = undefined;
       this.selection = undefined;
       this.announcement = '';
       return;
     }
     const { cursor } = this;
-    const last = this.wordList.length - 1;
-    const wanted = last < 0 ? undefined : this.wordAfterKey(event.key, cursor?.to ?? 0);
+    const words = this.wordList;
+    const last = words.length - 1;
+    const wanted = last < 0 ? undefined : this.wordAfterKey(event.key, this.wordAt(cursor?.to ?? 0));
     if (wanted === undefined) return;
     event.preventDefault();
     // The first key lands on the first word instead of stepping past it.
     const to = cursor || event.key === 'End' ? Math.min(last, Math.max(0, wanted)) : 0;
-    this.moveTo(event.shiftKey ? (cursor?.from ?? to) : to, to);
-  };
-
-  private moveTo(from: number, to: number): void {
-    const words = this.wordList;
-    this.cursor = { from, to };
+    const from = event.shiftKey && cursor && this.selection ? this.wordAt(cursor.from) : to;
+    const word = words[to]!;
+    this.cursor = { from: words[from]!.start, to: word.start, size: word.end - word.start };
     const start = words[Math.min(from, to)]!.start;
     const end = words[Math.max(from, to)]!.end;
     this.selection = { start, end };
-    void this.go('.picked');
+    void this.go('.moving');
     this.announcement = this.usable
-      ? this.say('selected', 'Selected: {quote}', { quote: this.shorten(this.text.slice(start, end)) })
+      ? this.say('selected', 'Selected: {quote}', { quote: this.shorten(this.content.slice(start, end)) })
       : this.tooLong();
-  }
+  };
 
   /* ── Writing ───────────────────────────────────────────────────────── */
 
   private startNote(): void {
     const range = this.usable;
-    if (!range || this.readOnly) return;
-    // A passage chosen while a note is open replaces its passage and keeps its words.
-    this.draft = { anchor: anchorPassage(this.text, range), range: { start: range.start, end: range.end }, body: this.draft?.body ?? '' };
+    if (!range) return;
+    // A passage chosen while a note is open replaces its passage and keeps its words. A request still
+    // unanswered stays the note's own: forgetting it would store the same words a second time.
+    this.draft = { body: '', ...this.draft, anchor: anchorPassage(this.content, range), range };
     this.selection = undefined;
-    this.cursor = undefined;
     void this.go('textarea');
   }
 
@@ -368,14 +381,14 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private submitNote(): void {
-    const { draft } = this;
-    if (!draft?.range || draft.body.trim() === '' || this.saveAnswer?.status === 'saving') return;
+    // The button is off without a place or words, and while an answer is on its way.
+    const draft = this.draft!;
     // Pressing again before any answer repeats the same request, so a host can store it once.
     // Random, not a counter: an answer meant for an earlier copy of this element must never match.
     this.announcement = '';
     const again = draft.sent?.body === draft.body && this.saveAnswer?.status !== 'refused';
-    const sent = again && draft.sent ? draft.sent : { id: `${Date.now()}-${Math.random()}`, body: draft.body };
-    const anchor = anchorPassage(this.text, draft.range);
+    const sent = again ? draft.sent! : { id: `${Math.random()}`, body: draft.body };
+    const anchor = anchorPassage(this.content, draft.range!);
     this.draft = { ...draft, anchor, sent };
     this.emit<AnchoredCommentsNoteDetail>('note-requested', { requestId: sent.id, anchor, body: draft.body.trim() });
   }
@@ -399,7 +412,7 @@ export class AnchoredComments extends SurfaceElement {
 
   private button(part: string, label: string, press: () => void, over: { off?: boolean; busy?: boolean; name?: string } = {}): TemplateResult {
     return html`<aui-button
-      part=${part || nothing}
+      part=${part}
       size="sm"
       variant="outline"
       .label=${label}
@@ -430,9 +443,15 @@ export class AnchoredComments extends SurfaceElement {
     const marks: Mark[] = [];
     for (const placed of this.placed) {
       if (placed.match.status !== 'found') continue;
-      marks.push({ ...placed.match.range, kind: placed.thread.resolved ? 'resolved' : 'open', placed });
+      const { start } = placed.match.range;
+      // A quote may end in the blank lines after a paragraph, where nothing is drawn.
+      const end = start + placed.thread.anchor.quote.trimEnd().length;
+      marks.push({ start, end, kind: placed.thread.resolved ? 'resolved' : 'open', placed });
     }
     for (const range of [this.draft?.range, this.byKeyboard]) if (range) marks.push({ ...range, kind: 'picked' });
+    // A run of its own for the word the keyboard is on, so that it can be scrolled to.
+    const { cursor } = this;
+    if (cursor && this.selection) marks.push({ start: cursor.to, end: cursor.to + cursor.size, kind: 'moving' });
     return marks;
   }
 
@@ -449,7 +468,7 @@ export class AnchoredComments extends SurfaceElement {
     return html`<p dir="auto">${edges.slice(0, -1).map((start, index) => {
       const end = edges[index + 1]!;
       const kind = inside.filter((mark) => mark.start <= start && mark.end >= end).map((mark) => mark.kind).join(' ');
-      const words = this.text.slice(start, end);
+      const words = this.content.slice(start, end);
       return html`${kind
         ? html`<mark class=${kind} part="passage" data-start=${start} .textContent=${words}></mark>`
         : html`<span data-start=${start} .textContent=${words}></span>`}${inside.map((mark) => (mark.placed && mark.end === end ? this.renderRef(mark.placed.number, this.say('toThread', 'Go to thread'), 'ref', 'thread') : nothing))}`;
@@ -471,7 +490,7 @@ export class AnchoredComments extends SurfaceElement {
       aria-describedby="hint"
       @keydown=${this.readOnly ? nothing : this.onTextKey}
     >${guard(
-      [this.text, this.placed, this.draft?.range, this.byKeyboard, getLocaleContext(this)],
+      [this.content, this.placed, this.draft?.range, this.byKeyboard, getLocaleContext(this)],
       () => {
         const { marks } = this;
         return this.blocks.map((block) => this.renderBlock(block, marks));
@@ -485,7 +504,7 @@ export class AnchoredComments extends SurfaceElement {
     const hint = !selection
       ? this.say('hint', 'Select a passage to add a note. Arrow keys, Shift and Enter work too.')
       : usable
-        ? this.quoted(this.text.slice(usable.start, usable.end))
+        ? this.quoted(this.content.slice(usable.start, usable.end))
         : this.tooLong();
     const pick = html`<div class="pick">
       <span class="soft" id="hint">${hint}</span>
@@ -509,7 +528,7 @@ export class AnchoredComments extends SurfaceElement {
         ${this.quoted(draft.anchor.quote)}</label>
       ${draft.range
         ? nothing
-        : html`<p class="warning" role="status">${this.say('draftLost', 'The text changed and this passage is gone. Your note is kept. Select a passage for it.')}</p>`}
+        : html`<p class="warning" role="status">${this.say('draftLost', 'The text changed, and this note lost its place. Select a passage for it.')}</p>`}
       <textarea
         id="note"
         rows="3"
@@ -525,7 +544,7 @@ export class AnchoredComments extends SurfaceElement {
         }}
       ></textarea>
       ${answer?.status === 'refused'
-        ? html`<p class="warning" role="alert">${answer.message?.trim() || this.say('refused', 'The note was not saved.')}</p>`
+        ? html`<p class="warning" role="alert">${String(answer.message ?? '').trim().slice(0, LIMITS.message) || this.say('refused', 'The note was not saved.')}</p>`
         : nothing}
       <div class="draft-actions">
         ${this.button('', this.say('discard', 'Discard note'), () => this.discardNote())}
@@ -556,7 +575,7 @@ export class AnchoredComments extends SurfaceElement {
           ? nothing
           : html`<p class="warning" part="lost">${match.status === 'missing'
               ? this.say('missing', 'The text changed, and this passage is no longer in it.')
-              : this.say('ambiguous', 'This passage is in the text more than once, so its place is not known.')}</p>`}
+              : this.say('uncertain', 'The text changed, or has these words more than once, so their place is not certain.')}</p>`}
         <ul class="notes" role="list">
           ${thread.notes.map((note) => html`<li class="note" part="note">
             <span class="soft"><strong dir="auto">${note.author}</strong> <span dir="auto">${note.timeLabel}</span></span>
@@ -602,9 +621,9 @@ export const AnchoredCommentsEntry = defineComponent({
   name: 'AnchoredComments',
   tagName: 'aui-anchored-comments',
   description:
-    'Show plain text with threads of notes on exact passages, and let a person select a passage and write a note. ' +
+    'Show plain text with threads of notes on exact passages, and let a person select one and write a note. ' +
     'On NoteRequested, store the anchor unchanged, add the thread to threads and answer in save. Nothing resolves ' +
-    'until threads says so. When the text changes, a thread follows its words, or says that they are gone.',
+    'until threads says so. A thread follows its words when the text changes.',
   whenToUse:
     'Use it when notes on a text must point at particular words, such as reviewing a draft policy.',
   doNotUse:
@@ -613,9 +632,9 @@ export const AnchoredCommentsEntry = defineComponent({
   props: z.object({
     label: requiredText(LIMITS.label).describe('Name of the text, such as "Visitor policy, second draft".'),
     text: limitedText().max(LIMITS.text).describe('Plain characters, never Markdown or HTML. A blank line starts a paragraph.'),
-    threads: threadsSchema.optional().describe('The threads, shown in the order of their passages.'),
-    save: saveSchema.optional().describe('The answer to the last NoteRequested event.'),
-    readOnly: z.boolean().optional().describe('Set true to show the notes without a way to add or resolve one.'),
+    threads: threadsSchema.optional().describe('The threads, in any order.'),
+    save: saveSchema.optional().describe('The answer to the last NoteRequested.'),
+    readOnly: z.boolean().optional().describe('Set true to show the notes only.'),
     state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render.'),
   }),
   elementProperties: [
@@ -629,7 +648,7 @@ export const AnchoredCommentsEntry = defineComponent({
   events: {
     NoteRequested: {
       browserName: 'aui-anchored-comments-note-requested',
-      description: 'Report a note a person wants saved on a passage.',
+      description: 'Report a note to save. A newer one replaces an earlier unanswered one.',
       detail: z.object({ requestId: saveSchema.shape.requestId, anchor: anchorSchema.required().describe('The passage.'), body: noteSchema.shape.body }),
     },
     ResolutionRequested: {
@@ -657,7 +676,6 @@ export const AnchoredCommentsEntry = defineComponent({
           anchor: { quote: 'wear a badge until they leave' },
           notes: [
             { id: 'a', author: 'Ines', timeLabel: 'Monday', body: 'Do children need one too?' },
-            { id: 'b', author: 'Tomas', timeLabel: 'Monday', body: 'Yes, from age six.' },
           ],
         },
         {

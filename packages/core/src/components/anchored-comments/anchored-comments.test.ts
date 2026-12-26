@@ -76,7 +76,9 @@ async function drafted(props: Record<string, unknown> = {}, body = 'Which desk?'
 /** Stand in for the browser's selection, which happy-dom does not keep across a shadow root. */
 function select(el: AnchoredComments, start: [Node, number], end: [Node, number]): void {
   const range = { startContainer: start[0], startOffset: start[1], endContainer: end[0], endOffset: end[1], collapsed: false };
-  vi.spyOn(document, 'getSelection').mockReturnValue({ rangeCount: 1, getComposedRanges: () => [range] } as unknown as Selection);
+  vi.spyOn(document, 'getSelection').mockReturnValue({
+    rangeCount: 1, getComposedRanges: () => [range], removeAllRanges: () => vi.mocked(document.getSelection).mockReturnValue(null),
+  } as unknown as Selection);
   document.dispatchEvent(new Event('selectionchange'));
 }
 const run = (el: AnchoredComments, part: string) => {
@@ -130,6 +132,24 @@ describe('AnchoredComments text', () => {
     expect(card(el, 'early').querySelector('.warning')).not.toBeNull();
   });
 
+  it('says a place is not certain when the words are still there but the text around them changed', async () => {
+    const at = TEXT.indexOf('sign in');
+    const anchor = { quote: 'sign in', start: at, prefix: TEXT.slice(0, at), suffix: TEXT.slice(at + 7, at + 67) };
+    const el = await mount({ threads: [{ ...THREADS[1]!, anchor }] });
+    expect($$(el, 'mark')).toHaveLength(1);
+    await set(el, { text: 'Guests may sign in online.' });
+    expect($$(el, 'mark')).toHaveLength(0);
+    expect(words(card(el, 'early').querySelector('.warning'))).toContain('not certain');
+  });
+
+  it('numbers a passage that ends in the blank line after a paragraph', async () => {
+    const el = await mount({ threads: [thread('a', 'at the desk.\n\n')] });
+    expect($$(el, '.text .ref')).toHaveLength(1);
+    card(el, 'a').querySelector<HTMLButtonElement>('.ref')!.click();
+    await settle(el);
+    expect(focused(el)).toBe($(el, '.text .ref'));
+  });
+
   it('goes from a passage to its thread and back', async () => {
     const el = await mount();
     $$(el, '.ref')[1]!.click();
@@ -173,6 +193,59 @@ describe('AnchoredComments keyboard selection', () => {
     expect((await key(el, 'Escape')).defaultPrevented).toBe(true);
     expect(picked(el)).toBe('');
     expect((await key(el, 'Escape')).defaultPrevented).toBe(false);
+  });
+
+  it('gets past a paragraph that has no words, both ways', async () => {
+    const el = await mount({ text: 'First one.\n\n---\n\nSecond one.', threads: [] });
+    await key(el, 'ArrowDown');
+    await key(el, 'ArrowDown');
+    expect(picked(el)).toBe('Second');
+    await key(el, 'ArrowUp');
+    expect(picked(el)).toBe('First');
+  });
+
+  it('leaves key combinations to the browser', async () => {
+    const el = await mount();
+    for (const over of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+      expect((await key(el, 'Home', over)).defaultPrevented).toBe(false);
+    }
+    expect(picked(el)).toBe('');
+  });
+
+  it('scrolls to the word it moved to, with a note open and when extending', async () => {
+    const { el } = await drafted({ threads: [] });
+    const seen: (string | null)[] = [];
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (this: HTMLElement) {
+      seen.push(this.textContent);
+    });
+    await key(el, 'ArrowDown');
+    expect(seen.at(-1)).toBe('Photographs');
+    await key(el, 'ArrowDown', { shiftKey: true });
+    expect(seen.at(-1)).toBe('Visits');
+    await key(el, 'ArrowUp', { shiftKey: true });
+    await key(el, 'ArrowUp', { shiftKey: true });
+    expect(seen.at(-1)).toBe('Visitors');
+  });
+
+  it('keeps the pick and the place when the text changes elsewhere', async () => {
+    const el = await mount({ state: 'streaming', threads: [] });
+    await key(el, 'ArrowDown');
+    await key(el, 'ArrowDown');
+    await key(el, 'ArrowRight', { shiftKey: true });
+    await set(el, { text: `New.\n\n${TEXT} More arrives.` });
+    expect(picked(el)).toBe('Photographs are');
+    await key(el, 'ArrowRight', { shiftKey: true });
+    expect(picked(el)).toBe('Photographs are allowed');
+    await key(el, 'ArrowLeft');
+    expect(picked(el)).toBe('are');
+  });
+
+  it('goes on from the last passage after a note is saved', async () => {
+    const { el, requests } = await drafted();
+    await press(el, 'Save note');
+    await set(el, { save: { requestId: requests[0]!.requestId, status: 'saved' } });
+    await key(el, 'ArrowRight');
+    expect(picked(el)).toBe('in');
   });
 
   it('follows reading direction in a right-to-left paragraph', async () => {
@@ -246,6 +319,43 @@ describe('AnchoredComments pointer selection', () => {
     select(el, [outside.firstChild!, 0], [outside.firstChild!, 3]);
     await settle(el);
     expect(button(el, 'Add a note').disabled).toBe(true);
+  });
+
+  it('keeps the selection when text arrives, and draws it when the browser lost it', async () => {
+    const el = await mount({ threads: [], state: 'streaming' });
+    const requests: AnchoredCommentsNoteDetail[] = [];
+    el.addEventListener('aui-anchored-comments-note-requested', (event) => requests.push((event as CustomEvent).detail));
+    const [node, at] = run(el, 'sign in');
+    select(el, [node, at], [node, at + 7]);
+    await set(el, { text: `${TEXT} More.` });
+    expect(words($(el, '#hint'))).toBe('sign in');
+    expect(picked(el)).toBe('');
+    // The browser drops a selection whose characters are drawn again.
+    vi.mocked(document.getSelection).mockReturnValue(null);
+    await set(el, { text: `New.\n\n${TEXT} More.` });
+    document.dispatchEvent(new Event('selectionchange'));
+    await settle(el);
+    expect(picked(el)).toBe('sign in');
+    await press(el, 'Add a note');
+    await type(el, 'Where?');
+    await press(el, 'Save note');
+    expect(requests[0]?.anchor).toMatchObject({ quote: 'sign in', start: 6 + TEXT.indexOf('sign in') });
+  });
+
+  it('reads the selection from a browser that takes the roots themselves', async () => {
+    const el = await mount({ threads: [] });
+    const [node, at] = run(el, 'sign in');
+    const range = { startContainer: node, startOffset: at, endContainer: node, endOffset: at + 7, collapsed: false };
+    vi.spyOn(document, 'getSelection').mockReturnValue({
+      rangeCount: 0,
+      getComposedRanges: (root: unknown) => {
+        if (root !== el.shadowRoot) throw new TypeError('not a ShadowRoot');
+        return [range];
+      },
+    } as unknown as Selection);
+    document.dispatchEvent(new Event('selectionchange'));
+    await settle(el);
+    expect(words($(el, '#hint'))).toBe('sign in');
   });
 
   it('stops listening to the page once it is removed', async () => {
@@ -325,6 +435,37 @@ describe('AnchoredComments writing', () => {
     expect(requests[1]!.requestId).not.toBe(requests[0]!.requestId);
   });
 
+  it('stores a note once when its passage is replaced while it is being saved', async () => {
+    const { el, requests } = await drafted();
+    await press(el, 'Save note');
+    await key(el, 'ArrowDown');
+    await press(el, 'Use this passage instead');
+    await press(el, 'Save note');
+    expect(requests.map((request) => request.anchor.quote)).toEqual(['Visitors sign', 'Photographs']);
+    expect(requests[1]!.requestId).toBe(requests[0]!.requestId);
+    await set(el, { save: { requestId: requests[0]!.requestId, status: 'saving' } });
+    await key(el, 'ArrowDown');
+    await press(el, 'Use this passage instead');
+    await press(el, 'Save note');
+    expect(requests).toHaveLength(2);
+    await set(el, { save: { requestId: requests[0]!.requestId, status: 'saved' } });
+    expect(field(el)).toBeNull();
+    expect(live(el)).toBe('Note saved');
+  });
+
+  it.each([
+    ['a reason that is too long', { status: 'refused', message: 'x'.repeat(301) }, 'x'.repeat(300)],
+    ['a reason that is not text', { status: 'refused', message: 7 }, '7'],
+    ['a status it does not know', { status: 'maybe' }, undefined],
+  ])('keeps the note in view for %s', async (_name, answer, shown) => {
+    const { el, requests } = await drafted();
+    await press(el, 'Save note');
+    await set(el, { save: { requestId: requests[0]!.requestId, ...answer } as never });
+    expect(stateKind(el)).toBeNull();
+    expect(field(el)?.value).toBe('Which desk?');
+    expect(words($(el, '.draft [role="alert"]'))).toBe(shown);
+  });
+
   it('ignores an answer to an earlier note', async () => {
     const { el, requests } = await drafted();
     await press(el, 'Save note');
@@ -360,7 +501,7 @@ describe('AnchoredComments writing', () => {
     const { el, requests } = await drafted();
     await set(el, { text: TEXT.replace('Visitors sign in', 'Guests report') });
     expect(field(el)?.value).toBe('Which desk?');
-    expect(words($(el, '.draft .warning'))).toContain('Your note is kept');
+    expect(words($(el, '.draft .warning'))).toContain('lost its place');
     await press(el, 'Save note');
     expect(requests).toEqual([]);
     await key(el, 'Home');
@@ -462,10 +603,15 @@ describe('AnchoredComments bad input', () => {
     ['a hole in the threads', { threads: [null] }],
     ['a text that is not text', { text: 7 }],
     ['a text that is too long', { text: 'x'.repeat(ANCHORED_COMMENTS_LIMITS.text + 1) }],
-    ['an answer it cannot read', { save: { requestId: 'x', status: 'maybe' } }],
     ['no name', { label: '' }],
   ])('shows the error state for %s', async (_name, props) => {
     expect(stateKind(await mount(props))).toBe('error');
+  });
+
+  it('searches nothing in a text that is too long', async () => {
+    const read = vi.spyOn(String.prototype, 'charCodeAt');
+    await mount({ text: 'The pump. '.repeat(20_000) });
+    expect(read.mock.calls.length).toBeLessThan(1_000);
   });
 
   it('is empty with no text', async () => {

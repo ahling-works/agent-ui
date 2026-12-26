@@ -20,14 +20,17 @@ export type PassageRange = { readonly start: number; readonly end: number };
 
 export type PassageMatch =
   | { readonly status: 'found'; readonly range: PassageRange }
-  | { readonly status: 'ambiguous' | 'missing' };
+  /** `uncertain`: the words are in the text, but more than once, or no longer beside the text they stood by. */
+  | { readonly status: 'uncertain' | 'missing' };
 
 export const PASSAGE_CONTEXT = 60;
 
-/** A passage this long is its own proof. A shorter one is a word or two that may well stand elsewhere. */
+/**
+ * This much text is proof of a place: a passage by itself, or the text on one
+ * side of it when the other side changed. Less is a turn of phrase that may
+ * well stand elsewhere.
+ */
 const DISTINCTIVE = 32;
-/** How much of the text on one side is enough to know a passage by, when the other side changed. */
-const NEARBY = 16;
 
 /** Describe a passage so it can be found again. */
 export function anchorPassage(text: string, { start, end }: PassageRange): AnchoredPassage {
@@ -39,44 +42,38 @@ export function anchorPassage(text: string, { start, end }: PassageRange): Ancho
   };
 }
 
-/** For each position, how much of the needle's head also ends there. */
-function borders(needle: string): Int32Array {
-  const table = new Int32Array(needle.length);
-  let matched = 0;
-  for (let at = 1; at < needle.length; at += 1) {
-    while (matched > 0 && needle.charCodeAt(at) !== needle.charCodeAt(matched)) matched = table[matched - 1]!;
-    if (needle.charCodeAt(at) === needle.charCodeAt(matched)) matched += 1;
-    table[at] = matched;
-  }
-  return table;
-}
-
 /**
  * The first two places `needle` occurs, overlapping ones included.
  *
  * Knuth-Morris-Pratt rather than `indexOf`, whose time on repetitive text grows
- * with the text and the needle multiplied together.
+ * with the text and the needle multiplied together. One pass reads the needle
+ * and then the text; while in the needle it notes, for each position, how much
+ * of the needle's head also ends there.
  */
 export function firstTwo(text: string, needle: string): readonly number[] {
-  if (needle === '' || needle.length > text.length) return [];
-  const table = borders(needle);
+  const { length } = needle;
   const found: number[] = [];
+  if (length === 0) return found;
+  const heads = new Int32Array(length);
   let matched = 0;
-  for (let at = 0; at < text.length; at += 1) {
-    const code = text.charCodeAt(at);
-    while (matched > 0 && code !== needle.charCodeAt(matched)) matched = table[matched - 1]!;
+  for (let at = 1; at < length + text.length && found.length < 2; at += 1) {
+    const inText = at - length;
+    if (inText === 0) matched = 0;
+    const code = inText < 0 ? needle.charCodeAt(at) : text.charCodeAt(inText);
+    // Past a whole match there is no next character, so that one falls back too.
+    while (matched > 0 && code !== needle.charCodeAt(matched)) matched = heads[matched - 1]!;
     if (code === needle.charCodeAt(matched)) matched += 1;
-    if (matched < needle.length) continue;
-    found.push(at - needle.length + 1);
-    if (found.length === 2) break;
-    matched = table[matched - 1]!;
+    if (inText < 0) heads[at] = matched;
+    else if (matched === length) found.push(inText - length + 1);
   }
   return found;
 }
 
 export function locatePassage(text: string, { quote, start = -1, prefix = '', suffix = '' }: PassageAnchor): PassageMatch {
   const at = (from: number): PassageMatch => ({ status: 'found', range: { start: from, end: from + quote.length } });
-  const contexts = [[prefix, suffix], [prefix.slice(-NEARBY), ''], ['', suffix.slice(0, NEARBY)]].filter((pair) => pair.join('') !== '');
+  const contexts = [[prefix, suffix], [prefix.slice(-PASSAGE_CONTEXT), ''], ['', suffix.slice(0, PASSAGE_CONTEXT)]].filter(
+    (pair, oneSided) => pair.join('').length >= (oneSided ? DISTINCTIVE : 1),
+  );
   // A place alone cannot tell equal passages apart, so it counts only with the words around it.
   if (contexts.length > 0 && start >= prefix.length && text.startsWith(prefix + quote + suffix, start - prefix.length)) return at(start);
   for (const [before = '', after = ''] of contexts) {
@@ -85,5 +82,5 @@ export function locatePassage(text: string, { quote, start = -1, prefix = '', su
   }
   const places = firstTwo(text, quote);
   if (places.length === 1 && (contexts.length === 0 || quote.length >= DISTINCTIVE)) return at(places[0]!);
-  return { status: places.length > 1 ? 'ambiguous' : 'missing' };
+  return { status: places.length > 0 ? 'uncertain' : 'missing' };
 }
