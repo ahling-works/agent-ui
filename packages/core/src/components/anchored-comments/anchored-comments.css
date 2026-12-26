@@ -62,7 +62,6 @@ mark {
   background: var(--aui-surface-raised, #0b1521);
   color: inherit;
   font: inherit;
-  font-size: var(--aui-fs-caption, 14px);
   line-height: var(--aui-leading-tight, 1.2);
   user-select: none;
   cursor: var(--aui-cursor-button, pointer);
@@ -90,10 +89,6 @@ strong,
   color: var(--aui-text, #f7f9fc);
 }
 
-.draft + .pick {
-  margin-block-start: var(--aui-space-2, 8px);
-}
-
 .warning {
   padding-inline-start: var(--aui-space-2, 8px);
   border-inline-start: calc(3 * var(--aui-border-width-hairline, 1px)) solid var(--aui-color-warning, #f2b544);
@@ -104,6 +99,7 @@ strong,
 }
 
 .reading,
+.composer,
 .threads,
 .thread-list,
 .notes,

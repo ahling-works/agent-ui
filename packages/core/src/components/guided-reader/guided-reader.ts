@@ -112,7 +112,7 @@ export class GuidedReader extends SurfaceElement {
 
   private get index(): number {
     const stops = this.valid ?? [];
-    return this.currentId === '' ? Math.min(0, stops.length - 1) : stops.findIndex((stop) => stop.id === this.currentId);
+    return !this.currentId ? Math.min(0, stops.length - 1) : stops.findIndex((stop) => stop.id === this.currentId);
   }
 
   private get current(): GuidedReaderStop | undefined {

@@ -157,6 +157,8 @@ export class MediaGallery extends SurfaceElement {
   /** What the larger view shows. Kept while it closes, so it does not blank on the way out. */
   private viewed: MediaGalleryItem | undefined;
   private viewing = false;
+  /** The larger view closed while loading, when no tile could take focus. */
+  private owesReturn = false;
   private readonly focusing = new RequestedFocus(this);
 
   protected override get stateKind(): SurfaceState {
@@ -214,6 +216,8 @@ export class MediaGallery extends SurfaceElement {
   private ask(id: string, raw: string): void {
     const source = imageSource(raw);
     if (!source || this.answers.has(source.url)) return;
+    // Nobody hears the question while this is off the page. It is asked on the way back.
+    if (source.remote && !this.isConnected) return;
     this.answers.set(source.url, !source.remote);
     if (!source.remote) return;
     const detail: MediaGalleryImageUrlRequest = Object.freeze({
@@ -247,8 +251,11 @@ export class MediaGallery extends SurfaceElement {
     const { order, viewing: wasViewing } = this;
     this.order = (this.valid ?? []).map((item) => item.id);
     this.viewing = this.openItem !== undefined;
-    if (wasViewing && !this.viewing) void this.returnFocus(order);
-    else if (this.focusing.lost && !this.viewing) this.focusTile(this.focusedId, order);
+    if (wasViewing !== this.viewing) this.owesReturn = wasViewing;
+    if (this.owesReturn && this.stateKind !== 'loading') {
+      this.owesReturn = false;
+      void this.returnFocus(order);
+    } else if (this.focusing.lost && !this.viewing) this.focusTile(this.focusedId, order);
   }
 
   /**
@@ -268,8 +275,15 @@ export class MediaGallery extends SurfaceElement {
     (tiles[0] ?? this.renderRoot.querySelector<HTMLElement>('.root'))?.focus();
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.readFrom = undefined;
+    this.requestUpdate();
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.owesReturn = false;
     this.focusing.forget();
   }
 

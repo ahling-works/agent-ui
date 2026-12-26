@@ -32,13 +32,16 @@ export const PASSAGE_CONTEXT = 60;
  */
 const DISTINCTIVE = 32;
 
+/** Without half an emoji at an edge, which cannot be written as UTF-8. */
+const whole = (cut: string) => cut.replace(/^[\udc00-\udfff]|[\ud800-\udbff]$/g, '');
+
 /** Describe a passage so it can be found again. */
 export function anchorPassage(text: string, { start, end }: PassageRange): AnchoredPassage {
   return {
     quote: text.slice(start, end),
     start,
-    prefix: text.slice(Math.max(0, start - PASSAGE_CONTEXT), start),
-    suffix: text.slice(end, end + PASSAGE_CONTEXT),
+    prefix: whole(text.slice(Math.max(0, start - PASSAGE_CONTEXT), start)),
+    suffix: whole(text.slice(end, end + PASSAGE_CONTEXT)),
   };
 }
 

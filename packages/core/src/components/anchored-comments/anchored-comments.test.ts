@@ -369,6 +369,17 @@ describe('AnchoredComments pointer selection', () => {
   });
 });
 
+describe('AnchoredComments keyboard after pointer', () => {
+  it('goes on from the ends of a pointer selection, and lets the browser drop it', async () => {
+    const el = await mount();
+    select(el, run(el, 'allowed'), [run(el, 'allowed')[0], run(el, 'allowed')[1] + 7]);
+    await settle(el);
+    await key(el, 'ArrowRight', { shiftKey: true });
+    expect(picked(el)).toBe('allowed. Ask');
+    expect(document.getSelection()).toBeNull();
+  });
+});
+
 describe('AnchoredComments writing', () => {
   it('opens a note from the keyboard, focuses it, and asks to save it with its passage', async () => {
     const { el, requests } = await drafted();
@@ -445,9 +456,10 @@ describe('AnchoredComments writing', () => {
     expect(requests[1]!.requestId).toBe(requests[0]!.requestId);
     await set(el, { save: { requestId: requests[0]!.requestId, status: 'saving' } });
     await key(el, 'ArrowDown');
-    await press(el, 'Use this passage instead');
-    await press(el, 'Save note');
+    expect(button(el, 'Use this passage instead').disabled).toBe(true);
+    await key(el, 'Enter');
     expect(requests).toHaveLength(2);
+    expect(words($(el, '.draft .quoted'))).toBe('Photographs');
     await set(el, { save: { requestId: requests[0]!.requestId, status: 'saved' } });
     expect(field(el)).toBeNull();
     expect(live(el)).toBe('Note saved');
@@ -501,7 +513,7 @@ describe('AnchoredComments writing', () => {
     const { el, requests } = await drafted();
     await set(el, { text: TEXT.replace('Visitors sign in', 'Guests report') });
     expect(field(el)?.value).toBe('Which desk?');
-    expect(words($(el, '.draft .warning'))).toContain('lost its place');
+    expect(words($(el, '.draft .warning'))).toContain('no longer in it');
     await press(el, 'Save note');
     expect(requests).toEqual([]);
     await key(el, 'Home');
@@ -570,10 +582,29 @@ describe('AnchoredComments resolving', () => {
     for (const id of ['early', 'late']) {
       inner(card(el, id).querySelector('[part="resolve"]')!).click();
       await settle(el);
-      expect(live(el)).toBe('');
+      const before = $(el, '.live')!.textContent;
       await set(el, { threads: el.threads.map((entry) => (entry.id === id ? { ...entry, resolved: true } : entry)) });
       expect(live(el)).toBe('Resolved');
+      expect($(el, '.live')!.textContent).not.toBe(before);
     }
+  });
+
+  it('draws 200 threads on one paragraph without a part for each thread at each place', async () => {
+    const text = Array.from({ length: 200 }, (_, index) => `word${index}`).join(' ');
+    const el = await mount({ text, threads: Array.from({ length: 200 }, (_, index) => thread(`t${index}`, `word${index}`, { anchor: { quote: `word${index}`, start: text.indexOf(`word${index}`), suffix: index < 199 ? ' ' : '' , prefix: index > 0 ? ' ' : '' } })) });
+    expect($$(el, '.text .ref').length).toBeGreaterThan(150);
+    const comments = document.createTreeWalker(region(el), NodeFilter.SHOW_COMMENT);
+    let count = 0;
+    while (comments.nextNode()) count += 1;
+    expect(count).toBeLessThan(5_000);
+  });
+
+  it('keeps the place of the keyboard when text arrives above and nothing is selected', async () => {
+    const el = await mount();
+    for (const name of ['ArrowRight', 'ArrowRight', 'Escape']) await key(el, name);
+    await set(el, { text: `One more line.\n\n${TEXT}` });
+    await key(el, 'ArrowRight');
+    expect(picked(el)).toBe('in');
   });
 
   it('offers no way to resolve when read only', async () => {

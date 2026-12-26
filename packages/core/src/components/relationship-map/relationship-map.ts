@@ -181,10 +181,12 @@ export class RelationshipMap extends SurfaceElement {
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('records')) this.index = recordIndex(this.records);
     if (changed.has('links')) this.distinct = distinctLinks(this.links);
-    if (!changed.has('records') && !changed.has('links') && !changed.has('centerId')) return;
     const center = this.index?.get(this.centerId);
-    this.near = center && this.index && this.distinct ? neighbourhood(center, this.index, this.distinct) : undefined;
-    if (!center || center.id === this.shownCenter) return;
+    if (changed.has('records') || changed.has('links') || changed.has('centerId')) {
+      this.near = center && this.index && this.distinct ? neighbourhood(center, this.index, this.distinct) : undefined;
+    }
+    // While loading the map is hidden and so is what it says.
+    if (!center || center.id === this.shownCenter || this.state === 'loading') return;
     // The first record is what the person arrived at, not a change to report.
     if (this.shownCenter !== undefined) this.announcement = this.describeCenter(getLocaleContext(this));
     this.shownCenter = center.id;
@@ -227,12 +229,8 @@ export class RelationshipMap extends SurfaceElement {
   }
 
   private describeCenter(context: LocaleContext): string {
-    if (!this.near) return '';
-    return this.message(context, 'centerChanged', '{title} is in the middle. Points to it: {incoming}. It points to: {outgoing}.', {
-      title: this.near.center.title,
-      incoming: this.near.incoming.length,
-      outgoing: this.near.outgoing.length,
-    });
+    // Its links may still be on their way, so their number is not said.
+    return this.near ? this.message(context, 'centerChanged', '{title} is in the middle.', { title: this.near.center.title }) : '';
   }
 
   private renderRecord(record: RelationshipMapRecord | undefined, id: string, context: LocaleContext): TemplateResult {

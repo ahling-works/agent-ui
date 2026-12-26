@@ -20,11 +20,9 @@ const STATE_COPY = {
   loading: { title: 'Loading the text' },
   streaming: {
     title: 'More of this text is arriving',
-    detail: 'What is here can be read now.',
   },
   empty: {
     title: 'No text yet',
-    detail: 'Notes can be added once there is text.',
     action: 'Add text',
   },
   error: {
@@ -81,7 +79,7 @@ const threadSchema = z.object({
 });
 
 const saveSchema = z.object({
-  requestId: requiredText(LIMITS.id).describe('Repeat it in save. An unanswered note keeps its id, so store each once.'),
+  requestId: requiredText(LIMITS.id).describe('Repeat it in save.'),
   status: z.enum(['saving', 'saved', 'refused']).describe('Only "saved" clears the field.'),
   message: limitedText().max(LIMITS.message).optional().describe('Why it was refused and what to do.'),
 });
@@ -219,12 +217,14 @@ export class AnchoredComments extends SurfaceElement {
       return match.status === 'found' ? match.range : undefined;
     };
     if (draft) this.draft = { ...draft, range: follow(draft.anchor) };
-    if (!selection) return;
-    const moved = follow(anchorPassage(content, selection));
-    this.selection = moved;
+    // With nothing selected, the word the keyboard is on is what moves with the text.
+    const held = selection ?? (cursor && { start: cursor.to, end: cursor.to + cursor.size });
+    if (!held) return;
+    const moved = follow(anchorPassage(content, held));
+    if (selection) this.selection = moved;
     if (!moved || !cursor) return;
-    const by = moved.start - selection.start;
-    this.cursor = { ...cursor, from: cursor.from + by, to: cursor.to + by };
+    const by = moved.start - held.start;
+    this.cursor = { from: cursor.from + by, to: cursor.to + by, size: cursor.size };
   }
 
   /** Threads in the order their passages are read, and those without a place last. */
@@ -241,17 +241,25 @@ export class AnchoredComments extends SurfaceElement {
     const thread = asked && this.valid?.find((entry) => entry.id === asked.id);
     if (!asked || !thread || Boolean(thread.resolved) !== asked.resolved) return;
     this.asked = undefined;
-    this.announcement = asked.resolved
-      ? this.say('resolved', 'Resolved')
-      : this.say('reopened', 'Reopened');
+    this.announce(asked.resolved ? this.say('resolved', 'Resolved') : this.say('reopened', 'Reopened'));
   }
 
   private readSave(): void {
     const { draft } = this;
     if (!draft?.sent || this.saveAnswer?.status !== 'saved') return;
-    this.announcement = this.say('didSave', 'Note saved');
+    this.announce(this.say('didSave', 'Note saved'));
     // Words typed after the request went out were not in it, so they stay.
     this.draft = draft.body === draft.sent.body ? undefined : { ...draft, sent: undefined };
+  }
+
+  /** Words that are already there are not read out again, so the same ones a second time end in a space. */
+  private announce(words: string): void {
+    this.announcement = words === this.announcement ? `${words}\u00a0` : words;
+  }
+
+  /** While the host stores the note, another passage would not be part of it. */
+  private get saving(): boolean {
+    return this.saveAnswer?.status === 'saving';
   }
 
   private get saveAnswer(): AnchoredCommentsSave | undefined {
@@ -267,7 +275,7 @@ export class AnchoredComments extends SurfaceElement {
     const { selection } = this;
     if (!selection || this.cursor || this.readOnly) return;
     const drawn = this.pointed();
-    if (drawn?.start === selection.start && drawn.end === selection.end) return;
+    if (drawn && drawn.start === selection.start && drawn.end === selection.end) return;
     // Drawing new text over a pointer selection cut it short. It is drawn like a pick from the keyboard instead.
     this.cursor = { from: selection.start, to: selection.start, size: 0 };
     this.selection = { ...selection };
@@ -319,12 +327,13 @@ export class AnchoredComments extends SurfaceElement {
     const firstOf = (wanted: number) => this.wordAt(this.blocks[wanted]?.start ?? Infinity);
     const paragraph = this.renderRoot.querySelectorAll('.text p')[block]!;
     const step = getComputedStyle(paragraph).direction === 'rtl' ? -1 : 1;
+    const home = firstOf(block);
     const moves: Record<string, number | undefined> = {
       ArrowRight: from + step,
       ArrowLeft: from - step,
       ArrowDown: firstOf(block + 1),
-      ArrowUp: firstOf(from === firstOf(block) ? (words[from - 1]?.block ?? 0) : block),
-      Home: firstOf(block),
+      ArrowUp: from === home ? firstOf(words[from - 1]?.block ?? 0) : home,
+      Home: home,
       End: words.filter((word) => word.block <= block).length - 1,
     };
     return moves[key];
@@ -343,7 +352,9 @@ export class AnchoredComments extends SurfaceElement {
       this.announcement = '';
       return;
     }
-    const { cursor } = this;
+    const { selection } = this;
+    // A pointer selection has no cursor: the keyboard goes on from its ends.
+    const cursor = this.cursor ?? (selection && { from: selection.start, to: selection.end - 1 });
     const words = this.wordList;
     const last = words.length - 1;
     const wanted = last < 0 ? undefined : this.wordAfterKey(event.key, this.wordAt(cursor?.to ?? 0));
@@ -351,23 +362,24 @@ export class AnchoredComments extends SurfaceElement {
     event.preventDefault();
     // The first key lands on the first word instead of stepping past it.
     const to = cursor || event.key === 'End' ? Math.min(last, Math.max(0, wanted)) : 0;
-    const from = event.shiftKey && cursor && this.selection ? this.wordAt(cursor.from) : to;
+    const from = event.shiftKey && cursor && selection ? this.wordAt(cursor.from) : to;
     const word = words[to]!;
     this.cursor = { from: words[from]!.start, to: word.start, size: word.end - word.start };
     const start = words[Math.min(from, to)]!.start;
     const end = words[Math.max(from, to)]!.end;
     this.selection = { start, end };
+    this.ownerDocument.getSelection()?.removeAllRanges();
     void this.go('.moving');
-    this.announcement = this.usable
+    this.announce(this.usable
       ? this.say('selected', 'Selected: {quote}', { quote: this.shorten(this.content.slice(start, end)) })
-      : this.tooLong();
+      : this.tooLong());
   };
 
   /* ── Writing ───────────────────────────────────────────────────────── */
 
   private startNote(): void {
     const range = this.usable;
-    if (!range) return;
+    if (!range || this.saving) return;
     // A passage chosen while a note is open replaces its passage and keeps its words. A request still
     // unanswered stays the note's own: forgetting it would store the same words a second time.
     this.draft = { body: '', ...this.draft, anchor: anchorPassage(this.content, range), range };
@@ -385,7 +397,6 @@ export class AnchoredComments extends SurfaceElement {
     const draft = this.draft!;
     // Pressing again before any answer repeats the same request, so a host can store it once.
     // Random, not a counter: an answer meant for an earlier copy of this element must never match.
-    this.announcement = '';
     const again = draft.sent?.body === draft.body && this.saveAnswer?.status !== 'refused';
     const sent = again ? draft.sent! : { id: `${Math.random()}`, body: draft.body };
     const anchor = anchorPassage(this.content, draft.range!);
@@ -398,8 +409,6 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private requestResolution(thread: AnchoredCommentsThread): void {
-    // Emptied first, so that hearing the same outcome twice is two announcements.
-    this.announcement = '';
     this.asked = { id: thread.id, resolved: !thread.resolved };
     this.emit<AnchoredCommentsResolutionDetail>('resolution-requested', this.asked);
   }
@@ -410,15 +419,15 @@ export class AnchoredComments extends SurfaceElement {
     return formatMessage(getLocaleContext(this), `anchoredComments.${id}`, fallback, values);
   }
 
-  private button(part: string, label: string, press: () => void, over: { off?: boolean; busy?: boolean; name?: string } = {}): TemplateResult {
+  private button(part: string, label: string, press: () => void, { off, busy, name = '' }: { off?: boolean; busy?: boolean; name?: string } = {}): TemplateResult {
     return html`<aui-button
       part=${part}
       size="sm"
       variant="outline"
       .label=${label}
-      .accessibleLabel=${over.name ?? ''}
-      ?disabled=${over.off}
-      ?busy=${over.busy}
+      .accessibleLabel=${name}
+      ?disabled=${off}
+      ?busy=${busy}
       @mousedown=${(event: MouseEvent) => event.preventDefault()}
       @aui-button-activated=${(event: Event) => {
         event.stopPropagation();
@@ -432,7 +441,7 @@ export class AnchoredComments extends SurfaceElement {
   }
 
   private shorten(quote: string): string {
-    return quote.length > 120 ? `${quote.slice(0, 72)} … ${quote.slice(-40)}` : quote;
+    return quote.length > 120 ? `${quote.slice(0, 80)} … ${quote.slice(-40)}` : quote;
   }
 
   private tooLong(): string {
@@ -463,7 +472,7 @@ export class AnchoredComments extends SurfaceElement {
   /** The runs of text in one paragraph between every point where a mark starts or ends. */
   private renderBlock(block: Block, marks: readonly Mark[]): TemplateResult {
     const inside = marks.filter((mark) => mark.start < block.end && mark.end > block.start);
-    const points = [block.start, block.end, ...inside.flatMap((mark) => [Math.max(block.start, mark.start), Math.min(block.end, mark.end)])];
+    const points = [block, ...inside].flatMap(({ start, end }) => [Math.max(block.start, start), Math.min(block.end, end)]);
     const edges = [...new Set(points)].sort((a, b) => a - b);
     return html`<p dir="auto">${edges.slice(0, -1).map((start, index) => {
       const end = edges[index + 1]!;
@@ -471,7 +480,7 @@ export class AnchoredComments extends SurfaceElement {
       const words = this.content.slice(start, end);
       return html`${kind
         ? html`<mark class=${kind} part="passage" data-start=${start} .textContent=${words}></mark>`
-        : html`<span data-start=${start} .textContent=${words}></span>`}${inside.map((mark) => (mark.placed && mark.end === end ? this.renderRef(mark.placed.number, this.say('toThread', 'Go to thread'), 'ref', 'thread') : nothing))}`;
+        : html`<span data-start=${start} .textContent=${words}></span>`}${inside.filter((mark) => mark.placed && mark.end === end).map((mark) => this.renderRef(mark.placed!.number, this.say('toThread', 'Go to thread'), 'ref', 'thread'))}`;
     })}</p>`;
   }
 
@@ -501,18 +510,15 @@ export class AnchoredComments extends SurfaceElement {
   private renderComposer(): TemplateResult | typeof nothing {
     if (this.readOnly) return nothing;
     const { selection, usable, draft } = this;
-    const hint = !selection
-      ? this.say('hint', 'Select a passage to add a note. Arrow keys, Shift and Enter work too.')
-      : usable
-        ? this.quoted(this.content.slice(usable.start, usable.end))
-        : this.tooLong();
     const pick = html`<div class="pick">
-      <span class="soft" id="hint">${hint}</span>
+      <span class="soft" id="hint">${usable
+        ? this.quoted(this.content.slice(usable.start, usable.end))
+        : selection ? this.tooLong() : this.say('hint', 'Select a passage to add a note. Arrow keys, Shift and Enter work too.')}</span>
       ${this.button(
         'add',
         draft ? this.say('repick', 'Use this passage instead') : this.say('add', 'Add a note'),
         () => this.startNote(),
-        { off: !usable },
+        { off: !usable || this.saving },
       )}
     </div>`;
     return html`<div class="composer" part="composer">
@@ -528,7 +534,7 @@ export class AnchoredComments extends SurfaceElement {
         ${this.quoted(draft.anchor.quote)}</label>
       ${draft.range
         ? nothing
-        : html`<p class="warning" role="status">${this.say('draftLost', 'The text changed, and this note lost its place. Select a passage for it.')}</p>`}
+        : html`<p class="warning" role="status">${this.say('missing', 'The text changed, and this passage is no longer in it.')}</p>`}
       <textarea
         id="note"
         rows="3"
@@ -548,7 +554,7 @@ export class AnchoredComments extends SurfaceElement {
         : nothing}
       <div class="draft-actions">
         ${this.button('', this.say('discard', 'Discard note'), () => this.discardNote())}
-        ${this.button('', this.say('saveNote', 'Save note'), () => this.submitNote(), { off: !draft.range || draft.body.trim() === '', busy: answer?.status === 'saving' })}
+        ${this.button('', this.say('saveNote', 'Save note'), () => this.submitNote(), { off: !draft.range || draft.body.trim() === '', busy: this.saving })}
       </div>
     </div>`;
   }
@@ -623,9 +629,9 @@ export const AnchoredCommentsEntry = defineComponent({
   description:
     'Show plain text with threads of notes on exact passages, and let a person select one and write a note. ' +
     'On NoteRequested, store the anchor unchanged, add the thread to threads and answer in save. Nothing resolves ' +
-    'until threads says so. A thread follows its words when the text changes.',
+    'until threads says so.',
   whenToUse:
-    'Use it when notes on a text must point at particular words, such as reviewing a draft policy.',
+    'Use it to review a draft with notes on particular words.',
   doNotUse:
     'Do not use it for a conversation (use MessageThread), changes between two versions (use DiffView), or editing the text (use DocumentBuilder).',
   alternatives: ['MessageThread', 'DiffView', 'DocumentBuilder', 'Markdown'],
@@ -648,7 +654,7 @@ export const AnchoredCommentsEntry = defineComponent({
   events: {
     NoteRequested: {
       browserName: 'aui-anchored-comments-note-requested',
-      description: 'Report a note to save. A newer one replaces an earlier unanswered one.',
+      description: 'Report a note to save. Store one per requestId, at its last anchor.',
       detail: z.object({ requestId: saveSchema.shape.requestId, anchor: anchorSchema.required().describe('The passage.'), body: noteSchema.shape.body }),
     },
     ResolutionRequested: {

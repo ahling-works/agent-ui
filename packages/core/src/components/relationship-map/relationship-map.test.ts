@@ -142,7 +142,7 @@ describe('RelationshipMap moving', () => {
     await set(el, { centerId: 'main' });
     expect(text($(el, '.center-title'))).toBe('Upper main');
     expect(focused(el)).toBe($(el, '.center-title'));
-    expect(live(el)).toBe('Upper main is in the middle. Points to it: 2. It points to: 0.');
+    expect(live(el)).toBe('Upper main is in the middle.');
   });
 
   it('leaves focus alone when the person moved on before the answer', async () => {

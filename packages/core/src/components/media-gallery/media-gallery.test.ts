@@ -231,7 +231,31 @@ describe('MediaGallery remote images', () => {
   });
 });
 
+describe('MediaGallery off the page', () => {
+  it('asks about a remote image given while detached once it is back', async () => {
+    const el = await mount();
+    const asked: string[] = [];
+    document.body.addEventListener('aui-media-gallery-image-url-requested', (event) => asked.push((event as CustomEvent<MediaGalleryImageUrlRequest>).detail.url));
+    el.remove();
+    await set(el, { items: [item('a', { url: 'https://images.example.com/a.png' })] });
+    expect(asked).toEqual([]);
+    document.body.append(el);
+    await set(el, {});
+    expect(asked).toEqual(['https://images.example.com/a.png']);
+  });
+});
+
 describe('MediaGallery larger view', () => {
+  it('returns focus after loading when it closed during it', async () => {
+    const el = await mount({ openId: 'b' });
+    step(el, 'next').focus();
+    await set(el, { state: 'loading', openId: '' });
+    step(el, 'next').blur();
+    await set(el, { state: 'ready' });
+    await set(el, {});
+    expect(focused(el)?.dataset.itemId).toBe('b');
+  });
+
   it('reports a press and opens nothing until the host sets openId', async () => {
     const el = await mount();
     const seen = events(el, 'aui-media-gallery-open-requested');

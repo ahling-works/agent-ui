@@ -86,3 +86,23 @@ describe('firstTwo', () => {
     expect(count).toBeLessThan(5 * 100_000);
   });
 });
+
+describe('the edges of the context', () => {
+  it('never cuts an emoji in half', () => {
+    const side = '😀'.repeat(40);
+    const text = `${side}a quote${side}`;
+    const start = text.indexOf('a quote');
+    const cut = anchorPassage(`x${text}y`, { start: start + 1, end: start + 8 });
+    const odd = anchorPassage(`${side}.a quote.${side}`, { start: 81, end: 88 });
+    for (const { prefix, suffix } of [cut, odd]) {
+      expect(() => encodeURIComponent(prefix)).not.toThrow();
+      expect(() => encodeURIComponent(suffix)).not.toThrow();
+    }
+    expect(locatePassage(`${side}.a quote.${side}`, odd).status).toBe('found');
+  });
+
+  it.each([[31, 'uncertain'], [32, 'found']])('takes %i characters on one side as %s', (length, status) => {
+    const suffix = 'abcdefghijklmnopqrstuvwxyz0123456789'.slice(0, length);
+    expect(locatePassage(`new words quote${suffix}`, { quote: 'quote', prefix: 'old words ', suffix }).status).toBe(status);
+  });
+});
