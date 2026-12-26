@@ -136,7 +136,36 @@ describe('AttentionList requests', () => {
   });
 });
 
+describe('AttentionList refused hide', () => {
+  it('does not claim a notice was hidden when it leaves after the host kept it', async () => {
+    const el = await mount();
+    key(el, 'hide:b').click();
+    await set(el, { items: structuredClone(ITEMS) });
+    await set(el, { items: ITEMS.filter(({ id }) => id !== 'b') });
+    expect(said(el)).toBe('');
+  });
+});
+
 describe('AttentionList focus', () => {
+  it('goes to the fold, never to another item, when new items push the focused one out of sight', async () => {
+    const el = await mount({ items: [item('backup', { actionLabel: 'Try again', hideable: true }), item('cert', { actionLabel: 'Open certificates', hideable: true })] });
+    const seen = events(el, 'action-requested');
+    key(el, 'act:cert').focus();
+    await set(el, { items: [item('new', { actionLabel: 'Look' }), ...el.items] });
+    expect(focused(el)).toBe('fold');
+    (el.shadowRoot!.activeElement as HTMLElement).click();
+    await el.updateComplete;
+    expect(seen).toEqual([]);
+    expect(titles(el)).toContain('Problem cert');
+  });
+
+  it('stays on the item when only its focused control goes', async () => {
+    const el = await mount({ items: [item('a', { actionLabel: 'Try again' }), item('b', { actionLabel: 'Open logs' })] });
+    key(el, 'act:a').focus();
+    await set(el, { items: [item('a'), item('b', { actionLabel: 'Open logs' })] });
+    expect(focused(el)).toBe('heading');
+  });
+
   it('moves to the same control of the next item when the focused one leaves', async () => {
     const el = await mount();
     key(el, 'hide:a').focus();

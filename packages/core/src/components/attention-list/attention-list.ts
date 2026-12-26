@@ -101,9 +101,10 @@ export class AttentionList extends SurfaceElement {
     if (changed.has('items') || !this.model) this.model = readItems(this.items);
     if (this.rows.length <= this.limit) this.expanded = false;
     const { hiding } = this;
-    if (hiding && this.model && !this.model.some(({ id }) => id === hiding.id)) {
+    if (hiding && this.model && changed.has('items')) {
+      // Answered either way. A new list that still has it refused, so a later absence is not this request's doing.
       this.hiding = undefined;
-      this.announcement = formatMessage(getLocaleContext(this), 'attentionList.hidden', '{title} is hidden. Hiding it did not fix it.', { title: hiding.title });
+      if (!this.model.some(({ id }) => id === hiding.id)) this.announcement = formatMessage(getLocaleContext(this), 'attentionList.hidden', '{title} is hidden. Hiding it did not fix it.', { title: hiding.title });
     }
   }
 
@@ -145,13 +146,19 @@ export class AttentionList extends SurfaceElement {
     return this.label.trim() || formatMessage(getLocaleContext(this), 'attentionList.heading', 'Needs attention');
   }
 
-  /** The nearest item still there, then the fold, then the heading. */
+  /**
+   * The nearest item still there, then the fold, then the heading. An item
+   * that only folded away hands focus to the fold, never to another item,
+   * whose action the next press would run.
+   */
   private focusAfter(key: string): readonly string[] {
     const split = key.indexOf(':');
     const control = key.slice(0, split);
-    const at = this.drawnIds.indexOf(key.slice(split + 1));
+    const id = key.slice(split + 1);
+    const at = this.drawnIds.indexOf(id);
     const near = split < 0 || at < 0 ? [] : [...this.drawnIds.slice(at), ...this.drawnIds.slice(0, at).reverse()];
     const other = control === 'hide' ? 'act' : 'hide';
+    if (this.rows.some((row) => row.id === id)) return [`${other}:${id}`, 'fold', 'heading'];
     return [...near.flatMap((id) => [`${control}:${id}`, `${other}:${id}`]), 'fold', 'heading'];
   }
 
