@@ -278,10 +278,19 @@ export function getToolUiResourceUri(tool: { readonly _meta?: unknown }): string
   return Object.hasOwn(meta, 'ui/resourceUri') ? validateUiUri(meta['ui/resourceUri']) : undefined;
 }
 
+export type UiToolMetadataOptions = {
+  /**
+   * Also write the flat `ui/resourceUri` key that hosts built before the
+   * nested `ui` object read. Needs a `resourceUri`.
+   */
+  readonly legacyResourceUriKey?: boolean;
+};
+
 export function createUiToolMetadata(
   resourceUri?: string,
   visibility?: readonly ToolVisibility[],
-): { readonly ui: UiToolMetadata } {
+  options: UiToolMetadataOptions = {},
+): { readonly ui: UiToolMetadata; readonly 'ui/resourceUri'?: string } {
   const ui: { resourceUri?: string; visibility?: readonly ToolVisibility[] } = {};
   if (resourceUri !== undefined) ui.resourceUri = validateUiUri(resourceUri);
   if (visibility !== undefined) {
@@ -295,7 +304,9 @@ export function createUiToolMetadata(
     ui.visibility = [...new Set(visibility)];
   }
   if (Object.keys(ui).length === 0) throw new ProtocolError('UI tool metadata must declare a resource or visibility.');
-  return { ui };
+  if (options.legacyResourceUriKey !== true) return { ui };
+  if (ui.resourceUri === undefined) throw new ProtocolError('The legacy ui/resourceUri key needs a resource URI.');
+  return { ui, 'ui/resourceUri': ui.resourceUri };
 }
 
 export function withUiToolMetadata<T extends { readonly _meta?: JsonObject }>(

@@ -1,4 +1,10 @@
-import { McpAppBridge, type BridgeRequestOptions, type MessageEventSource, type PostMessageTarget } from './bridge.js';
+import {
+  McpAppBridge,
+  type BridgeOptions,
+  type BridgeRequestOptions,
+  type MessageEventSource,
+  type PostMessageTarget,
+} from './bridge.js';
 import {
   McpAppsError,
   type AppInfo,
@@ -107,8 +113,17 @@ export type ConnectMcpAppOptions = AppInfo & {
   readonly onToolResult?: (result: CallToolResult) => void;
   /** Awaited before the host removes the frame. */
   readonly onTeardown?: (reason: string) => void | Promise<void>;
+  /**
+   * Style `root` from the host's theme, variables and fonts. Defaults to true.
+   * Pass false for a view with a fixed palette; `onHostContext` still runs.
+   */
+  readonly hostStyles?: boolean;
   /** Report the document's size to the host as it changes. Defaults to true. */
   readonly autoResize?: boolean;
+  /** Wire bounds for inbound messages. Raise `maxEntries` for a view that reads very large tool results. */
+  readonly protocolLimits?: BridgeOptions['protocolLimits'];
+  /** An inbound message was malformed or over a limit and was dropped. The payload is never passed. */
+  readonly onProtocolError?: (error: Error) => void;
   readonly requestTimeoutMs?: number;
   readonly initializeTimeoutMs?: number;
   /** Defaults to `window.parent`. */
@@ -136,16 +151,42 @@ export type McpApp = {
   close(): void;
 };
 
+/** The size a host should give the frame: the width it already has, and the height the content wants. */
+function measure(root: HTMLElement): { readonly width: number; readonly height: number } {
+  const view = root.ownerDocument.defaultView;
+  if (root !== root.ownerDocument.documentElement || !view) {
+    const box = root.getBoundingClientRect();
+    return { width: Math.ceil(box.width), height: Math.ceil(box.height) };
+  }
+  // A document stretched to its frame reports the frame's height back, so the frame could never shrink.
+  const height = root.style.height;
+  root.style.height = 'max-content';
+  const measured = Math.ceil(root.getBoundingClientRect().height);
+  root.style.height = height;
+  return { width: Math.ceil(view.innerWidth), height: measured };
+}
+
 function observeSize(bridge: McpAppBridge, root: HTMLElement): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
+  let frame: number | undefined;
   const report = (): void => {
-    const box = root.getBoundingClientRect();
-    if (bridge.state === 'connected') bridge.reportSize(Math.ceil(box.width), Math.ceil(box.height));
+    frame = undefined;
+    if (bridge.state !== 'connected') return;
+    const { width, height } = measure(root);
+    bridge.reportSize(width, height);
   };
-  const observer = new ResizeObserver(report);
+  // One report per frame: a layout pass can fire the observer several times.
+  const schedule = (): void => {
+    frame ??= requestAnimationFrame(report);
+  };
+  const observer = new ResizeObserver(schedule);
   observer.observe(root);
+  if (root === root.ownerDocument.documentElement) observer.observe(root.ownerDocument.body);
   report();
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
+  };
 }
 
 function createApp(
@@ -201,12 +242,13 @@ export async function connectMcpApp(options: ConnectMcpAppOptions): Promise<McpA
     ...(options.requestTimeoutMs === undefined ? {} : { requestTimeoutMs: options.requestTimeoutMs }),
     ...(options.initializeTimeoutMs === undefined ? {} : { initializeTimeoutMs: options.initializeTimeoutMs }),
     ...(options.onTeardown === undefined ? {} : { onTeardown: options.onTeardown }),
+    ...(options.protocolLimits === undefined ? {} : { protocolLimits: options.protocolLimits }),
   });
 
   let delivered = false;
   const receiveContext = (context: HostContext): void => {
     delivered = true;
-    applyHostStyles(root, context, styles);
+    if (options.hostStyles !== false) applyHostStyles(root, context, styles);
     options.onHostContext?.(context);
   };
   // Subscribed before connecting: a host may send the opening tool's input and result right after initialize.
@@ -216,6 +258,10 @@ export async function connectMcpApp(options: ConnectMcpAppOptions): Promise<McpA
     bridge.on('toolInput', (input) => onToolInput(input.arguments));
   }
   if (options.onToolResult) bridge.on('toolResult', options.onToolResult);
+  if (options.onProtocolError) {
+    const onProtocolError = options.onProtocolError;
+    bridge.on('protocolError', ({ error }) => onProtocolError(error));
+  }
 
   try {
     await bridge.connect();

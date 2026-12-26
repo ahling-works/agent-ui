@@ -95,6 +95,8 @@ export type BridgeOptions = {
 export type BridgeRequestOptions = {
   /** Aborts the local request and asks the host to cancel a pending tool call. */
   readonly signal?: AbortSignal;
+  /** Budget for this one tool call, in place of `requestTimeoutMs`. Read by `callTool` only. */
+  readonly timeoutMs?: number;
 };
 
 /** A person may have to approve the request, and then a model has to write the answer. */
@@ -484,6 +486,7 @@ export class McpAppBridge {
       { name: validateToolName(name), arguments: cloneJsonObject(arguments_) },
       parseCallToolResult,
       options?.signal,
+      assertTimeout(options?.timeoutMs, this.#requestTimeoutMs),
     );
   }
 

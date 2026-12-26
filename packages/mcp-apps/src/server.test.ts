@@ -87,6 +87,11 @@ describe('ui:// resource and tool metadata helpers', () => {
       },
     });
     expect(() => createUiToolMetadata(undefined, [])).toThrow(/visibility/i);
+    expect(createUiToolMetadata('ui://aui/card', undefined, { legacyResourceUriKey: true })).toEqual({
+      ui: { resourceUri: 'ui://aui/card' },
+      'ui/resourceUri': 'ui://aui/card',
+    });
+    expect(() => createUiToolMetadata(undefined, ['app'], { legacyResourceUriKey: true })).toThrow(/resource URI/);
   });
 });
 

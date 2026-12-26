@@ -35,6 +35,7 @@ function createHost(hostContext: HostContext = {}, hostCapabilities: HostCapabil
     sent,
     answer: (method: string, handler: (params: JsonObject | undefined) => unknown) => answers.set(method, handler),
     notify: (method: string, params: JsonObject) => deliver({ jsonrpc: '2.0', method, params }),
+    notifyRaw: deliver,
   };
 }
 
@@ -146,6 +147,54 @@ describe('connectMcpApp', () => {
 
     expect(onToolInput).toHaveBeenCalledWith({ project: 'fleet' });
     expect(onToolResult).toHaveBeenCalledWith({ content: [], structuredContent: { open: 3 } });
+  });
+
+  it('leaves a fixed-palette view unstyled and still reports the context', async () => {
+    const host = createHost({ theme: 'dark', styles: { variables: { '--color-text-primary': '#eeeeee' } } });
+    const element = root();
+    const onHostContext = vi.fn();
+
+    app = await connectMcpApp({ name: 'inbox', version: '1.0.0', root: element, hostStyles: false, onHostContext, ...host });
+
+    expect(element.hasAttribute('data-theme')).toBe(false);
+    expect(element.getAttribute('style')).toBeNull();
+    expect(onHostContext).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives one slow tool its own budget without widening every request', async () => {
+    vi.useFakeTimers();
+    try {
+      const host = createHost();
+      host.target.postMessage = (message: unknown) => {
+        const request = message as Sent;
+        host.sent.push(request);
+      };
+      const connecting = connectMcpApp({ name: 'inbox', version: '1.0.0', root: root(), requestTimeoutMs: 1_000, initializeTimeoutMs: 1_000, autoResize: false, ...host });
+      const initialize = host.sent.find((message) => message.method === 'ui/initialize');
+      host.notifyRaw({ jsonrpc: '2.0', id: initialize?.id, result: { protocolVersion: MCP_APPS_PROTOCOL_VERSION, hostCapabilities: { serverTools: {} }, hostInfo: { name: 'test-host', version: '1.0.0' } } });
+      app = await connecting;
+
+      const quick = app.callTool('read_inbox').catch((error: unknown) => error);
+      const slow = app.callTool('scan_disk', {}, { timeoutMs: 5_000 }).catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(1_500);
+      await expect(quick).resolves.toMatchObject({ name: 'RequestTimeoutError' });
+      const scan = host.sent.filter((message) => message.method === 'tools/call')[1];
+      host.notifyRaw({ jsonrpc: '2.0', id: scan?.id, result: { content: [] } });
+      await expect(slow).resolves.toEqual({ content: [] });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports a dropped inbound message instead of waiting in silence', async () => {
+    const host = createHost();
+    const onProtocolError = vi.fn();
+    app = await connectMcpApp({ name: 'inbox', version: '1.0.0', root: root(), onProtocolError, ...host });
+
+    host.notifyRaw({ jsonrpc: '1.0', method: 'ui/notifications/tool-result' });
+
+    expect(onProtocolError).toHaveBeenCalledTimes(1);
+    expect(onProtocolError.mock.calls[0]?.[0]).toBeInstanceOf(Error);
   });
 
   it('rejects when no host answers, so the view can say how to open it', async () => {

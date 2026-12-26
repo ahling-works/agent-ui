@@ -33,19 +33,26 @@ keeps the document in step with the host:
 |---|---|
 | Styles the root | `data-theme` and `color-scheme` from the theme, `data-display-mode`, and the host's style variables as inline custom properties on `root` (the document element unless you pass one). A variable the host stops sending is removed. Names that are not custom properties are ignored. |
 | Applies host fonts | `styles.css.fonts` goes into one owned `<style>` in the head, replaced in place. |
-| Reports size | A `ResizeObserver` on the root sends `ui/notifications/size-changed`. Pass `autoResize: false` to report it yourself. |
+| Reports size | At most once a frame: the frame's own width and the height the content wants, so a frame can shrink as well as grow. Pass `autoResize: false` to report it yourself. |
 | Calls `onHostContext` | Once after connecting and on every change, with the merged context. |
 | Delivers the opening call | `onToolInput` and `onToolResult` receive the tool call that opened the view. |
 
 It rejects when no host answers `ui/initialize`, which is how a view opened
 outside a host finds out.
 
+| Option | Use it when |
+|---|---|
+| `hostStyles: false` | The view has a fixed palette. Nothing is written to the root; `onHostContext` still runs. |
+| `requestTimeoutMs`, `initializeTimeoutMs` | The defaults (15 seconds) are wrong for every request. For one slow tool, pass `{ timeoutMs }` to that `callTool`. |
+| `protocolLimits` | A tool result is larger than the default wire bounds (20,000 values a message). |
+| `onProtocolError` | Always, while developing: a malformed or over-limit message is dropped, and this is the only signal. |
+
 The returned object wraps the actions a custom app uses. Everything else is
 on `app.bridge`.
 
 | Member | Behaviour |
 |---|---|
-| `callTool(name, args?)` | Resolves to the tool result. Throws `McpAppToolError` when the server answers `isError`; its `message` is the server's first text block. |
+| `callTool(name, args?, { signal?, timeoutMs? })` | Resolves to the tool result. Throws `McpAppToolError` when the server answers `isError`; its `message` is the server's first text block. Use `app.bridge.callTool` to read an error result yourself. |
 | `canCallTools`, `canOpenLinks` | What the host negotiated, so the view can leave out an action it cannot perform. |
 | `canShow(mode)` | True when the view declared the mode and the host offers it. |
 | `requestDisplayMode(mode)` | Resolves to the mode the host chose. |
@@ -110,6 +117,10 @@ server.registerTool('list_reviews',
   { description: 'Read one team\'s reviews.', inputSchema: { team: z.string() },
     _meta: createUiToolMetadata(uri, ['app']) }, list);
 ```
+
+A host built before the nested `ui` object reads a flat `ui/resourceUri`
+key. `createUiToolMetadata(uri, undefined, { legacyResourceUriKey: true })`
+writes both.
 
 `createUiResource` rejects a URI that is not a legal `ui://` address and a
 text that is not an HTML5 document, so a mistake fails at start-up rather

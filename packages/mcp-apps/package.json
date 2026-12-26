@@ -76,6 +76,11 @@
   "peerDependencies": {
     "effect": "^4.1.7"
   },
+  "peerDependenciesMeta": {
+    "effect": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "effect": "4.2.0"
   }
