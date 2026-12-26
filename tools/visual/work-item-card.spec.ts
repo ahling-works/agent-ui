@@ -28,8 +28,9 @@ for (const width of [390, 900]) {
       await el.updateComplete;
     });
 
-    const columns = await card.locator('.facts').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(width === 390 ? 1 : 2);
+    // Counted from where the facts sit: the computed track list also names empty auto-fit tracks.
+    const columns = await card.locator('.fact').evaluateAll(facts => new Set(facts.map(fact => Math.round(fact.getBoundingClientRect().left))).size);
+    expect(columns).toBe(width === 390 ? 2 : 4);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     expect(overflow).toBe(false);
     await card.locator('button').focus();
