@@ -556,6 +556,26 @@ export default {
       },
     },
   ],
+  Markdown: [
+    {
+      name: 'partial-response',
+      label: 'Partial response',
+      description: 'Use while the host is still receiving a response; the open code fence reads as code so far.',
+      props: {
+        text: 'The check found one failing step.\n\n1. Restore the cache key\n2. Re-run the build\n\n```sh\npnpm install --frozen-lockfile\npnpm build',
+        state: 'streaming',
+      },
+    },
+    {
+      name: 'nested-under-a-card-title',
+      label: 'Nested under a card title',
+      description: 'Use headingLevel to put the content one level below the heading it sits under.',
+      props: {
+        text: '# Decision\n\nKeep the weekly digest and drop the daily one.\n\n> Daily mail was opened by 4% of readers.\n\n## Follow-up\n\nTell the three teams that still rely on it.',
+        headingLevel: 'h4',
+      },
+    },
+  ],
   StreamingText: [
     {
       name: 'partial-response',

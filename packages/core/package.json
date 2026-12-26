@@ -295,6 +295,10 @@
       "types": "./dist/components/list-row/list-row.d.ts",
       "import": "./dist/components/list-row/list-row.js"
     },
+    "./components/markdown": {
+      "types": "./dist/components/markdown/markdown.d.ts",
+      "import": "./dist/components/markdown/markdown.js"
+    },
     "./components/meeting-brief": {
       "types": "./dist/components/meeting-brief/meeting-brief.d.ts",
       "import": "./dist/components/meeting-brief/meeting-brief.js"

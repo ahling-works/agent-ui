@@ -79,6 +79,7 @@ export const COMPONENTS = [
   'interrupt-prompt',
   'key-chord',
   'list-row',
+  'markdown',
   'meeting-brief',
   'meeting-list',
   'members-table',
