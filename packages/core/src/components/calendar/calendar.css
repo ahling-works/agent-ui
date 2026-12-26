@@ -1,0 +1,254 @@
+:host {
+  box-sizing: border-box;
+  display: block;
+  min-inline-size: 0;
+  /* Seven 44px columns, their gaps, and the frame: wider than that only stretches the days apart. */
+  max-inline-size: calc(calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px)) * 7 + var(--aui-space-1, 4px) * 6 + var(--aui-space-3, 12px) * 2 + var(--aui-border-width-hairline, 1px) * 2);
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  padding: var(--aui-space-3, 12px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+:host([disabled]) .root {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+}
+
+.heading {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.nav {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  cursor: var(--aui-cursor-button, pointer);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.nav svg {
+  inline-size: var(--aui-space-4, 16px);
+  block-size: var(--aui-space-4, 16px);
+}
+
+/* One drawing, pointing back. "Next" mirrors it, and a right-to-left surface mirrors both. */
+.nav.next svg,
+:host(:dir(rtl)) .nav:not(.next) svg {
+  transform: scaleX(-1);
+}
+
+:host(:dir(rtl)) .nav.next svg {
+  transform: none;
+}
+
+.nav:not(:disabled):hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.nav:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+/* The weekday row, then six week rows whether or not this month fills them:
+   February and a 31-day month that starts on a Saturday are the same height. */
+.grid {
+  display: grid;
+  grid-template-rows: auto repeat(6, calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px)));
+  gap: var(--aui-space-1, 4px);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--aui-space-1, 4px);
+}
+
+.weekday {
+  position: relative;
+  padding-block: var(--aui-space-1, 4px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.day {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-block-size: calc(var(--aui-space-6, 32px) + var(--aui-space-3, 12px));
+  border: var(--aui-border-width-thin, 2px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  font-variant-numeric: tabular-nums;
+  cursor: var(--aui-cursor-button, pointer);
+  user-select: none;
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.day:not([aria-disabled='true']):hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+/* Today is outlined and heavier, the selection is filled: two marks that can sit on the same day. */
+.day[data-today] {
+  border-color: var(--aui-color-primary, #3dd6d0);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.day[data-selected],
+.day[data-selected]:not([aria-disabled='true']):hover {
+  color: var(--aui-color-on-primary, #000000);
+  background: var(--aui-color-primary, #3dd6d0);
+  font-weight: var(--aui-weight-strong, 650);
+}
+
+.day[data-selected][data-today] {
+  border-color: var(--aui-color-on-primary, #000000);
+  outline: var(--aui-border-width-hairline, 1px) solid var(--aui-color-primary, #3dd6d0);
+}
+
+.day[aria-disabled='true'] {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.day[data-refused]:not([data-selected]) {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+/* Struck through as well as muted, so a closed day does not depend on telling two greys apart. */
+.day[data-unavailable] .number {
+  text-decoration: line-through;
+}
+
+/* A border, not a fill: a forced-colours palette repaints borders and drops backgrounds. */
+.dot {
+  position: absolute;
+  inset-block-end: var(--aui-space-1, 4px);
+  inset-inline: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+  inline-size: var(--aui-space-1, 4px);
+  block-size: var(--aui-space-1, 4px);
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  border: calc(var(--aui-space-1, 4px) / 2) solid currentColor;
+  border-radius: var(--aui-radius-full, 9999px);
+}
+
+.day[data-selected] .dot {
+  color: inherit;
+}
+
+.day:focus-visible,
+.nav:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+/* One line, always there, so pointing at a marked day never moves what is under the calendar. */
+.note {
+  min-block-size: calc(var(--aui-fs-caption, 14px) * var(--aui-leading-normal, 1.5));
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Reserved-size arrival states. The silhouette is the calendar's own shape:
+   two round buttons either side of a heading bar, over the block of days.
+   The streaming mark sits in the corner the note line leaves empty, instead
+   of over the last column of days. */
+.state-keep.state-reserved > .state[data-kind='loading'] {
+  padding: var(--aui-space-3, 12px);
+}
+
+.state-keep.state-reserved > .state[data-kind='loading'] .sk-row > .sk-line {
+  flex: 0 1 calc(var(--aui-space-7, 48px) * 3);
+  block-size: var(--aui-space-4, 16px);
+  margin-inline: auto;
+}
+
+.state-keep.state-reserved > .state[data-kind='streaming'] {
+  inset-block: auto var(--aui-space-3, 12px);
+  inset-inline-end: var(--aui-space-3, 12px);
+  margin-block: 0;
+}
+
+@media (forced-colors: active) {
+  .day {
+    border-color: Canvas;
+  }
+
+  .day[data-today] {
+    border-color: CanvasText;
+  }
+
+  .day[data-selected] {
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .day[data-selected][data-today] {
+    border-color: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .day[data-refused]:not([data-selected]) {
+    color: GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day,
+  .nav {
+    transition: none;
+  }
+}
+
+/* The full weekday name, for a reader; the short one beside it is for the eye. */
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

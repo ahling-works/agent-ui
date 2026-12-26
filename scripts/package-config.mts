@@ -34,6 +34,7 @@ export const COMPONENTS = [
   'box',
   'breadcrumb',
   'button',
+  'calendar',
   'callout',
   'canvas',
   'capability-checklist',

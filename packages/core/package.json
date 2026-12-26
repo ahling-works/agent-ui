@@ -139,6 +139,10 @@
       "types": "./dist/components/button/button.d.ts",
       "import": "./dist/components/button/button.js"
     },
+    "./components/calendar": {
+      "types": "./dist/components/calendar/calendar.d.ts",
+      "import": "./dist/components/calendar/calendar.js"
+    },
     "./components/callout": {
       "types": "./dist/components/callout/callout.d.ts",
       "import": "./dist/components/callout/callout.js"
