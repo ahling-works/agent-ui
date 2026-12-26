@@ -1,0 +1,39 @@
+@import '@ahling_dev/agent-ui-tokens/root.css';
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--aui-text);
+  background: var(--aui-surface-base);
+  font: var(--aui-fs-body)/1.55 var(--aui-font-sans);
+}
+
+main {
+  display: grid;
+  /* A bare grid column grows to its widest child; the board scrolls inside itself. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--aui-space-5);
+  width: min(100% - var(--aui-space-5), 72rem);
+  margin: var(--aui-space-6) auto;
+}
+
+header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--aui-space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--aui-fs-heading);
+  line-height: var(--aui-leading-tight);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--aui-space-4);
+}

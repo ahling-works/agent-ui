@@ -16,7 +16,8 @@ For the first release, an npm maintainer with access to `@ahling_dev` publishes 
 4. `@ahling_dev/agent-ui-ag-ui`
 5. `@ahling_dev/agent-ui-a2ui`
 6. `@ahling_dev/agent-ui-sdk`
-7. `@ahling_dev/agent-ui-studio`
+7. `@ahling_dev/agent-ui-react`
+8. `@ahling_dev/agent-ui-studio`
 
 Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/ahling-works/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
 

@@ -42,6 +42,22 @@ export const POPOVER_DISMISS_REASONS = ['escape', 'outside', 'close-control'] as
 
 export type PopoverDismissReason = (typeof POPOVER_DISMISS_REASONS)[number];
 
+/** The focused element itself, inside however many open shadow trees, or null when nothing holds focus. */
+function deepActive(page: Document): Element | null {
+  let active = page.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active === page.body || active === page.documentElement ? null : active;
+}
+
+/** An element and everything it is drawn inside, through slots and shadow hosts. */
+function composedPathOf(element: Element): Node[] {
+  const path: Node[] = [];
+  for (let node: Node | null = element; node; node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null) {
+    path.push(node);
+  }
+  return path;
+}
+
 /**
  * A small panel beside the thing it belongs to, over the surface rather than
  * in it: a detail card, a filter pad, a short form hung off a control.
@@ -135,6 +151,15 @@ export class Popover extends SurfaceElement {
       this.positionPanel();
     });
   };
+
+  /** Whether focus is in the panel, forwarded content included. The slot that shows it is gone once the panel is. */
+  private focusInside = false;
+
+  constructor() {
+    super();
+    this.addEventListener('focusin', () => { this.focusInside = true; });
+    this.addEventListener('focusout', () => { this.focusInside = false; });
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -292,7 +317,8 @@ export class Popover extends SurfaceElement {
    * that was asked.
    *
    * Focus MOVES but is never trapped: this is a non-modal panel, so Tab may
-   * leave it, and the platform's own tab order is what takes a person out.
+   * leave it, and the platform's own tab order is what takes a person out. A
+   * person who has left keeps their place when the panel closes.
    */
   protected override updated(): void {
     const opening = this.open && !this.lastOpen;
@@ -330,19 +356,37 @@ export class Popover extends SurfaceElement {
     super.disconnectedCallback();
     const target = this.returnFocusTo;
     this.returnFocusTo = null;
+    const held = this.focusInside ? deepActive(this.ownerDocument) : null;
+    this.focusInside = false;
     if (!target) return;
 
     // Browsers clear focus from a removed shadow tree after the synchronous
     // disconnect callback. Restore on the next microtask so that cleanup
     // cannot overwrite the handoff. A same-turn reparent skips the handoff.
     queueMicrotask(() => {
-      if (!this.isConnected) target.focus();
+      if (this.isConnected) return;
+      if ((held && deepActive(this.ownerDocument) === held) || !this.focusIsElsewhere()) target.focus();
     });
   }
 
   private restoreFocus(): void {
-    this.returnFocusTo?.focus();
+    const target = this.returnFocusTo;
     this.returnFocusTo = null;
+    if (target && !this.focusIsElsewhere()) target.focus();
+  }
+
+  /**
+   * Whether the person is already on a control outside this panel. The panel
+   * is not modal, so they may leave it before the host closes it, and handing
+   * focus back would then pull them away.
+   *
+   * A press outside gives focus to the nearest focusable thing around this
+   * element, such as a dialog or `<main tabindex="-1">`. That is where the
+   * press fell through to, not a control the person chose.
+   */
+  private focusIsElsewhere(): boolean {
+    const active = deepActive(this.ownerDocument);
+    return active !== null && !composedPathOf(active).includes(this) && !composedPathOf(this).includes(active);
   }
 
   private requestDismissal(reason: PopoverDismissReason): void {

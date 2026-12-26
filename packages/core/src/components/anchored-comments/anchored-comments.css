@@ -1,0 +1,182 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  line-height: var(--aui-leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+  align-items: start;
+  gap: var(--aui-space-5, 24px);
+}
+
+.text,
+.composer {
+  max-inline-size: 72ch;
+}
+
+p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.text p + p {
+  margin-block-start: var(--aui-space-3, 12px);
+}
+
+mark {
+  /* The note bar sits over the foot of the text. A word picked from the keyboard stops above it. */
+  scroll-margin-block: var(--aui-space-6, 32px) calc(var(--aui-space-7, 48px) * 3);
+  background: none;
+  color: inherit;
+}
+
+.open {
+  background: color-mix(in srgb, var(--aui-color-warning, #f2b544) 28%, transparent);
+}
+
+.resolved {
+  text-decoration: underline dotted;
+}
+
+.picked {
+  background: color-mix(in srgb, var(--aui-color-primary, #3dd6d0) 28%, transparent);
+  outline: 1px solid var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+/* The number is a control beside the words, never part of them: it cannot be selected or copied. */
+.ref {
+  box-sizing: border-box;
+  min-inline-size: var(--aui-space-5, 24px);
+  min-block-size: var(--aui-space-5, 24px);
+  margin-inline: var(--aui-space-1, 4px);
+  padding: 0 var(--aui-space-1, 4px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-surface-raised, #0b1521);
+  font: inherit;
+  color: inherit;
+  line-height: var(--aui-leading-tight, 1.2);
+  user-select: none;
+  cursor: var(--aui-cursor-button, pointer);
+}
+
+/* Docked to the foot of the text while the text runs past the screen, so the
+   way to add a note is beside the words however far down they are. */
+.composer {
+  position: sticky;
+  inset-block-end: var(--aui-space-2, 8px);
+  z-index: 1;
+}
+
+.composer,
+.threads {
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.soft {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+strong,
+.quoted {
+  color: var(--aui-text, #f7f9fc);
+}
+
+.warning {
+  padding-inline-start: var(--aui-space-2, 8px);
+  border-inline-start: calc(3 * var(--aui-border-width-hairline, 1px)) solid var(--aui-color-warning, #f2b544);
+}
+
+.ref:hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+.reading,
+.composer,
+.threads,
+.thread-list,
+.notes,
+.thread,
+.draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.composer,
+.thread,
+textarea {
+  box-sizing: border-box;
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-raised, #0b1521);
+}
+
+textarea {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+.thread[data-resolved] {
+  background: none;
+}
+
+.pick,
+.draft-actions,
+.thread-head,
+.thread-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-3, 12px);
+}
+
+.pick,
+.draft-actions {
+  justify-content: space-between;
+}
+
+aui-button {
+  flex: none;
+}
+
+@container (max-width: 42rem) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .open {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
+}

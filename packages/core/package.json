@@ -139,6 +139,10 @@
       "types": "./dist/components/button/button.d.ts",
       "import": "./dist/components/button/button.js"
     },
+    "./components/calendar": {
+      "types": "./dist/components/calendar/calendar.d.ts",
+      "import": "./dist/components/calendar/calendar.js"
+    },
     "./components/callout": {
       "types": "./dist/components/callout/callout.d.ts",
       "import": "./dist/components/callout/callout.js"
@@ -279,6 +283,10 @@
       "types": "./dist/components/honest-state/honest-state.d.ts",
       "import": "./dist/components/honest-state/honest-state.js"
     },
+    "./components/inline-edit": {
+      "types": "./dist/components/inline-edit/inline-edit.d.ts",
+      "import": "./dist/components/inline-edit/inline-edit.js"
+    },
     "./components/inspection-summary": {
       "types": "./dist/components/inspection-summary/inspection-summary.d.ts",
       "import": "./dist/components/inspection-summary/inspection-summary.js"
@@ -298,6 +306,10 @@
     "./components/live-screen": {
       "types": "./dist/components/live-screen/live-screen.d.ts",
       "import": "./dist/components/live-screen/live-screen.js"
+    },
+    "./components/markdown": {
+      "types": "./dist/components/markdown/markdown.d.ts",
+      "import": "./dist/components/markdown/markdown.js"
     },
     "./components/meeting-brief": {
       "types": "./dist/components/meeting-brief/meeting-brief.d.ts",
@@ -342,6 +354,10 @@
     "./components/pagination": {
       "types": "./dist/components/pagination/pagination.d.ts",
       "import": "./dist/components/pagination/pagination.js"
+    },
+    "./components/people-picker": {
+      "types": "./dist/components/people-picker/people-picker.d.ts",
+      "import": "./dist/components/people-picker/people-picker.js"
     },
     "./components/person-profile": {
       "types": "./dist/components/person-profile/person-profile.d.ts",
@@ -570,6 +586,62 @@
     "./components/kanban": {
       "types": "./dist/components/kanban/kanban.d.ts",
       "import": "./dist/components/kanban/kanban.js"
+    },
+    "./components/control-tile": {
+      "types": "./dist/components/control-tile/control-tile.d.ts",
+      "import": "./dist/components/control-tile/control-tile.js"
+    },
+    "./components/attention-list": {
+      "types": "./dist/components/attention-list/attention-list.d.ts",
+      "import": "./dist/components/attention-list/attention-list.js"
+    },
+    "./components/presence-stack": {
+      "types": "./dist/components/presence-stack/presence-stack.d.ts",
+      "import": "./dist/components/presence-stack/presence-stack.js"
+    },
+    "./components/treemap": {
+      "types": "./dist/components/treemap/treemap.d.ts",
+      "import": "./dist/components/treemap/treemap.js"
+    },
+    "./components/sortable-list": {
+      "types": "./dist/components/sortable-list/sortable-list.d.ts",
+      "import": "./dist/components/sortable-list/sortable-list.js"
+    },
+    "./components/live-frame": {
+      "types": "./dist/components/live-frame/live-frame.d.ts",
+      "import": "./dist/components/live-frame/live-frame.js"
+    },
+    "./components/segmented-control": {
+      "types": "./dist/components/segmented-control/segmented-control.d.ts",
+      "import": "./dist/components/segmented-control/segmented-control.js"
+    },
+    "./components/option-cards": {
+      "types": "./dist/components/option-cards/option-cards.d.ts",
+      "import": "./dist/components/option-cards/option-cards.js"
+    },
+    "./components/section-index": {
+      "types": "./dist/components/section-index/section-index.d.ts",
+      "import": "./dist/components/section-index/section-index.js"
+    },
+    "./components/countdown": {
+      "types": "./dist/components/countdown/countdown.d.ts",
+      "import": "./dist/components/countdown/countdown.js"
+    },
+    "./components/media-gallery": {
+      "types": "./dist/components/media-gallery/media-gallery.d.ts",
+      "import": "./dist/components/media-gallery/media-gallery.js"
+    },
+    "./components/relationship-map": {
+      "types": "./dist/components/relationship-map/relationship-map.d.ts",
+      "import": "./dist/components/relationship-map/relationship-map.js"
+    },
+    "./components/guided-reader": {
+      "types": "./dist/components/guided-reader/guided-reader.d.ts",
+      "import": "./dist/components/guided-reader/guided-reader.js"
+    },
+    "./components/anchored-comments": {
+      "types": "./dist/components/anchored-comments/anchored-comments.d.ts",
+      "import": "./dist/components/anchored-comments/anchored-comments.js"
     },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",

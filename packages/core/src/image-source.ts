@@ -1,35 +1,32 @@
-/**
- * Which image URLs a catalog component may draw, and how a remote one gets the host's approval.
- *
- * A relative URL stays on the host's own origin and draws as given. An absolute URL must be `https`
- * without credentials, and draws only after the host approves it synchronously through a bubbling,
- * composed event, so a model-written layout can never make the browser fetch from a server the host
- * did not choose. Anything else (data:, javascript:, http:, credentials in the URL) never draws.
- */
 const RELATIVE_IMAGE_BASE = new URL('https://aui.invalid/');
-const MAX_IMAGE_URL_LENGTH = 2_048;
+const OBJECT_URL = /^blob:(?:https?:\/\/[^\s/]+|null)\/[\w-]+$/iu;
 
-export type ImageSource = Readonly<{ url: string; remote: boolean }>;
+export const IMAGE_URL_LIMIT = 2_048;
+
+/**
+ * What an image address may be, as LiveFrame accepts it. A relative
+ * same-origin path or a `blob:` object URL this page made draws directly. A
+ * credential-free HTTPS address is `remote`: the host must approve it first.
+ * Anything else is undefined and never reaches a `src`.
+ */
+export function imageSource(raw: string): { readonly url: string; readonly remote: boolean } | undefined {
+  const url = raw.trim();
+  if (url === '' || url.length > IMAGE_URL_LIMIT) return undefined;
+  if (OBJECT_URL.test(url)) return { url, remote: false };
+  try {
+    const absolute = /^[a-z][a-z\d+.-]*:/iu.test(url);
+    // Without a base, or `https:user:pw@host/a` would read as a path on it.
+    const parsed = absolute ? new URL(url) : new URL(url, RELATIVE_IMAGE_BASE);
+    if (parsed.username || parsed.password) return undefined;
+    if (absolute) return parsed.protocol === 'https:' ? { url, remote: true } : undefined;
+    return parsed.origin === RELATIVE_IMAGE_BASE.origin ? { url, remote: false } : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** A request to draw one remote image. The host calls `approve()` before the event returns. */
 export type ImageUrlRequest = Readonly<{ id: string; url: string; approve(): void }>;
-
-export function imageSource(raw: string): ImageSource | undefined {
-  const url = raw.trim();
-  if (url === '' || url.length > MAX_IMAGE_URL_LENGTH) return undefined;
-  if (/^[a-z][a-z\d+.-]*:/iu.test(url)) {
-    try {
-      const parsed = new URL(url);
-      return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? { url, remote: true } : undefined;
-    } catch { return undefined; }
-  }
-  try {
-    const parsed = new URL(url, RELATIVE_IMAGE_BASE);
-    return parsed.origin === RELATIVE_IMAGE_BASE.origin && !parsed.username && !parsed.password
-      ? { url, remote: false }
-      : undefined;
-  } catch { return undefined; }
-}
 
 /**
  * The URL to draw for one image, or undefined when it may not draw. A remote URL is offered to the

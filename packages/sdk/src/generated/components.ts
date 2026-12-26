@@ -56,6 +56,21 @@ export interface AgentFormProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface AnchoredCommentsProps {
+  /** Name of the text, such as "Visitor policy, second draft". */
+  readonly label: string;
+  /** Plain characters, never Markdown or HTML. A blank line starts a paragraph. */
+  readonly text: string;
+  /** The threads, in any order. */
+  readonly threads?: readonly ({ readonly "anchor": { readonly "prefix"?: string | undefined; readonly "quote": string; readonly "start"?: number | undefined; readonly "suffix"?: string | undefined }; readonly "id": string; readonly "notes": readonly ({ readonly "author": string; readonly "body": string; readonly "id": string; readonly "timeLabel"?: string | undefined })[]; readonly "resolved"?: boolean | undefined })[] | undefined;
+  /** The answer to the last NoteRequested. */
+  readonly save?: undefined | { readonly "message"?: string | undefined; readonly "requestId": string; readonly "status": "refused" | "saved" | "saving" };
+  /** Set true to show the notes only. */
+  readonly readOnly?: boolean | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface AnswerCardProps {
   /** The reply's display head, shown above the body. */
   readonly lead?: string | undefined;
@@ -208,6 +223,19 @@ export interface AttachmentChipProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface AttentionListProps {
+  /** Heading of the list. Defaults to "Needs attention". */
+  readonly label?: string | undefined;
+  /** Where the heading sits in the page outline. Defaults to h2. */
+  readonly headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  /** The conditions, most important first. Ids must be unique. An empty list draws nothing. */
+  readonly items: readonly ({ readonly "actionLabel"?: string | undefined; readonly "hideable"?: boolean | undefined; readonly "id": string; readonly "nextStep": string; readonly "pending"?: boolean | undefined; readonly "title": string })[];
+  /** How many items show before the rest fold away. Defaults to 2. */
+  readonly visibleCount?: number | undefined;
+  /** Which designed state to render. Use empty only where saying "nothing needs you" is useful. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface AudioPlaybackProps {
   /** Heading for the recording and its playback controls. */
   readonly label: string;
@@ -321,6 +349,33 @@ export interface ButtonProps {
   /** Native form behavior: "button" only reports activation; "submit" also submits the nearest form. Defaults to "button". */
   readonly type?: "button" | "submit" | undefined;
   /** Which designed state to render. Use "ready" once the control can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface CalendarProps {
+  /** Accessible name of the calendar, e.g. "Start date". */
+  readonly label: string;
+  /** The selected day as YYYY-MM-DD, or an empty string for none. Set it after you accept a date-select request. */
+  readonly value?: string | undefined;
+  /** The month shown, as YYYY-MM (a YYYY-MM-DD day in it is accepted). Set it after a month-change request. Omit to show the month of value, else of today. */
+  readonly month?: string | undefined;
+  /** The current day for this person as YYYY-MM-DD. It is outlined and named "Today". Omit and no day is marked. */
+  readonly today?: string | undefined;
+  /** Earliest day that can be chosen, as YYYY-MM-DD. Earlier days are disabled and earlier months cannot be opened. */
+  readonly min?: string | undefined;
+  /** Latest day that can be chosen, as YYYY-MM-DD. It must not be before min. */
+  readonly max?: string | undefined;
+  /** Days inside the range that cannot be chosen, each with an optional short reason. */
+  readonly unavailableDates?: readonly ({ readonly "date": string; readonly "reason"?: string | undefined })[] | undefined;
+  /** Days to draw a dot on, each with a short label such as "2 meetings". A marked day can still be chosen. */
+  readonly markedDates?: readonly ({ readonly "date": string; readonly "label": string })[] | undefined;
+  /** First column of the week: 0 is Sunday, 1 is Monday, up to 6. Omit to follow the locale. */
+  readonly weekStartsOn?: number | undefined;
+  /** Heading tag for the month and year, "h1" to "h6". It sets the outline only. Defaults to "h2". */
+  readonly headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  /** Make the days and the month buttons inert while the host handles a request. */
+  readonly disabled?: boolean | undefined;
+  /** Which designed state to render. Loading and streaming keep the month box; offline keeps the month visible but inert. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -595,6 +650,25 @@ export interface ContainerProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface ControlTileProps {
+  /** What is being switched, such as "Porch light" or "Nightly import". */
+  readonly label: string;
+  /** One short line saying where or what it is. */
+  readonly detail?: string | undefined;
+  /** The last position the thing itself reported. Keep the old value while a change is pending. Defaults to false. */
+  readonly checked?: boolean | undefined;
+  /** steady: nothing to add. pending: a change was asked for and not answered. settled: the thing just answered. unavailable: it does not respond. attention: a person should look, and reason says why. Defaults to steady. */
+  readonly condition?: "attention" | "pending" | "settled" | "steady" | "unavailable" | undefined;
+  /** Why it needs attention or does not respond, in one sentence. Required when condition is attention. */
+  readonly reason?: string | undefined;
+  /** When it is due to turn itself off, as an ISO 8601 instant with an offset. Shown only while it is on. */
+  readonly until?: string | undefined;
+  /** The instant until is compared with. Omit it to use the clock of the device showing the tile. */
+  readonly now?: string | undefined;
+  /** Which designed state to render. The switch works only while ready. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ConversationMapProps {
   /** What this map is, e.g. "This conversation". Names the region. */
   readonly label?: string | undefined;
@@ -607,6 +681,19 @@ export interface ConversationMapProps {
   /** Which kind of step is showing. Defaults to all. */
   readonly filter?: "action-applied" | "all" | "answer" | "card-proposed" | "output-produced" | "question" | "undo-point" | undefined;
   /** Which designed state to render. Use "streaming" while the conversation is still producing steps. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface CountdownProps {
+  /** What happens at the end, such as "Voting closes". */
+  readonly label: string;
+  /** The instant to count down to: an ISO 8601 date and time with an offset, such as "2026-05-01T09:00:00Z". */
+  readonly target: string;
+  /** What to show in place of the time once it has run out, such as "Voting has closed". Defaults to "Time is up". */
+  readonly elapsedLabel?: string | undefined;
+  /** "stacked" puts the time left on its own large line, the default. "inline" keeps everything on one line of body text. */
+  readonly variant?: "inline" | "stacked" | undefined;
+  /** Which designed state to render. Use "ready" once the end time is known. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -986,6 +1073,19 @@ export interface GridProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface GuidedReaderProps {
+  /** Name of the guide, such as "Your first week". */
+  readonly label: string;
+  /** The stops in reading order. Stop ids must be unique. */
+  readonly stops: readonly ({ readonly "body"?: string | undefined; readonly "eyebrow"?: string | undefined; readonly "id": string; readonly "locked"?: boolean | undefined; readonly "lockedReason"?: string | undefined; readonly "read"?: boolean | undefined; readonly "title": string })[];
+  /** Id of the stop being read. Leave it empty for the first one. */
+  readonly currentId?: string | undefined;
+  /** Heading level of the stop title, so it fits the outline of the page. Headings in body start one level below. Defaults to "h2". */
+  readonly headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface HeadingProps {
   /** The words that name the content that follows. */
   readonly text: string;
@@ -1013,6 +1113,27 @@ export interface HonestStateProps {
   /** The words on the one control that changes this, e.g. "Open the intake folder". Omit it when there is genuinely nothing a person can do from here. */
   readonly actionLabel?: string | undefined;
   /** Which designed state to render. Use "ready" to show the reading itself. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface InlineEditProps {
+  /** What this value is, e.g. "Project name". The accessible name of the editor and of "Edit <label>". */
+  readonly label: string;
+  /** The accepted value, at most 500 characters. Host-owned: it changes only when the host sets it. */
+  readonly value: string;
+  /** Shown in place of an empty value and inside the empty editor, e.g. "Untitled project". */
+  readonly placeholder?: string | undefined;
+  /** The longest value accepted, in characters. Use 0 to leave it unlimited. Defaults to 0. */
+  readonly maxlength?: number | undefined;
+  /** Whether an empty or whitespace-only value is refused with "Required" instead of reported. */
+  readonly required?: boolean | undefined;
+  /** Whether the value can be read and copied but not edited. The edit button is not drawn. */
+  readonly readOnly?: boolean | undefined;
+  /** Whether the host is saving. Shows "Saving" and blocks editing until it is false again. */
+  readonly busy?: boolean | undefined;
+  /** Why the host refused the last commit, e.g. "A project with this name already exists." Keeps the editor open and is announced with the input. Clear it once the edit is accepted or cancelled. */
+  readonly errorMessage?: string | undefined;
+  /** Which designed state to render. Use "ready" once the value can be shown and edited. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1136,6 +1257,39 @@ export interface ListRowProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface LiveFrameProps {
+  /** Accessible name of the session, such as "Browser session". */
+  readonly label: string;
+  /** Address of the latest frame: a relative same-origin path, a blob: object URL the host made from the frame, or a credential-free HTTPS address the host approves. The host replaces it for each new frame. */
+  readonly frameUrl?: string | undefined;
+  /** What the frame shows, in a sentence. Required when frameUrl is set. */
+  readonly frameAlt?: string | undefined;
+  /** Width of the captured frame in pixels. Set it with height so the box is reserved before the frame loads. */
+  readonly width?: number | undefined;
+  /** Height of the captured frame in pixels. Set it with width. */
+  readonly height?: number | undefined;
+  /** Whether the session is live, paused or ended. */
+  readonly status: "ended" | "live" | "paused";
+  /** When the frame was captured, in words, such as "2 seconds ago". */
+  readonly capturedAtLabel?: string | undefined;
+  /** What the agent is doing right now, in a short sentence. */
+  readonly activity?: string | undefined;
+  /** Where the pointer is, in frame pixels. Needs width and height. A position outside the frame is not drawn. */
+  readonly pointer?: undefined | { readonly "x": number; readonly "y": number };
+  /** Who is driving: the agent, the person, or nobody. Defaults to "none". */
+  readonly controlState?: "agent" | "none" | "person" | undefined;
+  /** Whether to offer a button that asks to take over or hand back control. Defaults to false. */
+  readonly controllable?: boolean | undefined;
+  /** Whether to offer a button that asks to pause or resume the session. Defaults to false. */
+  readonly pausable?: boolean | undefined;
+  /** Whether this surface offers a control that asks the host for a full canvas. The control only reports the request — the host decides whether to honour it. Defaults to false. */
+  readonly expandable?: boolean | undefined;
+  /** How much room this surface has been given: "inline" for the normal flow, "fullscreen" when the host has placed it on a canvas of its own, where it renders wider and shows more at once. The host owns this value. Setting it does not open anything; it describes the room the surface is already in. Defaults to "inline". */
+  readonly displayMode?: "fullscreen" | "inline" | undefined;
+  /** Which designed state to render. Under "offline" the last frame stays visible and is marked stale. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface LiveScreenProps {
   /** What this screen belongs to, e.g. "Run 4 · Legion Go". */
   readonly label: string;
@@ -1149,6 +1303,26 @@ export interface LiveScreenProps {
   readonly step?: string | undefined;
   /** Frames per second the session is running at. Omit when unknown. */
   readonly fps?: number | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface MarkdownProps {
+  /** Complete Markdown received so far, at most 100000 characters. Longer text shows the error state. */
+  readonly text: string;
+  /** The level a "#" heading renders at; deeper headings follow it and stop at h6. Defaults to h2. */
+  readonly headingLevel?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  /** Which designed state to render. Streaming and offline keep the content received so far. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface MediaGalleryProps {
+  /** Name of the gallery, such as "Site photographs". */
+  readonly label: string;
+  /** The images in the order to show them. Item ids must be unique. */
+  readonly items: readonly ({ readonly "alt"?: string | undefined; readonly "dateLabel"?: string | undefined; readonly "facts"?: readonly ({ readonly "label": string; readonly "value": string })[] | undefined; readonly "height"?: number | undefined; readonly "id": string; readonly "kindLabel"?: string | undefined; readonly "largeUrl"?: string | undefined; readonly "note"?: string | undefined; readonly "rights"?: string | undefined; readonly "source"?: string | undefined; readonly "sourceUrl"?: string | undefined; readonly "status": "pending" | "ready" | "unavailable"; readonly "title": string; readonly "url"?: string | undefined; readonly "width"?: number | undefined })[];
+  /** Id of the ready image shown in the larger view. Leave it empty to keep the view closed. */
+  readonly openId?: string | undefined;
   /** Which designed state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -1294,6 +1468,19 @@ export interface NumberInputProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface OptionCardsProps {
+  /** What is being chosen, such as "Theme". Read as the accessible name of the group and not drawn. */
+  readonly label: string;
+  /** Up to twelve cards in reading order; one alone is no choice. Values must be unique. Give every card the same kind of preview. */
+  readonly options: readonly ({ readonly "description"?: string | undefined; readonly "disabled"?: boolean | undefined; readonly "label": string; readonly "meta"?: string | undefined; readonly "preview"?: undefined | { readonly "arrangement": "columns" | "grid" | "rows" | "sidebar-end" | "sidebar-start" | "single"; readonly "kind": "layout" } | { readonly "colors": readonly ({ readonly "blue": number; readonly "green": number; readonly "red": number })[]; readonly "kind": "swatch" } | { readonly "kind": "image"; readonly "url": string }; readonly "value": string })[];
+  /** The chosen value, set by the host. Empty when nothing is chosen. */
+  readonly value: string;
+  /** Whether the whole set is unavailable while its choice stays readable. Defaults to false. */
+  readonly disabled?: boolean | undefined;
+  /** Which designed state to render. Use "ready" once the options can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface OutputTrayProps {
   /** What this tray is, in a person’s words, e.g. "Files created". Names it for a screen reader when supplied. */
   readonly label?: string | undefined;
@@ -1328,6 +1515,29 @@ export interface PaginationProps {
   /** How many page numbers to retain on each side of the current page. Defaults to one. */
   readonly siblingCount?: number | undefined;
   /** Which designed state to render. Loading, streaming, and offline retain known pages without enabling requests. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface PeoplePickerProps {
+  /** Visible name of the picker, such as "Reviewers". */
+  readonly label: string;
+  /** The people chosen so far, in order. Set it after you accept an add or remove request. Ids must be unique. */
+  readonly selected?: readonly ({ readonly "detail"?: string | undefined; readonly "id": string; readonly "imageUrl"?: string | undefined; readonly "name": string })[] | undefined;
+  /** People matching the request named by resultsRequestId. Give disabledReason to show someone who cannot be added. Ids must be unique. */
+  readonly results?: readonly ({ readonly "detail"?: string | undefined; readonly "disabledReason"?: string | undefined; readonly "id": string; readonly "imageUrl"?: string | undefined; readonly "name": string })[] | undefined;
+  /** The requestId from the query event that results answers. Use 0 for results offered before anything is typed. */
+  readonly resultsRequestId?: number | undefined;
+  /** Whether more than one person may be chosen. Defaults to true. When false, choosing asks to replace the current person. */
+  readonly multiple?: boolean | undefined;
+  /** The most people allowed. Once reached, the input stops searching and says why. */
+  readonly max?: number | undefined;
+  /** Hint shown in the empty input, e.g. "Search by name or email". */
+  readonly placeholder?: string | undefined;
+  /** Whether the host is still searching. The picker says "Searching" until results arrive. */
+  readonly busy?: boolean | undefined;
+  /** Whether the host prevents searching, adding and removing. */
+  readonly disabled?: boolean | undefined;
+  /** Designed state of the control, independent of any one search. Loading and streaming keep the field box; offline keeps the chosen people visible but inert. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1372,6 +1582,17 @@ export interface PopoverProps {
   /** Whether a person may ask to close this panel. When true, Escape, a press outside and a Close control each report Dismissed. Defaults to false. */
   readonly dismissible?: boolean | undefined;
   /** Which designed state to render. Use "ready" once the panel can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface PresenceStackProps {
+  /** The people here now, in the order to show them. Ids must be unique. An empty list draws nothing. */
+  readonly people: readonly ({ readonly "detail"?: string | undefined; readonly "id": string; readonly "imageUrl"?: string | undefined; readonly "name": string })[];
+  /** How many avatars show before "+N". Defaults to 3. */
+  readonly visibleCount?: number | undefined;
+  /** Avatar size in the stack. Defaults to "md". */
+  readonly size?: "lg" | "md" | "sm" | undefined;
+  /** Which designed state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1510,6 +1731,21 @@ export interface RecordListProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface RelationshipMapProps {
+  /** Name of the map, such as "Water network links". */
+  readonly label: string;
+  /** Id of the record in the middle. It must be one of records. */
+  readonly centerId: string;
+  /** The records the links name, including the one in the middle. Record ids must be unique. */
+  readonly records: readonly ({ readonly "id": string; readonly "kindLabel"?: string | undefined; readonly "summary"?: string | undefined; readonly "title": string })[];
+  /** Typed links between records. */
+  readonly links: readonly ({ readonly "fromId": string; readonly "label": string; readonly "toId": string })[];
+  /** "map" to draw the two sides, or "list" to read every link as a sentence. Defaults to "map". */
+  readonly view?: "list" | "map" | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface RenderedPageViewerProps {
   /** Up to 128 host-rendered page, slide, or image previews with unique ids. */
   readonly pages: readonly ({ readonly "description"?: string | undefined; readonly "id": string; readonly "imageUrl"?: string | undefined; readonly "kind": "image" | "page" | "slide"; readonly "label": string })[];
@@ -1593,6 +1829,34 @@ export interface SectionProps {
   /** Accessible region name. Omit for a section that does not need to be a navigation landmark. */
   readonly label?: string | undefined;
   /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface SectionIndexProps {
+  /** Accessible name of the navigation, such as "On this page". */
+  readonly label: string;
+  /** Groups in page order, with at most 100 sections between them. Section ids are unique across the index. */
+  readonly groups: readonly ({ readonly "label"?: string | undefined; readonly "sections": readonly ({ readonly "count"?: number | undefined; readonly "id": string; readonly "label": string })[] })[];
+  /** The section being read now, set by the host as the page scrolls. Empty when none is. */
+  readonly currentId?: string | undefined;
+  /** Which designed state to render. Use "ready" once the sections are known. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface SegmentedControlProps {
+  /** What is being chosen, such as "Time range". Read as the accessible name of the group and not drawn. */
+  readonly label: string;
+  /** Up to six options in reading order; one alone is no choice. Values must be unique. */
+  readonly options: readonly ({ readonly "count"?: number | undefined; readonly "disabled"?: boolean | undefined; readonly "label": string; readonly "value": string })[];
+  /** The chosen value, set by the host. Empty when nothing is chosen. */
+  readonly value: string;
+  /** Height of the strip: "md" by default, "sm" for a dense toolbar. */
+  readonly size?: "md" | "sm" | undefined;
+  /** Whether the options share the full width of the container. Defaults to false. */
+  readonly stretch?: boolean | undefined;
+  /** Whether the whole strip is unavailable while its choice stays readable. Defaults to false. */
+  readonly disabled?: boolean | undefined;
+  /** Which designed state to render. Use "ready" once the options can be shown. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1697,6 +1961,19 @@ export interface SliderProps {
   /** Whether the range is out of action entirely. */
   readonly disabled?: boolean | undefined;
   /** Which designed state to render. Use "ready" once the confirmed value and limits are known. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface SortableListProps {
+  /** Accessible name of the list, such as "Launch priorities". */
+  readonly label: string;
+  /** Items in their current order, first to last. Item ids must be unique. */
+  readonly items: readonly ({ readonly "detail"?: string | undefined; readonly "id": string; readonly "locked"?: boolean | undefined; readonly "lockedReason"?: string | undefined; readonly "statusLabel"?: string | undefined; readonly "title": string })[];
+  /** Show the position number of each item. Defaults to false. */
+  readonly numbered?: boolean | undefined;
+  /** Switch reordering off while keeping the order readable. Defaults to false. */
+  readonly disabled?: boolean | undefined;
+  /** Which designed state to render. Reordering is only offered while ready. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1849,6 +2126,8 @@ export interface TabsProps {
   readonly tabs: readonly ({ readonly "badge"?: string | undefined; readonly "id": string; readonly "label": string })[];
   /** The id of the view currently on screen. An unknown id falls back to the first. */
   readonly current: string;
+  /** What the views are of, e.g. "Run details", announced as the name of the strip and not drawn. Set it whenever a page has more than one strip. Defaults to "Views". */
+  readonly label?: string | undefined;
   /** Which idiom the strip is drawn in: "line" for an underlined page-level nav strip, "pill" for a compact segmented group inside a card. Defaults to "line". */
   readonly variant?: "line" | "pill" | undefined;
   /** Which designed state to render. Use "ready" once the views can be shown. */
@@ -2080,6 +2359,25 @@ export interface TranscriptViewerProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface TreemapProps {
+  /** What is broken down, such as "Disk use". */
+  readonly label: string;
+  /** The parts of the level shown, in any order. Ids must be unique. */
+  readonly items: readonly ({ readonly "detail"?: string | undefined; readonly "hasParts"?: boolean | undefined; readonly "id": string; readonly "label": string; readonly "value": number })[];
+  /** Size of the whole level when the parts do not cover it. Never less than their sum. Omit it when they do. */
+  readonly total?: number | undefined;
+  /** The levels from the top to the one shown, which is last. Omit it when there is only one level. */
+  readonly path?: readonly ({ readonly "id": string; readonly "label": string })[] | undefined;
+  /** How sizes are written. "bytes" turns a number of bytes into KB, MB and so on. Defaults to "number". */
+  readonly format?: "bytes" | "number" | undefined;
+  /** Word after each number, such as "hours". Used only with format "number". */
+  readonly unit?: string | undefined;
+  /** Whether this person would rather start with the table. Defaults to false. */
+  readonly preferTable?: boolean | undefined;
+  /** Which designed state to render. Keep path while loading so the person can go back. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface TreeViewProps {
   /** Accessible name for the tree. */
   readonly label: string;
@@ -2196,6 +2494,12 @@ export interface ComponentFactories {
   /** Wrap host-owned fields in a native form landmark with a label, instructions, validation summary, and conventional submit/cancel controls. AgentForm reports intent only: it does not generate fields from a schema, serialize projected controls, validate, persist, navigate, or perform side effects. The host keeps every field controlled, supplies validationErrors, and decides how to respond to each request. */
   readonly AgentForm: ContainerFactory<AgentFormProps>;
   /**
+   * Show plain text with threads of notes on exact passages, and let a person select one and write a note. On NoteRequested, store the anchor unchanged, add the thread to threads and answer in save. Nothing resolves until threads says so.
+   * Use when: Use it to review a draft with notes on particular words.
+   * Do not use when: Do not use it for a conversation (use MessageThread), changes between two versions (use DiffView), or editing the text (use DocumentBuilder).
+   */
+  readonly AnchoredComments: ComponentFactory<AnchoredCommentsProps>;
+  /**
    * Show one assistant reply: its text, what it actually read, and whether a person found it useful. Always shows the sources disclosure, including the honest zero case ("No sources used") -- an answer that read nothing is a designed, common outcome, never rendered as empty or broken. Project a richer sanitized render into the "body" slot when Markdown or resolved citations are needed; this element itself only ever shows "text" as inert text. The rating control is host-owned: it reports "aui-answer-rated" and never assigns "rating" itself.
    * Use when: Render a completed or streaming assistant reply, with the sources it drew on and, once the host has somewhere durable to store it, a Was this useful? control. Set "feedback" to "offered" only when the host can actually record a rating; leave it "hidden" otherwise rather than showing dead buttons.
    * Do not use when: Do not expect Markdown, tables, or inline citation tokens to be parsed from "text" -- project your own sanitized render into the "body" slot instead. Do not read "rating" as anything this element decided; it only reports a press. Do not omit "sources" to skip the disclosure -- an empty array already renders the honest zero case.
@@ -2219,6 +2523,12 @@ export interface ComponentFactories {
   readonly AspectRatio: ContainerFactory<AspectRatioProps>;
   /** A receipt for one file riding along with a message: its name, kind, size, and whatever became of it, plus zero or more host-labelled remedies (remove, recover, store a second copy). Never decides what a file is or what should happen to it — every remedy is a request the host honors. Kind "unknown" and a null size are distinct, real values for a file the host has not finished inspecting, never a fallback for an omitted prop. Never fetches, decodes, or navigates; a preview thumbnail is host-projected into the preview slot, already sanitized. */
   readonly AttachmentChip: ContainerFactory<AttachmentChipProps>;
+  /**
+   * List the few ongoing conditions that need a person, most important first. Each has a plain statement of what is wrong, one sentence saying what to do next, and optionally one safe action such as opening or retrying. The first few show and the rest fold behind "And N more". With no items it draws nothing, so it can stay mounted. It is controlled: ActionRequested and HideRequested carry the item id, and an item leaves only when it leaves items. Hiding a notice does not fix the condition, and the list says so; bring the notice back if it matters again.
+   * Use when: Use it at the top of a page that watches several things, when a person must act on some of them.
+   * Do not use when: Do not use it for one message about the whole page; use Banner. Do not use it for a note beside content; use Callout. Do not use it for something that just happened; use Toast. Never put an approval in an action; use ActionCard.
+   */
+  readonly AttentionList: ComponentFactory<AttentionListProps>;
   /** Control a host-owned recording, play or pause audio, seek by time, and follow transcript cues when available. Forward interactions to the host media transport, then reflect the real position and playing state. */
   readonly AudioPlayback: ComponentFactory<AudioPlaybackProps>;
   /** Show a compact, host-controlled meeting summary and bounded free/busy proposals inside chat. Keep the time zone visible, let a person request a duration or selectable time, and leave provider queries, meeting creation, and confirmation to the host. */
@@ -2235,6 +2545,12 @@ export interface ComponentFactories {
   readonly Breadcrumb: ComponentFactory<BreadcrumbProps>;
   /** Start one action from one labelled control. Label it with the action itself — "Save", "Open the report" — never "OK", which describes the dialog and not the outcome. Reach for variant to say how much emphasis the action carries, size to fit the surface, and tone to say what KIND of action it is; something destructive takes tone "danger". Set busy while the action runs so the label survives the wait. Set type to "submit" only when this action should submit the nearest form; it defaults to an inert native button. A step a person must agree to before it happens belongs in an ActionCard, whose controls the host application owns. */
   readonly Button: ComponentFactory<ButtonProps>;
+  /**
+   * Show one month as a grid of days so a person can choose a single date. Pass today as YYYY-MM-DD: the calendar never reads the clock. It is host-controlled: a pressed day arrives as a date-select request and a month change as a month-change request, and nothing moves until you pass value or month back. Days before min, after max or listed in unavailableDates cannot be chosen and say why; markedDates draw a dot with the words it stands for.
+   * Use when: A person should see a whole month before choosing a day: a due date, a start date, a day to look at, with closed or busy days visible.
+   * Do not use when: Do not use it for a time of day, a range, or a date the person already knows and can type. It chooses one day and books nothing.
+   */
+  readonly Calendar: ComponentFactory<CalendarProps>;
   /** Set the agent's own commentary apart from the answer it is about: a short read, a neutral note, or something to be careful of. Put the note itself in the default slot and name what it is about in title. Use tone "superseded" to RETIRE a message that has stopped being true — a transcript keeps old messages forever, and a superseded callout is struck through and labelled "No longer current" so nobody acts on it again. It is commentary, never a decision: anything a person must approve belongs in an ActionCard. */
   readonly Callout: ContainerFactory<CalloutProps>;
   /** Give the whole surface over to one piece of work: a chart read at size, a grid with every column visible, a document being written rather than previewed. Open it when a surface reports Expanded, and put that same surface inside it with displayMode "fullscreen". Name what is being worked on in heading. It is CONTROLLED: it never closes itself, it reports Dismissed and the host decides whether open becomes false, so unfinished work on the canvas is never thrown away. Reach for a Drawer instead when the work belongs beside the page, and a Dialog when it is one question to answer. */
@@ -2277,8 +2593,20 @@ export interface ComponentFactories {
   readonly CommandPalette: ComponentFactory<CommandPaletteProps>;
   /** Decide how wide a page runs and keep it off the screen edge — put one at the top of every page and let everything else size itself inside it. Use width "prose" for anything that is mostly read, which holds the line to a comfortable measure; "sm" through "xl" for application surfaces; "full" only when the content genuinely spans the screen, like a board or a canvas. Use gutter for how far content stays off the edge on a phone. It sets width only: no background, no border, and no vertical spacing — put a Stack inside for that. Do not nest one inside another; the inner one wins and the outer becomes a lie. */
   readonly Container: ContainerFactory<ContainerProps>;
+  /**
+   * Show one real thing that can be switched on or off, such as a device, a service or a background worker, with its true state in words. It is controlled: a press reports ChangeRequested with the position the person wants, and the switch does not move. Answer by setting condition to pending, then set checked to what the thing itself reports. Never set checked to the requested value before the thing has answered. Use settled for the moment after an answer, then steady. Use unavailable when it does not respond, and attention with a reason when a person should look at it. Set until when it is due to turn itself off; cancelling the timer is reported as TimerCancelRequested and leaves it on.
+   * Use when: Use it when switching reaches something outside the page that can be slow, fail or be out of reach.
+   * Do not use when: Do not use it for a yes or no answer or a preference saved with a form; use Toggle. Do not use it to show a figure; use StatTile. Do not use it for a step that needs a person to agree first; use ActionCard.
+   */
+  readonly ControlTile: ComponentFactory<ControlTileProps>;
   /** Oldest-first steps with unique ids, kinds and titles. current marks the active step. aui-jump requests navigation; outputs have a side list. Reversible receiptId points require confirmation for aui-undo. Hosts perform reversal and acknowledge supported runActions; no local execution. */
   readonly ConversationMap: ComponentFactory<ConversationMapProps>;
+  /**
+   * Show how long is left until a known instant, with the date and time it falls on, and report once when it arrives. Pass target as a date and time with an offset. The element keeps its own time from the clock of the device, so do not send a new target every second. It shows the time left; the host decides what happens at the end and must enforce any deadline itself.
+   * Use when: Use it when a person is waiting for, or working against, a moment that is known exactly.
+   * Do not use when: Do not use it for work whose end is a guess (Progress or ActivityLine), for a past or planned event with no need to watch the clock (Timeline or Text), or to choose a date or length of time (DateDurationInput).
+   */
+  readonly Countdown: ComponentFactory<CountdownProps>;
   /**
    * Show a set of records as a sortable table. Use it whenever a tool returns more than about three rows of the same shape. Give every column a kind so numbers align and status values render as badges. Do not use it for a single record — use a Tile.
    * Use when: Show a set of records of the same shape — more than about three — that a person will scan, compare and sort. Give every column a kind so numbers align right and status values render as badges.
@@ -2335,10 +2663,22 @@ export interface ComponentFactories {
   readonly Flow: ContainerFactory<FlowProps>;
   /** Lay items out in columns that line up with each other — cards, stat tiles, a settings list. Leave columns at "auto" unless you have a reason not to: tracks stay at least min wide and the count follows the container, so the same markup works in a sidebar and on a full page with no breakpoints. Set min to say how narrow a track may get ("sm" 160px through "xl" 420px). Use a fixed count ("2", "3", "4", "6", "12") only when the layout genuinely must not reflow. Set gap to a step on the space scale; it is the only spacing control, so do not put margins on the children. It arranges only — no background, border or padding. Reach for Stack when items flow along one line rather than into aligned columns, and for DataGrid when the point is comparing values down a column of records. */
   readonly Grid: ContainerFactory<GridProps>;
+  /**
+   * Lead a person through an ordered set of named stops, one at a time, with the list of stops, Previous and Next, and "Stop 2 of 5". Pressing a stop reports StopRequested; the page turns when the host sets currentId, and focus then moves to the new heading only if the reader asked for it and has not gone elsewhere. Write each stop's text as Markdown in body, starting below its title, which the reader shows as the heading. Set locked with a lockedReason for a stop that cannot be opened yet: it stays listed, and Next does not jump over it. Send the body of at least the current stop; the others may arrive later.
+   * Use when: Use it when text is meant to be read in order and in parts, such as an onboarding guide, a walk through a report, or a lesson.
+   * Do not use when: Do not use it to show how far a process has come (use Stepper), to switch between views in any order (use Tabs), or for one piece of text (use Markdown).
+   */
+  readonly GuidedReader: ComponentFactory<GuidedReaderProps>;
   /** Name the content that follows with a native heading. Set headingLevel for the surrounding document outline, and rank for the visual hierarchy. Use PageHeader for a full page header with supporting information. */
   readonly Heading: ComponentFactory<HeadingProps>;
   /** Report one reading, and say the honest thing when there is no reading to report. Set status to "measured" ONLY when a source actually answered with this figure — that is the only status that draws a number, and a zero shown for any other reason is the defect this component exists to prevent. Use "empty" when the source answered and held nothing, "unavailable" when the source exists and could not be read, and "unwired" when nothing is connected to this reading yet. They are four different facts and they read differently: only "unavailable" interrupts, because only it means something broke. */
   readonly HonestState: ComponentFactory<HonestStateProps>;
+  /**
+   * Show one short value as text that a person can edit in place: a title to rename, a label to change. The value is read-only text beside an edit button; activating the button, or pressing F2 on it, swaps the text for an input holding the value. Enter commits, Escape cancels, and leaving the input commits. CommitRequested carries value and previousValue and is a request, not a saved change: keep showing the accepted text by setting value yourself, set busy while saving, and set errorMessage to refuse the edit and keep the editor open on what was typed. Clear errorMessage when the edit is accepted or cancelled. An unchanged commit reports nothing, and with required an empty one shows "Required" instead of reporting. Give label the name of the value, not an instruction: it names the editor and the button ("Edit Project name"). Use readOnly when the value may be read but not changed.
+   * Use when: One short value sits in a heading, a row or a card and the person should be able to rename it without opening a form.
+   * Do not use when: The value is part of a form that is submitted together (use TextInput in a Field), it runs to several lines (use Textarea), or it is one of a fixed set of choices (use Select).
+   */
+  readonly InlineEdit: ComponentFactory<InlineEditProps>;
   /** Show the result of a bounded, local read of one Word, PowerPoint, CSV, workbook, or PDF file: worksheet names, headers, sample rows, and counts. Set readOutcome to "complete" when the whole file was read, "bounded" when the read hit a cap (a row limit, a byte limit) and stopped, or "unreadable" when nothing could be read at all — e.g. an unsupported format or a protected file — and give unreadableReason in that case. A "bounded" read is a correct, designed result, never an error: always say what was NOT read (a null count means this format did not measure that figure, never zero; a worksheet with more totalRows than sampled rows renders as "Showing 20 of 4,812 rows"). This component never calls Microsoft Graph and never re-reads the file — it renders a result the host already produced. */
   readonly InspectionSummary: ComponentFactory<InspectionSummaryProps>;
   /**
@@ -2359,8 +2699,26 @@ export interface ComponentFactories {
   readonly KeyChord: ComponentFactory<KeyChordProps>;
   /** Draw one thing in a list a person acts on — a conversation, a document waiting to be reviewed, a message waiting to be triaged. Give it a title and the row is openable; add time, snippet and meta to make the list scannable without opening anything. Use rowState for where that one thing has got to, and tone to colour it — the word is always shown, so the colour only repeats it. Put the two or three actions worth reaching for in actions, and everything else in menuItems: the row draws a menu button and reports WHERE to open it, and the host owns the menu itself. Reach for a DataGrid instead when the point is comparing values down a column rather than opening one thing. Set href only when native link semantics are useful; the component still reports activation to the host. */
   readonly ListRow: ComponentFactory<ListRowProps>;
+  /**
+   * Show the latest frame of a screen, browser or desktop session an agent is driving, with whether the session is live, paused or ended, what the agent is doing, when the frame was captured and who is in control. The host owns capture and transport: pass each new frame as frameUrl with frameAlt, and width and height so the box is reserved. The element never fetches on a timer, opens a connection or sends input. Take over, Hand back control, Pause, Resume and the canvas control each report a request and change nothing until the host updates the props.
+   * Use when: Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger.
+   * Do not use when: Do not use it for a finished document or export — use RenderedPageViewer or ArtifactPreview — or for a line of progress with no picture — use ActivityLine.
+   */
+  readonly LiveFrame: ComponentFactory<LiveFrameProps>;
   /** Show one running session's screen as a tile: its latest frame, what it is, whether it is live, paused or ended, the step the frame was taken at, and its frame rate. Put several in a Grid to watch a wall of runs. Give each frame an alt text that says what is on screen. Do not use it for a static picture or a chart; it is for a session that keeps producing frames. */
   readonly LiveScreen: ComponentFactory<LiveScreenProps>;
+  /**
+   * Render Markdown as formatted content: headings, emphasis, inline code, links, code blocks labelled with their language, quotes, nested and task lists, rules and tables. Supply the complete text received so far and use state "streaming" until it ends. Set headingLevel so headings nest under the one above. Raw HTML is shown as literal text. Only http, https and mailto links become links, and they open outside the surface. Images are never loaded: each becomes a link carrying its alt text. Code is not highlighted.
+   * Use when: A model or a document supplies Markdown that the person should read formatted.
+   * Do not use when: The text must stay exactly as written (use StreamingText), is command output (use TerminalOutput), or carries sources and feedback controls (use AnswerCard).
+   */
+  readonly Markdown: ComponentFactory<MarkdownProps>;
+  /**
+   * Show a set of images as a grid and be honest about each one: ready to view, asked for but not made yet, or on record with its file missing. Each image can carry its source, date, rights and other facts, which open on demand and stay readable when the image itself cannot be shown. Pressing an image reports OpenRequested; the larger view opens when the host sets openId and closes when it clears it. Write alt as a sentence about what the image shows. Never pass a stand-in picture for an image that does not exist: set status to "pending" or "unavailable" and say why in note.
+   * Use when: Use it when a person needs to look through several images and know where each came from, such as project photos, illustrations or captured screens.
+   * Do not use when: Do not use it for one generated file with a download (use ArtifactPreview), a file attached to a message (use AttachmentChip), the pages of a document (use RenderedPageViewer), or a live screen (use LiveFrame).
+   */
+  readonly MediaGallery: ComponentFactory<MediaGalleryProps>;
   /** Show a pre-meeting brief: title, time and location, agenda items, attendees with their response, related mail, files and links as chips, and follow-ups with owners and due dates. Send the whole brief at once with stable ids. Opening an item and toggling a follow-up are requests only; the host opens, records, and sends the updated brief. */
   readonly MeetingBrief: ComponentFactory<MeetingBriefProps>;
   /** Show the meetings found in a requested date range BEFORE any of them are acted on. Give every meeting an opaque key, a subject, a start and end as ISO 8601 instants with an offset, and isOrganizer so the row can offer the right verb: an organised meeting offers Cancel, an invited meeting offers Decline. Never calls Graph or any network, and never cancels or declines anything itself — activating a row requests against its key, and the host resolves, confirms, and acts. Set a meeting’s outcome once the host has completed the request. Always states the searched range, including when no meetings matched it. */
@@ -2379,16 +2737,34 @@ export interface ComponentFactories {
   readonly NavItem: ComponentFactory<NavItemProps>;
   /** Ask for a quantity with a native number field and optional decrement and increment controls. The host owns the value: typing or pressing a step control only requests a clamped next value, and the component never treats that request as accepted. Use help for guidance and error for a rejected value; both are associated with the native input. Form-associated: inside a form it submits its number as a string under the element name attribute, and a value outside min or max is reported as a range error. */
   readonly NumberInput: ComponentFactory<NumberInputProps>;
+  /**
+   * Let a person choose one option from cards shown side by side, each with a small preview of what it does, such as a theme, a page layout or a plan. A preview is typed data: one to five colours, a named page arrangement to sketch, or an image. Use the same kind on every card so they can be compared. The cards report what was asked for and change only when the host sets value. Choosing a plan here is a preference; paying for it or agreeing to it belongs in an ActionCard.
+   * Use when: Use it when seeing the options side by side helps a person choose more than reading their names does.
+   * Do not use when: Do not use it when words are enough (ChoiceRow for a quick question, RadioGroup for a form answer, SegmentedControl for one or two words each), or to pick several items (ItemSelector).
+   */
+  readonly OptionCards: ComponentFactory<OptionCardsProps>;
   /** Show every file the current run has created so far, as a row of chips a person opens. Give every item a unique opaque key, a title, and an artifactType; add createdLabel and note (e.g. a caution that a file was built from prose) to make each chip more useful. The set only grows across a run — items already shown stay visible while more arrive. Opening a chip reports the item’s key and nothing else; the host application decides what opening a file means. This is the accumulation counterpart to aui-source-chips, which shows what an answer read rather than what it produced. */
   readonly OutputTray: ComponentFactory<OutputTrayProps>;
   /** Open a page or a section with one band: what it is called, what qualifies it, the identifiers behind it, and the controls that act on the whole of it. Give title the name a person would use. Put short neutral words in badges — "Draft", "Archived", "Read only" — they sit on the title's own baseline and carry no colour, so anything needing a tone belongs in a Badge or a StatusPill beside the thing it describes. Put machine identifiers in meta (repository, branch, run number, id); they are rendered monospace because people copy and compare them character by character. Put the page-level controls in the "actions" slot; they trail at the end of the same band. Choose headingLevel to fit the outline of the page you are already on — it changes the tag and never the size, and it defaults to h2 because whether this page already has an h1 is yours to know, not this component's. It draws no card; the page is the card. */
   readonly PageHeader: ContainerFactory<PageHeaderProps>;
   /** Request another page from a host-controlled result set without owning its URL, data, or accepted page. The compact sequence keeps the first, last, current, and nearby pages visible and replaces larger gaps with inert ellipses. Use this only when the total page count is known; use a continuation control when results are cursor-based. */
   readonly Pagination: ComponentFactory<PaginationProps>;
+  /**
+   * Search a host-provided directory and choose one or several people, shown as removable chips before the input. The host performs every search: answer each query event by passing results with the same requestId as resultsRequestId, or the answer is ignored as stale. It is host-controlled: choosing a result and removing a chip are requests, and the chips change only when you pass selected back.
+   * Use when: A person picks people out of a directory too large to list: reviewers, assignees, attendees, who to share with.
+   * Do not use when: Do not use it for choices that are not people, or when every candidate fits on screen and can simply be ticked.
+   */
+  readonly PeoplePicker: ComponentFactory<PeoplePickerProps>;
   /** Show one person from a directory: portrait with presence, name, job title, department, and the ways to reach them. Use variant "compact" for a row in a people list (its name opens the full profile) and "expanded" for a detail panel, which adds the manager chain as a breadcrumb up the organization, group and team membership with a "+N" overflow, and recently shared items with their source. Give managers nearest-first. Every control reports opaque ids only — the host opens people and items and starts a chat, call, or email. */
   readonly PersonProfile: ComponentFactory<PersonProfileProps>;
   /** Hang a small panel off the thing it belongs to — a detail card, a filter pad, a short form — without blocking the page behind it. Put the contents in the default slot and place the element right after whatever it points at; placement says which side of that anchor it opens on. It is CONTROLLED: it never closes itself, it reports Dismissed and the host decides whether open becomes false, so a half-filled panel is never thrown away behind the host's back. Set dismissible so Escape and a press outside can ask. Reach for a Dialog instead when the question must block everything else, and for a Menu when the panel is a list of actions to pick from. */
   readonly Popover: ContainerFactory<PopoverProps>;
+  /**
+   * Show who is here right now, such as the people with this page or document open, as a small stack of overlapping avatars. After the first few it says "+N". Pressing it opens a list with every name and, if given, what each person is doing. Send a new people list whenever someone joins or leaves; changes are not announced. With nobody here it draws nothing. A remote picture loads only after the host approves it, exactly as in Avatar.
+   * Use when: Use it in the header of something several people can have open at once.
+   * Do not use when: Do not use it for one person; use Avatar or UserCard. Do not use it for everyone who has access or to change roles; use MembersTable. Do not use it to choose people; use PeoplePicker.
+   */
+  readonly PresenceStack: ComponentFactory<PresenceStackProps>;
   /** Show an ordered process as a compact diagram that becomes a readable outline in a narrow pane. Attach a source label per step and enable source requests only when the host can open them. The component never navigates or executes steps. */
   readonly ProcessMap: ComponentFactory<ProcessMapProps>;
   /** Say how far along one piece of work is, and name the work. Set value to the amount done and max to what counts as finished; leave value null when the work is running but nobody can say how much is left — the bar then reports itself as indeterminate instead of claiming zero, which is the most common way a progress bar lies. Always give it a label describing the work — "Copying your SharePoint files", not "Loading" — because a progress bar takes its name only from that label. Turn showValue on when the exact figure matters, and use tone "warning" or "danger" when the number itself is bad news. If nothing is being counted at all, use a Spinner instead. */
@@ -2411,6 +2787,12 @@ export interface ComponentFactories {
   readonly RecordHeader: ComponentFactory<RecordHeaderProps>;
   /** Render an array of read results as rows a person opens — calendar hits, an intake queue, search results, a message list. Give every record an id and a title; add meta and note to make the list scannable, and kind/tone to mark what it is. Set selectable so opening a record also highlights it as the one selected. Not a data grid: reach for one of those instead when the point is comparing values down a column rather than opening one thing. */
   readonly RecordList: ComponentFactory<RecordListProps>;
+  /**
+   * Show one record in the middle with its direct links: what points to it on one side and what it points to on the other, each link named by what it means. A person can switch to a plain list that reads every link as a sentence. Pressing a neighbour reports CenterRequested; the map moves when the host sets centerId to that id and sends the links of the new record. Write each link label so that "start title, label, end title" reads as a sentence, such as "Pump house, supplies, North tank". Only links that touch the middle record are drawn, so sending more is harmless. A link to a record that is not in records is shown by its id as not available.
+   * Use when: Use it when a person needs to see how one record relates to others and move from one to the next, such as a supplier and its parts, or a decision and what depends on it.
+   * Do not use when: Do not use it for steps in an order (use ProcessMap), the branches of a conversation (use ConversationMap), or records that sit inside one another (use TreeView).
+   */
+  readonly RelationshipMap: ComponentFactory<RelationshipMapProps>;
   /** Review bounded host-rendered document pages, slides, or images in a compact chat surface. Start with an overview, inspect one readable render, and request another accepted page by button or keyboard. The host owns rendering, revision acceptance, and every image URL; the component never fetches data or edits an artifact. */
   readonly RenderedPageViewer: ComponentFactory<RenderedPageViewerProps>;
   /** Put a draggable seam between two panes so a person can decide how the space is split. Give it the pane's current width in value, the range it may move through in min and max, and a label naming what it resizes — "Resize the sidebar", not "Resize". Use edge "leading" when the pane it resizes comes before it and grows rightward, "trailing" when the pane follows it and grows leftward. It reports Resized with the width a person asked for and stores nothing: the host decides whether that becomes the new value and whether it is remembered. A double-click reports Reset, meaning "put it back to your default" — the handle does not know what that is. Reach for SplitShell instead when you want the two panes and the seam together rather than the seam alone. */
@@ -2431,6 +2813,18 @@ export interface ComponentFactories {
   readonly SearchProgress: ComponentFactory<SearchProgressProps>;
   /** Group related catalog components in a native section. Include a Heading to name the content. Give the section a label when it should be a landmark. */
   readonly Section: ContainerFactory<SectionProps, never>;
+  /**
+   * List the sections of one long page, such as a settings page or a report, grouped under short headings, with an optional count on each and a marker on the section being read. The host watches the scroll position and passes currentId, and scrolls the page when a section is asked for. The element never scrolls, navigates or changes its marker by itself.
+   * Use when: Use it beside content long enough that a person needs to see what is on the page and jump within it.
+   * Do not use when: Do not use it for places in the application (NavItem), to swap one view for another (Tabs), for the steps of a sequence (Stepper), for nested files or folders (TreeView), or for turns of a conversation (ConversationMap).
+   */
+  readonly SectionIndex: ComponentFactory<SectionIndexProps>;
+  /**
+   * Let a person choose one value from up to six short options in one compact strip, such as a time range, a unit or a density. Keep each label to one or two words and pass the chosen value. The strip reports what was asked for and changes only when the host sets value. It chooses a VALUE: to switch between views of the same thing use Tabs, whose "pill" variant looks similar, and for longer options, descriptions or a form answer use RadioGroup.
+   * Use when: Use it for a small setting that applies at once, where every option is worth seeing and fits on one line.
+   * Do not use when: Do not use it to switch views (Tabs), for more than six options (Select), for options that need explaining (RadioGroup) or a preview (OptionCards), for on and off (Toggle), or to approve anything (ActionCard).
+   */
+  readonly SegmentedControl: ComponentFactory<SegmentedControlProps>;
   /** Pick one of a long, known set — a team, a folder, a document type — or several at once with multiple. Put it in the default slot of a Field, which supplies the visible label, hint and error, and give this control the same words as that label, because a control has to carry its own accessible name. Reach for a ChoiceRow instead when the set is short enough that every option should be visible at once. It reports each pick and acts on none of them: the host decides what a new value means. Form-associated: inside a form it submits the picked value under the element name attribute, one entry per pick when multiple is set. */
   readonly Select: ComponentFactory<SelectProps>;
   /**
@@ -2447,6 +2841,12 @@ export interface ComponentFactories {
   readonly Skeleton: ComponentFactory<SkeletonProps>;
   /** Let a person propose one numeric value from a bounded range. Slider is strictly host-controlled: it emits continuous InputRequested events while the native thumb moves and one ChangeRequested event when the gesture commits, but never changes its value prop. The host accepts, validates or rejects each proposal. Use valueText when the number needs human words, such as "About 30 minutes". Use a TextInput or Select when exact entry or a short set of named options matters more than position. Form-associated: inside a form it submits the position on screen as a string under the element name attribute. */
   readonly Slider: ComponentFactory<SliderProps>;
+  /**
+   * Show one ordered list and let a person change the order, such as priorities, the steps of a plan or a queue. Each item has a drag handle that also works from the keyboard, and Move up and Move down buttons. It is controlled: a move is reported as ReorderRequested with the item id, the index it came from and the index it should end at, and the list does not change until the host sends the reordered items back. Mark an item locked, with lockedReason, when a person may not move it.
+   * Use when: Use it when the order of one list is the thing a person decides, such as ranking priorities or sequencing steps.
+   * Do not use when: Do not use it to move items between stages or buckets — use Kanban — or for a list nobody reorders — use TaskList or RecordList.
+   */
+  readonly SortableList: ComponentFactory<SortableListProps>;
   /** Show the files and trails an answer actually read, so a person can check a grounded claim instead of taking it on faith. Put it directly under the answer it belongs to, and list only what was really used. Set max to keep a long list to one line; the rest collapse into "+N more". Activating a chip reports the source id and nothing else — the host application decides what opening a source means. */
   readonly SourceChips: ComponentFactory<SourceChipsProps>;
   /** Reserve or absorb empty room between items in Flex, Stack, or another flex layout without adding visual or accessibility semantics. Leave grow on to push later items to the far edge; turn it off for a fixed token-sized gap. Set axis to "inline" in a row and "block" in a column. Size is constrained to the shared space scale, so use Stack gap for repeated even spacing and Spacer only when one deliberate stretch or break is needed. */
@@ -2527,6 +2927,12 @@ export interface ComponentFactories {
   readonly Transcript: ComponentFactory<TranscriptProps>;
   /** Show a meeting transcript as speaker turns with avatars and timestamps. Highlight the turn playing at currentTime, search inside the transcript with next and previous match, and let a person select a passage and apply a host action such as Create task. The host owns the media: seeking, selecting and actions are requests only. Send turns ordered by start time with unique ids. */
   readonly TranscriptViewer: ComponentFactory<TranscriptViewerProps>;
+  /**
+   * Show what a whole is made of by area, one level at a time, such as disk use by folder or spending by team. Bigger means more. Mark a part hasParts when it can be opened: pressing it reports OpenRequested, and you answer with that level's items and path. path runs from the top level to the one shown, and going up reports LevelRequested. Set total when the parts given do not cover everything; the rest is drawn as "Other". Past 40 parts the smallest join "Other" on the map and stay in the table, which is always one press away.
+   * Use when: Use it when a person looks for what takes the most of something with many parts, or parts inside parts.
+   * Do not use when: Use Chart instead for up to about seven parts at one level, for exact comparison, for change over time, or when any value is negative. Use Meter for one amount against its limit, and TreeView when structure matters and size does not.
+   */
+  readonly Treemap: ComponentFactory<TreemapProps>;
   /** A keyboard-navigable WAI-ARIA tree of host-supplied nodes with lazy children, single or multiple selection, type-ahead, per-kind icons, and disabled nodes that say why. Opening a branch with unknown children emits aui-tree-view-expand-changed; the host appends children (flat, naming parentKey) or sets a per-branch loading or error status. It never fetches. */
   readonly TreeView: ComponentFactory<TreeViewProps>;
   /**
@@ -2554,12 +2960,14 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'ActionCard',
   'ActivityLine',
   'AgentForm',
+  'AnchoredComments',
   'AnswerCard',
   'AppHost',
   'ApprovalCard',
   'ArtifactPreview',
   'AspectRatio',
   'AttachmentChip',
+  'AttentionList',
   'AudioPlayback',
   'AvailabilityPicker',
   'Avatar',
@@ -2568,6 +2976,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Box',
   'Breadcrumb',
   'Button',
+  'Calendar',
   'Callout',
   'Canvas',
   'CapabilityChecklist',
@@ -2585,7 +2994,9 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Combobox',
   'CommandPalette',
   'Container',
+  'ControlTile',
   'ConversationMap',
+  'Countdown',
   'DataGrid',
   'DateDurationInput',
   'DecisionCard',
@@ -2608,15 +3019,20 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Flex',
   'Flow',
   'Grid',
+  'GuidedReader',
   'Heading',
   'HonestState',
+  'InlineEdit',
   'InspectionSummary',
   'InterruptPrompt',
   'ItemSelector',
   'Kanban',
   'KeyChord',
   'ListRow',
+  'LiveFrame',
   'LiveScreen',
+  'Markdown',
+  'MediaGallery',
   'MeetingBrief',
   'MeetingList',
   'MembersTable',
@@ -2626,11 +3042,14 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Meter',
   'NavItem',
   'NumberInput',
+  'OptionCards',
   'OutputTray',
   'PageHeader',
   'Pagination',
+  'PeoplePicker',
   'PersonProfile',
   'Popover',
+  'PresenceStack',
   'ProcessMap',
   'Progress',
   'PromptComposer',
@@ -2640,18 +3059,22 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'RecordEditor',
   'RecordHeader',
   'RecordList',
+  'RelationshipMap',
   'RenderedPageViewer',
   'ResizeHandle',
   'RichComposer',
   'ScheduleGrid',
   'SearchProgress',
   'Section',
+  'SectionIndex',
+  'SegmentedControl',
   'Select',
   'SendCard',
   'Separator',
   'SimpleGrid',
   'Skeleton',
   'Slider',
+  'SortableList',
   'SourceChips',
   'Spacer',
   'Spinner',
@@ -2680,6 +3103,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Tooltip',
   'Transcript',
   'TranscriptViewer',
+  'Treemap',
   'TreeView',
   'UndoReceipt',
   'UnreadDot',

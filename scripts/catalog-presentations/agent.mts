@@ -584,6 +584,26 @@ export default {
       },
     },
   ],
+  Markdown: [
+    {
+      name: 'partial-response',
+      label: 'Partial response',
+      description: 'Use while the host is still receiving a response; the open code fence reads as code so far.',
+      props: {
+        text: 'The check found one failing step.\n\n1. Restore the cache key\n2. Re-run the build\n\n```sh\npnpm install --frozen-lockfile\npnpm build',
+        state: 'streaming',
+      },
+    },
+    {
+      name: 'nested-under-a-card-title',
+      label: 'Nested under a card title',
+      description: 'Use headingLevel to put the content one level below the heading it sits under.',
+      props: {
+        text: '# Decision\n\nKeep the weekly digest and drop the daily one.\n\n> Daily mail was opened by 4% of readers.\n\n## Follow-up\n\nTell the three teams that still rely on it.',
+        headingLevel: 'h4',
+      },
+    },
+  ],
   StreamingText: [
     {
       name: 'partial-response',
@@ -780,6 +800,32 @@ export default {
         completedAt: 'Moved at 3:14 PM',
         phase: 'reversal-failed',
         statusCopy: 'The original folder is unavailable. Restore access before trying again.',
+      },
+    },
+  ],
+  AttentionList: [
+    {
+      name: 'one-condition',
+      label: 'One condition',
+      description: 'A single condition with one safe action and nothing folded away.',
+      props: {
+        label: 'Waiting on you', visibleCount: 3,
+        items: [
+          { id: 'card', title: 'The payment card ends this month', nextStep: 'Add the new card so invoices keep going out.', actionLabel: 'Open billing' },
+        ],
+      },
+    },
+    {
+      name: 'hideable-notices',
+      label: 'Notices a person can hide',
+      description: 'Three conditions shown at once, each with a way to hide the notice without fixing the cause.',
+      props: {
+        visibleCount: 3,
+        items: [
+          { id: 'import', title: 'Last night\'s import stopped halfway', nextStep: 'Read the log, then start it again.', actionLabel: 'Read the log', hideable: true },
+          { id: 'printer', title: 'The label printer is out of paper', nextStep: 'Load a new roll.', hideable: true },
+          { id: 'invite', title: 'Two invitations came back undelivered', nextStep: 'Check the addresses and send them again.', actionLabel: 'See addresses', hideable: true },
+        ],
       },
     },
   ],

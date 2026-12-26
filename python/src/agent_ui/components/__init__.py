@@ -6,12 +6,14 @@ from .accordion import Accordion
 from .action_card import ActionCard
 from .activity_line import ActivityLine
 from .agent_form import AgentForm
+from .anchored_comments import AnchoredComments
 from .answer_card import AnswerCard
 from .app_host import AppHost
 from .approval_card import ApprovalCard
 from .artifact_preview import ArtifactPreview
 from .aspect_ratio import AspectRatio
 from .attachment_chip import AttachmentChip
+from .attention_list import AttentionList
 from .audio_playback import AudioPlayback
 from .availability_picker import AvailabilityPicker
 from .avatar import Avatar
@@ -20,6 +22,7 @@ from .banner import Banner
 from .box import Box
 from .breadcrumb import Breadcrumb
 from .button import Button
+from .calendar import Calendar
 from .callout import Callout
 from .canvas import Canvas
 from .capability_checklist import CapabilityChecklist
@@ -37,7 +40,9 @@ from .collision_resolver import CollisionResolver
 from .combobox import Combobox
 from .command_palette import CommandPalette
 from .container import Container
+from .control_tile import ControlTile
 from .conversation_map import ConversationMap
+from .countdown import Countdown
 from .data_grid import DataGrid
 from .date_duration_input import DateDurationInput
 from .decision_card import DecisionCard
@@ -60,15 +65,20 @@ from .filter_bar import FilterBar
 from .flex import Flex
 from .flow import Flow
 from .grid import Grid
+from .guided_reader import GuidedReader
 from .heading import Heading
 from .honest_state import HonestState
+from .inline_edit import InlineEdit
 from .inspection_summary import InspectionSummary
 from .interrupt_prompt import InterruptPrompt
 from .item_selector import ItemSelector
 from .kanban import Kanban
 from .key_chord import KeyChord
 from .list_row import ListRow
+from .live_frame import LiveFrame
 from .live_screen import LiveScreen
+from .markdown import Markdown
+from .media_gallery import MediaGallery
 from .meeting_brief import MeetingBrief
 from .meeting_list import MeetingList
 from .members_table import MembersTable
@@ -78,11 +88,14 @@ from .message_thread import MessageThread
 from .meter import Meter
 from .nav_item import NavItem
 from .number_input import NumberInput
+from .option_cards import OptionCards
 from .output_tray import OutputTray
 from .page_header import PageHeader
 from .pagination import Pagination
+from .people_picker import PeoplePicker
 from .person_profile import PersonProfile
 from .popover import Popover
+from .presence_stack import PresenceStack
 from .process_map import ProcessMap
 from .progress import Progress
 from .prompt_composer import PromptComposer
@@ -92,18 +105,22 @@ from .reasoning_panel import ReasoningPanel
 from .record_editor import RecordEditor
 from .record_header import RecordHeader
 from .record_list import RecordList
+from .relationship_map import RelationshipMap
 from .rendered_page_viewer import RenderedPageViewer
 from .resize_handle import ResizeHandle
 from .rich_composer import RichComposer
 from .schedule_grid import ScheduleGrid
 from .search_progress import SearchProgress
 from .section import Section
+from .section_index import SectionIndex
+from .segmented_control import SegmentedControl
 from .select import Select
 from .send_card import SendCard
 from .separator import Separator
 from .simple_grid import SimpleGrid
 from .skeleton import Skeleton
 from .slider import Slider
+from .sortable_list import SortableList
 from .source_chips import SourceChips
 from .spacer import Spacer
 from .spinner import Spinner
@@ -133,6 +150,7 @@ from .tooltip import Tooltip
 from .transcript import Transcript
 from .transcript_viewer import TranscriptViewer
 from .tree_view import TreeView
+from .treemap import Treemap
 from .undo_receipt import UndoReceipt
 from .unread_dot import UnreadDot
 from .user_card import UserCard
@@ -145,12 +163,14 @@ __all__ = [
     "ActionCard",
     "ActivityLine",
     "AgentForm",
+    "AnchoredComments",
     "AnswerCard",
     "AppHost",
     "ApprovalCard",
     "ArtifactPreview",
     "AspectRatio",
     "AttachmentChip",
+    "AttentionList",
     "AudioPlayback",
     "AvailabilityPicker",
     "Avatar",
@@ -159,6 +179,7 @@ __all__ = [
     "Box",
     "Breadcrumb",
     "Button",
+    "Calendar",
     "Callout",
     "Canvas",
     "CapabilityChecklist",
@@ -176,7 +197,9 @@ __all__ = [
     "Combobox",
     "CommandPalette",
     "Container",
+    "ControlTile",
     "ConversationMap",
+    "Countdown",
     "DataGrid",
     "DateDurationInput",
     "DecisionCard",
@@ -199,15 +222,20 @@ __all__ = [
     "Flex",
     "Flow",
     "Grid",
+    "GuidedReader",
     "Heading",
     "HonestState",
+    "InlineEdit",
     "InspectionSummary",
     "InterruptPrompt",
     "ItemSelector",
     "Kanban",
     "KeyChord",
     "ListRow",
+    "LiveFrame",
     "LiveScreen",
+    "Markdown",
+    "MediaGallery",
     "MeetingBrief",
     "MeetingList",
     "MembersTable",
@@ -217,11 +245,14 @@ __all__ = [
     "Meter",
     "NavItem",
     "NumberInput",
+    "OptionCards",
     "OutputTray",
     "PageHeader",
     "Pagination",
+    "PeoplePicker",
     "PersonProfile",
     "Popover",
+    "PresenceStack",
     "ProcessMap",
     "Progress",
     "PromptComposer",
@@ -231,18 +262,22 @@ __all__ = [
     "RecordEditor",
     "RecordHeader",
     "RecordList",
+    "RelationshipMap",
     "RenderedPageViewer",
     "ResizeHandle",
     "RichComposer",
     "ScheduleGrid",
     "SearchProgress",
     "Section",
+    "SectionIndex",
+    "SegmentedControl",
     "Select",
     "SendCard",
     "Separator",
     "SimpleGrid",
     "Skeleton",
     "Slider",
+    "SortableList",
     "SourceChips",
     "Spacer",
     "Spinner",
@@ -272,6 +307,7 @@ __all__ = [
     "Transcript",
     "TranscriptViewer",
     "TreeView",
+    "Treemap",
     "UndoReceipt",
     "UnreadDot",
     "UserCard",

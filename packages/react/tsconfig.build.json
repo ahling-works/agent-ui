@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    // Kept inside dist/ so build-packages.mts's dist wipe also clears this --
+    // the default path (next to this file) survives that wipe and made `-b`
+    // wrongly skip emitting declarations it believed were still on disk.
+    "tsBuildInfoFile": "dist/tsconfig.build.tsbuildinfo"
+  },
+  "references": [{ "path": "../core/tsconfig.build.json" }],
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test-helper.ts", "src/**/*.integration.test.ts"]
+}

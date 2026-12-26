@@ -23,6 +23,21 @@ node build.mjs
 
 Open `dist/index.html` in Chromium. The queue starts at **12** for **Operations**. Focus **Team** and press **End** to see **27** for **Research**. Change **Theme** to **Light** or **Dark** to see the same components use the matching tokens. In a checkout, `pnpm verify:packages` builds this example from freshly packed tarballs and exercises both actions in Chromium.
 
+## In a React app
+
+Install `@ahling_dev/agent-ui-react@0.14.0` and render the catalog entries as components. Props are assigned as properties, so arrays and objects need no serializing, and each catalog event is a typed handler:
+
+```tsx
+import '@ahling_dev/agent-ui-tokens/root.css';
+import { StatTile, Tabs } from '@ahling_dev/agent-ui-react';
+
+<Tabs tabs={views} current={view} onTabSelected={({ detail }) => setView(detail.id)}>
+  <StatTile label="Active agents" value={12} />
+</Tabs>
+```
+
+The [workboard example](../../examples/react-workboard) is a controlled Kanban with a composer; `pnpm verify:packages` typechecks it, builds it from the packed tarballs and drives it in Chromium. The [package README](../../packages/react/README.md) covers refs, slots, server rendering and wrapping an element of your own.
+
 ## Add a component to an existing app
 
 Import the token stylesheet and each component you render. For example:

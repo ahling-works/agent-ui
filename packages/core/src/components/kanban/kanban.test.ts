@@ -272,6 +272,20 @@ describe('Kanban pointer moves', () => {
     expect(seen).toHaveLength(0);
   });
 
+  it('abandons a drag on Escape, even though the pointer keeps moving', async () => {
+    const el = await mount();
+    const seen = moves(el);
+    layout(el);
+    $(el, '[data-card-id="a"].card')!.dispatchEvent(pointer('pointerdown', 50, 60));
+    window.dispatchEvent(pointer('pointermove', 350, 30));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    window.dispatchEvent(pointer('pointermove', 350, 60));
+    window.dispatchEvent(pointer('pointerup', 350, 60));
+    await el.updateComplete;
+    expect(seen).toHaveLength(0);
+    expect($(el, '.drop-indicator')).toBeNull();
+  });
+
   it('abandons a drag the platform cancels', async () => {
     const el = await mount();
     const seen = moves(el);

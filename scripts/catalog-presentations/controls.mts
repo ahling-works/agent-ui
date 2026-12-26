@@ -49,6 +49,30 @@ export default {
       props: { label: 'West Dock handoff', value: workdayRangeExamples[2].value, timeZones: workdayTimeZones },
     },
   ],
+  Calendar: [
+    {
+      name: 'open-on-today',
+      label: 'Open on today',
+      description: 'Start with nothing selected and no month named, so the calendar opens on the month of today.',
+      props: { label: 'Due date', value: '', month: undefined, min: undefined, max: undefined, unavailableDates: [], markedDates: [] },
+    },
+    {
+      name: 'sunday-first-closures',
+      label: 'Sunday first with closures',
+      description: 'Start the week on Sunday and strike through the days a site is closed, each with its reason.',
+      props: {
+        label: 'Delivery date', value: '2026-12-09', month: '2026-12', today: '2026-12-03', min: '2026-12-03', max: '2027-01-15', weekStartsOn: 0,
+        unavailableDates: [{ date: '2026-12-24', reason: 'Site closed' }, { date: '2026-12-25', reason: 'Site closed' }, { date: '2026-12-31', reason: 'Stocktake' }],
+        markedDates: [{ date: '2026-12-11', label: '3 deliveries booked' }, { date: '2026-12-18', label: '1 delivery booked' }],
+      },
+    },
+    {
+      name: 'locked-while-saving',
+      label: 'Locked while saving',
+      description: 'Keep the requested day readable and every control inert while the host saves it.',
+      props: { disabled: true },
+    },
+  ],
   Accordion: [
     {
       name: 'compare-support-plans',
@@ -384,6 +408,32 @@ export default {
       },
     },
   ],
+  PeoplePicker: [
+    {
+      name: 'nobody-chosen-yet',
+      label: 'Nobody chosen yet',
+      description: 'Start from an empty field with suggested people ready before anything is typed.',
+      props: { label: 'Share with', selected: [] },
+    },
+    {
+      name: 'single-owner',
+      label: 'Single owner',
+      description: 'Hold one person at a time; choosing someone else asks the host to replace them.',
+      props: {
+        label: 'Owner', multiple: false, max: undefined, placeholder: 'Search for a new owner',
+        selected: [{ id: 'u-marcus', name: 'Marcus Wright', detail: 'Design lead' }],
+      },
+    },
+    {
+      name: 'limit-reached',
+      label: 'Limit reached',
+      description: 'Explain why no one else can be added once the most people allowed are chosen.',
+      props: {
+        label: 'Approvers', max: 2,
+        selected: [{ id: 'u-maria', name: 'Maria Santos' }, { id: 'u-mei', name: 'Mei Tanaka' }],
+      },
+    },
+  ],
   NumberInput: [
     {
       name: 'quarter-hour-estimate',
@@ -642,6 +692,26 @@ export default {
           { key: 'active', parentKey: 'library', label: 'Active projects', kind: 'folder' },
           { key: 'archive', parentKey: 'library', label: 'Closed projects', kind: 'folder', hasChildren: true, childrenStatus: 'error', childrenError: 'Could not load archived folders.' },
         ],
+      },
+    },
+  ],
+  ControlTile: [
+    {
+      name: 'waiting-for-an-answer',
+      label: 'Waiting for an answer',
+      description: 'A change was asked for and the service has not answered, so the last reported position stays on screen.',
+      props: {
+        label: 'Nightly import', detail: 'Runs at two in the morning', checked: false, condition: 'pending',
+        reason: undefined, until: undefined, now: undefined,
+      },
+    },
+    {
+      name: 'not-responding',
+      label: 'Not responding',
+      description: 'A device that cannot be reached, with what was last known about it and why the switch is paused.',
+      props: {
+        label: 'Garden pump', detail: 'Behind the greenhouse', checked: true, condition: 'unavailable',
+        reason: 'It has not answered since this morning. Check that it has power.', until: undefined, now: undefined,
       },
     },
   ],

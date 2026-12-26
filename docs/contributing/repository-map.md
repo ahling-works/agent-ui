@@ -28,6 +28,7 @@ file belongs. Anything generated is rebuilt from source and never committed.
 | `packages/ag-ui` | `@ahling_dev/agent-ui-ag-ui` | The versioned AG-UI event boundary, reducer and host state store. |
 | `packages/a2ui` | `@ahling_dev/agent-ui-a2ui` | The declarative A2UI catalog, payload, wire and secure surface runtime. |
 | `packages/sdk` | `@ahling_dev/agent-ui-sdk` | Typed factories, validation, exports and recipes for hosts that build surfaces in code. |
+| `packages/react` | `@ahling_dev/agent-ui-react` | One typed React component per catalog entry, generated from the built catalog. |
 | `packages/studio` | `@ahling_dev/agent-ui-studio` | The recipe cookbook over MCP and the visual recipe builder. |
 | `packages/mcp-apps` | `@ahling_dev/agent-ui-mcp-apps` | MCP Apps negotiation, the postMessage bridge, and `ui://` resource helpers. |
 

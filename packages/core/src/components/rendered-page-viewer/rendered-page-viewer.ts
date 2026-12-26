@@ -5,7 +5,6 @@ import * as z from 'zod';
 import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
 import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
-import { imageSource } from '../../image-source.js';
 import type { SurfaceState } from '../../states.js';
 import { renderedPagesSchema, validRenderedPages, type RenderedPage } from './rendered-page-model.js';
 import {
@@ -36,8 +35,26 @@ export type RenderedPageImageUrlRequest = Readonly<{ id: string; url: string; ap
 export type RenderedPageRequestDetail = Readonly<{ page: number; id: string; view: 'inspect'; acceptedRevision: string }>;
 export type RenderedPageViewRequestDetail = Readonly<{ view: 'overview'; acceptedRevision: string }>;
 
+const RELATIVE_IMAGE_BASE = new URL('https://aui.invalid/');
 const OVERVIEW_PAGE_SIZE = 6;
 const SAFE_PLAIN_TEXT = /^[^\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]*$/;
+
+function imageSource(raw: string): { url: string; remote: boolean } | undefined {
+  const url = raw.trim();
+  if (url === '' || url.length > 2_048) return undefined;
+  if (/^[a-z][a-z\d+.-]*:/iu.test(url)) {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:' && !parsed.username && !parsed.password ? { url, remote: true } : undefined;
+    } catch { return undefined; }
+  }
+  try {
+    const parsed = new URL(url, RELATIVE_IMAGE_BASE);
+    return parsed.origin === RELATIVE_IMAGE_BASE.origin && !parsed.username && !parsed.password
+      ? { url, remote: false }
+      : undefined;
+  } catch { return undefined; }
+}
 
 @customElement('aui-rendered-page-viewer')
 export class RenderedPageViewer extends SurfaceElement {
