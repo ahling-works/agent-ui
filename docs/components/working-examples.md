@@ -9,6 +9,7 @@ Start with the [working examples](../../catalog/recipes/) when you have a task t
 
 | Task | Start here |
 | --- | --- |
+| Find a workflow for a profession | [Industry workflows](../../catalog/industries/). Search for a role, withhold a source, edit the finding and download the resulting Studio recipe. |
 | Build a narrow editor action bar | [Editor controls](editor-controls.md). Combine a toolbar, formatting toggles, a style picker, and an inline disclosure. |
 | Choose a component and run a copied example | [Installation and imports](using-components.md), then [the usage system](usage-system.md) |
 | Answer a decision request | [Decision inbox](../../catalog/decision-inbox/). Switch status filters, compare consequences, and return to the request after answering. |

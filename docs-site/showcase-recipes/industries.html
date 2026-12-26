@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Industry workflows · Agent UI Kit</title>
+  <script src="../assets/example-theme.js"></script>
+  <link rel="stylesheet" href="../assets/root.css">
+  <link rel="stylesheet" href="./recipes.css">
+  <link rel="stylesheet" href="./industries.css">
+  <script type="module" src="./recipe.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="chrome">
+    <nav class="shell" aria-label="Example navigation">
+      <a href="../../index.html">Agent UI Kit</a>
+      <a href="../recipes/">Working examples</a>
+      <select id="theme" aria-label="Preview theme">
+        <option value="system">System theme</option><option value="light">Light</option>
+        <option value="dark">Dark</option><option value="truedark">True dark</option>
+      </select>
+    </nav>
+  </header>
+  <main class="shell" id="content" tabindex="-1">
+    <div class="intro">
+      <h1>Industry workflows</h1>
+      <p id="coverage"></p>
+    </div>
+    <p class="lead">Pick a role, try a sample case, then take the layout into Agent UI Studio.</p>
+    <noscript>Enable JavaScript to browse the examples.</noscript>
+    <div class="explorer">
+      <section class="browser" aria-label="Find a workflow">
+        <div class="filters">
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="query" maxlength="160" aria-label="Search workflows" placeholder="Job title, task or source">
+          </label>
+          <select id="industry" aria-label="Industry"><option value="">All industries</option></select>
+          <select id="kind" aria-label="Activity"><option value="">All activities</option></select>
+        </div>
+        <div class="counts"><span role="status" id="count"></span><button id="clear" type="button">Clear filters</button></div>
+        <div id="results"></div>
+        <p id="no-results" hidden>No workflows match. Try a different role or clear the filters.</p>
+      </section>
+      <section class="detail" aria-labelledby="name" hidden>
+        <button type="button" id="back">Back to results</button>
+        <div class="detail-head">
+          <p class="eyebrow" id="context"></p>
+          <h2 id="name" tabindex="-1"></h2>
+          <p id="task"></p>
+        </div>
+        <div class="controls">
+          <label for="source">Preview</label>
+          <select id="source"></select>
+          <button id="edit" type="button" aria-expanded="false" aria-controls="editor">Edit finding</button>
+        </div>
+        <form id="editor" hidden>
+          <label for="finding">Sample finding</label>
+          <textarea id="finding" rows="3" maxlength="500" required></textarea>
+          <div class="actions"><button class="primary" type="submit">Apply edit</button>
+            <button type="button" id="cancel">Cancel</button><button type="button" id="reset">Restore original</button>
+          </div>
+        </form>
+        <div id="stage"></div>
+        <div class="footer">
+          <div><span class="eyebrow">Deliverable</span><p id="output"></p></div>
+          <div class="actions">
+            <button type="button" class="primary" id="download">Download recipe</button>
+            <button type="button" id="copy">Copy Studio input</button>
+          </div>
+          <p id="message" role="status"></p>
+          <details id="inspect">
+            <summary>Use this layout in Studio</summary>
+            <p>Pass the JSON below to <code>open_recipe_builder</code>, or put the downloaded file in <code>agent-ui-recipes/</code> and choose it from the Open menu. All examples use fictional data.</p>
+            <textarea id="code" rows="5" readonly aria-label="Studio input JSON"></textarea>
+            <a href="../../docs/agents/recipe-builder.html">Studio guide</a>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

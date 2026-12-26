@@ -301,6 +301,13 @@ textarea.input { field-sizing: content; max-block-size: 12lh; min-block-size: ca
 .sheet-scroll { display: grid; align-content: start; gap: 6px; margin-inline: -6px; overflow-y: auto; padding-inline: 6px; scrollbar-width: thin; }
 .sheet-scroll h3 { margin: 10px 0 2px; }
 .sheet-note { color: var(--aui-text-soft); }
+.workflow-filters { display: grid; flex: none; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.workflow-filters input { grid-column: 1 / -1; }
+.workflow-filters .input { min-inline-size: 0; text-overflow: ellipsis; }
+.workflow-count { display: flex; align-items: center; justify-content: space-between; font-size: var(--small); }
+.workflow-list li + li { border-block-start: 1px solid var(--hair); }
+.workflow-list li button { gap: 4px; padding-block: 12px; }
+.workflow-list li span:first-child { color: var(--mark); }
 .recipe-list { list-style: none; }
 .recipe-list button { border-radius: var(--control); display: grid; gap: 1px; inline-size: calc(100% + 16px); margin-inline: -8px; padding: 7px 8px; text-align: start; }
 .recipe-list button:hover { background: var(--aui-surface-strong); }

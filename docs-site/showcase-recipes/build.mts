@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { build } from 'esbuild';
 
 export const recipes = [
+  { route: 'industries', name: 'industries' },
   { route: 'workspace-review', name: 'workspace' },
   { route: 'agent-run-workspace', name: 'agent-run' },
   { route: 'agent-run-setup', name: 'agent-setup' },
@@ -63,6 +64,7 @@ export async function buildShowcaseRecipes(root: string) {
       }),
     ]);
   }));
+  await copyFile(join(source, 'industries.css'), join(root, 'industries/industries.css'));
   await copyFile(join(source, 'west-dock-note.mp3'), join(root, 'conversation-media/west-dock-note.mp3'));
   await copyFile(join(source, 'workspace-commands.json'), join(root, 'workspace-review/workspace-commands.json'));
   await cp(join(source, 'artifact-media'), join(root, 'artifact-workbench'), { recursive: true });

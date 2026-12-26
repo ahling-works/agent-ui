@@ -62,6 +62,60 @@ describe('studio server', () => {
     assertIncludes((await request('prompts/list')).prompts.map((prompt: { name: string }) => prompt.name), ['cookbook', 'make-recipe']);
   });
 
+  it('finds professional workflows by job, industry and task and opens independent drafts', async () => {
+    const find = async (args: Record<string, unknown>) => (await call('search_workflows', args)).structuredContent;
+    const { hits } = await find({ query: 'Inventory CONTROL', industry: 'Logistics', kind: 'reconcile' });
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].id, 'cycle-count-reconciler');
+    assert.equal((await find({ query: 'inventory control', industry: 'Media' })).total, 0);
+    assert.equal((await find({ query: 'geotechnical' })).hits[0].role, 'Geotechnical engineer');
+    assert.equal((await find({ query: 'not-a-real-job' })).total, 0);
+    const start = () => call('open_recipe_builder', { workflow: hits[0].id });
+    const first = (await start()).structuredContent;
+    assert.equal(first.ready, true);
+    assertContains(JSON.stringify(first.recipe.root), 'C12');
+    assert.throws(() => readdirSync(directory));
+    const saved = await call('save_recipe', { draftId: first.draftId });
+    assert.equal(saved.structuredContent.name, first.recipe.name);
+    const second = (await start()).structuredContent;
+    assert.notEqual(second.draftId, first.draftId);
+    assert.ok(!second.saved);
+    assert.deepEqual(first.recipe, second.recipe);
+    assert.ok((await call('open_recipe_builder', { workflow: 'missing' })).isError);
+    assert.ok((await call('open_recipe_builder', { workflow: hits[0].id, recipe: 'dashboard' })).isError);
+  });
+
+  it('paginates every workflow and checks every composition against the installed catalog', async () => {
+    const ids = new Set<string>();
+    const industries = new Set<string>();
+    const roles = new Set<string>();
+    const kinds = new Set<string>();
+    let offset = 0;
+    for (;;) {
+      const { hits, total, nextOffset } = (await call('search_workflows', { offset })).structuredContent;
+      assert.ok(hits.length > 0 && hits.length <= 12);
+      for (const item of hits) {
+        assert.ok(!ids.has(item.id));
+        ids.add(item.id);
+        industries.add(item.industry);
+        roles.add(item.role);
+        kinds.add(item.kind);
+        const { recipe, issues, ready } = (await call('open_recipe_builder', { workflow: item.id })).structuredContent;
+        assert.equal(ready, true, item.id);
+        assert.deepEqual(issues, [], item.id);
+        assert.equal(recipe.name, item.id);
+        assert.ok(recipe.whenToUse.length > 0);
+      }
+      if (nextOffset === null) {
+        assert.equal(ids.size, total);
+        break;
+      }
+      assert.equal(nextOffset, ids.size);
+      offset = nextOffset;
+    }
+    assert.ok(industries.size >= 32 && roles.size >= 96 && kinds.size >= 6);
+  });
+
   it('writes nothing until a recipe is saved, then lists it beside the shipped ones', async () => {
     const { draftId } = (await call('open_recipe_builder', { root: TREE })).structuredContent;
     assert.throws(() => readdirSync(directory));
