@@ -238,6 +238,7 @@ async function buildCore() {
     'keyboard-navigation',
     'passage-anchor',
     'controllers/focus-return-controller',
+    'controllers/person-moved',
     'localization',
     'manifest',
     'resolver/index',

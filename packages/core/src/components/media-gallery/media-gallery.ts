@@ -260,8 +260,8 @@ export class MediaGallery extends SurfaceElement {
       this.focusing.forget();
       return;
     }
-    // Not before focus is back: the order while the view was open says which tile is nearest.
-    this.order = (this.valid ?? []).map((item) => item.id);
+    // Not while loading, when no tile can take focus: the order before it says which one is nearest after it.
+    if (this.stateKind !== 'loading') this.order = (this.valid ?? []).map((item) => item.id);
     if (this.stopOwing) {
       this.stopOwing();
       this.stopOwing = undefined;

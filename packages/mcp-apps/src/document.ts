@@ -55,13 +55,15 @@ function escapeStyle(style: string): string {
   return style.replace(/<\/style/gi, '\\3c /style');
 }
 
-const TAG = /<[a-z][^\s/>]*/gi;
+/** A comment, whole, or the start of a tag. A quote left open in a comment must not reach the markup after it. */
+const TAG = /<!--(?:-?>|[^]*?(?:--!?>|$))|<[a-z][^\s/>]*/gi;
 /** One attribute as the HTML parser reads it: a name, then perhaps a quoted or bare value. */
 const ATTRIBUTE = /[\s/]*([^\s/>][^\s/>=]*)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?/y;
 
 function hasInlineHandler(body: string): boolean {
   TAG.lastIndex = 0;
-  while (TAG.test(body)) {
+  for (let tag = TAG.exec(body); tag; tag = TAG.exec(body)) {
+    if (tag[0].startsWith('<!')) continue;
     ATTRIBUTE.lastIndex = TAG.lastIndex;
     for (let found = ATTRIBUTE.exec(body); found; found = ATTRIBUTE.exec(body)) {
       if (found[2] !== undefined && /^on[a-z]+$/i.test(found[1]!)) return true;

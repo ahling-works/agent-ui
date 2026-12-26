@@ -56,14 +56,14 @@ describe('buildMcpAppDocument', () => {
   });
 
   it('refuses an inline handler after a quoted value that contains a bracket', async () => {
-    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>', '<img src="x"onerror=x()>', "<p title=it's onclick=x()>"]) {
+    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>', '<img src="x"onerror=x()>', "<p title=it's onclick=x()>", '<!-- <a title="x> --><b onclick="go()">', '<!--><b onclick=x()>-->']) {
       await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body })).rejects.toThrow('inline event handlers');
     }
   });
 
   it('reads long markup once, whatever is left open in it', async () => {
     const started = performance.now();
-    for (const body of ['<a '.repeat(40_000), `<div data-x="${'<a '.repeat(40_000)}"></div>`, '<a x="'.repeat(20_000)]) {
+    for (const body of ['<a '.repeat(40_000), `<div data-x="${'<a '.repeat(40_000)}"></div>`, '<a x="'.repeat(20_000), '<!--'.repeat(40_000)]) {
       await buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body });
     }
     expect(performance.now() - started).toBeLessThan(2_000);

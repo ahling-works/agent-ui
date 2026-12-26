@@ -258,6 +258,15 @@ describe('MediaGallery larger view', () => {
     expect(focused(el)?.dataset.itemId).toBe(wanted);
   });
 
+  it('goes to the neighbour of a focused image deleted while loading', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e'];
+    const el = await mount({ items: ids.map((id) => item(id)) });
+    tile(el, 'd')!.focus();
+    await set(el, { state: 'loading', items: ids.filter((id) => id !== 'd').map((id) => item(id)) });
+    await set(el, { state: 'ready' });
+    expect(focused(el)?.dataset.itemId).toBe('c');
+  });
+
   it('returns focus after loading when it closed during it', async () => {
     const el = await mount({ openId: 'b' });
     step(el, 'next').focus();
