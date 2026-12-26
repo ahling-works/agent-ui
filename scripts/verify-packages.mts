@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import ts from 'typescript';
 import type { RecipesDocument } from '../packages/core/src/mcp-server/recipes-document.js';
 import { spawnCliSync } from './run-cli.mts';
 import { readNpmPackRow, readSourceState, verifyPackManifest, verifyPackPin, verifyRepackedTarball } from './pack-pin.mts';
@@ -76,6 +77,15 @@ function copiesUnder(dir: string, installedAs: string, name: string): string[] {
 
 function fail(message) {
   throw new Error(`Package verification failed: ${message}`);
+}
+
+/** Every relative import in the built modules must name a file that ships, or loading it fails for a consumer. */
+async function assertRuntimeImports(modules: string[]) {
+  for (const module of modules) {
+    const { importedFiles } = ts.preProcessFile(await readFile(module, 'utf8'), true, true);
+    const missing = importedFiles.find(({ fileName }) => fileName.startsWith('.') && !existsSync(resolve(dirname(module), fileName)));
+    if (missing) fail(`${module} imports missing module ${missing.fileName}`);
+  }
 }
 
 function runNpm(args, cwd, capture = false) {
@@ -342,7 +352,9 @@ for (const relative of ['root.css', 'adapters/a2ui.css', 'adapters/mcp-apps.css'
 
 for (const pkg of PACKAGES) {
   const dist = join(REPO_ROOT, pkg.directory, 'dist');
-  const declarations = (await collectFiles(dist)).filter((path) => path.endsWith('.d.ts'));
+  const files = await collectFiles(dist);
+  await assertRuntimeImports(files.filter((path) => path.endsWith('.js')));
+  const declarations = files.filter((path) => path.endsWith('.d.ts'));
   for (const declaration of declarations) {
     const source = await readFile(declaration, 'utf8');
     for (const match of source.matchAll(/['"](\.[^'"]+\.js)['"]/g)) {
