@@ -425,6 +425,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/clip-review": {
+          "declaration": "dist/components/clip-review/clip-review.d.ts",
+          "sha256": "bf72b1392c72229139d1dec7d449fc8e6a5951a582f56c22d6d92a232804aac2",
+          "files": [
+            "dist/components/clip-review/clip-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/clipboard": {
           "declaration": "dist/components/clipboard/clipboard.d.ts",
           "sha256": "7e38535ff9148fb3b6855a058091df874e3bed4959363ad348488d32a6de97b5",
@@ -784,7 +793,7 @@
         },
         "./components/live-frame": {
           "declaration": "dist/components/live-frame/live-frame.d.ts",
-          "sha256": "eb592fe2cf208b2d378d8074c902ccfc968540ea637dc760283f99c49358a1a2",
+          "sha256": "81b99ad3f511c0ac07d29bf79baadcc56ead5ce71c75e15eaa4b861632eed6da",
           "files": [
             "dist/components/live-frame/live-frame.d.ts",
             "dist/states.d.ts"
@@ -1418,7 +1427,7 @@
         },
         "./components/tool-call-card": {
           "declaration": "dist/components/tool-call-card/tool-call-card.d.ts",
-          "sha256": "8a44ab9d711d58efd09b687ac2d96dcd1d7626819fec367c8becc6c8acbd8fb2",
+          "sha256": "722a7f933ef452507562add32eff4ef429a979517063ad1bc54b3c1fe4e0de89",
           "files": [
             "dist/components/tool-call-card/tool-call-card.d.ts"
           ]
@@ -1534,7 +1543,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "a5704c91ab8acf69acb4a035825eceb831e6f81799db507d75937ee127ae7785",
+          "sha256": "2eb4cd94e0cba963b24019b20e6fcc68148927c4effcdb661289cb91b09c487b",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1569,6 +1578,7 @@
             "dist/components/checkbox/checkbox.d.ts",
             "dist/components/choice-row/choice-row.d.ts",
             "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/components/clip-review/clip-review.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
             "dist/components/combobox/combobox-model.d.ts",
@@ -1796,7 +1806,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "09e79c1a471b516a5fe9eb0c72647dc45581897fe652c5db64fd242553ceb03a",
+          "sha256": "b772c45877d52a74a66927fb3f0fdfb8c2a55eb12fefeb54ed3361132efdb1a5",
           "files": [
             "dist/index.d.ts",
             "dist/json-patch.d.ts",
@@ -1811,7 +1821,7 @@
         },
         "./effect-stream": {
           "declaration": "dist/effect-stream.d.ts",
-          "sha256": "e9ef5aeeab90b4a8b3142e2cbc871a072b6f822d2078325f3fda2d00e23873d7",
+          "sha256": "d9e5f88c9bb855c5de43b3f1ba3555fc2c0b092c1d6ee562b8a1a9e085c8fc97",
           "files": [
             "dist/effect-stream.d.ts",
             "dist/protocol.d.ts",
@@ -1857,7 +1867,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "620ff14ad9f70a4d82afa26c2f52eeb5b3e9390b40958948f10c3dd8438c68ee",
+          "sha256": "07c570d3025bcc64d7816761648d34472dcbcbe025d686872e69c9fa55649834",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -1877,7 +1887,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "c5d7b5b6cc9924e1e362a61ddc2f7559aa8944778c29fd5c804a3691e4d02912",
+          "sha256": "afe86b7e90dc3798d11cec1a2750d3a276d4069572f49ecc9c871deaf853c711",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"
