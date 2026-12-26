@@ -200,6 +200,44 @@ describe('Popover element', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it.each(['closes', 'disconnects'])('leaves a person where they went when the panel %s after they left it', async (how) => {
+    const [opener, next] = [document.createElement('button'), document.createElement('button')];
+    document.body.append(opener, next);
+    opener.focus();
+    const el = await mount({ open: false, dismissible: true });
+    el.open = true;
+    await el.updateComplete;
+
+    next.focus();
+    if (how === 'closes') el.open = false;
+    else el.remove();
+    await el.updateComplete;
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('hands focus back from content a wrapper forwarded into the panel', async () => {
+    const wrapper = document.createElement('div');
+    const root = wrapper.attachShadow({ mode: 'open' });
+    root.innerHTML = '<button>Open</button><aui-popover><slot></slot></aui-popover>';
+    const field = document.createElement('input');
+    wrapper.append(field);
+    // happy-dom does not say which slot an element is in.
+    Object.defineProperty(field, 'assignedSlot', { get: () => root.querySelector('slot') });
+    document.body.append(wrapper);
+    const opener = root.querySelector('button')!;
+    const el = root.querySelector('aui-popover') as Popover;
+    await el.updateComplete;
+    opener.focus();
+    el.open = true;
+    await el.updateComplete;
+
+    field.focus();
+    el.open = false;
+    await el.updateComplete;
+    expect(root.activeElement).toBe(opener);
+  });
+
   it('does NOT take focus from a panel that was already open when it mounted', async () => {
     // A popover open at first render did not just open — nothing a person did
     // put it there — and stealing focus at page load is the one thing an

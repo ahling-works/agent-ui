@@ -79,13 +79,6 @@ export class PresenceStack extends SurfaceElement {
   @property({ type: String, reflect: true }) accessor size: PresenceStackSize = 'md';
 
   @state() private accessor open = false;
-  /**
-   * True for the moment the list closes because focus went elsewhere.
-   * `aui-popover` hands focus back to its opener whenever it closes, which
-   * here would pull it from where the person just went. A disabled button
-   * cannot take it.
-   */
-  @state() private accessor leaving = false;
 
   private model: readonly PresenceStackPerson[] | undefined;
   private readonly focusReturn = new FocusReturnController(this, {
@@ -104,10 +97,6 @@ export class PresenceStack extends SurfaceElement {
     if (!this.drawsPeople) this.open = false;
   }
 
-  protected override updated(): void {
-    if (!this.leaving) return;
-    void Promise.resolve(this.list?.updateComplete).then(() => { this.leaving = false; });
-  }
 
   protected override get stateKind(): SurfaceState {
     const supplied = super.stateKind;
@@ -153,7 +142,6 @@ export class PresenceStack extends SurfaceElement {
     const next = event.relatedTarget;
     // No target means the window lost focus or a press landed on nothing; the popover answers that press itself.
     if (this.open && next instanceof Node && !(event.currentTarget as Element).contains(next) && !this.list?.shadowRoot?.contains(next)) {
-      this.leaving = true;
       this.open = false;
     }
     if (this.model?.length === 0) this.requestUpdate();
@@ -184,7 +172,7 @@ export class PresenceStack extends SurfaceElement {
   protected override renderReady(): TemplateResult {
     const context = getLocaleContext(this);
     const people = this.model ?? [];
-    const held = this.open || this.leaving || (this.shadowRoot?.activeElement ?? null) !== null;
+    const held = this.open || (this.shadowRoot?.activeElement ?? null) !== null;
     if (people.length === 0 && !held) return html`<div class="root" part="root"></div>`;
 
     // One hidden person takes the same room as "+1", so show the person.
@@ -193,7 +181,7 @@ export class PresenceStack extends SurfaceElement {
     const words = this.countWords(people.length);
     return html`<div class="root" part="root" @focusout=${(event: FocusEvent) => this.onFocusOut(event)}>
       <button class="trigger" part="trigger" type="button" data-focus-key="trigger"
-        aria-label=${words} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'} ?disabled=${this.leaving}
+        aria-label=${words} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}
         @keydown=${(event: KeyboardEvent) => this.onTriggerKey(event)} @click=${() => { this.open = !this.open; }}>
         ${people.length === 0 ? html`<span class="nobody">${words}</span>` : nothing}
         ${repeat(shown, ({ id }) => id, (person) => this.renderAvatar(person, this.size))}

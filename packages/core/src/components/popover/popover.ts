@@ -292,7 +292,8 @@ export class Popover extends SurfaceElement {
    * that was asked.
    *
    * Focus MOVES but is never trapped: this is a non-modal panel, so Tab may
-   * leave it, and the platform's own tab order is what takes a person out.
+   * leave it, and the platform's own tab order is what takes a person out. A
+   * person who has left keeps their place when the panel closes.
    */
   protected override updated(): void {
     const opening = this.open && !this.lastOpen;
@@ -336,13 +337,34 @@ export class Popover extends SurfaceElement {
     // disconnect callback. Restore on the next microtask so that cleanup
     // cannot overwrite the handoff. A same-turn reparent skips the handoff.
     queueMicrotask(() => {
-      if (!this.isConnected) target.focus();
+      if (!this.isConnected && !this.focusIsElsewhere(target)) target.focus();
     });
   }
 
   private restoreFocus(): void {
-    this.returnFocusTo?.focus();
+    const target = this.returnFocusTo;
     this.returnFocusTo = null;
+    if (target && !this.focusIsElsewhere(target)) target.focus();
+  }
+
+  /**
+   * Whether the person is already on a control outside this panel. The panel
+   * is not modal, so they may leave it before the host closes it, and handing
+   * focus back would then pull them away.
+   *
+   * Asked of the root that holds the opener, whose `activeElement` names the
+   * opener's neighbour rather than the shadow host around both.
+   */
+  private focusIsElsewhere(opener: HTMLElement): boolean {
+    const page = opener.ownerDocument;
+    const root = opener.getRootNode() as Document | ShadowRoot;
+    const active = root.activeElement ?? page.activeElement;
+    if (!active || active === page.body || active === page.documentElement) return false;
+    // Through slots and shadow hosts, so content a wrapper forwarded into the panel still counts as inside.
+    for (let node: Node | null = active; node; node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null) {
+      if (node === this) return false;
+    }
+    return true;
   }
 
   private requestDismissal(reason: PopoverDismissReason): void {
