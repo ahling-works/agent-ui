@@ -148,6 +148,22 @@ describe('LiveFrame image sources', () => {
     expect(image(el)).toBeNull();
   });
 
+  it('asks again when the host changes the address while answering', async () => {
+    const asked: string[] = [];
+    const el = await mount({ frameUrl: 'https://frames.example.invalid/a.png' }, (target) => {
+      target.addEventListener('aui-live-frame-image-url-requested', (event) => {
+        const { url, approve } = (event as CustomEvent<LiveFrameImageUrlRequest>).detail;
+        asked.push(url);
+        if (url.endsWith('a.png')) {
+          target.frameUrl = 'https://frames.example.invalid/b.png';
+          approve();
+        }
+      });
+    });
+    expect(asked).toEqual(['https://frames.example.invalid/a.png', 'https://frames.example.invalid/b.png']);
+    expect(image(el)).toBeNull();
+  });
+
   it('falls back to a message when the frame fails to load, and recovers on the next frame', async () => {
     const el = await mount();
     image(el)!.dispatchEvent(new Event('error'));
@@ -242,6 +258,12 @@ describe('LiveFrame announcements', () => {
     expect(announcer(el)).toBe('The agent is in control.');
     await set(el, { status: 'ended' });
     expect(announcer(el)).toBe('The session has ended.');
+  });
+
+  it('announces both when status and control change together', async () => {
+    const el = await mount({ controlState: 'agent' });
+    await set(el, { status: 'paused', controlState: 'person' });
+    expect(announcer(el)).toBe('The session is paused. You are in control.');
   });
 
   it('stays quiet for every new frame, caption, timestamp and pointer position', async () => {

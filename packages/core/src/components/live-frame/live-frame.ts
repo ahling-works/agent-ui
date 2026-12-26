@@ -215,14 +215,19 @@ export class LiveFrame extends SurfaceElement {
     // second, and announcing them would talk over the person.
     if (!this.hasUpdated || this.stateKind === 'error') return;
     const context = getLocaleContext(this);
-    if (changed.has('status')) this.announcement = this.statusAnnouncement(context);
-    else if (changed.has('controlState')) this.announcement = this.controlAnnouncement(context);
+    const news = [
+      changed.has('status') ? this.statusAnnouncement(context) : '',
+      changed.has('controlState') ? this.controlAnnouncement(context) : '',
+    ].filter(Boolean);
+    if (news.length > 0) this.announcement = news.join(' ');
   }
 
-  private approveFrame(): void {
+  /** `retries` bounds a listener that answers every request by naming yet another address. */
+  private approveFrame(retries = 3): void {
     this.approvedUrl = '';
     this.failedUrl = '';
-    const source = imageSource(this.frameUrl);
+    const asked = this.frameUrl;
+    const source = imageSource(asked);
     if (!source) return;
     if (!source.remote) {
       this.approvedUrl = source.url;
@@ -238,7 +243,10 @@ export class LiveFrame extends SurfaceElement {
     this.dispatchEvent(
       new CustomEvent<LiveFrameImageUrlRequest>('aui-live-frame-image-url-requested', { detail, bubbles: true, composed: true }),
     );
-    if (approved) this.approvedUrl = source.url;
+    // An answer is about the address asked for. A host that moved on while answering is asked again.
+    if (this.frameUrl !== asked) {
+      if (retries > 0) this.approveFrame(retries - 1);
+    } else if (approved) this.approvedUrl = source.url;
   }
 
   private statusLabel(context: LocaleContext): string {
