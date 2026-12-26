@@ -262,6 +262,57 @@ describe('SortableList keyboard moves', () => {
 });
 
 describe('SortableList move buttons', () => {
+  it('puts a picked-up item back when focus leaves its handle', async () => {
+    const el = await mount();
+    const seen = reorders(el);
+    handle(el, 'a').focus();
+    await press(el, 'a', ' ');
+    await press(el, 'a', 'ArrowDown');
+    handle(el, 'd').focus();
+    await el.updateComplete;
+    expect($(el, '.drop-indicator')).toBeNull();
+    expect(announcer(el)).toBe('Move cancelled. Alpha stays at position 1.');
+    expect(el.shadowRoot!.activeElement).toBe(handle(el, 'd'));
+    expect(stepButton(el, 'd', 'up').disabled).toBe(false);
+    expect(seen).toHaveLength(0);
+  });
+
+  it('abandons a move when items arrive around the one picked up', async () => {
+    const el = await mount();
+    const seen = reorders(el);
+    await press(el, 'a', ' ');
+    await press(el, 'a', 'ArrowDown');
+    el.items = [ITEMS[0]!, { id: 'n', title: 'New' }, ...ITEMS.slice(1)];
+    await el.updateComplete;
+    expect($(el, '.drop-indicator')).toBeNull();
+    await press(el, 'a', 'Escape');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('keeps a move going when the host passes the same order back', async () => {
+    const el = await mount();
+    await press(el, 'a', ' ');
+    await press(el, 'a', 'ArrowDown');
+    el.items = [...ITEMS];
+    await el.updateComplete;
+    expect(indicatorPlace(el)).toBe(1);
+  });
+
+  it('follows the item to its new place even when the old order is passed back first', async () => {
+    const el = await mount();
+    const seen = reorders(el);
+    stepButton(el, 'a', 'down').focus();
+    stepButton(el, 'a', 'down').click();
+    el.items = [...ITEMS];
+    await el.updateComplete;
+    // The test DOM keeps focus on a node that moves and a browser drops it, so watch for the call.
+    let refocused = 0;
+    stepButton(el, 'a', 'down').focus = () => { refocused += 1; };
+    el.items = apply(ITEMS, seen[0]!);
+    await el.updateComplete;
+    expect(refocused).toBe(1);
+  });
+
   it('requests one position per press and changes nothing itself', async () => {
     const el = await mount();
     const seen = reorders(el);
@@ -401,6 +452,20 @@ describe('SortableList pointer moves', () => {
     window.dispatchEvent(pointer('pointermove', 20, 200));
     window.dispatchEvent(pointer('pointercancel', 20, 200));
     window.dispatchEvent(pointer('pointerup', 20, 200));
+    await el.updateComplete;
+    expect(seen).toHaveLength(0);
+    expect($(el, '.drop-indicator')).toBeNull();
+  });
+
+  it('abandons a drag on Escape, even though the pointer keeps moving', async () => {
+    const el = await mount();
+    const seen = reorders(el);
+    layout(el);
+    $(el, '.item[data-item-id="a"]')!.dispatchEvent(pointer('pointerdown', 20, 25));
+    window.dispatchEvent(pointer('pointermove', 20, 200));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    window.dispatchEvent(pointer('pointermove', 20, 210));
+    window.dispatchEvent(pointer('pointerup', 20, 210));
     await el.updateComplete;
     expect(seen).toHaveLength(0);
     expect($(el, '.drop-indicator')).toBeNull();

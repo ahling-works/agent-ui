@@ -69,6 +69,8 @@ type Grab = {
   readonly id: string;
   readonly fromIndex: number;
   readonly via: 'keyboard' | 'pointer';
+  /** The ids in the order the person was looking at when they picked the item up. */
+  readonly order: readonly string[];
 };
 
 type PointerPress = {
@@ -105,7 +107,8 @@ function listIsValid(items: unknown): items is readonly SortableListItem[] {
  * one knows the other. Every item has a move handle in the tab order. Space
  * (or Enter) picks the item up; Arrow Up and Arrow Down move the drop
  * indicator, Home and End send it to the ends; Space or Enter drops; Escape
- * puts it back. Before picking up, the same keys move focus between handles.
+ * puts it back, and so does leaving the handle. Before picking up, the same
+ * keys move focus between handles.
  * Every step is spoken through one polite live region whose words are never
  * the state copy. A pointer drag uses the same drop path.
  *
@@ -147,6 +150,8 @@ export class SortableList extends SurfaceElement {
    * cleared the grab.
    */
   private focusAfterItems = false;
+  /** The order a requested move started from: an equal list passed back is not the echo. */
+  private requestedOrder: readonly string[] = [];
   /**
    * True while Lit is committing a render. Reordering moves the focused
    * control's row in the DOM, and a browser blurs a node it moves; that blur is
@@ -158,6 +163,13 @@ export class SortableList extends SurfaceElement {
   private readonly onWindowPointerMove = (event: PointerEvent) => this.pointerMove(event);
   private readonly onWindowPointerUp = (event: PointerEvent) => this.pointerUp(event);
   private readonly onWindowPointerCancel = () => this.cancelPointer();
+  /** On the window, because a drag that began on the item's text leaves focus elsewhere. */
+  private readonly onWindowKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || this.grab?.via !== 'pointer') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.cancelPointer();
+  };
 
   override disconnectedCallback(): void {
     this.cancelPointer();
@@ -197,7 +209,18 @@ export class SortableList extends SurfaceElement {
     if (!this.grab) return;
     // The host changed the order underneath a move in progress: the indicator
     // would now point at a place the person never chose.
-    if (this.items[this.grab.fromIndex]?.id !== this.grab.id || (this.target ?? 0) >= this.items.length) this.cancel();
+    if (this.sameOrder(this.grab.order)) return;
+    if (this.grab.via === 'pointer') this.cancelPointer();
+    else this.cancel();
+  }
+
+  private get order(): readonly string[] {
+    return this.items.map((item) => item.id);
+  }
+
+  private sameOrder(order: readonly string[]): boolean {
+    const { items } = this;
+    return Array.isArray(items) && items.length === order.length && order.every((id, index) => items[index]?.id === id);
   }
 
   protected override update(changed: PropertyValues<this>): void {
@@ -212,7 +235,7 @@ export class SortableList extends SurfaceElement {
   protected override updated(changed: Map<PropertyKey, unknown>): void {
     const wanted = this.focusAfterUpdate;
     if (!wanted) return;
-    if (this.focusAfterItems && !changed.has('items')) return;
+    if (this.focusAfterItems && (!changed.has('items') || this.sameOrder(this.requestedOrder))) return;
     this.focusAfterUpdate = null;
     this.focusAfterItems = false;
     this.focusControl(wanted.id, wanted.control);
@@ -272,7 +295,7 @@ export class SortableList extends SurfaceElement {
     const index = this.indexOf(id);
     const item = this.items[index];
     if (!item || !this.movable || item.locked === true) return;
-    this.grab = { id, fromIndex: index, via };
+    this.grab = { id, fromIndex: index, via, order: this.order };
     this.target = index;
     this.focusAfterUpdate = null;
     this.focusAfterItems = false;
@@ -326,6 +349,7 @@ export class SortableList extends SurfaceElement {
   private requestReorder(item: SortableListItem, fromIndex: number, toIndex: number, control: Control): void {
     this.focusAfterUpdate = { id: item.id, control };
     this.focusAfterItems = true;
+    this.requestedOrder = this.order;
     this.say(getLocaleContext(this), 'dropped', 'Requested move of {item} to position {position} of {total}.', {
       item: item.title,
       position: toIndex + 1,
@@ -372,7 +396,7 @@ export class SortableList extends SurfaceElement {
       return;
     }
 
-    if (this.grab.id !== id) return;
+    if (this.grab.id !== id || this.grab.via === 'pointer') return;
     const target = this.target ?? index;
 
     if (event.key === 'Escape') {
@@ -413,6 +437,7 @@ export class SortableList extends SurfaceElement {
     window.addEventListener('pointermove', this.onWindowPointerMove);
     window.addEventListener('pointerup', this.onWindowPointerUp);
     window.addEventListener('pointercancel', this.onWindowPointerCancel);
+    window.addEventListener('keydown', this.onWindowKeyDown, true);
   }
 
   private pointerMove(event: PointerEvent): void {
@@ -457,6 +482,7 @@ export class SortableList extends SurfaceElement {
     window.removeEventListener('pointermove', this.onWindowPointerMove);
     window.removeEventListener('pointerup', this.onWindowPointerUp);
     window.removeEventListener('pointercancel', this.onWindowPointerCancel);
+    window.removeEventListener('keydown', this.onWindowKeyDown, true);
   }
 
   /**
@@ -507,7 +533,10 @@ export class SortableList extends SurfaceElement {
         aria-describedby=${locked ? reasonId : 'sortable-instructions'}
         aria-disabled=${canMove ? nothing : 'true'}
         @keydown=${(event: KeyboardEvent) => this.onHandleKey(event, item.id)}
-        @blur=${() => this.forgetFocus(item.id)}
+        @blur=${(event: FocusEvent) => {
+          this.forgetFocus(item.id);
+          this.leaveGrab(event, item.id);
+        }}
       >
         <span class=${locked ? 'lock' : 'grip'} aria-hidden="true"></span>
         <span class="visually-hidden">${formatMessage(context, 'sortableList.move', 'Move {item}', { item: item.title })}</span>
@@ -545,6 +574,15 @@ export class SortableList extends SurfaceElement {
       this.focusAfterItems = false;
       this.focusAfterUpdate = null;
     }
+  }
+
+  /** Leaving a picked-up item puts it back: no other control can move or drop it. */
+  private leaveGrab(event: FocusEvent, id: string): void {
+    if (this.committing || this.grab?.via !== 'keyboard' || this.grab.id !== id) return;
+    // Still the active element: the whole window lost focus, and will give it back.
+    if (this.renderRoot instanceof ShadowRoot && this.renderRoot.activeElement === event.currentTarget) return;
+    this.cancel();
+    this.focusAfterUpdate = null;
   }
 
   protected override renderReady(): TemplateResult {
