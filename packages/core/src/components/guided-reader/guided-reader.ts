@@ -125,7 +125,8 @@ export class GuidedReader extends SurfaceElement {
     if (typeof this.label !== 'string' || this.label.trim() === '' || !this.valid) return 'error';
     if (supplied === 'loading' || supplied === 'empty') return supplied;
     if (this.valid.length === 0) return supplied === 'ready' ? 'empty' : supplied;
-    return this.current ? supplied : 'error';
+    // While the stops arrive, the one being read may not be among them yet.
+    return this.current || supplied === 'streaming' ? supplied : 'error';
   }
 
   protected override renderStateView(kind: SurfaceState): TemplateResult {
@@ -169,7 +170,7 @@ export class GuidedReader extends SurfaceElement {
   }
 
   private get heading(): HTMLElement | null {
-    return this.renderRoot.querySelector<HTMLElement>('.stop-title');
+    return this.renderRoot.querySelector<HTMLElement>('.stop-title, .waiting');
   }
 
   /** A long stop leaves the reader at its foot, so the next one starts from its heading. */
@@ -281,7 +282,7 @@ export class GuidedReader extends SurfaceElement {
           ${repeat(this.valid ?? [], (entry) => entry.id, (entry, index) => this.renderListItem(entry, index, context))}
         </ol>
       </nav>
-      ${stop ? this.renderStop(stop, context) : html`<div class="page waiting"></div>`}
+      ${stop ? this.renderStop(stop, context) : html`<div class="page waiting" tabindex="-1"></div>`}
       <span class="visually-hidden" aria-live="polite" aria-atomic="true">${this.announcement}</span>
     </section>` as TemplateResult;
   }

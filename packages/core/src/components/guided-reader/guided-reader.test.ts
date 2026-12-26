@@ -231,6 +231,18 @@ describe('GuidedReader bad input', () => {
     expect(stateKind(await mount(props))).toBe('error');
   });
 
+  it('waits for a current stop that has not arrived, and moves focus on to it', async () => {
+    const el = await mount({ state: 'streaming' });
+    heading(el).focus();
+    await set(el, { currentId: 'later' });
+    expect(stateKind(el)).toBe('streaming');
+    expect(focused(el)).toBe($(el, '.waiting'));
+    await set(el, { stops: [...STOPS, { id: 'later', title: 'Lock up' }] });
+    expect(text(focused(el))).toBe('Lock up');
+    await set(el, { currentId: 'nobody', state: 'ready' });
+    expect(stateKind(el)).toBe('error');
+  });
+
   it('is empty with no stops', async () => {
     expect(stateKind(await mount({ stops: [], currentId: '' }))).toBe('empty');
   });
