@@ -20,6 +20,7 @@ from .banner import Banner
 from .box import Box
 from .breadcrumb import Breadcrumb
 from .button import Button
+from .calendar import Calendar
 from .callout import Callout
 from .canvas import Canvas
 from .capability_checklist import CapabilityChecklist
@@ -61,12 +62,15 @@ from .flow import Flow
 from .grid import Grid
 from .heading import Heading
 from .honest_state import HonestState
+from .inline_edit import InlineEdit
 from .inspection_summary import InspectionSummary
 from .interrupt_prompt import InterruptPrompt
 from .item_selector import ItemSelector
 from .kanban import Kanban
 from .key_chord import KeyChord
 from .list_row import ListRow
+from .live_frame import LiveFrame
+from .markdown import Markdown
 from .meeting_brief import MeetingBrief
 from .meeting_list import MeetingList
 from .members_table import MembersTable
@@ -79,6 +83,7 @@ from .number_input import NumberInput
 from .output_tray import OutputTray
 from .page_header import PageHeader
 from .pagination import Pagination
+from .people_picker import PeoplePicker
 from .person_profile import PersonProfile
 from .popover import Popover
 from .process_map import ProcessMap
@@ -102,6 +107,7 @@ from .separator import Separator
 from .simple_grid import SimpleGrid
 from .skeleton import Skeleton
 from .slider import Slider
+from .sortable_list import SortableList
 from .source_chips import SourceChips
 from .spacer import Spacer
 from .spinner import Spinner
@@ -157,6 +163,7 @@ __all__ = [
     "Box",
     "Breadcrumb",
     "Button",
+    "Calendar",
     "Callout",
     "Canvas",
     "CapabilityChecklist",
@@ -198,12 +205,15 @@ __all__ = [
     "Grid",
     "Heading",
     "HonestState",
+    "InlineEdit",
     "InspectionSummary",
     "InterruptPrompt",
     "ItemSelector",
     "Kanban",
     "KeyChord",
     "ListRow",
+    "LiveFrame",
+    "Markdown",
     "MeetingBrief",
     "MeetingList",
     "MembersTable",
@@ -216,6 +226,7 @@ __all__ = [
     "OutputTray",
     "PageHeader",
     "Pagination",
+    "PeoplePicker",
     "PersonProfile",
     "Popover",
     "ProcessMap",
@@ -239,6 +250,7 @@ __all__ = [
     "SimpleGrid",
     "Skeleton",
     "Slider",
+    "SortableList",
     "SourceChips",
     "Spacer",
     "Spinner",
