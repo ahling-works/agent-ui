@@ -567,6 +567,10 @@
       "types": "./dist/components/sortable-list/sortable-list.d.ts",
       "import": "./dist/components/sortable-list/sortable-list.js"
     },
+    "./components/live-frame": {
+      "types": "./dist/components/live-frame/live-frame.d.ts",
+      "import": "./dist/components/live-frame/live-frame.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

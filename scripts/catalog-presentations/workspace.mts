@@ -299,6 +299,36 @@ export default {
       },
     },
   ],
+  LiveFrame: [
+    {
+      name: 'paused-person-in-control',
+      label: 'Paused with a person in control',
+      description: 'Show a paused session a person has taken over, with the buttons that ask to resume it or hand it back.',
+      props: {
+        label: 'Supplier portal session',
+        status: 'paused',
+        activity: 'Waiting while you sign in to the supplier portal.',
+        capturedAtLabel: 'Captured 40 seconds ago',
+        controlState: 'person',
+      },
+    },
+    {
+      name: 'ended-session',
+      label: 'Ended session',
+      description: 'Keep the last known state of a finished session readable, with no controls left to ask for.',
+      props: {
+        label: 'Invoice download session',
+        status: 'ended',
+        activity: 'Downloaded three invoices and closed the browser.',
+        capturedAtLabel: 'Ended 2 minutes ago',
+        pointer: undefined,
+        controlState: 'none',
+        controllable: false,
+        pausable: false,
+        expandable: false,
+      },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',
