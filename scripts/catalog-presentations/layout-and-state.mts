@@ -177,6 +177,12 @@ export default {
       ],
     },
   }],
+  Countdown: [{
+    name: 'one-line',
+    label: 'On one line',
+    description: 'Fit a finished countdown into a row of text.',
+    props: { label: 'Draft review', elapsedLabel: 'Review has closed', variant: 'inline' },
+  }],
   RadioGroup: [{
     name: 'record-density',
     label: 'Choose a record density',

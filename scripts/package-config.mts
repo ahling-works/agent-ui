@@ -17,6 +17,7 @@ export const COMPONENTS = [
   'segmented-control',
   'option-cards',
   'section-index',
+  'countdown',
   'decision-card',
   'decision-log',
   'attachment-chip',

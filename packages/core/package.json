@@ -599,6 +599,10 @@
       "types": "./dist/components/section-index/section-index.d.ts",
       "import": "./dist/components/section-index/section-index.js"
     },
+    "./components/countdown": {
+      "types": "./dist/components/countdown/countdown.d.ts",
+      "import": "./dist/components/countdown/countdown.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"
