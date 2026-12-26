@@ -55,12 +55,26 @@ function escapeStyle(style: string): string {
   return style.replace(/<\/style/gi, '\\3c /style');
 }
 
+const TAG = /<[a-z][^\s/>]*/gi;
+/** One attribute as the HTML parser reads it: a name, then perhaps a quoted or bare value. */
+const ATTRIBUTE = /[\s/]*([^\s/>][^\s/>=]*)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*))?/y;
+
+function hasInlineHandler(body: string): boolean {
+  for (const tag of body.matchAll(TAG)) {
+    ATTRIBUTE.lastIndex = tag.index + tag[0].length;
+    for (let found = ATTRIBUTE.exec(body); found; found = ATTRIBUTE.exec(body)) {
+      if (found[2] !== undefined && /^on[a-z]+$/i.test(found[1]!)) return true;
+    }
+  }
+  return false;
+}
+
 /** Early, readable refusals for the author. The document policy is what blocks a script. */
 function assertBody(body: string): void {
   if (/<script[\s/>]/i.test(body)) {
     throw new ProtocolError('MCP App body markup cannot contain a script element; pass the code as `script`.');
   }
-  if (/<[a-z](?:"[^"]*"|'[^']*'|[^"'<>])*[\s/]on[a-z]+\s*=/i.test(body)) {
+  if (hasInlineHandler(body)) {
     throw new ProtocolError('MCP App body markup cannot contain inline event handlers; the document policy blocks them.');
   }
 }

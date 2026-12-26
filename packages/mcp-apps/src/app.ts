@@ -13,6 +13,7 @@ import {
   type HostContext,
   type JsonObject,
 } from './types.js';
+import { measurePage } from './page-size.js';
 
 /**
  * One call that turns a hand-built view into an MCP App: it connects the
@@ -151,27 +152,6 @@ export type McpApp = {
   close(): void;
 };
 
-/** Everything scrolled away from its start, shadow trees included. */
-function scrolled(root: Element | ShadowRoot): Element[] {
-  const found = root instanceof Element && (root.scrollTop !== 0 || root.scrollLeft !== 0) ? [root] : [];
-  if (root instanceof Element && root.shadowRoot) found.push(...scrolled(root.shadowRoot));
-  for (const child of root.children) found.push(...scrolled(child));
-  return found;
-}
-
-/** The size a host should give the frame: the width it already has, and the height the content wants. */
-function measure(page: HTMLElement): { readonly width: number; readonly height: number } {
-  // A document stretched to its frame reports the frame's height back, so the frame could never shrink.
-  const height = page.style.height;
-  // A pane that scrolls because the page has a fixed height grows to fit for a moment, which sends it to its top.
-  const places = scrolled(page).map((element) => ({ element, top: element.scrollTop, left: element.scrollLeft }));
-  page.style.height = 'max-content';
-  const box = page.getBoundingClientRect();
-  page.style.height = height;
-  for (const { element, top, left } of places) element.scrollTo({ top, left, behavior: 'instant' });
-  return { width: Math.ceil(page.ownerDocument.defaultView?.innerWidth ?? box.width), height: Math.ceil(box.height) };
-}
-
 /** Reports the whole document whichever element is styled: a narrower element's width would shrink the frame. */
 function observeSize(bridge: McpAppBridge, page: HTMLElement): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
@@ -179,7 +159,7 @@ function observeSize(bridge: McpAppBridge, page: HTMLElement): () => void {
   const report = (): void => {
     frame = undefined;
     if (bridge.state !== 'connected') return;
-    const { width, height } = measure(page);
+    const { width, height } = measurePage(page);
     bridge.reportSize(width, height);
   };
   // One report per frame: a layout pass can fire the observer several times.

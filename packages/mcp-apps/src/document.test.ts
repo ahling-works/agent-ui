@@ -56,12 +56,13 @@ describe('buildMcpAppDocument', () => {
   });
 
   it('refuses an inline handler after a quoted value that contains a bracket', async () => {
-    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>']) {
+    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>', '<img src="x"onerror=x()>', "<p title=it's onclick=x()>"]) {
       await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body })).rejects.toThrow('inline event handlers');
     }
   });
 
   it('accepts body text that only looks like an inline handler', async () => {
+    await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<a href=/x/online=1 title=" on=1">x</a>' })).resolves.toContain('online');
     await expect(
       buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<p>Set only = true</p>' }),
     ).resolves.toContain('Set only = true');
