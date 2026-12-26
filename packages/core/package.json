@@ -279,6 +279,10 @@
       "types": "./dist/components/honest-state/honest-state.d.ts",
       "import": "./dist/components/honest-state/honest-state.js"
     },
+    "./components/inline-edit": {
+      "types": "./dist/components/inline-edit/inline-edit.d.ts",
+      "import": "./dist/components/inline-edit/inline-edit.js"
+    },
     "./components/inspection-summary": {
       "types": "./dist/components/inspection-summary/inspection-summary.d.ts",
       "import": "./dist/components/inspection-summary/inspection-summary.js"

@@ -75,6 +75,7 @@ export const COMPONENTS = [
   'grid',
   'heading',
   'honest-state',
+  'inline-edit',
   'inspection-summary',
   'interrupt-prompt',
   'key-chord',
