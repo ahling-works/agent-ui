@@ -20,6 +20,7 @@
     "snapshot:a2ui": "pnpm build:packages && tsx ./scripts/snapshot-a2ui.mts",
     "visual": "pnpm build:packages && playwright test",
     "visual:linux": "node tools/visual/in-linux.mts",
+    "visual:changed": "node tools/visual/changed.mts",
     "gate": "pnpm typecheck && pnpm test",
     "build:packages": "node ./scripts/build-packages.mts",
     "build:widgets": "pnpm build:packages && node ./scripts/build-widgets.mts",

@@ -14,9 +14,20 @@ the installed `@playwright/test` version rather than hardcoded, so bumping
 Playwright cannot leave the container on an older Chromium than the config
 pins.
 
-**No workflow runs this suite.** The hosted `gate` does not compare pixels, so a
-change that moves one goes unseen until someone runs `pnpm visual:linux`. Run it
-before you merge a change to a component, a token or the base styles.
+The [`visual`](../../.github/workflows/visual.yml) workflow runs the suite on
+every pull request, for the components the change can redraw.
+[`affected.mts`](../../tools/visual/affected.mts) finds them by following
+imports from each changed file. A change to a token, the harness, the lockfile
+or a shared style draws the whole catalog, split over four runners. When a
+picture differs, the run keeps the expected, actual and difference images for
+seven days as `visual-differences-*`.
+
+Run the same choice locally, uncommitted work included:
+
+```sh
+pnpm visual:changed                     # verify
+pnpm visual:changed --update-snapshots  # re-record only those components
+```
 
 Behind a proxy, the script passes `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` and
 `NODE_EXTRA_CA_CERTS` into the container, and shares the host's network when the

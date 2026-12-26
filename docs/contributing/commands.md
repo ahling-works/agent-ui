@@ -12,6 +12,7 @@
 | `pnpm verify:packages` | Install packed consumers, typecheck them and exercise hosts in Chromium. |
 | `pnpm gate` | Type checking, contract and component tests, package CLI and clean visual build. |
 | `pnpm visual:linux` | Visual comparison in the pinned Linux browser environment. |
+| `pnpm visual:changed` | The same, for only the components your change can redraw. |
 
 ## Collect release evidence
 
