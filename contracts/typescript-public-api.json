@@ -1745,7 +1745,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "4966526e57ce512a14919aa721c05b79354251213a7597261e8d34a27822787a",
+          "sha256": "737e233c79b1dee74793c6947abcd4d3f3da942220fff6b8e20586f872869fce",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
