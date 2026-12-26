@@ -329,6 +329,20 @@ export default {
       },
     },
   ],
+  AnchoredComments: [
+    {
+      name: 'read-only',
+      label: 'Notes to read',
+      description: 'Show the notes to a person who may not add one.',
+      props: { readOnly: true },
+    },
+    {
+      name: 'no-notes',
+      label: 'No notes yet',
+      description: 'Invite the first note on a text that has none.',
+      props: { threads: [] },
+    },
+  ],
   GuidedReader: [
     {
       name: 'first-stop',

@@ -631,6 +631,10 @@
       "types": "./dist/components/guided-reader/guided-reader.d.ts",
       "import": "./dist/components/guided-reader/guided-reader.js"
     },
+    "./components/anchored-comments": {
+      "types": "./dist/components/anchored-comments/anchored-comments.d.ts",
+      "import": "./dist/components/anchored-comments/anchored-comments.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

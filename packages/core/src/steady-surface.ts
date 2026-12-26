@@ -45,22 +45,18 @@ export function ignoreHeldPress(event: KeyboardEvent): void {
 type FocusHost = LitElement & { readonly state: SurfaceState };
 
 /**
- * Where focus goes when a controlled surface gets its answer.
- *
- * A press asks the host for something and the answer arrives later, or never.
- * Focus may follow the answer only when it is the answer to the latest press
- * and the person has not gone elsewhere since. Separately, a render that
- * removes the focused control must not leave focus on the page.
+ * Keeps focus inside a surface whose own renders would drop it: a state that
+ * makes the content inert for a moment, or a render that removes the control
+ * the person is on.
  */
-export class RequestedFocus {
-  private wanted: { readonly key: string; readonly control: EventTarget | null } | undefined;
-  private committing = false;
+export class KeptFocus {
+  protected committing = false;
   private dropped = false;
-  private parked: HTMLElement | undefined;
+  protected parked: HTMLElement | undefined;
 
-  constructor(private readonly host: FocusHost) {}
+  constructor(protected readonly host: FocusHost) {}
 
-  private get active(): Element | null {
+  protected get active(): Element | null {
     const root = this.host.renderRoot;
     return root instanceof ShadowRoot ? root.activeElement : null;
   }
@@ -69,32 +65,11 @@ export class RequestedFocus {
   get free(): boolean {
     if (!this.host.isConnected) return false;
     if (this.active) return true;
-    const root = this.host.getRootNode();
-    const outer = root instanceof ShadowRoot ? (root.activeElement ?? this.host.ownerDocument.activeElement) : this.host.ownerDocument.activeElement;
-    return outer === null || outer === this.host.ownerDocument.body || (root instanceof ShadowRoot && outer === root.host);
+    const root = this.host.getRootNode() as Document | ShadowRoot;
+    const page = this.host.ownerDocument;
+    const outer = root.activeElement ?? page.activeElement;
+    return outer === null || outer === page.body || ('host' in root && outer === root.host);
   }
-
-  /** The person pressed `control`; focus is owed to the answer named `key`. */
-  ask(key: string, control: EventTarget | null): void {
-    this.wanted = { key, control };
-  }
-
-  forget(): void {
-    this.wanted = undefined;
-    this.parked = undefined;
-  }
-
-  /**
-   * Bind to `focusout`. Leaving the pressed control calls the move off, unless
-   * the element caused it (a render), the window did (it will come back), or
-   * the surface is between states and has made its content inert.
-   */
-  readonly left = (event: FocusEvent): void => {
-    if (!this.wanted || this.committing || event.target !== this.wanted.control) return;
-    if (this.active === event.target) return;
-    if (this.host.state !== 'ready' && event.relatedTarget === null) return;
-    this.wanted = undefined;
-  };
 
   /**
    * Run one Lit commit, noting whether it removed the focused control.
@@ -125,6 +100,39 @@ export class RequestedFocus {
   get lost(): boolean {
     return this.dropped && this.active === null && this.free;
   }
+}
+
+/**
+ * Where focus goes when a controlled surface gets its answer.
+ *
+ * A press asks the host for something and the answer arrives later, or never.
+ * Focus may follow the answer only when it is the answer to the latest press
+ * and the person has not gone elsewhere since.
+ */
+export class RequestedFocus extends KeptFocus {
+  private wanted: { readonly key: string; readonly control: EventTarget | null } | undefined;
+
+  /** The person pressed `control`; focus is owed to the answer named `key`. */
+  ask(key: string, control: EventTarget | null): void {
+    this.wanted = { key, control };
+  }
+
+  forget(): void {
+    this.wanted = undefined;
+    this.parked = undefined;
+  }
+
+  /**
+   * Bind to `focusout`. Leaving the pressed control calls the move off, unless
+   * the element caused it (a render), the window did (it will come back), or
+   * the surface is between states and has made its content inert.
+   */
+  readonly left = (event: FocusEvent): void => {
+    if (!this.wanted || this.committing || event.target !== this.wanted.control) return;
+    if (this.active === event.target) return;
+    if (this.host.state !== 'ready' && event.relatedTarget === null) return;
+    this.wanted = undefined;
+  };
 
   /** True once, when `key` answers the latest press and focus may still move. Loading only delays it. */
   answers(key: string | undefined): boolean {
