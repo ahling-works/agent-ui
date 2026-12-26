@@ -192,6 +192,27 @@ export default {
     description: 'Use a filled search field on a sidebar and give it a descriptive label.',
     props: { label: 'Search documents', value: '', type: 'search', placeholder: 'Search by title or owner', variant: 'filled' },
   }],
+  InlineEdit: [{
+    name: 'unnamed-value',
+    label: 'Unnamed value',
+    description: 'Show the placeholder in place of a value nobody has set, with the edit button beside it.',
+    props: { label: 'Board name', value: '', placeholder: 'Untitled board', required: false },
+  }, {
+    name: 'saving',
+    label: 'Saving a rename',
+    description: 'Keep the accepted value on screen and block further edits while the host saves.',
+    props: { busy: true },
+  }, {
+    name: 'refused-rename',
+    label: 'Refused rename',
+    description: 'Keep the editor open on what was typed and say why the host refused it.',
+    props: { errorMessage: 'A project with this name already exists.' },
+  }, {
+    name: 'read-only-value',
+    label: 'Read-only value',
+    description: 'Show a value people can read and copy when they may not rename it.',
+    props: { readOnly: true },
+  }],
   Timeline: [{
     name: 'latest-milestone',
     label: 'Latest milestone',

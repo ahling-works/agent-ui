@@ -58,7 +58,7 @@ and throws `CapabilityUnavailableError` when the host did not offer it.
 
 | Method | Wire | Requires |
 |---|---|---|
-| `callTool(name, args?)` | `tools/call` | `serverTools` |
+| `callTool(name, args?, { signal?, timeoutMs? })` | `tools/call` | `serverTools`; `timeoutMs` replaces `requestTimeoutMs` for this call |
 | `readResource(uri)` | `resources/read` | `serverResources` |
 | `ping()` | `ping` | nothing |
 | `openLink(url)` | `ui/open-link` | `openLinks`; `http(s)` only, no credentials |

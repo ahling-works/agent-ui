@@ -2,6 +2,7 @@ import { Effect, FileSystem } from 'effect';
 import * as NodeFileSystem from '@effect/platform-node-shared/NodeFileSystem';
 import * as NodeRuntime from '@effect/platform-node-shared/NodeRuntime';
 import { writeControlledHost } from './controlled-host.mts';
+import { writeReactBindings } from './react-bindings.mts';
 import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -301,6 +302,8 @@ async function buildCore() {
     'surface-shell/embedded/strict-policy',
     'combobox/combobox-model',
     'command-palette/fuzzy-match',
+    'markdown/markdown-parser',
+    'people-picker/people-picker-model',
   ]) {
     await bundle(
       `packages/core/src/components/${module}.ts`,
@@ -325,6 +328,7 @@ async function buildProtocols() {
   await transpilePackageModules('ag-ui', await packageModules('ag-ui'));
   await transpilePackageModules('a2ui', await packageModules('a2ui'));
   await transpilePackageModules('sdk', await packageModules('sdk'));
+  await transpilePackageModules('react', await packageModules('react'));
 }
 
 /** Two trees: `draft/` runs in the server and the builder, `server/` in Node only. */
@@ -383,6 +387,7 @@ async function writeCatalogArtifacts() {
     'utf8',
   );
   await writeControlledHost(catalog);
+  await writeReactBindings(catalog);
 
   // U-164: recipes.json, from the SAME already-loaded dist registry every real
   // component's `registerComponent(...)` call above just populated -- the

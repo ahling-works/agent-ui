@@ -1,0 +1,290 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.root {
+  min-inline-size: 0;
+}
+
+/* A pointer drag must not paint a text selection across the rows it passes. */
+.root[data-dragging] {
+  user-select: none;
+  cursor: var(--aui-cursor-grabbing, grabbing);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  padding: var(--aui-space-2, 8px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+/* The row being moved stays in its place until the host answers. It is drawn
+   as lifted (dimmed, with its handle ringed) and the indicator shows the
+   place it would land. */
+.item[data-grabbed] {
+  border-color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+.item[data-grabbed] .content,
+.item[data-grabbed] .position,
+.item[data-grabbed] .steps {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.item[data-grabbed] .grab {
+  border-color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+.item[data-locked] {
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  border-style: dashed;
+}
+
+.grab,
+.step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: var(--aui-space-6, 32px);
+  min-block-size: var(--aui-space-6, 32px);
+  padding: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  background: transparent;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  border-radius: var(--aui-radius-md, 10px);
+  font: inherit;
+  cursor: var(--aui-cursor-button, pointer);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.grab {
+  touch-action: none;
+  cursor: var(--aui-cursor-grab, grab);
+}
+
+.grab:hover,
+.step:hover {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+}
+
+/* A handle that will not pick up says so by cursor and by its mark. It is not
+   dimmed: on a locked row it is the way to the reason, and the reason is read
+   from it. */
+.grab[aria-disabled='true'] {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.grab[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+.grab[aria-disabled='true'] .grip {
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.step:disabled {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+  opacity: var(--aui-opacity-disabled, 0.4);
+}
+
+.step:disabled:hover {
+  background: transparent;
+}
+
+/* Drawn marks rather than glyph characters: a font without the braille or
+   arrow code points would otherwise paint a tofu box in the control. */
+.grip {
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-4, 16px);
+  background-image: radial-gradient(circle, currentColor 1.5px, transparent 1.6px);
+  background-size: var(--aui-space-1, 4px) var(--aui-space-1, 4px);
+}
+
+/* A padlock from two boxes: the body, and a shackle above it. */
+.lock {
+  position: relative;
+  inline-size: var(--aui-space-3, 12px);
+  block-size: var(--aui-space-2, 8px);
+  margin-block-start: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-xs, 2px);
+  background: currentColor;
+}
+
+.lock::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: var(--aui-border-width-thin, 2px);
+  block-size: var(--aui-space-2, 8px);
+  border: var(--aui-border-width-thin, 2px) solid currentColor;
+  border-block-end: 0;
+  border-start-start-radius: var(--aui-radius-sm, 4px);
+  border-start-end-radius: var(--aui-radius-sm, 4px);
+}
+
+/* Physical edges on purpose: up is up in every writing direction, and a
+   logical inline edge would turn this into a sideways arrow under `rtl`. */
+.chevron {
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-top: var(--aui-border-width-thin, 2px) solid currentColor;
+  border-left: var(--aui-border-width-thin, 2px) solid currentColor;
+  transform: translateY(25%) rotate(45deg);
+}
+
+.step[data-direction='down'] .chevron {
+  transform: translateY(-25%) rotate(-135deg);
+}
+
+.position {
+  flex: none;
+  min-inline-size: var(--aui-space-4, 16px);
+  /* The number sits on the first line of the title beside it. */
+  padding-block: var(--aui-space-1, 4px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-normal, 1.5);
+  text-align: end;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  padding-block: var(--aui-space-1, 4px);
+}
+
+/* Each line sets its own direction from its text (`dir="auto"`). Sized to that
+   text and started at the inline start, an English line on a right-to-left
+   page stays under its title rather than jumping to the far edge. */
+.detail,
+.locked-reason {
+  align-self: flex-start;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  min-inline-size: 0;
+}
+
+.title {
+  min-inline-size: 0;
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+
+.status,
+.detail,
+.locked-reason {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  line-height: var(--aui-leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: flex;
+  flex: none;
+  gap: var(--aui-space-1, 4px);
+}
+
+.drop-indicator {
+  block-size: var(--aui-border-width-thick, 4px);
+  border-radius: var(--aui-radius-sm, 4px);
+  background: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+}
+
+/* A list still arriving with nothing in it reserves three rows, so the
+   silhouette laid over it has a box to fill. With items, the box is theirs. */
+.root[data-empty] .items {
+  min-block-size: calc(var(--aui-space-7, 48px) * 3 + var(--aui-space-2, 8px) * 2);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.grab:active,
+.step:active:not(:disabled) {
+  box-shadow: inset 0 0 0 100vmax var(--aui-state-pressed, rgba(255, 255, 255, 0.12));
+  transform: scale(var(--aui-press-scale, 0.98));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .grab,
+  .step {
+    transition: none;
+  }
+
+  .grab:active,
+  .step:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* A forced palette drops backgrounds, which is what the grip, the padlock and
+   the indicator are drawn with. Each is redrawn in a system colour here. */
+@media (forced-colors: active) {
+  .drop-indicator {
+    outline: var(--aui-border-width-thin, 2px) solid;
+  }
+
+  .grip {
+    forced-color-adjust: none;
+    background-image: radial-gradient(circle, ButtonText 1.5px, transparent 1.6px);
+  }
+
+  .lock {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  .lock::before {
+    border-color: ButtonText;
+  }
+
+  .item[data-grabbed] {
+    outline: var(--aui-border-width-thin, 2px) solid Highlight;
+  }
+}

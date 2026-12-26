@@ -267,6 +267,68 @@ export default {
       },
     },
   ],
+  SortableList: [
+    {
+      name: 'setup-steps',
+      label: 'Setup steps in order',
+      description: 'Sequence the steps of a plan with position numbers, keeping a finished step locked in place.',
+      props: {
+        label: 'Registration desk setup',
+        numbered: true,
+        items: [
+          { id: 'power', title: 'Run power to the desk', statusLabel: 'Done', locked: true, lockedReason: 'This step is already finished.' },
+          { id: 'printer', title: 'Set up the badge printer', detail: 'Load the blank badges before testing.', statusLabel: 'In progress' },
+          { id: 'signs', title: 'Put out the queue signs' },
+          { id: 'test', title: 'Print a test badge' },
+        ],
+      },
+    },
+    {
+      name: 'frozen-queue',
+      label: 'Queue with reordering switched off',
+      description: 'Keep a queue readable while its order is settled and cannot be changed.',
+      props: {
+        label: 'Speaker order',
+        numbered: false,
+        disabled: true,
+        items: [
+          { id: 'welcome', title: 'Welcome and housekeeping', statusLabel: '5 minutes' },
+          { id: 'keynote', title: 'Opening keynote', statusLabel: '30 minutes' },
+          { id: 'panel', title: 'Volunteer panel', statusLabel: '20 minutes' },
+        ],
+      },
+    },
+  ],
+  LiveFrame: [
+    {
+      name: 'paused-person-in-control',
+      label: 'Paused with a person in control',
+      description: 'Show a paused session a person has taken over, with the buttons that ask to resume it or hand it back.',
+      props: {
+        label: 'Supplier portal session',
+        status: 'paused',
+        activity: 'Waiting while you sign in to the supplier portal.',
+        capturedAtLabel: 'Captured 40 seconds ago',
+        controlState: 'person',
+      },
+    },
+    {
+      name: 'ended-session',
+      label: 'Ended session',
+      description: 'Keep the last known state of a finished session readable, with no controls left to ask for.',
+      props: {
+        label: 'Invoice download session',
+        status: 'ended',
+        activity: 'Downloaded three invoices and closed the browser.',
+        capturedAtLabel: 'Ended 2 minutes ago',
+        pointer: undefined,
+        controlState: 'none',
+        controllable: false,
+        pausable: false,
+        expandable: false,
+      },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',

@@ -3,6 +3,8 @@ export * from './types.js';
 export * from './protocol.js';
 export * from './bridge.js';
 export * from './server.js';
+export * from './app.js';
+export * from './document.js';
 export * from './sandbox.js';
 export * from './host-peer.js';
 export {

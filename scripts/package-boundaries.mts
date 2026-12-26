@@ -83,6 +83,7 @@ export const BOUNDARY_MATRIX: Record<string, string[]> = {
   ],
   '@ahling_dev/agent-ui-a2ui': ['@ahling_dev/agent-ui-core'],
   '@ahling_dev/agent-ui-sdk': ['@ahling_dev/agent-ui-core'],
+  '@ahling_dev/agent-ui-react': ['@ahling_dev/agent-ui-core'],
   '@ahling_dev/agent-ui-studio': [
     '@ahling_dev/agent-ui-core',
     '@ahling_dev/agent-ui-mcp-apps',

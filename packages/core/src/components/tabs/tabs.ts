@@ -201,6 +201,12 @@ export class Tabs extends SurfaceElement {
     return index >= 0 ? index : 0;
   }
 
+  /** Moves focus to the selected tab, the strip's one Tab stop, so a host can send focus here by reference. */
+  override focus(options?: FocusOptions): void {
+    // Null until first connected, where native focus() does nothing either.
+    this.shadowRoot?.querySelectorAll<HTMLButtonElement>('.tab')[this.tabStopIndex]?.focus(options);
+  }
+
   private select(index: number): void {
     const tab = this.validatedTabs?.[index];
     if (!tab) return;

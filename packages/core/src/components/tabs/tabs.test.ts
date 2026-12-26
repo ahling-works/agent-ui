@@ -204,6 +204,12 @@ describe('Tabs element', () => {
     }
   });
 
+  it('sends host focus to the selected tab', async () => {
+    const el = await mount({ current: 'people' });
+    el.focus();
+    expect(el.shadowRoot?.activeElement).toBe(tabButtons(el)[2]);
+  });
+
   it('keeps focus on the same tab identity when tabs reorder', async () => {
     const el = await mount({ current: 'documents' });
     tabButtons(el)[1]?.focus();
@@ -284,5 +290,9 @@ describe('Tabs entry', () => {
     }));
     expect(TabsEntry.props.shape.tabs?.safeParse(duplicate).success).toBe(false);
     expect(TabsEntry.props.shape.tabs?.safeParse(oversized).success).toBe(false);
+  });
+
+  it('ignores focus before it is connected', () => {
+    expect(() => document.createElement('aui-tabs').focus()).not.toThrow();
   });
 });

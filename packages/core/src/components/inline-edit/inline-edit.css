@@ -1,0 +1,226 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* One row in both modes, and the same height in both: the text and the input
+   that replaces it share a line box and an edge, so opening the editor moves
+   nothing below it. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  min-inline-size: 0;
+  min-block-size: var(--aui-space-6, 32px);
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.value,
+.input {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: var(--aui-border-width-hairline, 1px) solid transparent;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Reading is one row that never wraps as a row: a long value wraps inside its
+   own box, and the edit button stays beside its first line instead of dropping
+   underneath the text it belongs to. */
+.root:not([data-editing]) {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.value {
+  flex: 0 1 auto;
+  border: 0;
+  /* Centres a single line in the row's minimum height, as the input is. */
+  padding-block: var(--aui-space-1, 4px);
+  line-height: var(--aui-leading-normal, 1.5);
+  overflow-wrap: anywhere;
+}
+
+/* Offline keeps the value and adds the notice under it. */
+.root + .state {
+  margin-block-start: var(--aui-space-2, 8px);
+}
+
+/* A placeholder is not a value, and has to look like it is not. */
+.value[data-unset] {
+  color: var(--aui-text-muted, #7f91a5);
+}
+
+.input {
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-block-size: var(--aui-space-6, 32px);
+  margin: 0;
+  padding: 0 var(--aui-space-2, 8px);
+  border-color: var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+  background: var(--aui-surface-sunken, #03070d);
+  transition: border-color var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.input::placeholder {
+  color: var(--aui-text-muted, #7f91a5);
+  opacity: 1;
+}
+
+.input:hover:not([readonly]):not([aria-invalid='true']) {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+.input[readonly] {
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--aui-color-danger, #ea8270);
+}
+
+.edit {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--aui-space-6, 32px);
+  block-size: var(--aui-space-6, 32px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aui-radius-md, 10px);
+  background: transparent;
+  color: var(--aui-text-soft, #b9c5d2);
+  cursor: var(--aui-cursor-button, pointer);
+  transition: background var(--aui-dur-fast, 140ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.edit svg {
+  inline-size: var(--aui-space-4, 16px);
+  block-size: var(--aui-space-4, 16px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edit:hover:not([aria-disabled='true']) {
+  background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10));
+  color: var(--aui-text, #f7f9fc);
+}
+
+/* Still a tab stop, so it has to look like the press will be dropped. */
+.edit[aria-disabled='true'] {
+  opacity: var(--aui-opacity-disabled, 0.4);
+  cursor: var(--aui-cursor-disabled, not-allowed);
+}
+
+/* A thumb needs more than a pointer does. */
+@media (pointer: coarse) {
+  .edit {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .input {
+    min-block-size: 44px;
+  }
+}
+
+.status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--aui-space-6, 32px);
+  gap: var(--aui-space-1, 4px);
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+/* The region stays mounted so its text can be announced; while it says
+   nothing it takes no room and adds no gap. */
+.status:empty,
+.message:empty {
+  display: none;
+}
+
+.status::before {
+  content: '';
+  flex: none;
+  inline-size: var(--aui-space-2, 8px);
+  block-size: var(--aui-space-2, 8px);
+  border-radius: var(--aui-radius-full, 9999px);
+  background: currentColor;
+  animation: inline-edit-saving var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
+}
+
+@keyframes inline-edit-saving {
+  to {
+    opacity: var(--aui-opacity-disabled, 0.4);
+  }
+}
+
+/* Weight as well as colour, for the reason Field gives: colour alone leaves a
+   reader who cannot see it with nothing. */
+.message {
+  flex: 1 1 100%;
+  color: var(--aui-color-danger, #ea8270);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.edit:focus-visible,
+.input:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.input:focus-visible {
+  border-color: var(--aui-line-strong, rgba(255, 255, 255, 0.50));
+}
+
+/* The silhouette is laid over the reading row, so it is one line tall and
+   stops short of the row's end, where the edit button will be. */
+.state-skeleton .sk-line {
+  inline-size: 60%;
+}
+
+/* Forced colors maps the normal and danger edges to one system colour, so an
+   invalid editor is told apart by weight as well. */
+@media (forced-colors: active) {
+  .input[aria-invalid='true'] {
+    border-width: var(--aui-border-width-thin, 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input,
+  .edit {
+    transition: none;
+  }
+
+  .status::before {
+    animation: none;
+  }
+}
+
+/* With a 44px edit target the row is taller, so the first line of the value
+   and the saving note centre on the button instead of sitting above it. */
+@media (pointer: coarse) {
+  .value {
+    padding-block: calc((44px - 1lh) / 2);
+  }
+
+  .status {
+    min-block-size: 44px;
+  }
+}

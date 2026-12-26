@@ -139,6 +139,10 @@
       "types": "./dist/components/button/button.d.ts",
       "import": "./dist/components/button/button.js"
     },
+    "./components/calendar": {
+      "types": "./dist/components/calendar/calendar.d.ts",
+      "import": "./dist/components/calendar/calendar.js"
+    },
     "./components/callout": {
       "types": "./dist/components/callout/callout.d.ts",
       "import": "./dist/components/callout/callout.js"
@@ -275,6 +279,10 @@
       "types": "./dist/components/honest-state/honest-state.d.ts",
       "import": "./dist/components/honest-state/honest-state.js"
     },
+    "./components/inline-edit": {
+      "types": "./dist/components/inline-edit/inline-edit.d.ts",
+      "import": "./dist/components/inline-edit/inline-edit.js"
+    },
     "./components/inspection-summary": {
       "types": "./dist/components/inspection-summary/inspection-summary.d.ts",
       "import": "./dist/components/inspection-summary/inspection-summary.js"
@@ -290,6 +298,10 @@
     "./components/list-row": {
       "types": "./dist/components/list-row/list-row.d.ts",
       "import": "./dist/components/list-row/list-row.js"
+    },
+    "./components/markdown": {
+      "types": "./dist/components/markdown/markdown.d.ts",
+      "import": "./dist/components/markdown/markdown.js"
     },
     "./components/meeting-brief": {
       "types": "./dist/components/meeting-brief/meeting-brief.d.ts",
@@ -334,6 +346,10 @@
     "./components/pagination": {
       "types": "./dist/components/pagination/pagination.d.ts",
       "import": "./dist/components/pagination/pagination.js"
+    },
+    "./components/people-picker": {
+      "types": "./dist/components/people-picker/people-picker.d.ts",
+      "import": "./dist/components/people-picker/people-picker.js"
     },
     "./components/person-profile": {
       "types": "./dist/components/person-profile/person-profile.d.ts",
@@ -562,6 +578,14 @@
     "./components/kanban": {
       "types": "./dist/components/kanban/kanban.d.ts",
       "import": "./dist/components/kanban/kanban.js"
+    },
+    "./components/sortable-list": {
+      "types": "./dist/components/sortable-list/sortable-list.d.ts",
+      "import": "./dist/components/sortable-list/sortable-list.js"
+    },
+    "./components/live-frame": {
+      "types": "./dist/components/live-frame/live-frame.d.ts",
+      "import": "./dist/components/live-frame/live-frame.js"
     },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",

@@ -821,6 +821,70 @@
         "state-glyph"
       ]
     },
+    "Calendar": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "headingLevel": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "markedDates": {
+          "optional": true
+        },
+        "max": {
+          "optional": true
+        },
+        "min": {
+          "optional": true
+        },
+        "month": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "today": {
+          "optional": true
+        },
+        "unavailableDates": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        },
+        "weekStartsOn": {
+          "optional": true
+        }
+      },
+      "events": {
+        "DateSelectRequested": {
+          "browserName": "aui-calendar-date-select-requested"
+        },
+        "MonthChangeRequested": {
+          "browserName": "aui-calendar-month-change-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "day",
+        "dot",
+        "grid",
+        "header",
+        "heading",
+        "next",
+        "note",
+        "previous",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "weekday"
+      ]
+    },
     "Callout": {
       "props": {
         "state": {
@@ -2585,6 +2649,55 @@
         "value"
       ]
     },
+    "InlineEdit": {
+      "props": {
+        "busy": {
+          "optional": true
+        },
+        "errorMessage": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "maxlength": {
+          "optional": true
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "readOnly": {
+          "optional": true
+        },
+        "required": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "value": {
+          "optional": false
+        }
+      },
+      "events": {
+        "CancelRequested": {
+          "browserName": "aui-inline-edit-cancel-requested"
+        },
+        "CommitRequested": {
+          "browserName": "aui-inline-edit-commit-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "edit-button",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "value"
+      ]
+    },
     "InspectionSummary": {
       "props": {
         "counts": {
@@ -2911,6 +3024,112 @@
         "status",
         "time",
         "title"
+      ]
+    },
+    "LiveFrame": {
+      "props": {
+        "activity": {
+          "optional": true
+        },
+        "capturedAtLabel": {
+          "optional": true
+        },
+        "controlState": {
+          "optional": true
+        },
+        "controllable": {
+          "optional": true
+        },
+        "displayMode": {
+          "optional": true
+        },
+        "expandable": {
+          "optional": true
+        },
+        "frameAlt": {
+          "optional": true
+        },
+        "frameUrl": {
+          "optional": true
+        },
+        "height": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "pausable": {
+          "optional": true
+        },
+        "pointer": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": false
+        },
+        "width": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ControlRequested": {
+          "browserName": "aui-live-frame-control-requested"
+        },
+        "Expanded": {
+          "browserName": "aui-live-frame-expand-requested"
+        },
+        "PlaybackRequested": {
+          "browserName": "aui-live-frame-playback-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "action",
+        "actions",
+        "activity",
+        "announcer",
+        "captured",
+        "control",
+        "expand",
+        "frame",
+        "image",
+        "label",
+        "pointer",
+        "root",
+        "stage",
+        "stale",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status"
+      ]
+    },
+    "Markdown": {
+      "props": {
+        "headingLevel": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "text": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "code-block",
+        "content",
+        "link",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "table"
       ]
     },
     "MeetingBrief": {
@@ -3436,6 +3655,67 @@
         "ellipsis",
         "list",
         "page",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
+    "PeoplePicker": {
+      "props": {
+        "busy": {
+          "optional": true
+        },
+        "disabled": {
+          "optional": true
+        },
+        "label": {
+          "optional": false
+        },
+        "max": {
+          "optional": true
+        },
+        "multiple": {
+          "optional": true
+        },
+        "placeholder": {
+          "optional": true
+        },
+        "results": {
+          "optional": true
+        },
+        "resultsRequestId": {
+          "optional": true
+        },
+        "selected": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "AddRequested": {
+          "browserName": "aui-people-picker-add-requested"
+        },
+        "QueryChanged": {
+          "browserName": "aui-people-picker-query-changed"
+        },
+        "RemoveRequested": {
+          "browserName": "aui-people-picker-remove-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "chip",
+        "chips",
+        "feedback",
+        "field",
+        "input",
+        "label",
+        "list",
+        "option",
+        "remove",
         "root",
         "state",
         "state-action",
@@ -4411,6 +4691,47 @@
         "thumb",
         "track",
         "value"
+      ]
+    },
+    "SortableList": {
+      "props": {
+        "disabled": {
+          "optional": true
+        },
+        "items": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "numbered": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {
+        "ReorderRequested": {
+          "browserName": "aui-sortable-list-reorder-requested"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "announcer",
+        "detail",
+        "grab",
+        "item",
+        "items",
+        "locked-reason",
+        "position",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "step",
+        "title"
       ]
     },
     "SourceChips": {

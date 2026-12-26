@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "102ac6d",
+  "commit": "cc57573",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -371,6 +371,21 @@
       ],
       "variants": 24,
       "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Calendar": {
+      "tagName": "aui-calendar",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -989,6 +1004,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "InlineEdit": {
+      "tagName": "aui-inline-edit",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "InspectionSummary": {
       "tagName": "aui-inspection-summary",
       "states": [
@@ -1076,6 +1106,36 @@
       ],
       "variants": 5,
       "surfaces": 30,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "LiveFrame": {
+      "tagName": "aui-live-frame",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 18,
+      "surfaces": 108,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "Markdown": {
+      "tagName": "aui-markdown",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 6,
+      "surfaces": 36,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1246,6 +1306,21 @@
     },
     "Pagination": {
       "tagName": "aui-pagination",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PeoplePicker": {
+      "tagName": "aui-people-picker",
       "states": [
         "loading",
         "streaming",
@@ -1591,6 +1666,21 @@
     },
     "Slider": {
       "tagName": "aui-slider",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SortableList": {
+      "tagName": "aui-sortable-list",
       "states": [
         "loading",
         "streaming",
