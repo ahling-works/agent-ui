@@ -3,7 +3,7 @@
   "version": "0.14.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.1",
+  "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": "24.18.1"
   },
@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b",
     "new:component": "tsx tools/generator/cli.ts",
+    "snapshot": "node ./scripts/snapshot.mts",
     "snapshot:catalog": "pnpm build:packages && vitest run --config vitest.snapshot.config.ts",
     "snapshot:a11y": "pnpm build:packages && vitest run --config vitest.a11y-report.config.ts",
     "snapshot:ag-ui": "tsx ./scripts/snapshot-ag-ui.mts",
@@ -60,7 +61,7 @@
     "tsx": "4.23.12",
     "typescript": "5.9.3",
     "vite": "7.3.8",
-    "vitest": "4.1.11",
+    "vitest": "4.1.12",
     "zod": "^4.6.7"
   },
   "pnpm": {

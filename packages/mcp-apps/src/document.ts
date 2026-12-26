@@ -47,7 +47,9 @@ function escapeAs(script: string, character: RegExp, escape: string): string {
  */
 function escapeScript(script: string): string {
   const settled = escapeAs(script.replace(/\r\n?/g, '\n'), /(\\*)\0/g, '\\x00');
-  return escapeAs(settled, /(\\*)<!--/g, '\\x3c!--').replace(/<\/script/gi, (match) => `<\\${match.slice(1)}`);
+  // Only the two together keep the element open. Alone, `<!--` may be code: `x<!--y`.
+  const closed = /<script/i.test(settled) ? escapeAs(settled, /(\\*)<!--/g, '\\x3c!--') : settled;
+  return closed.replace(/<\/script/gi, (match) => `<\\${match.slice(1)}`);
 }
 
 /** The same breakout for a stylesheet. `\3c` is a CSS escape for `<`, valid in strings and URLs. */

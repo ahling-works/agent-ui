@@ -23,7 +23,9 @@ The document is `{ schemaVersion: 1, packages: [...] }`, written as stable
 pretty-printed JSON. Text is normalized before hashing — carriage returns
 removed, trailing whitespace trimmed — so a line-ending difference is not a
 contract change. That normalization assumes the `eol=lf` pin in
-[`.gitattributes`](../../.gitattributes).
+[`.gitattributes`](../../.gitattributes). The members of unions and of object
+type literals are sorted first, because TypeScript writes them in the order it
+happened to meet them. Interfaces, tuples, overloads and parameters are not.
 
 Three structural rules are enforced while building it, independently of the
 baseline:

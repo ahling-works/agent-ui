@@ -1,6 +1,6 @@
 /**
  * Known arrival-state geometry debt, reviewed against the state design
- * language and verified by the `visual-baselines` workflow on the pinned
+ * language and verified by `pnpm visual:linux` on the pinned
  * Playwright Linux image -- the only environment whose font metrics this
  * repo's geometry is recorded in.
  *

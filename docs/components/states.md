@@ -198,8 +198,7 @@ them cannot forget any of the three.
 ### Silhouettes, and what the guard asks of them
 
 A silhouette is the SHAPE of the layout that is coming, not a generic block the
-real content then displaces. Seventy-four of the eighty-one catalog entries
-draw a shaped one — `user-card` and `list-row` a portrait beside a name,
+real content then displaces. Most catalog entries draw a shaped one — `user-card` and `list-row` a portrait beside a name,
 `record-header` a portrait over a title and its facts, `data-grid` its header
 rule above three rows of cells at its own column count, `chart` bars above an
 axis, `stepper` its markers in a row, `breadcrumb` its trail of links,
@@ -210,7 +209,7 @@ heading over a body block, `app-host` and `surface-shell` the one panel their
 content will occupy, `split-shell` its two panels side by side, and the eight
 remaining layout primitives — `box`, `center`, `container`, `flex`, `grid`,
 `simple-grid`, `stack`, `wrap` — plus `aspect-ratio` the single block their
-children will fill. The remaining seven — `flow`, `menu`, `number-input`,
+children will fill. A few — `flow`, `menu`, `number-input`,
 `page-header`, `pagination`, `skeleton` and `spacer` — keep the honest default
 of three lines, because three lines is what they are.
 

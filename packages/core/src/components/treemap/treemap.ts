@@ -136,8 +136,6 @@ export class Treemap extends SurfaceElement {
 
   private model: Model | undefined;
   private rects: readonly Rect[] = [];
-  /** The level the person asked to leave, until another one is shown. */
-  private leaving: string | undefined;
   /** The levels of the last picture drawn, to find the way back after going up. */
   private drawnPath: readonly string[] = [];
   private observer: ResizeObserver | undefined;
@@ -175,12 +173,11 @@ export class Treemap extends SurfaceElement {
   protected override updated(): void {
     this.watchSize();
     const path = this.crumbs.map(({ id }) => id);
-    if (this.leaving !== undefined && path.at(-1) !== this.leaving) {
-      // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
-      // No control has this key: once the level is drawn, the fallback picks where to arrive.
-      if (this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') this.focusReturn.focus('arrival');
-      this.leaving = undefined;
-    }
+    const crumbs = this.shadowRoot?.activeElement;
+    const buttons = crumbs?.localName === 'aui-breadcrumb' ? crumbs.shadowRoot : undefined;
+    // The breadcrumb redraws after this. A level drawn as plain text drops the button under the person's keyboard, so act before it does.
+    // No control has this key: once the level is drawn, the fallback picks where to arrive.
+    if (buttons && [...buttons.querySelectorAll('button')].indexOf(buttons.activeElement as HTMLButtonElement) >= path.length - 1) this.focusReturn.focus('arrival');
     if (this.stateKind === 'ready' || this.stateKind === 'empty') this.drawnPath = path;
   }
 
@@ -252,8 +249,6 @@ export class Treemap extends SurfaceElement {
   }
 
   private report(name: 'open-requested' | 'level-requested', id: string): void {
-    // Before the event: a host may answer inside it.
-    this.leaving = name === 'level-requested' ? this.crumbs.at(-1)?.id : undefined;
     this.dispatchEvent(new CustomEvent<TreemapNavigateDetail>(`aui-treemap-${name}`, {
       detail: { id }, bubbles: true, composed: true,
     }));
@@ -319,8 +314,9 @@ export class Treemap extends SurfaceElement {
     return html`<span class="sk-block silhouette"></span>`;
   }
 
-  protected override renderStreaming(): TemplateResult {
-    return html`<div class="arriving">${this.model && this.model.tiles.length > 0 ? this.renderReady() : nothing}${this.renderStateBlock('streaming')}</div>`;
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return Boolean(this.model?.tiles.length);
   }
 
   /** The way up belongs to every state; see the class comment. */

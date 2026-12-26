@@ -79,6 +79,10 @@ export class AudioPlayback extends SurfaceElement {
     target.valueAsNumber = this.positionSeconds;
   }
 
+  protected override get reservesReadyBox(): boolean {
+    return true;
+  }
+
   protected override renderReady() {
     const context = getLocaleContext(this);
     const play = formatMessage(context, 'audioPlayback.play', 'Play');

@@ -16,11 +16,10 @@
  *
  * The fix is to have exactly ONE recording environment and make every verifier
  * be that environment. `mcr.microsoft.com/playwright:v<version>-noble` is that
- * environment: this script runs the suite in it locally, and
- * `.github/workflows/gate.yml` invokes this same script on its host runner. A
- * baseline recorded here is byte-comparable in CI because nothing about the
- * renderer differs between the two -- same OS image, same fonts, same Chromium
- * build shipped inside the tag.
+ * environment: this script runs the suite in it, wherever the script itself
+ * runs. A baseline recorded on one machine is byte-comparable on another because
+ * nothing about the renderer differs between the two -- same OS image, same
+ * fonts, same Chromium build shipped inside the tag.
  *
  * The image tag is read from the installed `@playwright/test` version rather
  * than hardcoded, so bumping Playwright cannot silently leave the container on
@@ -44,6 +43,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { proxyArguments } from './docker-proxy.mts';
 import {
   moduleVolumeNames,
   moduleVolumeNamespace,
@@ -57,6 +57,8 @@ const repoRoot = join(here, '../..');
 const playwrightVersion = JSON.parse(
   readFileSync(join(repoRoot, 'node_modules/@playwright/test/package.json'), 'utf8'),
 ).version;
+// The one pnpm version this repository names, so the container cannot lag behind it.
+const { packageManager } = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8'));
 const image = `mcr.microsoft.com/playwright:v${playwrightVersion}-noble`;
 
 /**
@@ -90,7 +92,7 @@ const githubActionsEnvironment =
 // directory it did not create (one a different pnpm version wrote) when there
 // is no TTY to ask on, and aborts the whole run.
 const script = [
-  'npm i -g pnpm@10.17.1 --silent >/dev/null 2>&1',
+  `npm i -g ${packageManager} --silent >/dev/null 2>&1`,
   'pnpm install --frozen-lockfile --config.store-dir=/pnpm-store --config.confirmModulesPurge=false',
   'pnpm build:packages',
   'pnpm exec playwright test "$@"',
@@ -121,6 +123,7 @@ const args = [
   '-e',
   'CI=1',
   ...githubActionsEnvironment,
+  ...proxyArguments(),
   '-w',
   '/work',
   image,

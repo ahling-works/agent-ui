@@ -62,6 +62,10 @@ export class Combobox extends SurfaceElement {
     return this.requireNonBlank(super.stateKind, this.label ?? '');
   }
 
+  protected override get reservesReadyBox(): boolean {
+    return true;
+  }
+
   protected override renderLoading(): TemplateResult {
     return html`<span class="sk-block"></span>`;
   }

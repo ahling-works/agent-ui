@@ -35,6 +35,11 @@ export class Heading extends SurfaceElement {
     return this.requireNonBlank(super.stateKind, this.text ?? '');
   }
 
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return Boolean(this.text?.trim());
+  }
+
   protected override renderLoading(): TemplateResult {
     return html`<span class="sk-line"></span>`;
   }

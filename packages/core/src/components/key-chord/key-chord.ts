@@ -38,6 +38,11 @@ export class KeyChord extends SurfaceElement {
     return this.keys.length ? 'ready' : 'empty';
   }
 
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return this.keys.length > 0;
+  }
+
   protected override renderReady() {
     const sequence = this.kind === 'sequence';
     const spoken = this.keys.map(key => key.spoken).join(sequence ? ', then ' : ' plus ');

@@ -48,6 +48,10 @@ export class Disclosure extends SurfaceElement {
     </details>`;
   }
 
+  protected override get reservesReadyBox(): boolean {
+    return true;
+  }
+
   protected override renderLoading(): TemplateResult {
     return html`<span class="sk-line"></span>`;
   }
