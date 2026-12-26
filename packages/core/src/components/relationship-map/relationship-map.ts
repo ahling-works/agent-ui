@@ -169,7 +169,8 @@ export class RelationshipMap extends SurfaceElement {
     if (!RELATIONSHIP_MAP_VIEWS.includes(this.view)) return 'error';
     if (supplied === 'loading' || supplied === 'empty') return supplied;
     if (this.index.size === 0) return supplied === 'ready' ? 'empty' : supplied;
-    return this.near ? supplied : 'error';
+    // While the records arrive, the middle one may not be among them yet.
+    return this.near || supplied === 'streaming' ? supplied : 'error';
   }
 
   protected override renderStateView(kind: SurfaceState): TemplateResult {

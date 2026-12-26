@@ -115,6 +115,15 @@ describe('RelationshipMap bad input', () => {
     expect(stateKind(await mount(props))).toBe('error');
   });
 
+  it('waits for a middle record that has not arrived', async () => {
+    const el = await mount({ centerId: 'later', state: 'streaming' });
+    expect(stateKind(el)).toBe('streaming');
+    expect(el.shadowRoot!.querySelector('.waiting')).not.toBeNull();
+    el.state = 'ready';
+    await el.updateComplete;
+    expect(stateKind(el)).toBe('error');
+  });
+
   it('is empty with no records, and says nothing is wrong while they arrive', async () => {
     expect(stateKind(await mount({ records: [], links: [], centerId: '' }))).toBe('empty');
     expect(stateKind(await mount({ records: [], links: [], centerId: '', state: 'streaming' }))).toBe('streaming');
