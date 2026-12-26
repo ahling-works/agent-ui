@@ -36,7 +36,7 @@ describe('buildMcpAppDocument', () => {
   });
 
   it('keeps an HTML comment opener valid in a unicode regular expression', async () => {
-    const html = await buildMcpAppDocument({ title: 'Inbox', script: 'globalThis.pattern = /^<!--x-->/u;' });
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: 'globalThis.pattern = /^<!--x-->/u; // <script' });
     const source = /globalThis\.pattern = \/(.*)\/u;/.exec(html)?.[1] ?? '';
 
     expect(html).not.toContain('<!--');
@@ -44,7 +44,7 @@ describe('buildMcpAppDocument', () => {
   });
 
   it('keeps what an already escaped comment opener or NUL means', async () => {
-    const program = 'globalThis.out = ["a<!-- b -->c".replace(/\\<!--[^]*?-->/g, ""), "\\\\<!--", "\\\0"];';
+    const program = 'globalThis.out = ["a<!-- b -->c".replace(/\\<!--[^]*?-->/g, ""), "\\\\<!--", "\\\0"]; // <script';
     const html = await buildMcpAppDocument({ title: 'Inbox', script: program });
     const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)?.[1] ?? '';
     const run = new Function('globalThis', script) as (scope: { out?: unknown }) => void;
@@ -59,6 +59,11 @@ describe('buildMcpAppDocument', () => {
     for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>', '<img src="x"onerror=x()>', "<p title=it's onclick=x()>", '<!-- <a title="x> --><b onclick="go()">', '<!--><b onclick=x()>-->']) {
       await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body })).rejects.toThrow('inline event handlers');
     }
+  });
+
+  it('leaves a comment opener that is code alone', async () => {
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: 'let y = 1; globalThis.less = 0<!--y;' });
+    expect(html).toContain('0<!--y');
   });
 
   it('reads long markup once, whatever is left open in it', async () => {
