@@ -408,6 +408,32 @@ export default {
       },
     },
   ],
+  PeoplePicker: [
+    {
+      name: 'nobody-chosen-yet',
+      label: 'Nobody chosen yet',
+      description: 'Start from an empty field with suggested people ready before anything is typed.',
+      props: { label: 'Share with', selected: [] },
+    },
+    {
+      name: 'single-owner',
+      label: 'Single owner',
+      description: 'Hold one person at a time; choosing someone else asks the host to replace them.',
+      props: {
+        label: 'Owner', multiple: false, max: undefined, placeholder: 'Search for a new owner',
+        selected: [{ id: 'u-marcus', name: 'Marcus Wright', detail: 'Design lead' }],
+      },
+    },
+    {
+      name: 'limit-reached',
+      label: 'Limit reached',
+      description: 'Explain why no one else can be added once the most people allowed are chosen.',
+      props: {
+        label: 'Approvers', max: 2,
+        selected: [{ id: 'u-maria', name: 'Maria Santos' }, { id: 'u-mei', name: 'Mei Tanaka' }],
+      },
+    },
+  ],
   NumberInput: [
     {
       name: 'quarter-hour-estimate',

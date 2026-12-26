@@ -339,6 +339,10 @@
       "types": "./dist/components/pagination/pagination.d.ts",
       "import": "./dist/components/pagination/pagination.js"
     },
+    "./components/people-picker": {
+      "types": "./dist/components/people-picker/people-picker.d.ts",
+      "import": "./dist/components/people-picker/people-picker.js"
+    },
     "./components/person-profile": {
       "types": "./dist/components/person-profile/person-profile.d.ts",
       "import": "./dist/components/person-profile/person-profile.js"

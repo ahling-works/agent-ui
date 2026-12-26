@@ -90,6 +90,7 @@ export const COMPONENTS = [
   'output-tray',
   'page-header',
   'pagination',
+  'people-picker',
   'person-profile',
   'popover',
   'process-map',
