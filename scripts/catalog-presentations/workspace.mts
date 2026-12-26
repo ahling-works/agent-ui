@@ -950,4 +950,25 @@ export default {
       },
     },
   ],
+  Treemap: [
+    {
+      name: 'hours-by-project',
+      label: 'Hours by project',
+      description: 'One level with a unit and no way further down, for seeing where a month of work went.',
+      props: {
+        label: 'Hours by project, March', format: 'number', unit: 'hours', total: undefined, path: undefined,
+        items: [
+          { id: 'site', label: 'Website refresh', value: 142 }, { id: 'support', label: 'Customer support', value: 96 },
+          { id: 'onboarding', label: 'Onboarding', value: 58 }, { id: 'research', label: 'Research', value: 41, detail: 'Eight interviews' },
+          { id: 'admin', label: 'Admin', value: 22 }, { id: 'training', label: 'Training', value: 14 }, { id: 'events', label: 'Events', value: 9 },
+        ],
+      },
+    },
+    {
+      name: 'as-a-table',
+      label: 'Starting with the table',
+      description: 'The same breakdown for someone who would rather read the numbers, with the unlisted rest as Other.',
+      props: { preferTable: true },
+    },
+  ],
 };
