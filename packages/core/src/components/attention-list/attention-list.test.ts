@@ -132,16 +132,25 @@ describe('AttentionList requests', () => {
     expect(said(el)).toBe('');
     key(el, 'hide:b').click();
     await set(el, { items: ITEMS.slice(2) });
-    expect(said(el)).toBe('Problem b is hidden. Hiding it did not fix it.');
+    expect(said(el)).toBe('Problem b is no longer listed.');
   });
 });
 
 describe('AttentionList refused hide', () => {
-  it('does not claim a notice was hidden when it leaves after the host kept it', async () => {
+  it('waits through equal lists, and says only that the notice went', async () => {
     const el = await mount();
     key(el, 'hide:b').click();
     await set(el, { items: structuredClone(ITEMS) });
+    expect(said(el)).toBe('');
     await set(el, { items: ITEMS.filter(({ id }) => id !== 'b') });
+    expect(said(el)).toBe('Problem b is no longer listed.');
+  });
+
+  it('says nothing about a notice missing only while the list loads', async () => {
+    const el = await mount();
+    key(el, 'hide:b').click();
+    await set(el, { items: [], state: 'loading' });
+    await set(el, { items: ITEMS, state: 'ready' });
     expect(said(el)).toBe('');
   });
 });
@@ -164,6 +173,14 @@ describe('AttentionList focus', () => {
     key(el, 'act:a').focus();
     await set(el, { items: [item('a'), item('b', { actionLabel: 'Open logs' })] });
     expect(focused(el)).toBe('heading');
+  });
+
+  it('does not pull the page back when a notice arrives long after the last one left', async () => {
+    const el = await mount({ items: ITEMS.slice(0, 1) });
+    key(el, 'hide:a').focus();
+    await set(el, { items: [] });
+    await set(el, { items: ITEMS.slice(1) });
+    expect(focused(el)).toBeUndefined();
   });
 
   it('moves to the same control of the next item when the focused one leaves', async () => {

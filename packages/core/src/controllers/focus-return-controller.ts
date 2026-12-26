@@ -4,8 +4,13 @@ import { whenPersonMoves } from './person-moved.js';
 export type FocusReturnHost = ReactiveControllerHost & HTMLElement;
 
 export interface FocusReturnOptions {
-  /** False while the controls on show are not the ones to choose from, so a claim waits. Defaults to true. */
-  readonly available?: () => boolean;
+  /**
+   * False while the controls on show are not the ones to choose from, so a
+   * claim waits. True when what is drawn is final even with no controls, so a
+   * claim ends rather than pull the page back much later. Undefined waits
+   * until a control can take focus.
+   */
+  readonly available?: () => boolean | undefined;
   /** Where focus goes when the control named by `key` is gone, best first. `order` is the keys as last drawn. */
   readonly fallback: (key: string, order: readonly string[]) => readonly string[];
 }
@@ -83,7 +88,7 @@ export class FocusReturnController implements ReactiveController {
   }
 
   private get ready(): boolean {
-    return this.options.available?.() !== false && this.controls().some((control) => !control.closest('[inert]'));
+    return this.options.available?.() ?? this.controls().some((control) => !control.closest('[inert]'));
   }
 
   private next({ key, order }: Pending): HTMLElement | undefined {

@@ -6,7 +6,7 @@ import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
 import { limitedText } from '@ahling_dev/agent-ui-core/prop-schemas';
 import '@ahling_dev/agent-ui-core/components/avatar';
-import { whenPersonMoves } from '../../controllers/person-moved.js';
+import { focusIsNowhere, whenPersonMoves } from '../../controllers/person-moved.js';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { formatMessage, getLocaleContext } from '../../localization.js';
 import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core/surface-element';
@@ -112,8 +112,8 @@ export class PeoplePicker extends SurfaceElement {
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('selected')) {
       this.readSelected();
-      this.refocusRemoved = this.focusStayedOnRemoved();
     }
+    this.refocusRemoved = this.focusStayedOnRemoved();
     if (!changed.has('results') && !changed.has('resultsRequestId')) return;
     if (this.results === undefined) {
       this.answer = undefined;
@@ -155,7 +155,7 @@ export class PeoplePicker extends SurfaceElement {
   private focusStayedOnRemoved(): boolean {
     const active = this.renderRoot instanceof ShadowRoot ? this.renderRoot.activeElement : null;
     if (active) return active instanceof HTMLElement && active.dataset.id === this.pendingRemove?.id;
-    return this.stopAwaiting !== undefined;
+    return this.stopAwaiting !== undefined && focusIsNowhere(this.ownerDocument);
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -164,7 +164,8 @@ export class PeoplePicker extends SurfaceElement {
       this.announceCleared = false;
       this.reportQuery();
     }
-    if (!changed.has('selected') || !this.pendingRemove) return;
+    // Nothing in here can take focus until the field can be edited again.
+    if (!this.pendingRemove || !this.editable) return;
     const { id, index } = this.pendingRemove;
     if (this.chosen?.some((person) => person.id === id)) return;
     this.forgetRemoval();

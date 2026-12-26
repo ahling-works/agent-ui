@@ -136,6 +136,8 @@ export class Treemap extends SurfaceElement {
 
   private model: Model | undefined;
   private rects: readonly Rect[] = [];
+  /** The level the person asked to leave, until another one is shown. */
+  private leaving: string | undefined;
   /** The levels of the last picture drawn, to find the way back after going up. */
   private drawnPath: readonly string[] = [];
   private observer: ResizeObserver | undefined;
@@ -143,7 +145,7 @@ export class Treemap extends SurfaceElement {
 
   private readonly focusReturn = new FocusReturnController(this, {
     // The way up stays drawn under these, but the parts to land on are still to come.
-    available: () => this.stateKind !== 'loading' && this.stateKind !== 'error',
+    available: () => (/loading|error/.test(this.stateKind) ? false : this.stateKind === 'empty' || undefined),
     fallback: () => this.arrivalKeys(),
   });
 
@@ -167,19 +169,19 @@ export class Treemap extends SurfaceElement {
     this.rects = squarify(tiles.map(({ value }) => value), this.aspect, 1);
     if (!tiles.some(({ key }) => key === this.activeKey)) this.activeKey = tiles[0]?.key;
     // A level that changes under a still pointer sends no leave event.
-    if (this.hoverKey && !tiles.some(({ key }) => key === this.hoverKey)) this.hoverKey = undefined;
+    if (!tiles.some(({ key }) => key === this.hoverKey)) this.hoverKey = undefined;
   }
 
   protected override updated(): void {
     this.watchSize();
-    const drawn = this.stateKind === 'ready' || this.stateKind === 'empty';
     const path = this.crumbs.map(({ id }) => id);
     // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
-    if (path.at(-1) !== this.drawnPath.at(-1) && this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') {
+    if (this.leaving !== undefined && path.at(-1) !== this.leaving && this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') {
       // No control has this key: once the level is drawn, the fallback picks where to arrive.
       this.focusReturn.focus('arrival');
+      this.leaving = undefined;
     }
-    if (drawn) this.drawnPath = path;
+    if (this.stateKind === 'ready' || this.stateKind === 'empty') this.drawnPath = path;
   }
 
   private watchSize(): void {
@@ -242,9 +244,7 @@ export class Treemap extends SurfaceElement {
 
   /** Where focus belongs on a new level: the part just left when going up, else the largest, else the way up. */
   private arrivalKeys(): readonly string[] {
-    const left = [...this.drawnPath].reverse().flatMap((id) => [`tile:${id}`, `row:${id}`]);
-    const first = this.activeKey === undefined ? [] : [this.activeKey];
-    return [...left, ...first, 'view', 'up'];
+    return [...[...this.drawnPath].reverse().flatMap((id) => [`tile:${id}`, `row:${id}`]), this.activeKey ?? 'view', 'view', 'up'];
   }
 
   override focus(): void {
@@ -252,20 +252,15 @@ export class Treemap extends SurfaceElement {
   }
 
   private report(name: 'open-requested' | 'level-requested', id: string): void {
+    // Before the event: a host may answer inside it.
+    this.leaving = name === 'level-requested' ? this.crumbs.at(-1)?.id : undefined;
     this.dispatchEvent(new CustomEvent<TreemapNavigateDetail>(`aui-treemap-${name}`, {
       detail: { id }, bubbles: true, composed: true,
     }));
   }
 
   private openPart(id: string | undefined): void {
-    if (id === undefined || this.stateKind !== 'ready') return;
-    this.report('open-requested', id);
-  }
-
-  private onCrumb(event: Event): void {
-    event.stopPropagation();
-    const { id } = (event as CustomEvent<{ id: string }>).detail;
-    this.report('level-requested', id);
+    if (id !== undefined && this.stateKind === 'ready') this.report('open-requested', id);
   }
 
   private onMapKey(event: KeyboardEvent): void {
@@ -282,8 +277,8 @@ export class Treemap extends SurfaceElement {
     else if (event.key === 'End') to = tiles.length - 1;
     else return;
     event.preventDefault();
-    const key = to === undefined ? undefined : tiles[to]?.key;
-    if (key !== undefined) this.focusReturn.focus(key);
+    const tile = tiles[to ?? -1];
+    if (tile) this.focusReturn.focus(tile.key);
   }
 
   private size(value: number, context: LocaleContext): string {
@@ -344,7 +339,10 @@ export class Treemap extends SurfaceElement {
         @keydown=${ignoreHeldPress} @click=${() => this.report('level-requested', parent.id)}
       ><span class="chevron" aria-hidden="true"></span>${formatMessage(context, 'treemap.up', 'Up')}</button>
       <aui-breadcrumb live-region-mode="delegated" data-focus-key="crumbs" .items=${crumbs}
-        @aui-breadcrumb-item-activated=${(event: Event) => this.onCrumb(event)}></aui-breadcrumb>
+        @aui-breadcrumb-item-activated=${(event: CustomEvent<{ id: string }>) => {
+          event.stopPropagation();
+          this.report('level-requested', event.detail.id);
+        }}></aui-breadcrumb>
     </div>`;
   }
 

@@ -4,7 +4,7 @@ import { html as staticHtml } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import * as z from 'zod';
 import { limitedText, wholeNumber } from '@ahling_dev/agent-ui-core/prop-schemas';
-import { whenPersonMoves } from '../../controllers/person-moved.js';
+import { focusIsNowhere, whenPersonMoves } from '../../controllers/person-moved.js';
 import { DEFAULT_HEADING_LEVEL, HEADING_LEVELS, headingTag, type HeadingLevel } from '../../heading-level.js';
 import { horizontalArrowStep } from '../../keyboard-navigation.js';
 import { LocaleController } from '../../locale-controller.js';
@@ -183,7 +183,7 @@ export class Calendar extends SurfaceElement {
       // The days are inert while loading and cannot take focus yet.
       if (this.stateKind === 'loading') return;
       this.holdFocus(this.pendingFocus);
-      this.refocus = this.dayFocused || this.stopAwaiting !== undefined;
+      this.refocus = this.dayFocused || (this.stopAwaiting !== undefined && focusIsNowhere(this.ownerDocument));
       this.forgetRequest();
     } else if (!view || !sameMonth(view, this.requestedFrom ?? view)) {
       this.forgetRequest();

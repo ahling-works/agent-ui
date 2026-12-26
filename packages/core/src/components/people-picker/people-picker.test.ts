@@ -270,6 +270,21 @@ describe('PeoplePicker', () => {
     expect(picker.shadowRoot?.activeElement ?? null).toBeNull();
   });
 
+  it('waits to move focus until a field disabled for the removal can be edited again', async () => {
+    const { picker } = await mount({ selected: [maria, marcus] });
+    const remove = $$(picker, '[part="remove"]')[0]!;
+    remove.focus();
+    remove.click();
+    picker.disabled = true;
+    await picker.updateComplete;
+    remove.blur();
+    picker.selected = [marcus];
+    await picker.updateComplete;
+    picker.disabled = false;
+    await picker.updateComplete;
+    expect(picker.shadowRoot!.activeElement).toBe($$(picker, '[part="remove"]')[0]);
+  });
+
   it('remembers an add and a removal across an equal list passed back first', async () => {
     const { picker, input } = await mount({ selected: [maria, marcus] });
     input.focus();

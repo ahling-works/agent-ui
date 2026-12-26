@@ -181,18 +181,21 @@ export class Countdown extends SurfaceElement {
     if (!this.counting) return;
     const left = this.targetMs - Date.now();
     const before = this.lastLeft;
-    this.lastLeft = left;
     // Wake when the drawn second changes, not a second after whenever this ran.
     if (left > 0) this.timer = setTimeout(this.look, left % SECOND || SECOND);
     if (secondsLeft(left) !== this.drawnSeconds) this.requestUpdate();
     // The target may still change, so its end is not yet something to say or report.
-    if (this.stateKind === 'streaming') return;
+    if (this.stateKind === 'streaming') {
+      this.lastLeft ??= left;
+      return;
+    }
+    this.lastLeft = left;
     if (before !== undefined && SPOKEN_AT.some((mark) => before > mark && left <= mark)) this.announcement = this.spoken(left);
     if (left > 0 || this.reported.has(this.targetMs)) return;
     this.reported.add(this.targetMs);
     this.dispatchEvent(
       new CustomEvent<CountdownElapsedDetail>('aui-countdown-elapsed', {
-        detail: { target: this.target, alreadyPassed: before === undefined },
+        detail: { target: this.target, alreadyPassed: before === undefined || before <= 0 },
         bubbles: true,
         composed: true,
       }),

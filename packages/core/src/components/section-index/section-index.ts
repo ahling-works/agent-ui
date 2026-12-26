@@ -96,6 +96,7 @@ export class SectionIndex extends SurfaceElement {
   @property({ type: String, attribute: 'current-id' }) accessor currentId = '';
 
   private readonly focusReturn = new FocusReturnController(this, {
+    available: () => this.stateKind === 'empty' || undefined,
     // The row that took the removed one's place, else the one before it.
     fallback: (key, order) => {
       const at = order.indexOf(key);

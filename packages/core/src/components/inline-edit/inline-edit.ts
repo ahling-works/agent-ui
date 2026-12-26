@@ -190,9 +190,9 @@ export class InlineEdit extends SurfaceElement {
       const { focused: wasFocused } = this.held;
       this.held = null;
       // The host took the words meanwhile, so there is nothing left to edit.
-      if (this.draft === this.value) return;
-      if (focused || (wasFocused && nowhere)) this.focusAfterUpdate = 'caret';
-      this.editing = true;
+      const accepted = this.draft === this.value;
+      if (focused || (wasFocused && nowhere)) this.focusAfterUpdate = accepted ? 'button' : 'caret';
+      this.editing = !accepted;
     }
   }
 

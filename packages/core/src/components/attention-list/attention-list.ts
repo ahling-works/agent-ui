@@ -94,6 +94,7 @@ export class AttentionList extends SurfaceElement {
   private hiding: { readonly id: string; readonly title: string } | undefined;
 
   private readonly focusReturn = new FocusReturnController(this, {
+    available: () => (this.settled && this.rows.length === 0) || undefined,
     fallback: (key) => this.focusAfter(key),
   });
 
@@ -101,11 +102,17 @@ export class AttentionList extends SurfaceElement {
     if (changed.has('items') || !this.model) this.model = readItems(this.items);
     if (this.rows.length <= this.limit) this.expanded = false;
     const { hiding } = this;
-    if (hiding && this.model && changed.has('items')) {
-      // Answered either way. A new list that still has it refused, so a later absence is not this request's doing.
+    // A host may pass the same list back any number of times before it accepts, and a refused notice may leave
+    // by itself later, so this says only that it went.
+    if (hiding && this.settled && !this.rows.some(({ id }) => id === hiding.id)) {
       this.hiding = undefined;
-      if (!this.model.some(({ id }) => id === hiding.id)) this.announcement = formatMessage(getLocaleContext(this), 'attentionList.hidden', '{title} is hidden. Hiding it did not fix it.', { title: hiding.title });
+      this.announcement = formatMessage(getLocaleContext(this), 'attentionList.gone', '{title} is no longer listed.', { title: hiding.title });
     }
+  }
+
+  /** Whether the list is the host's answer, not a stage on the way to one. */
+  private get settled(): boolean {
+    return this.stateKind === 'ready' || this.stateKind === 'empty';
   }
 
   protected override updated(): void {

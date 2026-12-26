@@ -280,4 +280,23 @@ describe('Countdown with props that arrive in parts or make no time', () => {
     await set(el, { state: 'ready' });
     expect(heard).toHaveLength(1);
   });
+
+  it('says whether the end was already past when it was first seen, streaming or not', async () => {
+    const heard: CountdownElapsedDetail[] = [];
+    const past = await mount({ target: at(-HOUR), state: 'streaming' }, heard);
+    await set(past, { state: 'ready' });
+    const seen = await mount({ target: at(5 * SECOND), state: 'streaming' }, heard);
+    await pass(seen, 10 * SECOND);
+    await set(seen, { state: 'ready' });
+    expect(heard.map(({ alreadyPassed }) => alreadyPassed)).toEqual([true, false]);
+  });
+
+  it('reads out an end that passed while streaming', async () => {
+    const el = await mount({ target: at(5 * SECOND) });
+    await set(el, { state: 'streaming' });
+    await pass(el, 10 * SECOND);
+    expect(spoken(el)).toBe('');
+    await set(el, { state: 'ready' });
+    expect(spoken(el)).toBe('Voting closes: Time is up');
+  });
 });
