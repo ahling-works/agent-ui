@@ -14,6 +14,7 @@ export const COMPONENTS = [
   'kanban',
   'sortable-list',
   'live-frame',
+  'segmented-control',
   'decision-card',
   'decision-log',
   'attachment-chip',

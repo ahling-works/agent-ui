@@ -37,7 +37,7 @@ export const CATEGORIES = [
     id: 'forms',
     label: 'Forms and input',
     blurb: 'Every way a person answers: fields, text, numbers, choices, toggles, sliders, files, filters, the button.',
-    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
+    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'SegmentedControl', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
   },
   {
     id: 'status',

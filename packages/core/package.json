@@ -587,6 +587,10 @@
       "types": "./dist/components/live-frame/live-frame.d.ts",
       "import": "./dist/components/live-frame/live-frame.js"
     },
+    "./components/segmented-control": {
+      "types": "./dist/components/segmented-control/segmented-control.d.ts",
+      "import": "./dist/components/segmented-control/segmented-control.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

@@ -112,6 +112,23 @@ export default {
     description: 'Show a finished run with a known number of items.',
     props: { label: '24 files copied', value: 24, max: 24, tone: 'success' },
   }],
+  SegmentedControl: [{
+    name: 'small-toolbar-range',
+    label: 'Small strip for a toolbar',
+    description: 'Pick a time range beside a chart, with one range not available yet.',
+    props: {
+      label: 'Time range', size: 'sm', value: 'week',
+      options: [
+        { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' },
+        { value: 'month', label: 'Month' }, { value: 'year', label: 'Year', disabled: true },
+      ],
+    },
+  }, {
+    name: 'full-width-units',
+    label: 'Full width',
+    description: 'Share the width of a narrow panel between two units.',
+    props: { label: 'Units', stretch: true, value: 'metric', options: [{ value: 'metric', label: 'Metric' }, { value: 'imperial', label: 'Imperial' }] },
+  }],
   RadioGroup: [{
     name: 'record-density',
     label: 'Choose a record density',
