@@ -303,6 +303,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/calendar": {
+          "declaration": "dist/components/calendar/calendar.d.ts",
+          "sha256": "ec16f0ca59c15f55c83b066b9ec7d17596f4483ff56fa72d9e535709dff14ef0",
+          "files": [
+            "dist/components/calendar/calendar.d.ts",
+            "dist/heading-level.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
         "./components/callout": {
           "declaration": "dist/components/callout/callout.d.ts",
           "sha256": "59bcb3f7b198622878088ac39b8f4284012f10267fb63278b1e25b7ab6501c88",
@@ -323,7 +332,7 @@
         },
         "./components/capability-checklist": {
           "declaration": "dist/components/capability-checklist/capability-checklist.d.ts",
-          "sha256": "6099155859387473bf9dc401d687f1fb6474fbb673fe0830ce89f4d3d19855ff",
+          "sha256": "affed7b6da85d2c533071ded94a2cb17293ee7940cffb92d34628deb839996e1",
           "files": [
             "dist/components/capability-checklist/capability-checklist.d.ts",
             "dist/states.d.ts",
@@ -668,6 +677,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/inline-edit": {
+          "declaration": "dist/components/inline-edit/inline-edit.d.ts",
+          "sha256": "add55d79b33cc7c7f831c09d2d527b4802e992813ca2547e06cfb7b756ae193e",
+          "files": [
+            "dist/components/inline-edit/inline-edit.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/inspection-summary": {
           "declaration": "dist/components/inspection-summary/inspection-summary.d.ts",
           "sha256": "377000ababe8aaf656344561c917f41ad59f4c5cbe71fc385627787736935762",
@@ -719,6 +737,24 @@
             "dist/components/list-row/list-row.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/live-frame": {
+          "declaration": "dist/components/live-frame/live-frame.d.ts",
+          "sha256": "403795f183f03fd7a2a1b9a9137da5f0e3432bf233f5f8107110f225a2cf8486",
+          "files": [
+            "dist/components/live-frame/live-frame.d.ts",
+            "dist/states.d.ts"
+          ]
+        },
+        "./components/markdown": {
+          "declaration": "dist/components/markdown/markdown.d.ts",
+          "sha256": "98492fb5fcb47ce37e13130404857b5a70e93a1addaa72747af9101c9e8905bb",
+          "files": [
+            "dist/components/markdown/markdown-parser.d.ts",
+            "dist/components/markdown/markdown.d.ts",
+            "dist/heading-level.d.ts",
+            "dist/states.d.ts"
           ]
         },
         "./components/meeting-brief": {
@@ -828,6 +864,15 @@
             "dist/components/pagination/pagination.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/people-picker": {
+          "declaration": "dist/components/people-picker/people-picker.d.ts",
+          "sha256": "1fff1107a92ce3f6d135fc32b61641cf1787a054890904ce1d4b0c066b06d2cc",
+          "files": [
+            "dist/components/people-picker/people-picker-model.d.ts",
+            "dist/components/people-picker/people-picker.d.ts",
+            "dist/states.d.ts"
           ]
         },
         "./components/person-profile": {
@@ -1036,6 +1081,14 @@
             "dist/components/slider/slider.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/sortable-list": {
+          "declaration": "dist/components/sortable-list/sortable-list.d.ts",
+          "sha256": "d7545e604a29474b80c1200e5a596a85162c3e1e91b7d2120f0fb59e1cfaf247",
+          "files": [
+            "dist/components/sortable-list/sortable-list.d.ts",
+            "dist/states.d.ts"
           ]
         },
         "./components/source-chips": {
@@ -1382,7 +1435,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "06553f5a9202548ca62464238fa8b122a0e6740f63ba686413d9a30adfa53da0",
+          "sha256": "e180faeb540cb733de120be64f9dcd5e8c2893575530ed964406a1d339846e7a",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1403,6 +1456,7 @@
             "dist/components/box/box.d.ts",
             "dist/components/breadcrumb/breadcrumb.d.ts",
             "dist/components/button/button.d.ts",
+            "dist/components/calendar/calendar.d.ts",
             "dist/components/callout/callout.d.ts",
             "dist/components/canvas/canvas.d.ts",
             "dist/components/capability-checklist/capability-checklist.d.ts",
@@ -1449,12 +1503,16 @@
             "dist/components/grid/grid.d.ts",
             "dist/components/heading/heading.d.ts",
             "dist/components/honest-state/honest-state.d.ts",
+            "dist/components/inline-edit/inline-edit.d.ts",
             "dist/components/inspection-summary/inspection-summary.d.ts",
             "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
             "dist/components/item-selector/item-selector.d.ts",
             "dist/components/kanban/kanban.d.ts",
             "dist/components/key-chord/key-chord.d.ts",
             "dist/components/list-row/list-row.d.ts",
+            "dist/components/live-frame/live-frame.d.ts",
+            "dist/components/markdown/markdown-parser.d.ts",
+            "dist/components/markdown/markdown.d.ts",
             "dist/components/meeting-brief/meeting-brief.d.ts",
             "dist/components/meeting-list/meeting-list.d.ts",
             "dist/components/members-table/members-table.d.ts",
@@ -1468,6 +1526,8 @@
             "dist/components/output-tray/output-tray.d.ts",
             "dist/components/page-header/page-header.d.ts",
             "dist/components/pagination/pagination.d.ts",
+            "dist/components/people-picker/people-picker-model.d.ts",
+            "dist/components/people-picker/people-picker.d.ts",
             "dist/components/person-profile/person-profile.d.ts",
             "dist/components/popover/popover.d.ts",
             "dist/components/process-map/process-map.d.ts",
@@ -1494,6 +1554,7 @@
             "dist/components/simple-grid/simple-grid.d.ts",
             "dist/components/skeleton/skeleton.d.ts",
             "dist/components/slider/slider.d.ts",
+            "dist/components/sortable-list/sortable-list.d.ts",
             "dist/components/source-chips/source-chips.d.ts",
             "dist/components/spacer/spacer.d.ts",
             "dist/components/spinner/spinner.d.ts",
@@ -1704,7 +1765,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "77f19d49a6574b3f5cba11a241092d41a1661464269225ae40f8bbe40d16304e",
+          "sha256": "5b47250d3983cdddbbd77aff8ffa23ba05fa80a02840024724d5d4ed5bca076e",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

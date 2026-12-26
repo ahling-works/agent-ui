@@ -13,7 +13,7 @@ export const CATEGORIES = [
     id: 'agent',
     label: 'Agent surfaces',
     blurb: 'What an agent run looks like while it happens: transcript, streamed text, reasoning, tool calls, approvals, interrupts, tasks, sources, artifacts.',
-    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame'],
+    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown'],
   },
   {
     id: 'layout',
@@ -37,7 +37,7 @@ export const CATEGORIES = [
     id: 'forms',
     label: 'Forms and input',
     blurb: 'Every way a person answers: fields, text, numbers, choices, toggles, sliders, files, filters, the button.',
-    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
+    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
   },
   {
     id: 'status',
