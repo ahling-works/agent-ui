@@ -193,8 +193,9 @@ export class AttentionList extends SurfaceElement {
     this.report('hide-requested', item.id);
   }
 
-  protected override renderStreaming(): TemplateResult {
-    return html`<div class="arriving">${this.rows.length > 0 ? this.renderReady() : nothing}${this.renderStateBlock('streaming')}</div>`;
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return this.rows.length > 0;
   }
 
   protected override renderLoading(): TemplateResult {

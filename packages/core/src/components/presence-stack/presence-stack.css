@@ -6,15 +6,10 @@
   font-size: var(--aui-fs-body, 16px);
 }
 
-.root,
-.arriving {
+.root {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-
-.arriving {
-  gap: var(--aui-space-2, 8px);
 }
 
 .trigger {

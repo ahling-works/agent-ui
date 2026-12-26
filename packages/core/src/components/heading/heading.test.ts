@@ -49,7 +49,25 @@ describe('Heading', () => {
     try {
       await heading.updateComplete;
       expect(heading.shadowRoot?.querySelector(`[data-kind="${state}"]`)).not.toBeNull();
-      expect(Boolean(heading.shadowRoot?.querySelector('h2'))).toBe(state === 'offline');
+      expect(Boolean(heading.shadowRoot?.querySelector('h2'))).toBe(state !== 'empty' && state !== 'error');
+    } finally {
+      heading.remove();
+    }
+  });
+
+  it('keeps its size while loading, without letting stale words be read', async () => {
+    const heading = new Heading();
+    heading.text = 'Review queue';
+    heading.state = 'loading';
+    document.body.append(heading);
+    try {
+      await heading.updateComplete;
+      const kept = heading.shadowRoot!.querySelector('h2')!.closest('.state-keep-content')!;
+      expect([kept.getAttribute('aria-hidden'), kept.hasAttribute('inert')]).toEqual(['true', true]);
+      heading.text = '';
+      await heading.updateComplete;
+      expect(heading.shadowRoot!.querySelector('.state-keep')).toBeNull();
+      expect(heading.shadowRoot!.querySelector('[data-kind="loading"]')).not.toBeNull();
     } finally {
       heading.remove();
     }

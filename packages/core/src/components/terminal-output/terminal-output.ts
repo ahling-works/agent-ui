@@ -41,6 +41,11 @@ export class TerminalOutput extends SurfaceElement {
     return this.lines.length ? 'ready' : 'empty';
   }
 
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return this.lines.length > 0;
+  }
+
   protected override renderReady() {
     return html`
       <div class="viewport" part="root viewport" role="region" aria-label=${this.label.trim() || stateCopy.ready.title} tabindex="0">

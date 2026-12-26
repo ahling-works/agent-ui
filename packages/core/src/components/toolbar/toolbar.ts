@@ -121,6 +121,11 @@ export class Toolbar extends SurfaceElement {
     ><slot @slotchange=${this.syncButtons}></slot></div>`;
   }
 
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return this.childElementCount > 0;
+  }
+
   protected override renderLoading(): TemplateResult {
     return html`<span class="sk-row"><span class="sk-block"></span><span class="sk-block"></span></span>`;
   }

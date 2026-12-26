@@ -160,8 +160,9 @@ export class PresenceStack extends SurfaceElement {
     return html`<span class="sk-row"><span class="sk-circle"></span><span class="sk-circle"></span><span class="sk-circle"></span></span>`;
   }
 
-  protected override renderStreaming(): TemplateResult {
-    return html`<div class="arriving">${this.renderReady()}${this.renderStateBlock('streaming')}</div>`;
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return Boolean(this.model?.length);
   }
 
   private renderAvatar(person: PresenceStackPerson, size: PresenceStackSize): TemplateResult {

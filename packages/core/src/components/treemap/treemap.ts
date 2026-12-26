@@ -314,8 +314,9 @@ export class Treemap extends SurfaceElement {
     return html`<span class="sk-block silhouette"></span>`;
   }
 
-  protected override renderStreaming(): TemplateResult {
-    return html`<div class="arriving">${this.model && this.model.tiles.length > 0 ? this.renderReady() : nothing}${this.renderStateBlock('streaming')}</div>`;
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return Boolean(this.model?.tiles.length);
   }
 
   /** The way up belongs to every state; see the class comment. */

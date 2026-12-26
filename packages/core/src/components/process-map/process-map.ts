@@ -97,6 +97,11 @@ export class ProcessMap extends SurfaceElement {
     </section>`;
   }
 
+  /** With nothing to keep the size of, the state stands alone. */
+  protected override get reservesReadyBox(): boolean {
+    return Boolean(this.parsed?.length);
+  }
+
   protected override renderLoading(): TemplateResult {
     return html`<div class="sk-row steps" data-diagram aria-hidden="true">
       ${[1, 2, 3].map(() => html`<span class="sk-row step"><span class="sk-circle"></span><span class="sk-line"></span><span class="sk-line"></span></span>`)}

@@ -13,11 +13,6 @@
   border-radius: var(--aui-radius-lg, 14px);
 }
 
-.arriving {
-  display: flex;
-  flex-direction: column;
-  gap: var(--aui-space-3, 12px);
-}
 
 .heading {
   margin: 0;
