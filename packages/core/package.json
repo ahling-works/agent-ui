@@ -303,10 +303,6 @@
       "types": "./dist/components/list-row/list-row.d.ts",
       "import": "./dist/components/list-row/list-row.js"
     },
-    "./components/live-screen": {
-      "types": "./dist/components/live-screen/live-screen.d.ts",
-      "import": "./dist/components/live-screen/live-screen.js"
-    },
     "./components/markdown": {
       "types": "./dist/components/markdown/markdown.d.ts",
       "import": "./dist/components/markdown/markdown.js"

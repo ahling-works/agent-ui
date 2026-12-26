@@ -3318,6 +3318,9 @@
         "frameAlt": {
           "optional": true
         },
+        "frameRate": {
+          "optional": true
+        },
         "frameUrl": {
           "optional": true
         },
@@ -3338,6 +3341,9 @@
         },
         "status": {
           "optional": false
+        },
+        "variant": {
+          "optional": true
         },
         "width": {
           "optional": true
@@ -3364,49 +3370,13 @@
         "control",
         "expand",
         "frame",
+        "frame-rate",
         "image",
         "label",
         "pointer",
         "root",
         "stage",
         "stale",
-        "state",
-        "state-action",
-        "state-glyph",
-        "status"
-      ]
-    },
-    "LiveScreen": {
-      "props": {
-        "fps": {
-          "optional": true
-        },
-        "frameAlt": {
-          "optional": true
-        },
-        "frameUrl": {
-          "optional": true
-        },
-        "label": {
-          "optional": false
-        },
-        "state": {
-          "optional": false
-        },
-        "status": {
-          "optional": false
-        },
-        "step": {
-          "optional": true
-        }
-      },
-      "events": {},
-      "slots": [],
-      "parts": [
-        "fps",
-        "frame",
-        "label",
-        "root",
         "state",
         "state-action",
         "state-glyph",

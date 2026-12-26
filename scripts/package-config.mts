@@ -93,7 +93,6 @@ export const COMPONENTS = [
   'interrupt-prompt',
   'key-chord',
   'list-row',
-  'live-screen',
   'markdown',
   'meeting-brief',
   'meeting-list',

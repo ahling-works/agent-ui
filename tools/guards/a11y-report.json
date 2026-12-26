@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "82e7e08",
+  "commit": "acdb8da",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -1209,23 +1209,8 @@
         "offline",
         "ready"
       ],
-      "variants": 18,
-      "surfaces": 108,
-      "rulesEvaluated": 87,
-      "violations": 0
-    },
-    "LiveScreen": {
-      "tagName": "aui-live-screen",
-      "states": [
-        "loading",
-        "streaming",
-        "empty",
-        "error",
-        "offline",
-        "ready"
-      ],
-      "variants": 3,
-      "surfaces": 18,
+      "variants": 24,
+      "surfaces": 144,
       "rulesEvaluated": 87,
       "violations": 0
     },

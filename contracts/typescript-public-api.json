@@ -793,19 +793,10 @@
         },
         "./components/live-frame": {
           "declaration": "dist/components/live-frame/live-frame.d.ts",
-          "sha256": "acc3ebbd833fc8ce3939d7eff6c880ece0a28425723a2cf65c7b9249ed31f069",
+          "sha256": "c6a174a2885dfd6812a935fff9dc1da6160dcc2cd7d945dc90fa7a970d3c720f",
           "files": [
             "dist/components/live-frame/live-frame.d.ts",
             "dist/states.d.ts"
-          ]
-        },
-        "./components/live-screen": {
-          "declaration": "dist/components/live-screen/live-screen.d.ts",
-          "sha256": "8f3c03c0b16ebe7f8ef5fbff96c6952cd93bba9add072e21ff5c9f05f496e381",
-          "files": [
-            "dist/components/live-screen/live-screen.d.ts",
-            "dist/states.d.ts",
-            "dist/surface-element.d.ts"
           ]
         },
         "./components/markdown": {
@@ -1552,7 +1543,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "8b9300dd4987e74455b8a553886979df4f7e1db3b41002c5445db40b15e8daf2",
+          "sha256": "6af477a6562e03e8a2249ec467eb24d89270b93a85d6071c5b2fedc3ec151c0b",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1634,7 +1625,6 @@
             "dist/components/key-chord/key-chord.d.ts",
             "dist/components/list-row/list-row.d.ts",
             "dist/components/live-frame/live-frame.d.ts",
-            "dist/components/live-screen/live-screen.d.ts",
             "dist/components/markdown/markdown-parser.d.ts",
             "dist/components/markdown/markdown.d.ts",
             "dist/components/media-gallery/media-gallery.d.ts",
@@ -1877,7 +1867,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "493b46d322db55ab0e5338133dfd96e60152ca71c7f506efd396cf4378341d31",
+          "sha256": "890ea9df5631d6bd887e5016b1f98e1d510af361618eb4f05b051669b5a0a734",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -1897,7 +1887,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "3a357aa3cd660baf847ae862995bc6fcb5f7d8a51111d7804e097a11219aa8c9",
+          "sha256": "d6bece897047c35e964565fcce0c6ccbdadc8353dcb3279f7cc67e0c35006dc6",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

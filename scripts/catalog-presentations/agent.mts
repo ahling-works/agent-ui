@@ -272,20 +272,6 @@ export default {
       },
     },
   ],
-  LiveScreen: [
-    {
-      name: 'waiting-for-frame',
-      label: 'Waiting for a frame',
-      description: 'Hold the tile before the first frame arrives.',
-      props: { label: 'Run 5 · Steam Deck', status: 'paused', step: 'Waiting for the first frame' },
-    },
-    {
-      name: 'ended-run',
-      label: 'Ended run',
-      description: 'Keep the last frame on screen after a session stops.',
-      props: { label: 'Run 3 · Legion Go', frameUrl: './run-before.png', frameAlt: 'Player standing on the plaza deck', status: 'ended', step: 'Step 40: plaza complete' },
-    },
-  ],
   ClipReview: [
     {
       name: 'marked-regression',

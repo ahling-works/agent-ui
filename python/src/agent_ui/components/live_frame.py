@@ -31,10 +31,12 @@ def LiveFrame(
     height: int | None = None,
     captured_at_label: str | None = None,
     activity: str | None = None,
+    frame_rate: float | None = None,
     pointer: LiveFramePointer | None = None,
     control_state: Literal["agent", "person", "none"] | None = None,
     controllable: bool | None = None,
     pausable: bool | None = None,
+    variant: Literal["panel", "tile"] | None = None,
     expandable: bool | None = None,
     display_mode: Literal["inline", "fullscreen"] | None = None,
     id: str | None = None,
@@ -49,7 +51,8 @@ def LiveFrame(
     host updates the props.
 
     When to use it: Use it to let a person watch a session an agent is driving and ask to
-    step in, pause it or see it larger.
+    step in, pause it or see it larger. Use variant "tile" to show several sessions in a
+    grid.
 
     When not to: Do not use it for a finished document or export — use RenderedPageViewer or
     ArtifactPreview — or for a line of progress with no picture — use ActivityLine.
@@ -71,6 +74,8 @@ def LiveFrame(
             most 128 characters.
         activity: What the agent is doing right now, in a short sentence. At most 512
             characters.
+        frame_rate: Frames per second the session is running at, shown as a whole number.
+            Leave it out when unknown. At least 0, at most 1000.
         pointer: Where the pointer is, in frame pixels. Needs width and height. A position
             outside the frame is not drawn.
         control_state: Who is driving: the agent, the person, or nobody. Defaults to "none".
@@ -78,6 +83,9 @@ def LiveFrame(
             Defaults to false.
         pausable: Whether to offer a button that asks to pause or resume the session.
             Defaults to false.
+        variant: panel (default) for one session a person watches or steers; tile for one of
+            several in a grid, with the status on the picture. On a canvas a tile is drawn as
+            a panel.
         expandable: Whether this surface offers a control that asks the host for a full
             canvas. The control only reports the request — the host decides whether to honour
             it. Defaults to false.
@@ -101,10 +109,12 @@ def LiveFrame(
             "height": height,
             "capturedAtLabel": captured_at_label,
             "activity": activity,
+            "frameRate": frame_rate,
             "pointer": pointer,
             "controlState": control_state,
             "controllable": controllable,
             "pausable": pausable,
+            "variant": variant,
             "expandable": expandable,
             "displayMode": display_mode,
         },

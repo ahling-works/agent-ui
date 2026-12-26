@@ -45,6 +45,41 @@ beforeEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('LiveFrame tile and frame rate', () => {
+  it('shows a whole-number frame rate, and nothing when it is unknown', async () => {
+    const el = await mount({ frameRate: 57.6 });
+    expect($(el, '[part="frame-rate"]')!.textContent).toBe('58 fps');
+    await set(el, { frameRate: 0 });
+    expect($(el, '[part="frame-rate"]')!.textContent).toBe('0 fps');
+    await set(el, { frameRate: undefined });
+    expect($(el, '[part="frame-rate"]')).toBeNull();
+  });
+
+  it.each([-1, Number.NaN, 5_000])('refuses a frame rate of %s', async (frameRate) => {
+    expect(stateKind(await mount({ frameRate }))).toBe('error');
+  });
+
+  it('refuses a variant it does not know', async () => {
+    expect(stateKind(await mount({ variant: 'poster' }))).toBe('error');
+  });
+
+  it('puts the picture first in a tile and keeps every word and control', async () => {
+    const el = await mount({ variant: 'tile', activity: 'Step 12', controllable: true, pausable: true, controlState: 'agent' });
+    expect($(el, '.root')!.firstElementChild!.getAttribute('part')).toBe('stage');
+    expect($(el, '[part="status"]')!.textContent!.trim()).toBe('Live');
+    expect($(el, '[part="activity"]')!.textContent).toBe('Step 12');
+    expect($(el, '[part="control"]')!.textContent).toBe('Agent in control');
+    expect(action(el, 'control')).not.toBeNull();
+    expect(action(el, 'playback')).not.toBeNull();
+  });
+
+  it('draws a tile as a panel on a canvas', async () => {
+    const el = await mount({ variant: 'tile', displayMode: 'fullscreen' });
+    expect($(el, '.root')!.dataset.variant).toBe('panel');
+    expect($(el, '.root')!.firstElementChild!.tagName).toBe('HEADER');
+  });
+});
+
 describe('LiveFrame', () => {
   it('draws the frame with its description, in a box reserved at the frame’s shape', async () => {
     const el = await mount();

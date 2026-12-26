@@ -50,12 +50,16 @@ export const LIVE_FRAME_LIMITS = Object.freeze({
   activity: 512,
   /** Longest edge of a captured frame, in pixels. */
   dimension: 16_384,
+  /** Frames per second. */
+  frameRate: 1_000,
 });
 
 export const LIVE_FRAME_STATUSES = ['live', 'paused', 'ended'] as const;
+export const LIVE_FRAME_VARIANTS = ['panel', 'tile'] as const;
 export const LIVE_FRAME_CONTROL_STATES = ['agent', 'person', 'none'] as const;
 
 export type LiveFrameStatus = (typeof LIVE_FRAME_STATUSES)[number];
+export type LiveFrameVariant = (typeof LIVE_FRAME_VARIANTS)[number];
 export type LiveFrameControlState = (typeof LIVE_FRAME_CONTROL_STATES)[number];
 
 const dimension = () => wholeNumber().min(1).max(LIVE_FRAME_LIMITS.dimension);
@@ -92,10 +96,12 @@ const propsSchema = z.object({
   status: z.enum(LIVE_FRAME_STATUSES).describe('Whether the session is live, paused or ended.'),
   capturedAtLabel: limitedText().max(LIVE_FRAME_LIMITS.capturedAtLabel).optional().describe('When the frame was captured, in words, such as "2 seconds ago".'),
   activity: limitedText().max(LIVE_FRAME_LIMITS.activity).optional().describe('What the agent is doing right now, in a short sentence.'),
+  frameRate: z.number().min(0).max(LIVE_FRAME_LIMITS.frameRate).optional().describe('Frames per second the session is running at, shown as a whole number. Leave it out when unknown.'),
   pointer: pointerSchema.optional().describe('Where the pointer is, in frame pixels. Needs width and height. A position outside the frame is not drawn.'),
   controlState: z.enum(LIVE_FRAME_CONTROL_STATES).optional().describe('Who is driving: the agent, the person, or nobody. Defaults to "none".'),
   controllable: z.boolean().optional().describe('Whether to offer a button that asks to take over or hand back control. Defaults to false.'),
   pausable: z.boolean().optional().describe('Whether to offer a button that asks to pause or resume the session. Defaults to false.'),
+  variant: z.enum(LIVE_FRAME_VARIANTS).optional().describe('panel (default) for one session a person watches or steers; tile for one of several in a grid, with the status on the picture. On a canvas a tile is drawn as a panel.'),
   expandable: expandableProp,
   displayMode: displayModeProp,
   state: z.enum(['loading', 'streaming', 'empty', 'error', 'offline', 'ready']).describe('Which designed state to render. Under "offline" the last frame stays visible and is marked stale.'),
@@ -121,10 +127,13 @@ export class LiveFrame extends SurfaceElement {
   @property({ type: String }) accessor status: LiveFrameStatus = 'live';
   @property({ type: String, attribute: 'captured-at-label' }) accessor capturedAtLabel = '';
   @property({ type: String }) accessor activity = '';
+  @property({ type: Number, attribute: 'frame-rate' }) accessor frameRate: number | undefined = undefined;
   @property({ attribute: false }) accessor pointer: LiveFramePointer | undefined = undefined;
   @property({ type: String, attribute: 'control-state' }) accessor controlState: LiveFrameControlState = 'none';
   @property({ type: Boolean }) accessor controllable = false;
   @property({ type: Boolean }) accessor pausable = false;
+  /** Reflected because the tile's width limit is CSS, and covers the loading box too. */
+  @property({ type: String, reflect: true }) accessor variant: LiveFrameVariant = 'panel';
   @property({ type: Boolean }) accessor expandable = false;
   /** Reflected because the reflow on a canvas is CSS. */
   @property({ type: String, attribute: 'display-mode', reflect: true })
@@ -147,7 +156,9 @@ export class LiveFrame extends SurfaceElement {
       status: this.status,
       capturedAtLabel: this.capturedAtLabel || undefined,
       activity: this.activity || undefined,
+      frameRate: this.frameRate ?? undefined,
       pointer: this.pointer ?? undefined,
+      variant: this.variant,
       controlState: this.controlState,
       state: 'ready',
     };
@@ -275,7 +286,7 @@ export class LiveFrame extends SurfaceElement {
               this.failedUrl = this.approvedUrl;
             }}
           />`
-        : html`<p class="placeholder">${placeholder}</p>`}
+        : html`<p class="placeholder"><span class="screen" aria-hidden="true"></span>${placeholder}</p>`}
       ${drawable ? this.renderPointer() : nothing}
       ${stale
         ? html`<span class="stale" part="stale">${formatMessage(context, 'liveFrame.frame.stale', 'Stale frame')}</span>`
@@ -329,34 +340,45 @@ export class LiveFrame extends SurfaceElement {
     const control = this.controlLabel(context);
     const activity = this.activity.trim();
     const captured = this.capturedAtLabel.trim();
-    return html`<section class="root" part="root" aria-label=${this.label}>
-      <header>
-        <div class="heading">
-          <strong class="label" part="label" dir="auto">${this.label}</strong>
-          ${control ? html`<span class="control" part="control">${control}</span>` : nothing}
-        </div>
-        <span class="status" part="status" data-status=${this.status}>
-          <span class="status-dot" aria-hidden="true"></span>${this.statusLabel(context)}
-        </span>
-        ${renderExpandControl(this, {
-          expandable: this.expandable,
-          displayMode: this.displayMode,
-          surface: this.label,
-          localeKey: 'liveFrame',
-          tagBase: 'live-frame',
-        })}
-      </header>
-      <div class="stage" part="stage">${this.renderFrame(context, stale)}</div>
-      <footer>
-        <div class="caption">
-          <span class="activity-dot" data-status=${this.status} aria-hidden="true"></span>
-          <div class="caption-text">
-            ${activity ? html`<span class="activity" part="activity" dir="auto">${activity}</span>` : nothing}
-            ${captured ? html`<span class="captured" part="captured" dir="auto">${captured}</span>` : nothing}
-          </div>
-        </div>
-        ${this.renderActions(context, kind === 'ready')}
-      </footer>
+    // On a canvas there is one session and all the room it wants.
+    const tile = this.variant === 'tile' && this.displayMode !== 'fullscreen';
+    const heading = html`<div class="heading">
+      <strong class="label" part="label" dir="auto">${this.label}</strong>
+      ${control ? html`<span class="control" part="control">${control}</span>` : nothing}
+    </div>`;
+    const status = html`<span class="status" part="status" data-status=${this.status}>
+      <span class="status-dot" aria-hidden="true"></span>${this.statusLabel(context)}
+    </span>`;
+    const rate = typeof this.frameRate === 'number'
+      ? html`<span class="rate" part="frame-rate" dir="auto">${formatMessage(context, 'liveFrame.frameRate', '{rate} fps', { rate: Math.round(this.frameRate) })}</span>`
+      : nothing;
+    const expand = renderExpandControl(this, {
+      expandable: this.expandable,
+      displayMode: this.displayMode,
+      surface: this.label,
+      localeKey: 'liveFrame',
+      tagBase: 'live-frame',
+    });
+    const stage = html`<div class="stage" part="stage">${this.renderFrame(context, stale)}</div>`;
+    const actions = this.renderActions(context, kind === 'ready');
+    const caption = html`<div class="caption-text">
+      ${activity ? html`<span class="activity" part="activity" dir="auto">${activity}</span>` : nothing}
+      ${captured ? html`<span class="captured" part="captured" dir="auto">${captured}</span>` : nothing}
+    </div>`;
+    const body = tile
+      ? html`${stage}${status}
+          <header>${heading}${rate}${expand}</header>
+          <footer>${caption}${actions}</footer>`
+      : html`<header>${heading}${rate}${status}${expand}</header>
+          ${stage}
+          <footer>
+            <div class="caption">
+              <span class="activity-dot" data-status=${this.status} aria-hidden="true"></span>${caption}
+            </div>
+            ${actions}
+          </footer>`;
+    return html`<section class="root" part="root" aria-label=${this.label} data-variant=${tile ? 'tile' : 'panel'}>
+      ${body}
       <p class="visually-hidden" part="announcer" aria-live="polite" aria-atomic="true">${this.announcement}</p>
     </section>`;
   }
@@ -379,7 +401,7 @@ export const LiveFrameEntry = defineComponent({
     'connection or sends input. Take over, Hand back control, Pause, Resume and the canvas control each ' +
     'report a request and change nothing until the host updates the props.',
   whenToUse:
-    'Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger.',
+    'Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger. Use variant "tile" to show several sessions in a grid.',
   doNotUse:
     'Do not use it for a finished document or export — use RenderedPageViewer or ArtifactPreview — or for a line of progress with no picture — use ActivityLine.',
   alternatives: ['RenderedPageViewer', 'ArtifactPreview', 'ActivityLine', 'AspectRatio'],
@@ -393,10 +415,12 @@ export const LiveFrameEntry = defineComponent({
     { name: 'status', kind: 'string' },
     { name: 'capturedAtLabel', kind: 'string' },
     { name: 'activity', kind: 'string' },
+    { name: 'frameRate', kind: 'number' },
     { name: 'pointer', kind: 'json' },
     { name: 'controlState', kind: 'string' },
     { name: 'controllable', kind: 'boolean' },
     { name: 'pausable', kind: 'boolean' },
+    { name: 'variant', kind: 'string' },
     { name: 'expandable', kind: 'boolean' },
     { name: 'displayMode', kind: 'string' },
     { name: 'state', kind: 'string' },
@@ -420,7 +444,7 @@ export const LiveFrameEntry = defineComponent({
   },
   acceptsChildren: false,
   parts: [
-    'root', 'label', 'control', 'status', 'expand', 'stage', 'frame', 'image', 'pointer', 'stale',
+    'root', 'label', 'control', 'frame-rate', 'status', 'expand', 'stage', 'frame', 'image', 'pointer', 'stale',
     'activity', 'captured', 'actions', 'action', 'announcer', 'state', 'state-glyph', 'state-action',
   ],
   personalization: null,
@@ -438,6 +462,7 @@ export const LiveFrameEntry = defineComponent({
       pointer: { x: 190, y: 243 },
       activity: 'Filling in the shipping address on the checkout page.',
       capturedAtLabel: 'Captured 2 seconds ago',
+      frameRate: 30,
       controlState: 'agent',
       controllable: true,
       pausable: true,
@@ -455,10 +480,12 @@ export const LiveFrameEntry = defineComponent({
       status=${String(props.status ?? 'live')}
       captured-at-label=${String(props.capturedAtLabel ?? '')}
       activity=${String(props.activity ?? '')}
+      .frameRate=${typeof props.frameRate === 'number' ? props.frameRate : undefined}
       .pointer=${props.pointer as LiveFramePointer | undefined}
       control-state=${String(props.controlState ?? 'none')}
       ?controllable=${props.controllable === true}
       ?pausable=${props.pausable === true}
+      variant=${String(props.variant ?? 'panel')}
       ?expandable=${props.expandable === true}
       display-mode=${String(props.displayMode ?? 'inline')}
       state=${String(props.state ?? 'ready')}

@@ -1274,6 +1274,8 @@ export interface LiveFrameProps {
   readonly capturedAtLabel?: string | undefined;
   /** What the agent is doing right now, in a short sentence. */
   readonly activity?: string | undefined;
+  /** Frames per second the session is running at, shown as a whole number. Leave it out when unknown. */
+  readonly frameRate?: number | undefined;
   /** Where the pointer is, in frame pixels. Needs width and height. A position outside the frame is not drawn. */
   readonly pointer?: undefined | { readonly "x": number; readonly "y": number };
   /** Who is driving: the agent, the person, or nobody. Defaults to "none". */
@@ -1282,28 +1284,13 @@ export interface LiveFrameProps {
   readonly controllable?: boolean | undefined;
   /** Whether to offer a button that asks to pause or resume the session. Defaults to false. */
   readonly pausable?: boolean | undefined;
+  /** panel (default) for one session a person watches or steers; tile for one of several in a grid, with the status on the picture. On a canvas a tile is drawn as a panel. */
+  readonly variant?: "panel" | "tile" | undefined;
   /** Whether this surface offers a control that asks the host for a full canvas. The control only reports the request — the host decides whether to honour it. Defaults to false. */
   readonly expandable?: boolean | undefined;
   /** How much room this surface has been given: "inline" for the normal flow, "fullscreen" when the host has placed it on a canvas of its own, where it renders wider and shows more at once. The host owns this value. Setting it does not open anything; it describes the room the surface is already in. Defaults to "inline". */
   readonly displayMode?: "fullscreen" | "inline" | undefined;
   /** Which designed state to render. Under "offline" the last frame stays visible and is marked stale. */
-  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
-}
-
-export interface LiveScreenProps {
-  /** What this screen belongs to, e.g. "Run 4 · Legion Go". */
-  readonly label: string;
-  /** The latest frame. A relative URL, or an https URL the host approves. */
-  readonly frameUrl?: string | undefined;
-  /** What the frame shows, for people who cannot see it. */
-  readonly frameAlt?: string | undefined;
-  /** Whether the session is live, paused or ended. */
-  readonly status: "ended" | "live" | "paused";
-  /** The step the frame was taken at, e.g. "Step 12: entering the plaza". */
-  readonly step?: string | undefined;
-  /** Frames per second the session is running at. Omit when unknown. */
-  readonly fps?: number | undefined;
-  /** Which designed state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -2701,12 +2688,10 @@ export interface ComponentFactories {
   readonly ListRow: ComponentFactory<ListRowProps>;
   /**
    * Show the latest frame of a screen, browser or desktop session an agent is driving, with whether the session is live, paused or ended, what the agent is doing, when the frame was captured and who is in control. The host owns capture and transport: pass each new frame as frameUrl with frameAlt, and width and height so the box is reserved. The element never fetches on a timer, opens a connection or sends input. Take over, Hand back control, Pause, Resume and the canvas control each report a request and change nothing until the host updates the props.
-   * Use when: Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger.
+   * Use when: Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger. Use variant "tile" to show several sessions in a grid.
    * Do not use when: Do not use it for a finished document or export — use RenderedPageViewer or ArtifactPreview — or for a line of progress with no picture — use ActivityLine.
    */
   readonly LiveFrame: ComponentFactory<LiveFrameProps>;
-  /** Show one running session's screen as a tile: its latest frame, what it is, whether it is live, paused or ended, the step the frame was taken at, and its frame rate. Put several in a Grid to watch a wall of runs. Give each frame an alt text that says what is on screen. Do not use it for a static picture or a chart; it is for a session that keeps producing frames. */
-  readonly LiveScreen: ComponentFactory<LiveScreenProps>;
   /**
    * Render Markdown as formatted content: headings, emphasis, inline code, links, code blocks labelled with their language, quotes, nested and task lists, rules and tables. Supply the complete text received so far and use state "streaming" until it ends. Set headingLevel so headings nest under the one above. Raw HTML is shown as literal text. Only http, https and mailto links become links, and they open outside the surface. Images are never loaded: each becomes a link carrying its alt text. Code is not highlighted.
    * Use when: A model or a document supplies Markdown that the person should read formatted.
@@ -3030,7 +3015,6 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'KeyChord',
   'ListRow',
   'LiveFrame',
-  'LiveScreen',
   'Markdown',
   'MediaGallery',
   'MeetingBrief',
