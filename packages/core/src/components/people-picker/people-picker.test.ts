@@ -212,6 +212,77 @@ describe('PeoplePicker', () => {
     expect(picker.shadowRoot?.activeElement).toBe(input);
   });
 
+  it('stops a held Backspace at the empty draft and at one person', async () => {
+    const { picker, input } = await mount({ selected: [maria, marcus] });
+    const seen = record(picker);
+    const hold = (target: HTMLElement) => target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Backspace', repeat: true, bubbles: true, cancelable: true }),
+    );
+    input.focus();
+    hold(input);
+    expect(picker.shadowRoot?.activeElement).toBe(input);
+    key(input, 'Backspace');
+    const last = $$(picker, '[part="remove"]')[1]!;
+    expect(picker.shadowRoot?.activeElement).toBe(last);
+    hold(last);
+    expect(seen.removes).toEqual([]);
+    key(last, 'Backspace');
+    expect(seen.removes).toEqual([{ id: 'u-marcus', name: 'Marcus Wright' }]);
+  });
+
+  it('keeps the current results when an earlier search answers late', async () => {
+    const { picker, input } = await mount({ results: undefined });
+    input.focus();
+    type(input, 'm');
+    type(input, 'me');
+    picker.results = [mei];
+    picker.resultsRequestId = 2;
+    await picker.updateComplete;
+    picker.results = [marcus, mei];
+    picker.resultsRequestId = 1;
+    await picker.updateComplete;
+    expect($$(picker, '[role="option"]')).toHaveLength(1);
+    expect(feedback(picker)).toBe('1 person');
+  });
+
+  it('leaves focus where the person went when a removal is accepted late', async () => {
+    const { picker } = await mount({ selected: [maria, marcus] });
+    const other = document.body.appendChild(document.createElement('input'));
+    const remove = $$(picker, '[part="remove"]')[0]!;
+    remove.focus();
+    remove.click();
+    other.focus();
+    picker.selected = [marcus];
+    await picker.updateComplete;
+    expect(chips(picker)).toEqual(['Marcus Wright']);
+    expect(document.activeElement).toBe(other);
+  });
+
+  it('remembers an add and a removal across an equal list passed back first', async () => {
+    const { picker, input } = await mount({ selected: [maria, marcus] });
+    input.focus();
+    type(input, 'mei');
+    picker.results = [mei];
+    picker.resultsRequestId = 1;
+    await picker.updateComplete;
+    $$(picker, '[role="option"]')[0]!.click();
+    picker.selected = [maria, marcus];
+    await picker.updateComplete;
+    expect(input.value).toBe('mei');
+    picker.selected = [maria, marcus, mei];
+    await picker.updateComplete;
+    expect(input.value).toBe('');
+
+    const remove = $$(picker, '[part="remove"]')[1]!;
+    remove.focus();
+    key(remove, 'Delete');
+    picker.selected = [maria, marcus, mei];
+    await picker.updateComplete;
+    picker.selected = [maria, mei];
+    await picker.updateComplete;
+    expect(picker.shadowRoot?.activeElement?.getAttribute('aria-label')).toBe('Remove Mei Tanaka');
+  });
+
   it('walks the chips with the arrow keys and returns to the input past the last one', async () => {
     const { picker, input } = await mount({ selected: [maria, marcus] });
     input.focus();

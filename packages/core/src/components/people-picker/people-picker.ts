@@ -102,31 +102,47 @@ export class PeoplePicker extends SurfaceElement {
   private pendingAdd: string | undefined;
   /** The focused chip whose removal was asked for, so focus has somewhere to go when it disappears. */
   private pendingRemove: { readonly id: string; readonly index: number } | undefined;
+  /** Whether focus was still on that chip, or nowhere, just before the render that dropped it. */
+  private refocusRemoved = false;
   private announceCleared = false;
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has('selected')) this.readSelected();
+    if (changed.has('selected')) {
+      this.readSelected();
+      this.refocusRemoved = this.focusStayedOnRemoved();
+    }
     if (!changed.has('results') && !changed.has('resultsRequestId')) return;
     if (this.results === undefined) {
       this.answer = undefined;
       return;
     }
-    // A malformed answer is no answer: the choices already accepted stay.
+    // A malformed answer, or a late one to an earlier question, is no answer: the choices already accepted stay.
     const people = resultsSchema.safeParse(this.results);
     const requestId = requestIdSchema.safeParse(this.resultsRequestId);
-    if (people.success && requestId.success) this.answer = { requestId: requestId.data, people: people.data };
+    if (people.success && requestId.success && requestId.data === this.requestId) {
+      this.answer = { requestId: requestId.data, people: people.data };
+    }
   }
 
   private readSelected(): void {
     const parsed = selectedSchema.safeParse(this.selected);
     this.chosen = parsed.success ? parsed.data : undefined;
-    const accepted = this.pendingAdd !== undefined && this.chosen?.some(({ id }) => id === this.pendingAdd);
+    // A host may pass an equal list back any number of times before it accepts, so the request waits.
+    if (this.pendingAdd === undefined || !this.chosen?.some(({ id }) => id === this.pendingAdd)) return;
     this.pendingAdd = undefined;
-    if (!accepted || this.query === '') return;
+    if (this.query === '') return;
     // The draft found its person. Start again from the empty input, as a new question.
     this.query = '';
     this.requestId += 1;
     this.announceCleared = true;
+  }
+
+  /** Someone who has moved on to another control keeps their place. */
+  private focusStayedOnRemoved(): boolean {
+    const active = this.renderRoot instanceof ShadowRoot ? this.renderRoot.activeElement : null;
+    if (active) return active instanceof HTMLElement && active.dataset.id === this.pendingRemove?.id;
+    const { activeElement, body } = this.ownerDocument;
+    return activeElement === null || activeElement === body;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -137,8 +153,9 @@ export class PeoplePicker extends SurfaceElement {
     }
     if (!changed.has('selected') || !this.pendingRemove) return;
     const { id, index } = this.pendingRemove;
-    this.pendingRemove = undefined;
     if (this.chosen?.some((person) => person.id === id)) return;
+    this.pendingRemove = undefined;
+    if (!this.refocusRemoved) return;
     const buttons = this.removeButtons();
     (buttons[Math.min(index, buttons.length - 1)] ?? this.input)?.focus();
   }
@@ -230,6 +247,7 @@ export class PeoplePicker extends SurfaceElement {
     this.query = input.value;
     this.requestId += 1;
     this.pendingAdd = undefined;
+    this.pendingRemove = undefined;
     this.activeId = undefined;
     this.open = true;
     this.reportQuery();
@@ -297,7 +315,8 @@ export class PeoplePicker extends SurfaceElement {
         // With nothing typed there is no caret to move and nothing to delete, so the key reaches the last chip.
         const back = event.key === 'Backspace' || horizontalArrowStep(this, event.key) === -1;
         const last = this.removeButtons().at(-1);
-        if (!emptyDraft || !back || !last) return;
+        // A key held to clear the draft must not run on into the people.
+        if (!emptyDraft || !back || !last || (event.key === 'Backspace' && event.repeat)) return;
         event.preventDefault();
         last.focus();
       }
@@ -308,7 +327,7 @@ export class PeoplePicker extends SurfaceElement {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     if (event.key === 'Backspace' || event.key === 'Delete') {
       event.preventDefault();
-      this.requestRemove(person, index);
+      if (!event.repeat) this.requestRemove(person, index);
       return;
     }
     const step = horizontalArrowStep(this, event.key);
@@ -336,7 +355,7 @@ export class PeoplePicker extends SurfaceElement {
     return html`<li class="chip" part="chip">
       <span class="face" aria-hidden="true"><aui-avatar name=${person.name} image-url=${person.imageUrl ?? nothing} size="sm" state="ready"></aui-avatar></span>
       <span class="chip-name" dir="auto">${person.name}</span>
-      <button type="button" class="remove" part="remove" ?disabled=${!this.editable}
+      <button type="button" class="remove" part="remove" data-id=${person.id} ?disabled=${!this.editable}
         aria-label=${this.t('remove', 'Remove {name}', { name: person.name })}
         @click=${() => { this.requestRemove(person, index); }}
         @keydown=${(event: KeyboardEvent) => { this.onChipKey(event, person, index); }}>${cross}</button>
