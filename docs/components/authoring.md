@@ -197,7 +197,7 @@ every guard in `tools/guards`.
 ```sh
 pnpm snapshot      # refresh the records that follow from the catalog, then read the diff
 pnpm gate          # typecheck plus the whole guard and test suite
-pnpm visual:linux  # compare pixels in the pinned container; CI does not run this
+pnpm visual:changed  # compare pixels of the components this change can redraw; CI does the same
 ```
 
 `pnpm gate` is what CI runs. Add focused regression coverage for the behaviour
