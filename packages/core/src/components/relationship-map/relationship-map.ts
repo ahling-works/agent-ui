@@ -63,14 +63,14 @@ const recordSchema = z.object({
 });
 
 const linkSchema = z.object({
-  from: requiredText(LIMITS.id).describe('Id of the record the link starts at.'),
-  to: requiredText(LIMITS.id).describe('Id of the record the link points to.'),
+  fromId: requiredText(LIMITS.id).describe('Id of the record the link starts at.'),
+  toId: requiredText(LIMITS.id).describe('Id of the record the link points to.'),
   label: requiredText(LIMITS.linkLabel).describe('What the link means, read from start to end, such as "supplies" or "depends on".'),
 });
 
 /** One record that can sit in the middle or beside it. */
 export type RelationshipMapRecord = z.infer<typeof recordSchema>;
-/** One typed link, read as "from label to". */
+/** One typed link, read as "start label end". */
 export type RelationshipMapLink = z.infer<typeof linkSchema>;
 
 /** Which record a person asked to put in the middle. */
@@ -101,7 +101,7 @@ function recordIndex(records: unknown): ReadonlyMap<string, RelationshipMapRecor
 function distinctLinks(links: unknown): readonly RelationshipMapLink[] | undefined {
   if (!linksSchema.safeParse(links).success) return undefined;
   const seen = new Map<string, RelationshipMapLink>();
-  for (const link of links as readonly RelationshipMapLink[]) seen.set(JSON.stringify([link.from, link.to, link.label]), link);
+  for (const link of links as readonly RelationshipMapLink[]) seen.set(JSON.stringify([link.fromId, link.toId, link.label]), link);
   return [...seen.values()];
 }
 
@@ -111,15 +111,15 @@ function neighbourhood(
   links: readonly RelationshipMapLink[],
 ): Neighbourhood {
   const sides = { incoming: new Map<string, Neighbour>(), outgoing: new Map<string, Neighbour>() };
-  const touching = links.filter((link) => link.from === center.id || link.to === center.id);
+  const touching = links.filter((link) => link.fromId === center.id || link.toId === center.id);
   const add = (side: Side, id: string, label: string) => {
     const known = sides[side].get(id);
     if (known) known.labels.push(label);
     else sides[side].set(id, { id, record: records.get(id), labels: [label] });
   };
   for (const link of touching) {
-    if (link.from === center.id) add('outgoing', link.to, link.label);
-    else add('incoming', link.from, link.label);
+    if (link.fromId === center.id) add('outgoing', link.toId, link.label);
+    else add('incoming', link.fromId, link.label);
   }
   return { center, incoming: [...sides.incoming.values()], outgoing: [...sides.outgoing.values()], links: touching };
 }
@@ -301,16 +301,16 @@ export class RelationshipMap extends SurfaceElement {
   /** Each link as a sentence, in the order the host sent them. */
   private renderList(near: Neighbourhood, context: LocaleContext): TemplateResult {
     const link = (entry: RelationshipMapLink) => html`<li class="sentence" part="sentence">
-      ${this.renderRecord(this.index?.get(entry.from), entry.from, context)}
+      ${this.renderRecord(this.index?.get(entry.fromId), entry.fromId, context)}
       <span class="link-labels" part="link-label" dir="auto">${entry.label}</span>
-      ${this.renderRecord(this.index?.get(entry.to), entry.to, context)}
+      ${this.renderRecord(this.index?.get(entry.toId), entry.toId, context)}
     </li>`;
     return html`<div class="list" part="list">
       ${this.renderCenter(near)}
       ${near.links.length === 0
         ? html`<p class="none">${this.message(context, 'none', 'No links')}</p>`
         : html`<ul class="sentences" role="list" aria-label=${this.message(context, 'listLabel', 'Links of {title}', { title: near.center.title })}>
-            ${repeat(near.links, (entry) => JSON.stringify([entry.from, entry.to, entry.label]), link)}
+            ${repeat(near.links, (entry) => JSON.stringify([entry.fromId, entry.toId, entry.label]), link)}
           </ul>`}
     </div>`;
   }
@@ -362,7 +362,7 @@ export const RelationshipMapEntry = defineComponent({
     'Show one record in the middle with its direct links: what points to it on one side and what it points to ' +
     'on the other, each link named by what it means. A person can switch to a plain list that reads every link as ' +
     'a sentence. Pressing a neighbour reports CenterRequested; the map moves when the host sets centerId to that ' +
-    'id and sends the links of the new record. Write each link label so that "from, label, to" reads as a ' +
+    'id and sends the links of the new record. Write each link label so that "start title, label, end title" reads as a ' +
     'sentence, such as "Pump house, supplies, North tank". Only links that touch the middle record are drawn, so ' +
     'sending more is harmless. A link to a record that is not in records is shown by its id as not available.',
   whenToUse:
@@ -424,16 +424,16 @@ export const RelationshipMapEntry = defineComponent({
         { id: 'repair-fund', title: 'Repair fund', kindLabel: 'Budget' },
       ],
       links: [
-        { from: 'pump-house', to: 'north-tank', label: 'fills' },
-        { from: 'level-alarm', to: 'north-tank', label: 'watches' },
-        { from: 'north-tank', to: 'upper-main', label: 'supplies' },
-        { from: 'north-tank', to: 'hospital', label: 'is the reserve for' },
-        { from: 'north-tank', to: 'survey-1987', label: 'was measured in' },
-        { from: 'north-tank', to: 'school', label: 'supplies' },
-        { from: 'north-tank', to: 'fire-station', label: 'supplies' },
-        { from: 'north-tank', to: 'inspection', label: 'is due for' },
-        { from: 'north-tank', to: 'repair-fund', label: 'draws on' },
-        { from: 'reservoir', to: 'pump-house', label: 'feeds' },
+        { fromId: 'pump-house', toId: 'north-tank', label: 'fills' },
+        { fromId: 'level-alarm', toId: 'north-tank', label: 'watches' },
+        { fromId: 'north-tank', toId: 'upper-main', label: 'supplies' },
+        { fromId: 'north-tank', toId: 'hospital', label: 'is the reserve for' },
+        { fromId: 'north-tank', toId: 'survey-1987', label: 'was measured in' },
+        { fromId: 'north-tank', toId: 'school', label: 'supplies' },
+        { fromId: 'north-tank', toId: 'fire-station', label: 'supplies' },
+        { fromId: 'north-tank', toId: 'inspection', label: 'is due for' },
+        { fromId: 'north-tank', toId: 'repair-fund', label: 'draws on' },
+        { fromId: 'reservoir', toId: 'pump-house', label: 'feeds' },
       ],
     },
   },

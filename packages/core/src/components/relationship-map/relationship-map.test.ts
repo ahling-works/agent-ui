@@ -13,15 +13,15 @@ const RECORDS: RelationshipMapRecord[] = [
   { id: 'lonely', title: 'Old well' },
 ];
 const LINKS: RelationshipMapLink[] = [
-  { from: 'pump', to: 'tank', label: 'fills' },
-  { from: 'tank', to: 'main', label: 'supplies' },
-  { from: 'tank', to: 'main', label: 'is measured by' },
-  { from: 'tank', to: 'gone', label: 'was surveyed in' },
-  { from: 'pump', to: 'main', label: 'bypasses to' },
+  { fromId: 'pump', toId: 'tank', label: 'fills' },
+  { fromId: 'tank', toId: 'main', label: 'supplies' },
+  { fromId: 'tank', toId: 'main', label: 'is measured by' },
+  { fromId: 'tank', toId: 'gone', label: 'was surveyed in' },
+  { fromId: 'pump', toId: 'main', label: 'bypasses to' },
 ];
 const many = (count: number) => ({
   records: [RECORDS[0]!, ...Array.from({ length: count }, (_, i) => ({ id: `n${i}`, title: `Record ${i}` }))],
-  links: Array.from({ length: count }, (_, i) => ({ from: 'tank', to: `n${i}`, label: 'feeds' })),
+  links: Array.from({ length: count }, (_, i) => ({ fromId: 'tank', toId: `n${i}`, label: 'feeds' })),
 });
 
 async function mount(props: Record<string, unknown> = {}): Promise<RelationshipMap> {
@@ -74,7 +74,7 @@ describe('RelationshipMap layout', () => {
   });
 
   it('offers nothing to press for a missing record or for a record linked to itself', async () => {
-    const el = await mount({ links: [{ from: 'tank', to: 'tank', label: 'refills' }, { from: 'tank', to: 'gone', label: 'x' }] });
+    const el = await mount({ links: [{ fromId: 'tank', toId: 'tank', label: 'refills' }, { fromId: 'tank', toId: 'gone', label: 'x' }] });
     expect($$(el, 'button.record')).toEqual([]);
     expect($$(el, '.outgoing .neighbour').map(text)).toEqual(['refills North tank', 'x gone Record not available']);
   });
@@ -105,7 +105,7 @@ describe('RelationshipMap bad input', () => {
   it.each([
     ['an unknown middle record', { centerId: 'nobody' }],
     ['two records with one id', { records: [RECORDS[0], RECORDS[0]] }],
-    ['a link with no label', { links: [{ from: 'tank', to: 'main', label: ' ' }] }],
+    ['a link with no label', { links: [{ fromId: 'tank', toId: 'main', label: ' ' }] }],
     ['a hole in the links', { links: [null] }],
     ['records that are not a list', { records: 'x' }],
     ['a view it does not have', { view: 'tree' }],
