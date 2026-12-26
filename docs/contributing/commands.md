@@ -4,7 +4,8 @@
 |---|---|
 | `pnpm build:packages` | Every published package, the catalog, generated bindings and consumer guides. |
 | `pnpm new:component <PascalName>` | Scaffold a catalog component. |
-| `pnpm snapshot:sdk-types` | Refresh the SDK's typed factories after a catalog change. |
+| `pnpm snapshot` | Refresh every committed record after a catalog change: SDK types, catalog, accessibility report, notices, Python SDK and API contract. Needs [uv](https://docs.astral.sh/uv/). |
+| `pnpm snapshot:sdk-types` | Refresh only the SDK's typed factories. |
 | `pnpm docs:site` | Local documentation and playground in `_site/`. |
 | `pnpm build:widgets` | Standalone widget documents and MCP resource descriptors. |
 | `pnpm pack:packages` | Rebuilds the packages and writes one tarball per package in `artifacts/packages/` with npm's `pack-manifest.json` and `vendor-pin.json`. The pin records the source commit, checkout status including Git-ignored inputs, and each tarball's SHA-256 and SHA-512 integrity. Use a clean checkout for a consumer pin. |

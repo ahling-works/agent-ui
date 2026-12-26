@@ -195,7 +195,9 @@ every guard in `tools/guards`.
 ## Before you open a pull request
 
 ```sh
-pnpm gate     # typecheck plus the whole guard and test suite
+pnpm snapshot      # refresh the records that follow from the catalog, then read the diff
+pnpm gate          # typecheck plus the whole guard and test suite
+pnpm visual:linux  # compare pixels in the pinned container; CI does not run this
 ```
 
 `pnpm gate` is what CI runs. Add focused regression coverage for the behaviour

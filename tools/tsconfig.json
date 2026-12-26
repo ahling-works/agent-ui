@@ -9,6 +9,7 @@
   },
   "include": [
     "**/*.ts",
+    "./visual/docker-proxy.mts",
     "./visual/docker-volumes.mts",
     "../scripts/css-layer.mts",
     "../scripts/props-json-schema.mts",

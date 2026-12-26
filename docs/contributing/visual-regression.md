@@ -12,8 +12,15 @@ that everything regressed.
 inside `mcr.microsoft.com/playwright:v<version>-noble`. The tag is derived from
 the installed `@playwright/test` version rather than hardcoded, so bumping
 Playwright cannot leave the container on an older Chromium than the config
-pins. `.github/workflows/gate.yml` invokes the same script, so a baseline
-recorded locally is byte-comparable in continuous integration (CI).
+pins.
+
+**No workflow runs this suite.** The hosted `gate` does not compare pixels, so a
+change that moves one goes unseen until someone runs `pnpm visual:linux`. Run it
+before you merge a change to a component, a token or the base styles.
+
+Behind a proxy, the script passes `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` and
+`NODE_EXTRA_CA_CERTS` into the container, and shares the host's network when the
+proxy listens on the host's own loopback.
 
 The script bind-mounts the repository at `/work` and masks each workspace
 `node_modules` with a named Docker volume, because `esbuild` ships a
@@ -77,6 +84,9 @@ suite ever verifies.
 ```bash
 node tools/visual/in-linux.mts                     # verify against baselines
 node tools/visual/in-linux.mts --update-snapshots  # re-record them
+
+# One component, for example a new one
+node tools/visual/in-linux.mts visual.spec.ts -g "^.*Treemap theme=" --update-snapshots
 ```
 
 Re-record only after you have read the diff and decided the new pixels are
@@ -84,20 +94,12 @@ correct. `pnpm visual` runs the same specs on your own machine against
 Playwright's own Chromium download; use it for a quick look, not for baseline
 comparison off Linux.
 
-## Reading a CI failure
+## Reading a failure
 
-`gate.yml` runs [`scripts/summarize-playwright.mts`](../../scripts/summarize-playwright.mts)
-after the suite, always. It appends a passed/failed/flaky/skipped/duration table
-to the job summary, and for each failed cell that produced expected and actual
-images it decodes both and prints the shape of the change — the differing pixel
-count, the bounding box, and the differing rows and columns as ranges. That
-block is printed into the job log as well, so a failure can usually be read
-without downloading anything. Container paths under `/work/` are remapped onto
-the checkout first.
-
-The job also uploads `visual-results.json` and `visual-results.xml` for 30 days,
-and any diff PNGs for 7 days, guarded by a `hashFiles` check so a failed
-container with no diff does not create an empty artifact.
+Playwright writes the expected, actual and diff images of each failed cell under
+`test-results/`. [`scripts/summarize-playwright.mts`](../../scripts/summarize-playwright.mts)
+reads a JSON report and prints the shape of each change: the differing pixel
+count, the bounding box, and the differing rows and columns as ranges.
 
 ## `AUI_CHROMIUM_EXECUTABLE`
 
@@ -117,21 +119,6 @@ build that only worked because of a stale artifact fails in the fast lane.
 
 ## Related
 
-- [Gates](gates.md) — where the visual job sits in CI.
+- [Gates](gates.md) — what CI runs.
 - [Guards](guards.md) — the checks that do not need a browser.
 - [Commands](commands.md) — `visual`, `visual:linux` and `smoke:widgets`.
-
-## Re-recording baselines from CI
-
-When a visual change is intended (a state redesign, a token change) and no
-local Docker is at hand, run the `visual baselines` workflow
-(`.github/workflows/visual-baselines.yml`) on the branch: Actions → visual
-baselines → Run workflow, pick the branch, state the reason. It re-records
-`tools/visual/__screenshots__` and the geometry-stability baseline inside the
-same pinned Linux image the gate uses and pushes one commit to the branch;
-the gate on that push proves the recording.
-
-The recording commit is pushed with the workflow's own token, and GitHub does
-not start workflows for pushes made that way, so the gate does not run on it
-by itself: push any real follow-up commit (the status update that records the
-re-recording is the natural one) and the gate runs on that head.
