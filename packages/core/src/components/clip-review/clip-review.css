@@ -117,17 +117,6 @@
   color: var(--aui-text-soft, #b9c5d2);
 }
 
-/* The shared loading rule sizes silhouette pieces along a column, which leaves the ones in a row
-   with no height. */
-.state-keep > .state[data-kind='loading'] .sk-row > .sk-line {
-  block-size: var(--aui-space-3, 12px);
-}
-
-.state-keep > .state[data-kind='loading'] .sk-row:first-child {
-  flex: 1 1 auto;
-  align-items: stretch;
-}
-
 @media (forced-colors: active) {
   .point,
   .point-key {

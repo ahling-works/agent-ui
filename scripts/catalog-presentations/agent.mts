@@ -662,6 +662,34 @@ export default {
         durationMs: 980,
       },
     },
+    {
+      name: 'read-retrying',
+      label: 'Read trying again',
+      description: 'Use when an earlier attempt did not work and the host reports that another is under way.',
+      props: {
+        toolName: 'list_sample_documents',
+        phase: 'retrying',
+        summary: 'Trying the workshop folder again.',
+        input: { folder: 'workshop' },
+        output: null,
+        errorText: '',
+        durationMs: 1900,
+      },
+    },
+    {
+      name: 'read-cancelled',
+      label: 'Read stopped',
+      description: 'Use when the user stopped the run before this read returned a result.',
+      props: {
+        toolName: 'list_sample_documents',
+        phase: 'cancelled',
+        summary: 'Stopped before the workshop folder was read.',
+        input: { folder: 'workshop' },
+        output: null,
+        errorText: '',
+        durationMs: 640,
+      },
+    },
   ],
   Transcript: [
     {

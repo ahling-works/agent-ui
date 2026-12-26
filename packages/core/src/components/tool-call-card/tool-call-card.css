@@ -61,7 +61,8 @@
   background: var(--aui-text-muted, #7f91a5);
 }
 
-.card[data-phase='running'] .dot {
+.card[data-phase='running'] .dot,
+.card[data-phase='retrying'] .dot {
   background: var(--aui-color-primary, #3dd6d0);
   animation: breathe var(--aui-dur-slow, 360ms) var(--aui-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite alternate;
 }
@@ -196,7 +197,8 @@ button.action[data-variant='primary']:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card[data-phase='running'] .dot {
+  .card[data-phase='running'] .dot,
+  .card[data-phase='retrying'] .dot {
     animation: none;
   }
   .chevron {

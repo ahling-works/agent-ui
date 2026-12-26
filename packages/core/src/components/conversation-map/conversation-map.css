@@ -108,16 +108,13 @@
 .output:hover { text-decoration: underline; }
 
 .detail,
-.none {
+.none,
+.phase,
+.run-note {
   margin: 0;
   color: var(--aui-text-soft, #b9c5d2);
   font-size: var(--aui-fs-caption, 14px);
   overflow-wrap: anywhere;
-}
-
-.phase {
-  color: var(--aui-text-soft, #b9c5d2);
-  font-size: var(--aui-fs-caption, 14px);
 }
 
 .phase[data-phase='reversal-failed'] { color: var(--aui-color-danger, #ea8270); }
@@ -165,10 +162,7 @@
 
 .confirm-undo { border-color: var(--aui-color-danger, #ea8270); }
 
-.filter:hover,
-.undo:hover,
-.confirm-undo:hover,
-.confirm-keep:hover { background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
+:is(.filter, .undo, .confirm button):hover { background: var(--aui-surface-strong, rgba(255, 255, 255, 0.10)); }
 
 .outputs {
   flex: 1 1 calc(var(--aui-space-7, 48px) * 4);
@@ -214,5 +208,5 @@ button:disabled {
 }
 
 .run-action { display: grid; justify-items: start; gap: var(--aui-space-2, 8px); min-inline-size: 0; padding-block: var(--aui-space-2, 8px); }
-.run-note { margin: 0; color: var(--aui-text-soft, #b9c5d2); font-size: var(--aui-fs-caption, 14px); line-height: var(--aui-leading-relaxed, 1.6); overflow-wrap: anywhere; }
+.run-note { line-height: var(--aui-leading-relaxed, 1.6); }
 .run-action-button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }

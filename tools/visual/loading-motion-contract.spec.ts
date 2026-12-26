@@ -111,3 +111,43 @@ for (const entry of ['Skeleton', 'Spinner'] as const) {
     expect(lifecycle.reconnectedChildCount).toBe(lifecycle.childCount);
   });
 }
+
+test('every loading silhouette piece takes up space', async ({ page }) => {
+  test.slow();
+  const entries = harness.entryNames;
+  expect(entries.length).toBeGreaterThan(10);
+
+  const collapsed: string[] = [];
+  let measured = 0;
+  for (const entry of entries) {
+    await page.goto(
+      `${harness.pageUrl}?${new URLSearchParams({
+        entry, theme: 'light', brand: 'inherit-host', mode: 'inline', state: 'loading',
+      })}`,
+    );
+    await page.waitForFunction(() => document.body.dataset.ready === 'true');
+    const pieces = await page.evaluate(() => {
+      const found: { className: string; width: number; height: number }[] = [];
+      const visit = (root: ParentNode) => {
+        for (const element of root.querySelectorAll('*')) {
+          if (element.shadowRoot) visit(element.shadowRoot);
+          if (!element.matches('.sk-line, .sk-block, .sk-circle')) continue;
+          // A notice chip shrinks its skeleton to a 1em mark; it stands in for no content.
+          if (element.closest('.state-notice') || !element.checkVisibility()) continue;
+          const { width, height } = element.getBoundingClientRect();
+          found.push({ className: element.className, width, height });
+        }
+      };
+      visit(document);
+      return found;
+    });
+    measured += pieces.length;
+    for (const piece of pieces) {
+      if (piece.width < 1 || piece.height < 1) {
+        collapsed.push(`${entry} .${piece.className} ${piece.width}x${piece.height}`);
+      }
+    }
+  }
+  expect(measured).toBeGreaterThan(0);
+  expect(collapsed).toEqual([]);
+});

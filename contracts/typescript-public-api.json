@@ -1272,7 +1272,7 @@
         },
         "./components/tool-call-card": {
           "declaration": "dist/components/tool-call-card/tool-call-card.d.ts",
-          "sha256": "ac3a8c0eb936bf3af3cb331393a96f7a4be44bc1f00555d3ed14c09b293fd6a0",
+          "sha256": "4566d75f9759be6b5dd3bcb0bbab554697fc0e5a4d41beb99fe0c6d85113cd16",
           "files": [
             "dist/components/tool-call-card/tool-call-card.d.ts"
           ]
@@ -1380,7 +1380,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "e2bf4c43bd8649a68b5c3c4728e9053166929134fa1eab94bb54f75ca837d0a0",
+          "sha256": "784573ebc98f75ebd407dfbdf736e9542aae88f10758f4ab3a0656fa0059e96d",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -1623,7 +1623,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "13b2abf232fdcbda0488c68990b519f9dbb1c6cd67974563312088153c628e74",
+          "sha256": "a0c91b6a593f629041225329e89c31d3531c1f669b18435c86c80765984cecda",
           "files": [
             "dist/index.d.ts",
             "dist/json-patch.d.ts",
@@ -1638,7 +1638,7 @@
         },
         "./effect-stream": {
           "declaration": "dist/effect-stream.d.ts",
-          "sha256": "5740de807ffbaec5ed8861bdaf58dd12937cf20a85f75c563a2f6422384334cb",
+          "sha256": "b63a7be70d5b776ba933b08a5a791a66673c1b7c5676b5c6845a1eaf12f84f8b",
           "files": [
             "dist/effect-stream.d.ts",
             "dist/protocol.d.ts",
@@ -1684,7 +1684,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "b99e5f26ef69f63db0bfec54eedeb95b9e3b5f5085ffc3158754a5e959fcc82f",
+          "sha256": "cf524bb772b295a895591cfb9bfa9f1be2d4410ebe566c8b6a906aaed529c3f1",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",

@@ -72,6 +72,62 @@ describe('tool-call projections', () => {
     });
   });
 
+  const call = (...rest: readonly unknown[]) =>
+    reduceAgUiEvents(createAgentRunViewModel(), [
+      RUN_STARTED,
+      { type: 'TOOL_CALL_START', toolCallId: 't', toolCallName: 'search_notes', timestamp: 100 },
+      { type: 'TOOL_CALL_END', toolCallId: 't', timestamp: 120 },
+      ...rest,
+    ] as Parameters<typeof reduceAgUiEvents>[1]);
+  const result = (timestamp?: number) => ({
+    type: 'TOOL_CALL_RESULT', toolCallId: 't', messageId: 'm', content: 'ok',
+    ...(timestamp === undefined ? {} : { timestamp }),
+  });
+
+  it('times a call from its first event to its result, not to the end of its arguments', () => {
+    const run = call(result(350));
+    expect(run.toolCalls[0]).toMatchObject({ startedAt: 100, finishedAt: 350 });
+    expect(toToolCallCardProps(run, 't').durationMs).toBe(250);
+    expect(call().toolCalls[0]).not.toHaveProperty('finishedAt');
+  });
+
+  it('times a call that arrives only as chunks', () => {
+    const run = reduceAgUiEvents(createAgentRunViewModel(), [
+      RUN_STARTED,
+      { type: 'TOOL_CALL_CHUNK', toolCallId: 't', toolCallName: 'search_notes', delta: '{', timestamp: 100 },
+      { type: 'TOOL_CALL_CHUNK', delta: '}', timestamp: 140 },
+    ]);
+    expect(run.toolCalls[0]?.startedAt).toBe(100);
+  });
+
+  it('gives no duration when either time is missing or the clocks disagree', () => {
+    expect(toToolCallCardProps(call(), 't')).not.toHaveProperty('durationMs');
+    expect(toToolCallCardProps(call(result()), 't')).not.toHaveProperty('durationMs');
+    expect(toToolCallCardProps(call(result(50)), 't')).not.toHaveProperty('durationMs');
+  });
+
+  it('keeps the times it saw when a message snapshot rebuilds the calls', () => {
+    const run = call(result(350), {
+      type: 'MESSAGES_SNAPSHOT',
+      messages: [
+        {
+          id: 'a', role: 'assistant',
+          toolCalls: [{ id: 't', type: 'function', function: { name: 'search_notes', arguments: '{}' } }],
+        },
+        { id: 'm', role: 'tool', toolCallId: 't', content: 'ok' },
+      ],
+    });
+    expect(toToolCallCardProps(run, 't')).toMatchObject({ phase: 'succeeded', durationMs: 250 });
+  });
+
+  it('shows a call the person stopped as cancelled, and leaves a finished one alone', () => {
+    const stop = { type: 'RUN_FINISHED', threadId: 'thread', runId: 'run', outcome: { type: 'cancelled' } };
+    expect(toToolCallCardProps(call(stop), 't')).toMatchObject({
+      phase: 'cancelled', state: 'ready', summary: 'Stopped search_notes before it finished.',
+    });
+    expect(toToolCallCardProps(call(result(350), stop), 't').phase).toBe('succeeded');
+  });
+
   it('degrades an unmapped tool to a generic summary with the raw args under input', () => {
     const snapshot = reduceAgUiEvents(createAgentRunViewModel(), [
       RUN_STARTED,

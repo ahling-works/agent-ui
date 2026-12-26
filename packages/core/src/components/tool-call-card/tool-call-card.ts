@@ -91,6 +91,8 @@ export const TOOL_PHASES = [
   'succeeded',
   'failed',
   'declined',
+  'retrying',
+  'cancelled',
 ] as const;
 
 export type ToolPhase = (typeof TOOL_PHASES)[number];
@@ -102,6 +104,8 @@ const PHASE_HEADLINE: Record<ToolPhase, string> = {
   succeeded: 'Done',
   failed: 'Did not complete',
   declined: 'You declined this step',
+  retrying: 'Trying again',
+  cancelled: 'Stopped before it finished',
 };
 
 function formatDuration(ms: number | null, context: LocaleContext): string {
@@ -366,7 +370,9 @@ export const ToolCallCardEntry = defineComponent({
     phase: z
       .enum(TOOL_PHASES)
       .describe(
-        'Where the call has got to: queued, running, awaiting-approval, succeeded, failed, or declined.',
+        'Where the call has got to: queued, running, awaiting-approval, succeeded, failed, declined, ' +
+          'retrying (an earlier attempt did not work and another is under way), or cancelled (stopped ' +
+          'before it finished).',
       ),
     summary: z
       .string()

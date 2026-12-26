@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "6d6afab",
+  "commit": "6bd7c45",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -2004,8 +2004,8 @@
         "offline",
         "ready"
       ],
-      "variants": 6,
-      "surfaces": 36,
+      "variants": 8,
+      "surfaces": 48,
       "rulesEvaluated": 87,
       "violations": 0
     },

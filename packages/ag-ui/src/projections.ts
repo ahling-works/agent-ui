@@ -38,7 +38,9 @@ export type ProjectedToolPhase =
   | 'awaiting-approval'
   | 'succeeded'
   | 'failed'
-  | 'declined';
+  | 'declined'
+  | 'retrying'
+  | 'cancelled';
 
 /** Structurally the `aui-tool-call-card` props. */
 export interface ToolCallCardProps {
@@ -291,6 +293,8 @@ const TOOL_PHASES: readonly ProjectedToolPhase[] = [
   'succeeded',
   'failed',
   'declined',
+  'retrying',
+  'cancelled',
 ];
 
 const SURFACE_STATES: readonly ProjectedSurfaceState[] = [
@@ -324,6 +328,7 @@ function toolCallPhase(
   if (toolCall.status === 'error') return 'failed';
   if (isUnfinished(toolCall) && awaitsApproval(snapshot, toolCall.id)) return 'awaiting-approval';
   if (snapshot.status === 'error' && isUnfinished(toolCall)) return 'failed';
+  if (snapshot.status === 'cancelled' && isUnfinished(toolCall)) return 'cancelled';
   return PHASE_BY_STATUS[toolCall.status];
 }
 
@@ -380,23 +385,32 @@ function defaultToolCallCardProps(
         )
       : undefined;
   const state = toolCallState(toolCall, snapshot);
+  const durationMs = toolCallDuration(toolCall);
   return {
     toolName: toolCall.name,
     phase,
-    summary: bounded(genericSummary(toolCall), PROJECTION_LIMITS.toolSummaryCharacters),
+    summary: bounded(genericSummary(toolCall, phase), PROJECTION_LIMITS.toolSummaryCharacters),
     ...(input === undefined ? {} : { input }),
     ...(output === undefined ? {} : { output }),
     ...(errorText === undefined ? {} : { errorText }),
+    ...(durationMs === undefined ? {} : { durationMs }),
     state,
   };
+}
+
+/** Only a call timed at both ends has a duration; clocks that disagree give none. */
+function toolCallDuration({ startedAt, finishedAt }: AgentToolCallView): number | undefined {
+  if (startedAt === undefined || finishedAt === undefined || finishedAt < startedAt) return undefined;
+  return finishedAt - startedAt;
 }
 
 /**
  * One plain line for a tool nobody has mapped. It never quotes the arguments:
  * raw JSON belongs in the card's collapsed payload, not in prose a person reads.
  */
-function genericSummary(toolCall: AgentToolCallView): string {
+function genericSummary(toolCall: AgentToolCallView, phase: ProjectedToolPhase): string {
   const name = nonEmpty(toolCall.name) ?? 'an unnamed step';
+  if (phase === 'cancelled') return `Stopped ${name} before it finished.`;
   switch (toolCall.status) {
     case 'streaming':
       return `Preparing a call to ${name}.`;
@@ -634,6 +648,8 @@ const TONE_BY_PHASE = {
   succeeded: 'success',
   failed: 'danger',
   declined: 'warning',
+  retrying: 'info',
+  cancelled: 'neutral',
 } as const satisfies Record<ProjectedToolPhase, ProjectedTimelineTone>;
 
 /** Person-readable detail for a call, in the catalog's phase vocabulary. */
@@ -644,6 +660,8 @@ const DETAIL_BY_PHASE = {
   succeeded: 'Completed',
   failed: 'Did not complete',
   declined: 'Declined',
+  retrying: 'Trying again',
+  cancelled: 'Cancelled',
 } as const satisfies Record<ProjectedToolPhase, string>;
 
 /**
@@ -689,6 +707,7 @@ function toolCallTime(
   toolCall: AgentToolCallView,
 ): number | undefined {
   return (
+    toolCall.startedAt ??
     messageTime(snapshot, toolCall.parentMessageId) ??
     messageTime(snapshot, toolCall.resultMessageId)
   );

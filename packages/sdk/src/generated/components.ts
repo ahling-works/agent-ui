@@ -2027,8 +2027,8 @@ export interface ToolbarProps {
 export interface ToolCallCardProps {
   /** The name of what was called, shown verbatim. */
   readonly toolName: string;
-  /** Where the call has got to: queued, running, awaiting-approval, succeeded, failed, or declined. */
-  readonly phase: "awaiting-approval" | "declined" | "failed" | "queued" | "running" | "succeeded";
+  /** Where the call has got to: queued, running, awaiting-approval, succeeded, failed, declined, retrying (an earlier attempt did not work and another is under way), or cancelled (stopped before it finished). */
+  readonly phase: "awaiting-approval" | "cancelled" | "declined" | "failed" | "queued" | "retrying" | "running" | "succeeded";
   /** One plain-language line about what this step is doing, in a person"s words. */
   readonly summary?: string | undefined;
   /** What the call was given. Objects are shown as formatted JSON. */

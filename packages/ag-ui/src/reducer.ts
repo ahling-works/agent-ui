@@ -67,6 +67,10 @@ export interface AgentToolCallView {
   readonly subagentRunId?: string | undefined;
   readonly resultMessageId?: string | undefined;
   readonly status: AgentToolCallStatus;
+  /** When the first event of the call was stamped. Absent when the stream sent no timestamp. */
+  readonly startedAt?: number | undefined;
+  /** When the result arrived. The end of the arguments is not the end of the call. */
+  readonly finishedAt?: number | undefined;
   readonly streamMode?: 'explicit' | 'chunk' | undefined;
   readonly encryptedValue?: string | undefined;
 }
@@ -472,7 +476,15 @@ function snapshotMessages(model: AgentRunViewModel, snapshot: readonly AgUiMessa
     (message) => message.role !== 'activity' && message.role !== 'reasoning',
   );
   const messages = protocolMessages.map(messageView);
-  const tools = toolsFromMessages(protocolMessages);
+  // Protocol messages carry no times, so a snapshot must not erase the ones already seen.
+  const tools = toolsFromMessages(protocolMessages).map((tool) => {
+    const known = getTool(model, tool.id);
+    return {
+      ...tool,
+      ...(known?.startedAt === undefined ? {} : { startedAt: known.startedAt }),
+      ...(known?.finishedAt === undefined ? {} : { finishedAt: known.finishedAt }),
+    };
+  });
   return {
     ...model,
     messages,
@@ -816,6 +828,7 @@ function startToolCall(model: AgentRunViewModel, current: Extract<AgUiEvent, { t
     ...(current.parentMessageId == null ? {} : { parentMessageId: current.parentMessageId }),
     argumentsText: '',
     status: 'streaming',
+    ...(current.timestamp === undefined ? {} : { startedAt: current.timestamp }),
     streamMode: 'explicit',
     ...(encryptedValue === undefined ? {} : { encryptedValue }),
   };
@@ -860,6 +873,7 @@ function completeToolCall(model: AgentRunViewModel, current: Extract<AgUiEvent, 
       ...toolResultFields(current.content),
       resultMessageId: current.messageId,
       status: 'completed',
+      ...(current.timestamp === undefined ? {} : { finishedAt: current.timestamp }),
     }),
     messages: upsert(next.messages, message),
     activeToolCallId: undefined,
@@ -1197,6 +1211,7 @@ function reduceShimmedAgUiEvent(
           ...(current.parentMessageId == null ? {} : { parentMessageId: current.parentMessageId }),
           argumentsText: '',
           status: 'streaming',
+          ...(current.timestamp === undefined ? {} : { startedAt: current.timestamp }),
           streamMode: 'chunk',
         };
         next = linkToolToParent(next, current.parentMessageId, id, current.type);

@@ -105,12 +105,6 @@
   font-weight: var(--aui-weight-medium, 500);
 }
 
-/* The shared loading rule sizes silhouette pieces along a column, which leaves the ones in a row
-   with no height. */
-.state-keep > .state[data-kind='loading'] .sk-row > .sk-line {
-  block-size: var(--aui-space-3, 12px);
-}
-
 @media (forced-colors: active) {
   .dot {
     background: CanvasText;

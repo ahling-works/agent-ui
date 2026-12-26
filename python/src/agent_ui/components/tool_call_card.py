@@ -12,7 +12,16 @@ from .._generated import NamedSlot
 def ToolCallCard(
     *,
     tool_name: str,
-    phase: Literal["queued", "running", "awaiting-approval", "succeeded", "failed", "declined"],
+    phase: Literal[
+        "queued",
+        "running",
+        "awaiting-approval",
+        "succeeded",
+        "failed",
+        "declined",
+        "retrying",
+        "cancelled",
+    ],
     state: Literal["loading", "streaming", "empty", "error", "offline", "ready"],
     summary: str | None = None,
     input: object | None = None,
@@ -39,7 +48,8 @@ def ToolCallCard(
     Args:
         tool_name: The name of what was called, shown verbatim.
         phase: Where the call has got to: queued, running, awaiting-approval, succeeded,
-            failed, or declined.
+            failed, declined, retrying (an earlier attempt did not work and another is under
+            way), or cancelled (stopped before it finished).
         summary: One plain-language line about what this step is doing, in a person"s words.
         input: What the call was given. Objects are shown as formatted JSON.
         output: What came back. Objects are shown as formatted JSON.

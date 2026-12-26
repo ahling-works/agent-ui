@@ -115,6 +115,8 @@ function phaseLabel(phase: ReturnType<typeof toToolCallCardProps>['phase']) {
     case 'succeeded': return 'Completed';
     case 'failed': return 'Failed';
     case 'declined': return 'Declined';
+    case 'retrying': return 'Trying again';
+    case 'cancelled': return 'Cancelled';
     case 'awaiting-approval': return 'Waiting for host';
     case 'running': return 'Running';
     default: return 'Queued';
