@@ -36,7 +36,7 @@ function recipeList(label: string, recipes: readonly RecipeSummary[], open: Open
   </li>`)}</ul>`;
 }
 
-function workflowPicker({ filters, change, start }: OpenSheetProps): TemplateResult {
+function workflowPicker({ filters = {}, change, start }: OpenSheetProps): TemplateResult {
   const matches = filterWorkflows(filters);
   return html`
     <div class="workflow-filters">

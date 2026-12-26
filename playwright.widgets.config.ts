@@ -13,7 +13,7 @@ import { defineConfig } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './tools/visual',
-  testMatch: '**/{widget-smoke,app-host,members-table-keyboard}.spec.ts',
+  testMatch: '**/{widget-smoke,app-host,members-table-keyboard,industry-workflows}.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

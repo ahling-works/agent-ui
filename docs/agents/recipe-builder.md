@@ -10,6 +10,16 @@ claude mcp add agent-ui -- npx -y @ahling_dev/agent-ui-studio@latest
 
 In clients that show MCP prompts as commands, `cookbook` finds a recipe for a job and `make-recipe` starts one from an idea.
 
+## Start with a profession
+
+Choose **Open a recipe → By industry**. Select an industry or activity, or search for a job title, task or source. Opening a workflow creates an editable draft with fictional data. Save it under a new name to keep a second version.
+
+In the [workflow gallery](../../catalog/industries/), change **Preview** to remove a source. The finding stays hidden until all sources return. **Download recipe** saves the displayed state as a `.recipe.json` file. Put it in your project's `agent-ui-recipes/` directory, or use **Copy Studio input** for the arguments to `open_recipe_builder`.
+
+An agent can call `search_workflows` with `{ "query": "inventory control", "industry": "Logistics" }` and pass the result to `open_recipe_builder` as `{ "workflow": "cycle-count-reconciler" }`. Results include the available industries and activity keys. Pass `nextOffset` as `offset` to continue until it is null.
+
+The examples use controlled components. The host supplies real records, verifies decisions and handles actions.
+
 ## Reuse before you build
 
 1. Call `cookbook` with no arguments. It lists every ready-made recipe by the job it does.

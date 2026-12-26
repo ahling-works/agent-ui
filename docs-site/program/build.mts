@@ -70,6 +70,7 @@ async function exampleSearchEntries() {
     ['Compose a shift handoff', 'conversation-handoff/index.html', 'Draft a message with a suggested prompt, an attachment, or a mention.'],
     ['Review an agent handoff', 'conversation-review/index.html', 'Compare replies and inspect the agents and tools behind them.'],
     ['Capture a voice note', 'conversation-media/index.html', 'Review a voice note, listen to transcript cues, and resume a paused run.'],
+    ['Industry workflows', 'industries/index.html', 'Search by industry, profession, source or task. Try a sample case and edit the layout in Studio.'],
     ['Decision inbox', 'decision-inbox/index.html', 'Review a waiting request, check the tradeoffs, and record its answer.'],
     ['Working examples', 'recipes/index.html', 'Try complete tasks with sample data.'],
     ['Community recipes', 'community.html', 'See recipes people made and shared, and share your own.'],
