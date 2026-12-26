@@ -175,10 +175,10 @@ export class Treemap extends SurfaceElement {
   protected override updated(): void {
     this.watchSize();
     const path = this.crumbs.map(({ id }) => id);
-    // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
-    if (this.leaving !== undefined && path.at(-1) !== this.leaving && this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') {
+    if (this.leaving !== undefined && path.at(-1) !== this.leaving) {
+      // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
       // No control has this key: once the level is drawn, the fallback picks where to arrive.
-      this.focusReturn.focus('arrival');
+      if (this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') this.focusReturn.focus('arrival');
       this.leaving = undefined;
     }
     if (this.stateKind === 'ready' || this.stateKind === 'empty') this.drawnPath = path;

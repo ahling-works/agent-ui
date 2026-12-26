@@ -10,6 +10,7 @@ import { SurfaceElement, type SurfaceStateCopy } from '@ahling_dev/agent-ui-core
 import { IMAGE_URL_LIMIT, imageSource } from '../../image-source.js';
 import { formatMessage, getLocaleContext, type LocaleContext } from '../../localization.js';
 import { isSafeNavigationTarget } from '../../navigation-target.js';
+import { whenPersonMoves } from '../../controllers/person-moved.js';
 import { stateStyles } from '../../state-styles.js';
 import type { SurfaceState } from '../../states.js';
 import { ignoreHeldPress } from '../../keyboard-navigation.js';
@@ -157,8 +158,8 @@ export class MediaGallery extends SurfaceElement {
   /** What the larger view shows. Kept while it closes, so it does not blank on the way out. */
   private viewed: MediaGalleryItem | undefined;
   private viewing = false;
-  /** The larger view closed while loading, when no tile could take focus. */
-  private owesReturn = false;
+  /** Set while the larger view closed under loading, when no tile could take focus, until the person focuses or presses anything. */
+  private stopOwing: (() => void) | undefined;
   private readonly focusing = new RequestedFocus(this);
 
   protected override get stateKind(): SurfaceState {
@@ -249,11 +250,21 @@ export class MediaGallery extends SurfaceElement {
 
   protected override updated(): void {
     const { order, viewing: wasViewing } = this;
-    this.order = (this.valid ?? []).map((item) => item.id);
     this.viewing = this.openItem !== undefined;
-    if (wasViewing !== this.viewing) this.owesReturn = wasViewing;
-    if (this.owesReturn && this.stateKind !== 'loading') {
-      this.owesReturn = false;
+    if (wasViewing !== this.viewing) {
+      this.stopOwing?.();
+      this.stopOwing = wasViewing ? whenPersonMoves(this.ownerDocument, () => { this.stopOwing = undefined; }) : undefined;
+    }
+    if (this.stopOwing && this.stateKind === 'loading') {
+      // The control the person was on closed with the view.
+      this.focusing.forget();
+      return;
+    }
+    // Not before focus is back: the order while the view was open says which tile is nearest.
+    this.order = (this.valid ?? []).map((item) => item.id);
+    if (this.stopOwing) {
+      this.stopOwing();
+      this.stopOwing = undefined;
       void this.returnFocus(order);
     } else if (this.focusing.lost && !this.viewing) this.focusTile(this.focusedId, order);
   }
@@ -283,7 +294,8 @@ export class MediaGallery extends SurfaceElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.owesReturn = false;
+    this.stopOwing?.();
+    this.stopOwing = undefined;
     this.focusing.forget();
   }
 

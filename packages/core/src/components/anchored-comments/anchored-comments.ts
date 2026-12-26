@@ -354,8 +354,8 @@ export class AnchoredComments extends SurfaceElement {
     }
     const { selection } = this;
     // A pointer selection has no cursor: the keyboard goes on from its ends.
-    const cursor = this.cursor ?? (selection && { from: selection.start, to: selection.end - 1 });
     const words = this.wordList;
+    const cursor = this.cursor ?? (selection && { from: selection.start, to: words.filter((word) => word.start < selection.end).at(-1)?.start ?? 0 });
     const last = words.length - 1;
     const wanted = last < 0 ? undefined : this.wordAfterKey(event.key, this.wordAt(cursor?.to ?? 0));
     if (wanted === undefined) return;
@@ -534,7 +534,7 @@ export class AnchoredComments extends SurfaceElement {
         ${this.quoted(draft.anchor.quote)}</label>
       ${draft.range
         ? nothing
-        : html`<p class="warning" role="status">${this.say('missing', 'The text changed, and this passage is no longer in it.')}</p>`}
+        : html`<p class="warning" role="status">${this.say('uncertain', 'The text changed, or has these words more than once, so their place is not certain.')}</p>`}
       <textarea
         id="note"
         rows="3"

@@ -246,6 +246,18 @@ describe('MediaGallery off the page', () => {
 });
 
 describe('MediaGallery larger view', () => {
+  it.each([['to the neighbour of a deleted image', false, 'c'], ['nowhere once the person pressed the page', true, undefined]])('returns focus after loading %s', async (_name, pressed, wanted) => {
+    const ids = ['a', 'b', 'c', 'd', 'e'];
+    const el = await mount({ items: ids.map((id) => item(id)), openId: 'd' });
+    step(el, 'next').focus();
+    await set(el, { state: 'loading', openId: '', items: ids.filter((id) => id !== 'd').map((id) => item(id)) });
+    step(el, 'next').blur();
+    if (pressed) document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await set(el, { state: 'ready' });
+    await set(el, {});
+    expect(focused(el)?.dataset.itemId).toBe(wanted);
+  });
+
   it('returns focus after loading when it closed during it', async () => {
     const el = await mount({ openId: 'b' });
     step(el, 'next').focus();

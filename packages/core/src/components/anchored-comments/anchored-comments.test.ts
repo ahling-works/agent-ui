@@ -378,6 +378,15 @@ describe('AnchoredComments keyboard after pointer', () => {
     expect(picked(el)).toBe('allowed. Ask');
     expect(document.getSelection()).toBeNull();
   });
+
+  it('counts from the last word when the selection ends in punctuation', async () => {
+    const el = await mount({ threads: [] });
+    const [node, from] = run(el, 'Visitors sign in at the desk.');
+    select(el, [node, from], [node, from + 29]);
+    await settle(el);
+    await key(el, 'ArrowRight');
+    expect(picked(el)).toBe('Photographs');
+  });
 });
 
 describe('AnchoredComments writing', () => {
@@ -513,7 +522,7 @@ describe('AnchoredComments writing', () => {
     const { el, requests } = await drafted();
     await set(el, { text: TEXT.replace('Visitors sign in', 'Guests report') });
     expect(field(el)?.value).toBe('Which desk?');
-    expect(words($(el, '.draft .warning'))).toContain('no longer in it');
+    expect(words($(el, '.draft .warning'))).toContain('place is not certain');
     await press(el, 'Save note');
     expect(requests).toEqual([]);
     await key(el, 'Home');

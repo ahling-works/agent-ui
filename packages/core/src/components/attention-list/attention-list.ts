@@ -106,7 +106,9 @@ export class AttentionList extends SurfaceElement {
     // by itself later, so this says only that it went.
     if (hiding && this.settled && !this.rows.some(({ id }) => id === hiding.id)) {
       this.hiding = undefined;
-      this.announcement = formatMessage(getLocaleContext(this), 'attentionList.gone', '{title} is no longer listed.', { title: hiding.title });
+      const words = formatMessage(getLocaleContext(this), 'attentionList.gone', '{title} is no longer listed.', { title: hiding.title });
+      // The same words are not read out twice, so a second time they end in a space.
+      this.announcement = words === this.announcement ? `${words}\u00a0` : words;
     }
   }
 
