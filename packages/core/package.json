@@ -714,6 +714,70 @@
     "./components/audio-playback": {
       "types": "./dist/components/audio-playback/audio-playback.d.ts",
       "import": "./dist/components/audio-playback/audio-playback.js"
+    },
+    "./components/chat-panel": {
+      "types": "./dist/components/chat-panel/chat-panel.d.ts",
+      "import": "./dist/components/chat-panel/chat-panel.js"
+    },
+    "./components/thread-list": {
+      "types": "./dist/components/thread-list/thread-list.d.ts",
+      "import": "./dist/components/thread-list/thread-list.js"
+    },
+    "./components/citation-list": {
+      "types": "./dist/components/citation-list/citation-list.d.ts",
+      "import": "./dist/components/citation-list/citation-list.js"
+    },
+    "./components/message-viewer": {
+      "types": "./dist/components/message-viewer/message-viewer.d.ts",
+      "import": "./dist/components/message-viewer/message-viewer.js"
+    },
+    "./components/triage-queue": {
+      "types": "./dist/components/triage-queue/triage-queue.d.ts",
+      "import": "./dist/components/triage-queue/triage-queue.js"
+    },
+    "./components/search-result-list": {
+      "types": "./dist/components/search-result-list/search-result-list.d.ts",
+      "import": "./dist/components/search-result-list/search-result-list.js"
+    },
+    "./components/progress-gauge": {
+      "types": "./dist/components/progress-gauge/progress-gauge.d.ts",
+      "import": "./dist/components/progress-gauge/progress-gauge.js"
+    },
+    "./components/sparkline": {
+      "types": "./dist/components/sparkline/sparkline.d.ts",
+      "import": "./dist/components/sparkline/sparkline.js"
+    },
+    "./components/code-block": {
+      "types": "./dist/components/code-block/code-block.d.ts",
+      "import": "./dist/components/code-block/code-block.js"
+    },
+    "./components/date-range": {
+      "types": "./dist/components/date-range/date-range.d.ts",
+      "import": "./dist/components/date-range/date-range.js"
+    },
+    "./components/tags-input": {
+      "types": "./dist/components/tags-input/tags-input.d.ts",
+      "import": "./dist/components/tags-input/tags-input.js"
+    },
+    "./components/notification-center": {
+      "types": "./dist/components/notification-center/notification-center.d.ts",
+      "import": "./dist/components/notification-center/notification-center.js"
+    },
+    "./components/detail-panel": {
+      "types": "./dist/components/detail-panel/detail-panel.d.ts",
+      "import": "./dist/components/detail-panel/detail-panel.js"
+    },
+    "./components/action-bar": {
+      "types": "./dist/components/action-bar/action-bar.d.ts",
+      "import": "./dist/components/action-bar/action-bar.js"
+    },
+    "./components/preflight-report": {
+      "types": "./dist/components/preflight-report/preflight-report.d.ts",
+      "import": "./dist/components/preflight-report/preflight-report.js"
+    },
+    "./components/permission-grant": {
+      "types": "./dist/components/permission-grant/permission-grant.d.ts",
+      "import": "./dist/components/permission-grant/permission-grant.js"
     }
   },
   "dependencies": {
