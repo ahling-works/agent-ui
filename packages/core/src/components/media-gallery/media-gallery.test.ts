@@ -105,6 +105,15 @@ describe('MediaGallery grid', () => {
     await set(el, { items: [item('b', { url: './img/b2.png' })] });
     expect(tile(el, 'b')).not.toBeNull();
   });
+
+  it('tries a failed image again once the connection returns', async () => {
+    const el = await mount({ state: 'offline' });
+    tile(el, 'b')!.querySelector('img')!.dispatchEvent(new Event('error'));
+    await settle(el);
+    expect(tile(el, 'b')).toBeNull();
+    await set(el, { state: 'ready' });
+    expect(tile(el, 'b')).not.toBeNull();
+  });
 });
 
 describe('MediaGallery bad input', () => {
@@ -182,6 +191,34 @@ describe('MediaGallery remote images', () => {
     await set(el, { openId: 'a' });
     expect(asked).toEqual(['https://images.example.com/large.png']);
     expect($(el, '.large img')?.getAttribute('src')).toBe('./img/a.png');
+  });
+
+  it('draws a refused image when the host approves it later, and only that one', async () => {
+    const requests: MediaGalleryImageUrlRequest[] = [];
+    const el = await mount({ items: [remote('a'), remote('b')] }, (target) => {
+      target.addEventListener('aui-media-gallery-image-url-requested', (event) => requests.push((event as CustomEvent<MediaGalleryImageUrlRequest>).detail));
+    });
+    expect($(el, 'img')).toBeNull();
+    requests[0]!.approve();
+    await settle(el);
+    expect($$(el, '.items img').map((image) => image.getAttribute('src'))).toEqual(['https://images.example.com/a.png']);
+    await set(el, { items: [remote('b')] });
+    requests[0]!.approve();
+    await set(el, { items: [remote('a'), remote('b')] });
+    expect($(el, 'img')).toBeNull();
+  });
+
+  it('shows the new list when a listener swaps it on the last request or on the larger copy', async () => {
+    const large = item('a', { largeUrl: 'https://images.example.com/large.png' });
+    const el = await mount({ items: [large] }, (target) => {
+      askedBy(target, () => {
+        target.items = [large, item('b')];
+        return true;
+      });
+    });
+    await set(el, { openId: 'a' });
+    expect(tile(el, 'b')).not.toBeNull();
+    expect($(el, '.large img')?.getAttribute('src')).toBe('https://images.example.com/large.png');
   });
 
   it('draws an object URL the host made without asking', async () => {
@@ -279,6 +316,19 @@ describe('MediaGallery larger view', () => {
     await set(el, { state: 'ready' });
     expect(dialog(el)).toBe(before);
   });
+
+  it('stays open and usable through a moment of loading, which opens nothing by itself', async () => {
+    const el = await mount({ openId: 'b' });
+    step(el, 'next').focus();
+    const before = step(el, 'next');
+    await set(el, { state: 'loading' });
+    expect(dialog(el)?.open).toBe(true);
+    expect(dialog(el)?.closest('[inert]')).toBeNull();
+    await set(el, { state: 'ready' });
+    expect(focused(el)).toBe(before);
+    el.remove();
+    expect(dialog(await mount({ openId: 'b', state: 'loading' }))?.open ?? false).toBe(false);
+  });
 });
 
 describe('MediaGallery keyboard and focus', () => {
@@ -298,6 +348,16 @@ describe('MediaGallery keyboard and focus', () => {
     tile(el, 'b')!.focus();
     await set(el, { items: ITEMS.map((entry) => (entry.id === 'b' ? { ...entry, status: 'unavailable' as const } : entry)) });
     expect(focused(el)?.dataset.itemId).toBe('a');
+  });
+
+  it('moves focus to the nearest image left, not to the first', async () => {
+    const many = Array.from({ length: 20 }, (_, index) => item(`i${index}`));
+    const el = await mount({ items: many });
+    tile(el, 'i12')!.focus();
+    await set(el, { items: many.map((entry) => (entry.id === 'i12' ? { ...entry, status: 'unavailable' as const } : entry)) });
+    expect(focused(el)?.dataset.itemId).toBe('i11');
+    await set(el, { items: many.filter((entry) => entry.id !== 'i11' && entry.id !== 'i12') });
+    expect(focused(el)?.dataset.itemId).toBe('i10');
   });
 });
 

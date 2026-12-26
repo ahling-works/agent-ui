@@ -96,7 +96,12 @@ export type MediaGalleryItem = z.infer<typeof itemSchema>;
 /** Which image a person asked to see larger, or asked to stop seeing. */
 export type MediaGalleryRequestDetail = { readonly id: string };
 
-/** The host's answer to a remote image address. Not approving leaves the image undrawn. */
+/**
+ * A remote image address the host must answer for. The image stays undrawn
+ * until `approve()` is called, which may be later: a host that offers "Load
+ * images" keeps the request and answers it on that press. One answer is for one
+ * address, and lasts while the address is listed.
+ */
 export type MediaGalleryImageUrlRequest = Readonly<{ id: string; url: string; approve(): void }>;
 
 function itemIsUsable(item: MediaGalleryItem): boolean {
@@ -144,6 +149,11 @@ export class MediaGallery extends SurfaceElement {
   private valid: readonly MediaGalleryItem[] | undefined = [];
   /** The host's answer for each address on screen, so an equal new list asks nothing again. */
   private answers = new Map<string, boolean>();
+  /** The list `valid` and `answers` were read from. */
+  private readFrom: unknown;
+  /** The ids as last drawn, and the tile that had focus then, to find the nearest one left. */
+  private order: readonly string[] = [];
+  private focusedId: string | undefined;
   /** What the larger view shows. Kept while it closes, so it does not blank on the way out. */
   private viewed: MediaGalleryItem | undefined;
   private viewing = false;
@@ -158,27 +168,35 @@ export class MediaGallery extends SurfaceElement {
 
   protected override renderStateView(kind: SurfaceState): TemplateResult {
     if (kind === 'empty' || kind === 'error') return super.renderStateView(kind);
-    return renderSteadyContent(kind, this.renderReady(), () => this.renderStateBlock(kind));
+    // The larger view sits outside the content, which loading hides and makes inert.
+    return html`${renderSteadyContent(kind, this.renderReady(), () => this.renderStateBlock(kind))}${this.renderView(this.valid ?? [], getLocaleContext(this))}`;
   }
 
   private get openItem(): MediaGalleryItem | undefined {
     const kind = this.stateKind;
-    if (!this.openId || kind === 'error' || kind === 'loading') return undefined;
+    // Loading opens nothing, and does not close what a person is looking at.
+    if (!this.openId || kind === 'error' || (kind === 'loading' && !this.viewing)) return undefined;
     return this.valid?.find((item) => item.id === this.openId && item.status === 'ready');
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has('items')) this.readItems();
-    const open = this.openItem;
-    if (open) {
-      if (open.largeUrl) this.ask(open.id, open.largeUrl);
-      this.viewed = open;
+    // An image that failed without a connection has not been tried with one.
+    if (changed.get('state') === 'offline') this.failedUrls = new Set();
+    // A listener may answer by replacing what was asked about. The bound is for one that always does.
+    for (let turn = 0; turn < 4; turn += 1) {
+      const { items, openId } = this;
+      if (this.readFrom !== items) this.readItems();
+      const open = this.openItem;
+      if (open?.largeUrl) this.ask(open.id, open.largeUrl);
+      if (this.items !== items || this.openId !== openId) continue;
+      if (open) this.viewed = open;
+      return;
     }
   }
 
-  /** `retries` bounds a listener that answers every request by replacing the list again. */
-  private readItems(retries = 3): void {
+  private readItems(): void {
     const asked = this.items;
+    this.readFrom = asked;
     this.valid = validItems(asked);
     const urls = new Set<string>();
     for (const item of this.valid ?? []) {
@@ -189,29 +207,27 @@ export class MediaGallery extends SurfaceElement {
     this.failedUrls = new Set([...this.failedUrls].filter((url) => urls.has(url)));
     for (const item of this.valid ?? []) {
       if (item.status === 'ready' && item.url) this.ask(item.id, item.url);
-      if (this.items === asked) continue;
-      if (retries > 0) this.readItems(retries - 1);
-      return;
+      if (this.items !== asked) return;
     }
   }
 
   private ask(id: string, raw: string): void {
     const source = imageSource(raw);
     if (!source || this.answers.has(source.url)) return;
-    let approved = !source.remote;
-    if (source.remote) {
-      const detail: MediaGalleryImageUrlRequest = Object.freeze({
-        id,
-        url: source.url,
-        approve: () => {
-          approved = true;
-        },
-      });
-      this.dispatchEvent(
-        new CustomEvent<MediaGalleryImageUrlRequest>('aui-media-gallery-image-url-requested', { detail, bubbles: true, composed: true }),
-      );
-    }
-    this.answers.set(source.url, approved);
+    this.answers.set(source.url, !source.remote);
+    if (!source.remote) return;
+    const detail: MediaGalleryImageUrlRequest = Object.freeze({
+      id,
+      url: source.url,
+      approve: () => {
+        if (this.answers.get(source.url) !== false) return;
+        this.answers.set(source.url, true);
+        this.requestUpdate();
+      },
+    });
+    this.dispatchEvent(
+      new CustomEvent<MediaGalleryImageUrlRequest>('aui-media-gallery-image-url-requested', { detail, bubbles: true, composed: true }),
+    );
   }
 
   /** The first of these addresses that may be drawn and has not failed. */
@@ -222,29 +238,34 @@ export class MediaGallery extends SurfaceElement {
   }
 
   protected override update(changed: PropertyValues<this>): void {
+    const focused = (this.renderRoot as ShadowRoot).activeElement;
+    if (focused instanceof HTMLElement) this.focusedId = focused.dataset.itemId;
     this.focusing.commit(() => super.update(changed));
   }
 
   protected override updated(): void {
-    const wasViewing = this.viewing;
+    const { order, viewing: wasViewing } = this;
+    this.order = (this.valid ?? []).map((item) => item.id);
     this.viewing = this.openItem !== undefined;
-    if (wasViewing && !this.viewing) void this.returnFocus();
-    else if (this.focusing.lost && !this.viewing) this.focusTile();
+    if (wasViewing && !this.viewing) void this.returnFocus(order);
+    else if (this.focusing.lost && !this.viewing) this.focusTile(this.focusedId, order);
   }
 
   /**
    * The dialog gives focus back to the control that opened it. After moving
    * through images, the place to return to is the image last seen.
    */
-  private async returnFocus(): Promise<void> {
+  private async returnFocus(order: readonly string[]): Promise<void> {
     await this.renderRoot.querySelector<Dialog>('aui-dialog')?.updateComplete;
-    if (!this.viewing && this.focusing.free) this.focusTile(this.viewed?.id);
+    if (!this.viewing && this.focusing.free) this.focusTile(this.viewed?.id, order);
   }
 
-  private focusTile(id?: string): void {
-    const tiles = [...this.renderRoot.querySelectorAll<HTMLButtonElement>('button.open')];
-    const target = tiles.find((tile) => tile.dataset.itemId === id) ?? tiles[0] ?? this.renderRoot.querySelector<HTMLElement>('.root');
-    target?.focus();
+  /** Focus this image, or when it can no longer be opened, the nearest one in the order it was drawn in. */
+  private focusTile(id: string | undefined, order: readonly string[]): void {
+    const place = (item: string | undefined) => order.indexOf(item ?? '');
+    const away = (tile: HTMLElement) => (tile.dataset.itemId === id ? -1 : Math.abs(place(tile.dataset.itemId) - place(id)));
+    const tiles = [...this.renderRoot.querySelectorAll<HTMLElement>('button.open')].sort((a, b) => away(a) - away(b));
+    (tiles[0] ?? this.renderRoot.querySelector<HTMLElement>('.root'))?.focus();
   }
 
   override disconnectedCallback(): void {
@@ -387,6 +408,7 @@ export class MediaGallery extends SurfaceElement {
       description=${item.note?.trim() ?? ''}
       dismissible
       ?open=${open !== undefined}
+      @keydown=${ignoreHeldPress}
       @aui-dialog-dismissed=${(event: Event) => {
         event.stopPropagation();
         this.request('close', item.id);
@@ -420,7 +442,6 @@ export class MediaGallery extends SurfaceElement {
       <ul class="items" part="items" role="list" ?data-empty=${items.length === 0}>
         ${repeat(items, (item) => item.id, (item) => this.renderItem(item, context))}
       </ul>
-      ${this.renderView(items, context)}
     </section>`;
   }
 
