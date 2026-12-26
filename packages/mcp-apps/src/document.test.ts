@@ -43,6 +43,24 @@ describe('buildMcpAppDocument', () => {
     expect(new RegExp(source, 'u').test('<!--x-->')).toBe(true);
   });
 
+  it('keeps what an already escaped comment opener or NUL means', async () => {
+    const program = 'globalThis.out = ["a<!-- b -->c".replace(/\\<!--[^]*?-->/g, ""), "\\\\<!--", "\\\0"];';
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: program });
+    const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)?.[1] ?? '';
+    const run = new Function('globalThis', script) as (scope: { out?: unknown }) => void;
+    const scope: { out?: unknown } = {};
+    run(scope);
+
+    expect(html).not.toContain('<!--');
+    expect(scope.out).toEqual(['ac', '\\<!--', '\0']);
+  });
+
+  it('refuses an inline handler after a quoted value that contains a bracket', async () => {
+    for (const body of ['<img alt="a > b" onerror="x()">', '<svg/onload=x()>']) {
+      await expect(buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body })).rejects.toThrow('inline event handlers');
+    }
+  });
+
   it('accepts body text that only looks like an inline handler', async () => {
     await expect(
       buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<p>Set only = true</p>' }),
