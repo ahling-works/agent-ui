@@ -619,6 +619,10 @@
       "types": "./dist/components/countdown/countdown.d.ts",
       "import": "./dist/components/countdown/countdown.js"
     },
+    "./components/media-gallery": {
+      "types": "./dist/components/media-gallery/media-gallery.d.ts",
+      "import": "./dist/components/media-gallery/media-gallery.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

@@ -329,6 +329,26 @@ export default {
       },
     },
   ],
+  MediaGallery: [
+    {
+      name: 'nothing-made-yet',
+      label: 'Requested images',
+      description: 'List images that have been asked for and do not exist yet, without a stand-in picture for any of them.',
+      props: {
+        label: 'Images for the opening page',
+        items: [
+          { id: 'front', title: 'Front entrance', status: 'pending', kindLabel: 'Photograph', note: 'The photographer visits on Thursday.' },
+          { id: 'map', title: 'How to find us', status: 'pending', kindLabel: 'Map', note: 'Waiting for the new street names.', source: 'Design office' },
+        ],
+      },
+    },
+    {
+      name: 'larger-view',
+      label: 'Larger view',
+      description: 'Show one image larger with its source, date and rights beside it.',
+      props: { openId: 'plan' },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',
