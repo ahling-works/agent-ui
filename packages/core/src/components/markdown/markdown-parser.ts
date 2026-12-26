@@ -13,7 +13,10 @@
  * - open inline delimiters stop stacking at `INLINE_MAX_DEPTH`, so a closer
  *   looks at a bounded number of openers;
  * - a backtick run whose closer was not found is never searched for again;
- * - link destinations share one scan budget for the whole run of text.
+ * - link destinations share one scan budget for the whole run of text;
+ * - a bare URL in an open link label is read no further than the label's `]`;
+ * - tables stop at `MARKDOWN_MAX_CELLS` cells in the whole document, padding
+ *   included, and the rows past that are read as paragraph text.
  *
  * Not supported, on purpose: setext headings, lazy continuation lines,
  * reference links, `<bracketed>` link targets, footnotes and HTML blocks.
@@ -24,6 +27,9 @@ export const MARKDOWN_TEXT_LIMIT = 100_000;
 
 /** How deep quotes and lists may nest before the rest is read as text. */
 export const MARKDOWN_MAX_DEPTH = 8;
+
+/** How many table cells one document may hold. A short row costs its full width. */
+export const MARKDOWN_MAX_CELLS = 10_000;
 
 const INLINE_MAX_DEPTH = 32;
 const TABLE_MAX_COLUMNS = 64;
@@ -36,6 +42,7 @@ export type MarkdownInline =
   | { readonly type: 'break' }
   | { readonly type: 'strong' | 'em' | 'strike'; readonly children: MarkdownInline[] }
   | { readonly type: 'link'; readonly href: string; readonly children: MarkdownInline[] }
+  /** `src` is empty inside a link, where the image is only its words. */
   | { readonly type: 'image'; readonly src: string; readonly alt: string };
 
 export type MarkdownAlign = 'start' | 'center' | 'end' | null;
@@ -136,6 +143,11 @@ interface Frame {
 const ENTITY = /&(amp|lt|gt|quot|#39|nbsp);/y;
 const ENTITY_CHARS: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: '\u00a0' };
 
+/** The one entity a web address needs: `?a=1&amp;b=2`. */
+function decodeAmpersands(url: string): string {
+  return url.replace(/&amp;/g, '&');
+}
+
 function pushInline(target: MarkdownInline[], node: MarkdownInline): void {
   const last = target[target.length - 1];
   if (node.type === 'text' && last !== undefined && last.type === 'text') {
@@ -145,7 +157,7 @@ function pushInline(target: MarkdownInline[], node: MarkdownInline): void {
   target.push(node);
 }
 
-/** A link's label cannot hold another link; an inner one keeps only its words. */
+/** A link's label cannot hold another link; an inner link or image keeps only its words. */
 function withoutLinks(nodes: MarkdownInline[]): MarkdownInline[] {
   const out: MarkdownInline[] = [];
   for (const node of nodes) {
@@ -153,6 +165,8 @@ function withoutLinks(nodes: MarkdownInline[]): MarkdownInline[] {
       for (const child of withoutLinks(node.children)) pushInline(out, child);
     } else if (node.type === 'strong' || node.type === 'em' || node.type === 'strike') {
       out.push({ type: node.type, children: withoutLinks(node.children) });
+    } else if (node.type === 'image') {
+      out.push({ type: 'image', src: '', alt: node.alt });
     } else {
       pushInline(out, node);
     }
@@ -456,26 +470,26 @@ class InlineScanner {
     if (this.#source[from] !== '(' || this.#scanBudget <= 0) return null;
     const start = this.#skipSpaces(from + 1);
     let index = this.#bareDestinationEnd(start);
-    const target = this.#source.slice(start, index).replace(/\\([!-/:-@[-`{-~])/g, '$1');
+    const target = decodeAmpersands(this.#source.slice(start, index)).replace(/\\([!-/:-@[-`{-~])/g, '$1');
     index = this.#titleEnd(this.#skipSpaces(index));
     if (index === -1) return null;
     index = this.#skipSpaces(index);
     return this.#source[index] === ')' ? { target, end: index + 1 } : null;
   }
 
-  /** The first space, newline or angle bracket at or after `from`. */
-  #angleEnd(from: number): number {
+  /** The first space, newline, angle bracket or, when asked, `]` at or after `from`. */
+  #angleEnd(from: number, inLabel = false): number {
     let index = from;
     for (;;) {
       const char = this.#source[index];
-      if (char === undefined || isSpace(char) || char === '<' || char === '>') return index;
+      if (char === undefined || isSpace(char) || char === '<' || char === '>' || (inLabel && char === ']')) return index;
       index += 1;
     }
   }
 
   #angleAutolink(): void {
     const close = this.#angleEnd(this.#position + 1);
-    const inner = this.#source.slice(this.#position + 1, close);
+    const inner = decodeAmpersands(this.#source.slice(this.#position + 1, close));
     const isUrl = /^(?:https?:\/\/|mailto:)./i.test(inner);
     if (this.#source[close] !== '>' || !(isUrl || looksLikeEmail(inner))) {
       this.#literal('<');
@@ -483,17 +497,6 @@ class InlineScanner {
     }
     this.#emit({ type: 'link', href: isUrl ? inner : `mailto:${inner}`, children: [{ type: 'text', value: inner }] });
     this.#position = close + 1;
-  }
-
-  /**
-   * Where a bare URL stops. Inside a link label it also stops at the `]` that
-   * would close the label, so `[https://a](https://b)` stays one link.
-   */
-  #bareUrlStop(start: number): number {
-    const stop = this.#angleEnd(start);
-    if (this.#open['[']! === 0) return stop;
-    const bracket = this.#source.slice(start, stop).indexOf(']');
-    return bracket === -1 ? stop : start + bracket;
   }
 
   #bareAutolink(): void {
@@ -504,12 +507,13 @@ class InlineScanner {
       this.#literal('h');
       return;
     }
-    const end = trimUrlEnd(this.#source, start, this.#bareUrlStop(start));
+    // Stopping at the `]` that would close a label keeps `[https://a](https://b)` one link.
+    const end = trimUrlEnd(this.#source, start, this.#angleEnd(start, this.#open['[']! > 0));
     if (end <= start + scheme) {
       this.#literal('h');
       return;
     }
-    const url = this.#source.slice(start, end);
+    const url = decodeAmpersands(this.#source.slice(start, end));
     this.#emit({ type: 'link', href: url, children: [{ type: 'text', value: url }] });
     this.#position = end;
   }
@@ -706,6 +710,9 @@ function taskState(line: string): boolean | null {
   return found === null ? null : found[1] !== ' ';
 }
 
+/** Table cells the document being parsed may still hold. Parsing never yields, so one count serves. */
+let cellsLeft = 0;
+
 class BlockScanner {
   #index = 0;
   readonly #blocks: MarkdownBlock[] = [];
@@ -833,7 +840,7 @@ class BlockScanner {
     const next = this.#lines[index + 1];
     if (next === undefined || !this.#lines[index]!.includes('|')) return null;
     const align = delimiterRow(next);
-    if (align === null) return null;
+    if (align === null || align.length > cellsLeft) return null;
     return splitRow(this.#lines[index]!.trim()).length === align.length ? align : null;
   }
 
@@ -843,9 +850,11 @@ class BlockScanner {
     const head = fitRow(splitRow(text.trim()), align.length);
     const rows: MarkdownInline[][][] = [];
     this.#index += 2;
-    while (this.#index < this.#lines.length) {
+    cellsLeft -= align.length;
+    while (this.#index < this.#lines.length && align.length <= cellsLeft) {
       const line = this.#lines[this.#index]!;
-      if (isBlank(line) || !line.includes('|')) break;
+      if (!line.includes('|')) break;
+      cellsLeft -= align.length;
       rows.push(fitRow(splitRow(line.trim()), align.length));
       this.#index += 1;
     }
@@ -888,6 +897,7 @@ class BlockScanner {
  */
 export function parseMarkdown(source: string): MarkdownBlock[] {
   const lines = source.replace(/\r\n?/g, '\n').replace(/\u0000/g, '\ufffd').split('\n').map(expandLeadingTabs);
+  cellsLeft = MARKDOWN_MAX_CELLS;
   return new BlockScanner(lines, 0).run();
 }
 

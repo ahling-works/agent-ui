@@ -93,6 +93,14 @@ describe('Markdown element', () => {
     expect(content(el).textContent).toBe('Image: Revenue chart Image Image: local Image: mail');
   });
 
+  it('draws an image inside a link as the words of that one link', async () => {
+    const el = await mount({ text: '[**![build](https://example.invalid/badge.svg)**](https://example.invalid/ci)' });
+    const links = [...content(el).querySelectorAll('a')];
+    expect(links.map((link) => [link.getAttribute('href'), link.textContent])).toEqual([
+      ['https://example.invalid/ci', 'Image: build'],
+    ]);
+  });
+
   it('labels a code block with its language and keeps its content literal', async () => {
     const el = await mount({ text: '```ts\nconst a = "<b>**x**</b>";\n```\n\n    indented' });
     const blocks = [...content(el).querySelectorAll('.code')];

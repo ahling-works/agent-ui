@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MARKDOWN_MAX_CELLS,
   MARKDOWN_MAX_DEPTH,
   MARKDOWN_TEXT_LIMIT,
   inlinePlainText,
@@ -105,6 +106,13 @@ describe('parseInline', () => {
       { type: 'link', href: 'https://example.invalid/b_(c)', children: [text('https://example.invalid/b_(c)')] },
       text(').'),
     ]);
+  });
+
+  it('decodes an escaped ampersand in every kind of web address', () => {
+    const href = 'https://example.invalid/?a=1&b=2';
+    for (const source of ['[x](https://example.invalid/?a=1&amp;b=2)', 'https://example.invalid/?a=1&amp;b=2', '<https://example.invalid/?a=1&amp;b=2>']) {
+      expect(parseInline(source)[0]).toMatchObject({ type: 'link', href });
+    }
   });
 
   it('does not nest a link inside a link', () => {
@@ -372,6 +380,8 @@ describe('bounds', () => {
     ['empty list items', '-\n'.repeat(MARKDOWN_TEXT_LIMIT / 2)],
     ['table pipes', '|'.repeat(MARKDOWN_TEXT_LIMIT)],
     ['delimiter rows', '|-|\n'.repeat(MARKDOWN_TEXT_LIMIT / 4)],
+    ['web addresses in brackets', '[https://a]'.repeat(MARKDOWN_TEXT_LIMIT / 11)],
+    ['empty web addresses in brackets', '[https://]'.repeat(MARKDOWN_TEXT_LIMIT / 10)],
     ['an unclosed fence', `\`\`\`\n${'x\n'.repeat(MARKDOWN_TEXT_LIMIT / 2 - 2)}`],
     ['quote markers on every line', '> > > > > > > > > > a\n'.repeat(MARKDOWN_TEXT_LIMIT / 22)],
     ['entities', '&amp'.repeat(MARKDOWN_TEXT_LIMIT / 4)],
@@ -380,6 +390,18 @@ describe('bounds', () => {
     expect(source.length).toBeLessThanOrEqual(MARKDOWN_TEXT_LIMIT);
     const blocks = parseWithin(source);
     expect(Array.isArray(blocks)).toBe(true);
+  });
+
+  it('stops at the cell cap across tables, and keeps the rows past it as text', () => {
+    const wide = `${'|a'.repeat(64)}|\n${'|-'.repeat(64)}|\n`;
+    const blocks = parseWithin(`${`${wide}${'|\n'.repeat(100)}\n`.repeat(3)}${'|x\n'.repeat(10)}`);
+    let cells = 0;
+    for (const block of blocks) if (block.type === 'table') cells += (block.rows.length + 1) * block.align.length;
+    expect(cells).toBeGreaterThan(MARKDOWN_MAX_CELLS - 64);
+    expect(cells).toBeLessThanOrEqual(MARKDOWN_MAX_CELLS);
+    expect(blocks.at(-1)).toMatchObject({ type: 'paragraph' });
+    expect(markdownPlainText(blocks)).toContain('|x\n|x');
+    expect(parseMarkdown('| a |\n|---|\n| b |')[0], 'the next document starts afresh').toMatchObject({ type: 'table' });
   });
 
   it('keeps every character of pathological text in the output', () => {
