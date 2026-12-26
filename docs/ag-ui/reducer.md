@@ -18,7 +18,7 @@ reduction returns a new object; nothing is mutated in place.
 | `result`, `error`, `usage` | Terminal outcome, error view, and token usage entries. |
 | `state` | Host state, replaced by `STATE_SNAPSHOT` and patched by `STATE_DELTA`. |
 | `messages` | `AgentMessageView[]` — id, role, assembled `text`, `status`, linked tool-call ids. |
-| `toolCalls` | `AgentToolCallView[]` — name, `argumentsText`, parsed `arguments`, `result`, `status`. |
+| `toolCalls` | `AgentToolCallView[]` — name, `argumentsText`, parsed `arguments`, `result`, `status`, and `startedAt` / `finishedAt` when the stream stamps its events. |
 | `activities` | `AgentActivityView[]` — typed activity documents. |
 | `reasoning` | `AgentReasoningView[]` — visible provider summaries only. |
 | `encryptedCarryover` | Opaque provider values, keyed by subtype and entity id. |

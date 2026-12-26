@@ -57,6 +57,7 @@ export const COMPONENTS = [
   'chart',
   'checkbox',
   'choice-row',
+  'clip-review',
   'clipboard',
   'collision-resolver',
   'combobox',

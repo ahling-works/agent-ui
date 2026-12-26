@@ -147,6 +147,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--aui-space-2, 8px);
+  /* A component that centres its state copy in a column would otherwise shrink
+     the silhouette to its content, and its bars have none. */
+  align-self: stretch;
 }
 /* The same placeholder recipe every catalog entry adopts: an OPAQUE sunken
    well rather than a translucent wash that measured barely above the ground it
@@ -183,9 +186,6 @@
   display: flex;
   align-items: center;
   gap: var(--aui-space-3, 12px);
-}
-.sk-row > .sk-line {
-  flex: 1 1 auto;
 }
 /* ---------------------------------------------------------------------------
    The NOTICE form of a state block.
@@ -290,11 +290,16 @@
   block-size: 100%;
   min-block-size: 0;
 }
-.state-keep > .state[data-kind='loading'] .sk-line,
-.state-keep > .state[data-kind='loading'] .sk-block {
+/* Only the column's own children grow to fill the box. Growing a bar inside a
+   row sizes its WIDTH and would take its height away. */
+.state-keep > .state[data-kind='loading'] .state-skeleton > :not(.sk-circle) {
   flex: 1 1 auto;
   block-size: auto;
   min-block-size: 0;
+}
+.state-keep .sk-row > .sk-block {
+  block-size: auto;
+  align-self: stretch;
 }
 .state-keep > .state[data-kind='streaming'] {
   position: absolute;

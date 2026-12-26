@@ -32,6 +32,8 @@ library's own vocabulary, deliberately not any run protocol's:
 | `succeeded` | Done. |
 | `failed` | Did not complete. |
 | `declined` | The person declined this step. |
+| `retrying` | An earlier attempt did not work and another is under way. |
+| `cancelled` | Stopped before it finished. |
 
 `awaiting-approval` and `declined` render approve and decline controls inside
 shadow DOM, and are only for a host whose widget boundary already owns

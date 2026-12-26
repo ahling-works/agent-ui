@@ -13,7 +13,7 @@ export const CATEGORIES = [
     id: 'agent',
     label: 'Agent surfaces',
     blurb: 'What an agent run looks like while it happens: transcript, streamed text, reasoning, tool calls, approvals, interrupts, tasks, sources, artifacts.',
-    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'AnchoredComments', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown'],
+    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'AnchoredComments', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown', 'ClipReview'],
   },
   {
     id: 'layout',

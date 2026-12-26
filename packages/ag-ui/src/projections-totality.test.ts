@@ -37,7 +37,7 @@ const REQUIRED_STATES: readonly ProjectedSurfaceState[] = [
 const SURFACE_STATES: readonly ProjectedSurfaceState[] = [...REQUIRED_STATES, 'ready'];
 const SPEAKERS = ['user', 'agent', 'system'];
 const ENTRY_STATUSES = ['sending', 'streaming', 'complete', 'error'];
-const TOOL_PHASES = ['queued', 'running', 'awaiting-approval', 'succeeded', 'failed', 'declined'];
+const TOOL_PHASES = ['queued', 'running', 'awaiting-approval', 'succeeded', 'failed', 'declined', 'retrying', 'cancelled'];
 const TASK_STATUSES = ['pending', 'current', 'completed', 'blocked'];
 const TIMELINE_TONES = ['neutral', 'info', 'success', 'warning', 'danger'];
 

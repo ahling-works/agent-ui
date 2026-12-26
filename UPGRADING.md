@@ -14,6 +14,7 @@ The packages now install Zod 4 (`^4.6.7`). Zod 3 kept hundreds of megabytes for 
 
 - **You define components with `defineComponent`, or use a schema this kit exports.** Those types are now Zod 4 types, so TypeScript refuses a Zod 3 schema. Move your schemas to Zod 4, and put `.describe()` after `.optional()`. An A2UI wire catalog still reads a host's own Zod 3 schemas.
 - **You call a schema yourself, such as `entry.props.safeParse(value)`.** Its messages are now Zod's own. Call `checkValue(entry.props, value)` from `@ahling_dev/agent-ui-core` for the kit's wording. Refuse oversized input first with `exceedsJsonValues(value)`.
+- **You switch over every tool-call phase.** `ToolPhase` and `ProjectedToolPhase` gain `retrying` and `cancelled`, so an exhaustive `switch` or `Record` needs both. A run that was cancelled now shows its unfinished calls as `cancelled` instead of `running`.
 - **You bundle the components for a browser.** Write `import * as z from 'zod'` in your own code. `import { z } from 'zod'` adds about 70 KB after gzip.
 - **Your page forbids `unsafe-eval`.** Zod tries `new Function` once and carries on without it, and the browser may report that. To stop it, call `z.config({ jitless: true })` in a file you import before any component. Widget documents from this kit already do.
 

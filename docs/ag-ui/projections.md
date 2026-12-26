@@ -55,6 +55,7 @@ run's. `activeTaskId(items)` supplies `current` for the common case.
 | `completed` | `succeeded` | `ready` |
 | `error` | `failed` | `error` |
 | any unfinished call, when the run itself failed | `failed` | `ready` |
+| any unfinished call, when the run was cancelled | `cancelled` | `ready` |
 | an interrupt naming the call | `awaiting-approval` | unchanged |
 | a call that never got a name | unchanged | `error` |
 
@@ -73,9 +74,12 @@ person. Only an interrupt naming the call makes it `awaiting-approval`.
 
 Parsed arguments go to `input`; when the tool sent text that is not valid JSON
 the text itself goes there rather than being dropped. A result goes to `output`,
-except on a failure, where it becomes `errorText`. `durationMs` is never
-projected: a snapshot carries no per-call timing and the package does not read
-a clock.
+except on a failure, where it becomes `errorText`. `durationMs` is the time from
+the call's first event to its result, and is left out unless the stream stamped
+both: the package does not read a clock.
+
+AG-UI has no event for a retry, so `retrying` is never projected. A host that
+retries a call itself sets it through a `defineProjection` mapper.
 
 ### Transcript
 
@@ -163,8 +167,9 @@ the way `toTaskListItems` does. `projections-timeline.test.ts` mounts the built
 element to prove both halves — that the projection renders, and that the
 duplicate-id trap it avoids is real.
 
-**A call borrows its time from the messages that bracket it.** `AgentToolCallView`
-records none of its own, but it is linked to the assistant turn that emitted it
+**A call without a time of its own borrows one from the messages that bracket it.**
+Its own `startedAt` comes first. A stream that stamps messages but not tool
+events leaves that empty, but the call is still linked to the assistant turn that emitted it
 (`parentMessageId`) and, once it finishes, to the message carrying its result —
 and those now carry `at`. The run's own `startedAt` is deliberately *not* the
 last resort: it would place every untimed call at the moment the run began,
@@ -174,7 +179,7 @@ which is true; `startedAt` would assert something false.
 
 `tone` follows the projected phase rather than the raw status, so a card and
 its timeline entry always agree: `awaiting-approval` is `warning`, `failed` is
-`danger`, `succeeded` is `success`.
+`danger`, `succeeded` is `success`, `cancelled` is `neutral`.
 
 Set `includeSteps: false` or `includeToolCalls: false` to narrow it to the
 run’s own boundaries.

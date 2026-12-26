@@ -49,7 +49,7 @@ aui-button[variant='solid']::part(root) { background:var(--aui-text, #f7f9fc); c
 .running-head { display:flex; justify-content:space-between; gap:var(--aui-space-2, 8px); margin-block-end:var(--aui-space-3, 12px); padding-block-end:var(--aui-space-1, 4px); border-block-end:1px solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09)); color:var(--aui-text-soft, #b9c5d2); font-size:var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); letter-spacing:var(--aui-tracking-wide, 0.08em); text-transform:uppercase; }
 .running-head span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .title-page,.title-block { display:grid; gap:var(--aui-space-1, 4px); }
-.title-block { margin-block-end:var(--aui-space-3, 12px); padding:var(--aui-space-3, 12px) var(--aui-space-3, 12px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-inline-start:var(--aui-space-1, 4px) solid var(--aui-series-1, #3987e5); }
+.title-block { margin-block-end:var(--aui-space-3, 12px); padding:var(--aui-space-3, 12px); background:var(--aui-surface-soft, rgba(255, 255, 255, 0.03)); border-inline-start:var(--aui-space-1, 4px) solid var(--aui-series-1, #3987e5); }
 .eyebrow { display:block; color:var(--aui-series-1, #3987e5); font-size:var(--aui-fs-eyebrow, calc(clamp(10px, 0.12vw + 8.6px, 11.5px) * var(--aui-text-scale, 1))); font-weight:var(--aui-weight-eyebrow, 800); letter-spacing:var(--aui-tracking-wide, 0.08em); text-transform:uppercase; }
 .document-title { display:block; font-size:var(--aui-fs-heading, 28px); font-weight:var(--aui-weight-strong, 650); line-height:var(--aui-leading-tight, 1.2); overflow-wrap:anywhere; }
 .title-page .document-title { font-size:var(--aui-fs-display, 40px); }
@@ -99,7 +99,6 @@ textarea { resize:none; min-block-size:0; }
   .live-preview .sheet { box-sizing:border-box; block-size:100%; max-block-size:100%; padding:var(--aui-space-1, 4px); overflow:hidden; }
   .live-preview .paper { block-size:100%; min-block-size:0; padding:var(--aui-space-2, 8px) var(--aui-space-3, 12px); overflow:hidden; }
   .live-preview .page-content { flex:1; min-block-size:0; overflow:auto; }
-  .live-preview .page-body { min-block-size:0; }
   .live-preview .title-block { margin-block-end:var(--aui-space-1, 4px); padding:var(--aui-space-1, 4px) var(--aui-space-2, 8px); }
   .live-preview .running-head,.live-preview .rule,.live-preview.content-focus .title-block { display:none; }
   .customize,.settings { gap:var(--aui-space-1, 4px); }

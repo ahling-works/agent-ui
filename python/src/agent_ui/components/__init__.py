@@ -34,6 +34,7 @@ from .chart import Chart
 from .checkbox import Checkbox
 from .choice_row import ChoiceRow
 from .citation_chip import CitationChip
+from .clip_review import ClipReview
 from .clipboard import Clipboard
 from .collision_resolver import CollisionResolver
 from .combobox import Combobox
@@ -189,6 +190,7 @@ __all__ = [
     "Checkbox",
     "ChoiceRow",
     "CitationChip",
+    "ClipReview",
     "Clipboard",
     "CollisionResolver",
     "Combobox",

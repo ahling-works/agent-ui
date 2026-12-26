@@ -1,0 +1,143 @@
+:host {
+  display: block;
+  font-family: var(--aui-font-sans, system-ui);
+  color: var(--aui-text, #f7f9fc);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--aui-space-4, 16px);
+  padding: var(--aui-space-5, 24px);
+  border: 1px solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  background: var(--aui-surface-raised, #0b1521);
+  box-shadow: var(--aui-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38));
+  box-sizing: border-box;
+}
+
+.label {
+  margin: 0;
+  font-size: var(--aui-fs-body, 16px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+  overflow-wrap: anywhere;
+}
+
+/* With a marker, what went wrong is the headline and the comparison's name steps back. */
+.label:has(+ .moment) {
+  margin-block-end: calc(var(--aui-space-2, 8px) * -1);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+/* Side by side when there is room, stacked when there is not; the two frames always share one size.
+   The gap is a seam: they read as one picture taken twice. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 2px;
+  border-radius: var(--aui-radius-md, 10px);
+  overflow: hidden;
+}
+
+.side {
+  position: relative;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--aui-surface-soft, rgba(255, 255, 255, 0.03));
+  overflow: hidden;
+}
+
+/* The image's own box, centred in the frame. The marker is placed in it, so it stays on the
+   same point of the image whatever the image's shape. Out of flow, so it never stretches the frame. */
+.picture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.side-label {
+  position: absolute;
+  inset-block-start: var(--aui-space-3, 12px);
+  inset-inline-start: var(--aui-space-3, 12px);
+  max-inline-size: calc(100% - var(--aui-space-5, 24px));
+  box-sizing: border-box;
+  padding: var(--aui-space-1, 4px) var(--aui-space-3, 12px);
+  border-radius: var(--aui-radius-full, 9999px);
+  background: var(--aui-surface-raised, #0b1521);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+/* A ring sized to go around a subject, not a dot on top of it. The dark edges keep it
+   visible on a bright frame and the bright one on a dark frame. */
+.point,
+.point-key {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  border: 3px solid var(--aui-color-warning, #f2b544);
+  border-radius: 50%;
+}
+
+.point {
+  position: absolute;
+  inline-size: max(44px, 16%);
+  box-shadow: 0 0 0 2px var(--aui-color-scrim, rgba(2, 4, 7, 0.74)), inset 0 0 0 2px var(--aui-color-scrim, rgba(2, 4, 7, 0.74));
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.point-key {
+  flex: none;
+  inline-size: 18px;
+}
+
+.moment {
+  display: flex;
+  align-items: center;
+  gap: var(--aui-space-2, 8px);
+  margin: 0;
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 70ch;
+  font-size: var(--aui-fs-caption, 14px);
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+@media (forced-colors: active) {
+  .point,
+  .point-key {
+    border-color: Highlight;
+  }
+
+  .side-label {
+    border: 1px solid CanvasText;
+  }
+}

@@ -48,7 +48,7 @@
   min-block-size: var(--aui-space-6, 32px);
   padding: 0 var(--aui-space-3, 12px);
   color: inherit;
-  background: transparent;
+  background: none;
   border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
   border-radius: var(--aui-radius-md, 10px);
   font: inherit;
@@ -91,7 +91,7 @@
   container-type: size;
   padding: calc(var(--aui-border-width-thin, 2px) / 2);
   color: inherit;
-  background: transparent;
+  background: none;
   border: 0;
   border-radius: var(--aui-radius-sm, 4px);
   font: inherit;
@@ -148,10 +148,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: var(--aui-fs-caption, 14px);
 }
 
 .tile-label {
-  font-size: var(--aui-fs-caption, 14px);
   font-weight: var(--aui-weight-medium, 500);
 }
 
@@ -179,7 +179,6 @@
 }
 
 .tile-size {
-  font-size: var(--aui-fs-caption, 14px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -263,15 +262,15 @@ tfoot td {
 
 .part-link {
   padding: 0;
-  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
-  background: transparent;
   border: 0;
-  border-radius: var(--aui-radius-sm, 4px);
+  background: none;
   font: inherit;
   text-align: start;
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  cursor: var(--aui-cursor-button, pointer);
+  border-radius: var(--aui-radius-sm, 4px);
   text-decoration: underline;
   overflow-wrap: anywhere;
-  cursor: var(--aui-cursor-button, pointer);
 }
 
 .part-link[aria-disabled='true'] {
@@ -284,7 +283,6 @@ tfoot td {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);

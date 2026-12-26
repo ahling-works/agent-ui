@@ -1450,6 +1450,54 @@
         "state-glyph"
       ]
     },
+    "ClipReview": {
+      "props": {
+        "afterAlt": {
+          "optional": true
+        },
+        "afterLabel": {
+          "optional": true
+        },
+        "afterUrl": {
+          "optional": false
+        },
+        "beforeAlt": {
+          "optional": true
+        },
+        "beforeLabel": {
+          "optional": true
+        },
+        "beforeUrl": {
+          "optional": false
+        },
+        "label": {
+          "optional": false
+        },
+        "marker": {
+          "optional": true
+        },
+        "note": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        }
+      },
+      "events": {},
+      "slots": [],
+      "parts": [
+        "after",
+        "before",
+        "label",
+        "moment",
+        "note",
+        "point",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph"
+      ]
+    },
     "Clipboard": {
       "props": {
         "copied": {
@@ -3270,6 +3318,9 @@
         "frameAlt": {
           "optional": true
         },
+        "frameRate": {
+          "optional": true
+        },
         "frameUrl": {
           "optional": true
         },
@@ -3290,6 +3341,9 @@
         },
         "status": {
           "optional": false
+        },
+        "variant": {
+          "optional": true
         },
         "width": {
           "optional": true
@@ -3316,6 +3370,7 @@
         "control",
         "expand",
         "frame",
+        "frame-rate",
         "image",
         "label",
         "pointer",

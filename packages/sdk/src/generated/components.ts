@@ -569,6 +569,29 @@ export interface ClipboardProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface ClipReviewProps {
+  /** What is being compared, e.g. "Main Street plaza, run 3 and run 4". */
+  readonly label: string;
+  /** The before frame. A relative URL, or an https URL the host approves. */
+  readonly beforeUrl: string;
+  /** Names the before frame, e.g. "Run 3". */
+  readonly beforeLabel?: string | undefined;
+  /** What the before frame shows, for people who cannot see it. */
+  readonly beforeAlt?: string | undefined;
+  /** The after frame. A relative URL, or an https URL the host approves. */
+  readonly afterUrl: string;
+  /** Names the after frame, e.g. "Run 4". */
+  readonly afterLabel?: string | undefined;
+  /** What the after frame shows, for people who cannot see it. */
+  readonly afterAlt?: string | undefined;
+  /** The point that matters on the after frame, with what happens there. */
+  readonly marker?: undefined | { readonly "label": string; readonly "x": number; readonly "y": number };
+  /** What to look for, in one or two sentences. */
+  readonly note?: string | undefined;
+  /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface CollisionResolverProps {
   /** Opaque host-owned key identifying this collision. Never displayed, and never itself the target of a resolution — the host's own projected controls already carry that context. */
   readonly collisionKey: string;
@@ -1251,6 +1274,8 @@ export interface LiveFrameProps {
   readonly capturedAtLabel?: string | undefined;
   /** What the agent is doing right now, in a short sentence. */
   readonly activity?: string | undefined;
+  /** Frames per second the session is running at, shown as a whole number. Leave it out when unknown. */
+  readonly frameRate?: number | undefined;
   /** Where the pointer is, in frame pixels. Needs width and height. A position outside the frame is not drawn. */
   readonly pointer?: undefined | { readonly "x": number; readonly "y": number };
   /** Who is driving: the agent, the person, or nobody. Defaults to "none". */
@@ -1259,6 +1284,8 @@ export interface LiveFrameProps {
   readonly controllable?: boolean | undefined;
   /** Whether to offer a button that asks to pause or resume the session. Defaults to false. */
   readonly pausable?: boolean | undefined;
+  /** panel (default) for one session a person watches or steers; tile for one of several in a grid, with the status on the picture. On a canvas a tile is drawn as a panel. */
+  readonly variant?: "panel" | "tile" | undefined;
   /** Whether this surface offers a control that asks the host for a full canvas. The control only reports the request — the host decides whether to honour it. Defaults to false. */
   readonly expandable?: boolean | undefined;
   /** How much room this surface has been given: "inline" for the normal flow, "fullscreen" when the host has placed it on a canvas of its own, where it renders wider and shows more at once. The host owns this value. Setting it does not open anything; it describes the room the surface is already in. Defaults to "inline". */
@@ -2266,8 +2293,8 @@ export interface ToolbarProps {
 export interface ToolCallCardProps {
   /** The name of what was called, shown verbatim. */
   readonly toolName: string;
-  /** Where the call has got to: queued, running, awaiting-approval, succeeded, failed, or declined. */
-  readonly phase: "awaiting-approval" | "declined" | "failed" | "queued" | "running" | "succeeded";
+  /** Where the call has got to: queued, running, awaiting-approval, succeeded, failed, declined, retrying (an earlier attempt did not work and another is under way), or cancelled (stopped before it finished). */
+  readonly phase: "awaiting-approval" | "cancelled" | "declined" | "failed" | "queued" | "retrying" | "running" | "succeeded";
   /** One plain-language line about what this step is doing, in a person"s words. */
   readonly summary?: string | undefined;
   /** What the call was given. Objects are shown as formatted JSON. */
@@ -2535,6 +2562,8 @@ export interface ComponentFactories {
   readonly CitationChip: ComponentFactory<CitationChipProps>;
   /** Show a labelled plain-text or code-like value and let a person request that the host copy it. The component never writes to the clipboard itself: the host handles permission and failure, then sets copied only after a successful write. Value renders as inert text, never HTML or Markdown. Loading and streaming retain the value but disable copying until it is settled; offline retains the last value with a warning. Do not put secrets in a declarative payload. */
   readonly Clipboard: ComponentFactory<ClipboardProps>;
+  /** Compare two frames of the same moment, before and after a change, and mark the point that matters on the after frame. Use it to show a person what a finding looks like so they can decide on it, e.g. a visual regression between two test runs. Name both frames and give each an alt text. Do not use it for a single picture or for more than two frames. */
+  readonly ClipReview: ComponentFactory<ClipReviewProps>;
   /**
    * Presents one detected collision: its classification (exact-duplicate, filename-collision, or concurrent-edit), the evidence for that classification, and a fixed pair of named slots for the host's own resolution controls. Never calls Graph, never classifies from evidence itself, and never resolves anything — classification and evidence come from the host, and this element falls back to an error state rather than rendering ready when the classification lacks proven evidence of its own kind. Every resolution control is the host's own light-DOM child (skip/keep-both for exact-duplicate, a separately-named-copy/replace pair for filename-collision, review-difference/overwrite for concurrent-edit), so a blocked or failed element can never remove the gate on a destructive choice.
    * Use when: Use once a host has already detected a collision and needs to show a person the evidence before they choose. Project the two resolution controls the current classification exposes into their named slots, and for concurrent-edit optionally project a comparison, e.g. aui-diff-view, into the "comparison" slot.
@@ -2659,7 +2688,7 @@ export interface ComponentFactories {
   readonly ListRow: ComponentFactory<ListRowProps>;
   /**
    * Show the latest frame of a screen, browser or desktop session an agent is driving, with whether the session is live, paused or ended, what the agent is doing, when the frame was captured and who is in control. The host owns capture and transport: pass each new frame as frameUrl with frameAlt, and width and height so the box is reserved. The element never fetches on a timer, opens a connection or sends input. Take over, Hand back control, Pause, Resume and the canvas control each report a request and change nothing until the host updates the props.
-   * Use when: Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger.
+   * Use when: Use it to let a person watch a session an agent is driving and ask to step in, pause it or see it larger. Use variant "tile" to show several sessions in a grid.
    * Do not use when: Do not use it for a finished document or export — use RenderedPageViewer or ArtifactPreview — or for a line of progress with no picture — use ActivityLine.
    */
   readonly LiveFrame: ComponentFactory<LiveFrameProps>;
@@ -2945,6 +2974,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'ChoiceRow',
   'CitationChip',
   'Clipboard',
+  'ClipReview',
   'CollisionResolver',
   'Combobox',
   'CommandPalette',

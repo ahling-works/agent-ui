@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "35ec39d",
+  "commit": "acdb8da",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -586,6 +586,21 @@
     },
     "Clipboard": {
       "tagName": "aui-clipboard",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ClipReview": {
+      "tagName": "aui-clip-review",
       "states": [
         "loading",
         "streaming",
@@ -1194,8 +1209,8 @@
         "offline",
         "ready"
       ],
-      "variants": 18,
-      "surfaces": 108,
+      "variants": 24,
+      "surfaces": 144,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -2229,8 +2244,8 @@
         "offline",
         "ready"
       ],
-      "variants": 6,
-      "surfaces": 36,
+      "variants": 8,
+      "surfaces": 48,
       "rulesEvaluated": 87,
       "violations": 0
     },

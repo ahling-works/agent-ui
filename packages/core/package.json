@@ -179,6 +179,10 @@
       "types": "./dist/components/choice-row/choice-row.d.ts",
       "import": "./dist/components/choice-row/choice-row.js"
     },
+    "./components/clip-review": {
+      "types": "./dist/components/clip-review/clip-review.d.ts",
+      "import": "./dist/components/clip-review/clip-review.js"
+    },
     "./components/clipboard": {
       "types": "./dist/components/clipboard/clipboard.d.ts",
       "import": "./dist/components/clipboard/clipboard.js"

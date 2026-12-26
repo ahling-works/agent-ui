@@ -46,7 +46,7 @@ const transcriptProps = z.object({
 
 const toolCallCardProps = z.object({
   toolName: z.string(),
-  phase: z.enum(['queued', 'running', 'awaiting-approval', 'succeeded', 'failed', 'declined']),
+  phase: z.enum(['queued', 'running', 'awaiting-approval', 'succeeded', 'failed', 'declined', 'retrying', 'cancelled']),
   summary: z.string().optional(),
   input: z.unknown().optional(),
   output: z.unknown().optional(),

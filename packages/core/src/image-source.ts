@@ -24,3 +24,20 @@ export function imageSource(raw: string): { readonly url: string; readonly remot
     return undefined;
   }
 }
+
+/** A request to draw one remote image. The host calls `approve()` before the event returns. */
+export type ImageUrlRequest = Readonly<{ id: string; url: string; approve(): void }>;
+
+/**
+ * The URL to draw for one image, or undefined when it may not draw. A remote URL is offered to the
+ * host as `eventName` and draws only if the host approves it before the dispatch returns.
+ */
+export function approvedImageUrl(host: HTMLElement, eventName: string, id: string, raw: string): string | undefined {
+  const source = imageSource(raw);
+  if (!source) return undefined;
+  if (!source.remote) return source.url;
+  let approved = false;
+  const detail: ImageUrlRequest = Object.freeze({ id, url: source.url, approve: () => { approved = true; } });
+  host.dispatchEvent(new CustomEvent<ImageUrlRequest>(eventName, { detail, bubbles: true, composed: true }));
+  return approved ? source.url : undefined;
+}

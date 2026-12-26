@@ -167,7 +167,7 @@ controlled-mode convention they read.
 | `ReasoningPanelProps` | `label`, `summary`, optional `detail`, `open`, `state`. |
 | `TaskListItemProps` | `id`, `title`, optional `description`, `status`, `assignee`, `progress`. |
 | `ProjectedSurfaceState` | `'loading' \| 'streaming' \| 'empty' \| 'error' \| 'offline' \| 'ready'`. |
-| `ProjectedToolPhase` | `'queued' \| 'running' \| 'awaiting-approval' \| 'succeeded' \| 'failed' \| 'declined'`. |
+| `ProjectedToolPhase` | `'queued' \| 'running' \| 'awaiting-approval' \| 'succeeded' \| 'failed' \| 'declined' \| 'retrying' \| 'cancelled'`. |
 | `ToolCallProjectionInput` | `toolCall`, `snapshot`, `defaults` — what a mapper is given. |
 | `ToolCallProjectionMapper` | `(input: ToolCallProjectionInput) => ToolCallCardProps`. |
 | `TranscriptProjectionOptions` | `at`, `includeSystem`, `includeDeveloper`. |
