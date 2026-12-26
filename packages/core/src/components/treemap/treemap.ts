@@ -176,9 +176,8 @@ export class Treemap extends SurfaceElement {
     const path = this.crumbs.map(({ id }) => id);
     // The breadcrumb redraws after this and drops the control under the person's keyboard, so act before it does.
     if (path.at(-1) !== this.drawnPath.at(-1) && this.shadowRoot?.activeElement?.localName === 'aui-breadcrumb') {
-      if (drawn) this.focusFirst(this.arrivalKeys());
       // No control has this key: once the level is drawn, the fallback picks where to arrive.
-      else this.focusReturn.focus('arrival');
+      this.focusReturn.focus('arrival');
     }
     if (drawn) this.drawnPath = path;
   }
@@ -248,14 +247,6 @@ export class Treemap extends SurfaceElement {
     return [...left, ...first, 'view', 'up'];
   }
 
-  private focusFirst(keys: readonly string[]): void {
-    const all = [...this.shadowRoot!.querySelectorAll<HTMLElement>('[data-focus-key]')];
-    for (const key of keys) {
-      const target = all.find(({ dataset }) => dataset.focusKey === key);
-      if (target) return target.focus();
-    }
-  }
-
   override focus(): void {
     this.focusReturn.focus(this.asTable ? 'view' : this.activeKey ?? 'view');
   }
@@ -292,7 +283,7 @@ export class Treemap extends SurfaceElement {
     else return;
     event.preventDefault();
     const key = to === undefined ? undefined : tiles[to]?.key;
-    if (key !== undefined) this.focusFirst([key]);
+    if (key !== undefined) this.focusReturn.focus(key);
   }
 
   private size(value: number, context: LocaleContext): string {
@@ -352,7 +343,7 @@ export class Treemap extends SurfaceElement {
         aria-label=${formatMessage(context, 'treemap.upTo', 'Up to {label}', { label: parent.label })}
         @keydown=${ignoreHeldPress} @click=${() => this.report('level-requested', parent.id)}
       ><span class="chevron" aria-hidden="true"></span>${formatMessage(context, 'treemap.up', 'Up')}</button>
-      <aui-breadcrumb live-region-mode="delegated" data-focus-key="crumbs" .items=${crumbs.map(({ id, label }) => ({ id, label }))}
+      <aui-breadcrumb live-region-mode="delegated" data-focus-key="crumbs" .items=${crumbs}
         @aui-breadcrumb-item-activated=${(event: Event) => this.onCrumb(event)}></aui-breadcrumb>
     </div>`;
   }
@@ -460,8 +451,7 @@ export const TreemapEntry = defineComponent({
     'means more. Mark a part hasParts when it can be opened: pressing it reports OpenRequested, and you answer with that ' +
     'level\'s items and path. path runs from the top level to the one shown, and going up reports LevelRequested. Set total ' +
     'when the parts given do not cover everything; the rest is drawn as "Other". Past 40 parts the smallest join "Other" on the ' +
-    'map and stay in the table, which is always one press away. Prefer Chart unless the parts are many, differ a lot in ' +
-    'size or can be opened.',
+    'map and stay in the table, which is always one press away.',
   whenToUse:
     'Use it when a person looks for what takes the most of something with many parts, or parts inside parts.',
   doNotUse:
