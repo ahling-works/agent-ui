@@ -8,7 +8,7 @@ import '../../../packages/core/dist/components/section/section.js';
 import '../../../packages/core/dist/components/text/text.js';
 import { getCatalog } from '../../../packages/core/dist/index.js';
 import { CUSTOM_RECIPE_SCHEMA_VERSION, type CompositionNode } from '../../../packages/core/dist/recipes/composition.js';
-import { activities, filterWorkflows, industries, workflowDraft, type Workflow } from '../../../packages/studio/src/draft/workflows.js';
+import { activities, filterWorkflows, industries, workflowDraft, type Workflow } from '../../../packages/studio/dist/draft/workflows.js';
 
 const tags = new Map(getCatalog().map(entry => [entry.name, entry.tagName]));
 function mount(node: CompositionNode): HTMLElement {

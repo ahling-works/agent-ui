@@ -89,10 +89,12 @@ test('the Studio picker keeps the unsaved warning and opens the filtered workflo
   await expect(page.getByText(/changes you haven’t saved/)).toBeVisible();
   await page.getByLabel('Search workflows').fill('nurse');
   await page.getByLabel('Industry', { exact: true }).selectOption('Healthcare');
+  await page.getByLabel('Activity', { exact: true }).selectOption('plan');
   await expect(page.getByText('1 workflow')).toBeVisible();
   await page.getByRole('button', { name: /Nurse manager/ }).click();
   await expect(page.locator('output')).toHaveText('shift-coverage-planner');
   await page.getByText('Clear filters').click();
   await expect(page.getByLabel('Industry', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Activity', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Search workflows')).toHaveValue('');
 });

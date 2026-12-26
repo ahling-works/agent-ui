@@ -44,13 +44,13 @@ function workflowPicker({ filters = {}, change, start }: OpenSheetProps): Templa
         .value=${filters.query ?? ''} @input=${(e: Event) => change({ ...filters, query: (e.target as HTMLInputElement).value })}>
       <select class="input" aria-label="Industry"
         @change=${(e: Event) => change({ ...filters, industry: (e.target as HTMLSelectElement).value })}>
-        <option value="">All industries</option>
-        ${industries.map(name => html`<option ?selected=${filters.industry === name}>${name}</option>`)}
+        <option value="" .selected=${!filters.industry}>All industries</option>
+        ${industries.map(name => html`<option .selected=${filters.industry === name}>${name}</option>`)}
       </select>
       <select class="input" aria-label="Activity"
         @change=${(e: Event) => change({ ...filters, kind: (e.target as HTMLSelectElement).value })}>
-        <option value="">All activities</option>
-        ${Object.entries(activities).map(([id, label]) => html`<option value=${id} ?selected=${filters.kind === id}>${label}</option>`)}
+        <option value="" .selected=${!filters.kind}>All activities</option>
+        ${Object.entries(activities).map(([id, label]) => html`<option value=${id} .selected=${filters.kind === id}>${label}</option>`)}
       </select>
     </div>
     <div class="workflow-count">
