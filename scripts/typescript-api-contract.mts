@@ -15,6 +15,33 @@ function stableJson(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
+/** What sits between a declaration's neighbours, without the punctuation that joins them. */
+const memberText = (text) => text.trim().replace(/[;,]$/, '');
+
+/**
+ * One text for declarations that mean the same. TypeScript writes the members
+ * of a union, or of the object type behind an enum, in the order it happened
+ * to meet them, so a new component could change the digest of one nobody
+ * touched. Interfaces, tuples, overloads and parameters keep their order.
+ */
+export function canonicalDeclaration(source) {
+  const file = ts.createSourceFile('declaration.d.ts', source, ts.ScriptTarget.Latest, true);
+  const render = (node) => {
+    if (ts.isUnionTypeNode(node)) return ` ${node.types.map((type) => render(type).trim()).sort().join(' | ')}`;
+    if (ts.isTypeLiteralNode(node) && node.members.every(ts.isPropertySignature)) {
+      return ` { ${node.members.map((member) => memberText(render(member))).sort().join('; ')} }`;
+    }
+    let text = '';
+    let at = node.getFullStart();
+    ts.forEachChild(node, (child) => {
+      text += source.slice(at, child.getFullStart()) + render(child);
+      at = child.getEnd();
+    });
+    return text + source.slice(at, node.getEnd());
+  };
+  return render(file);
+}
+
 export function typedExportEntries(exportsMap) {
   return Object.entries(exportsMap ?? {})
     .flatMap(([specifier, target]) => {
@@ -105,7 +132,7 @@ export async function createPackageContract(packageDirectory, packageName, expor
   for (const entry of entries) {
     const graph = await declarationGraph(packageDirectory, entry.declaration);
     const digest = createHash('sha256');
-    for (const file of graph) digest.update(file.file).update('\0').update(file.source).update('\0');
+    for (const file of graph) digest.update(file.file).update('\0').update(canonicalDeclaration(file.source)).update('\0');
     publicExports[entry.specifier] = {
       declaration: entry.declaration,
       sha256: digest.digest('hex'),

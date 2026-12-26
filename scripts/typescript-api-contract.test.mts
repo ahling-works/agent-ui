@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import {
   assertRequiredTypedExports,
+  canonicalDeclaration,
   consumerTsconfig,
   consumerTypecheckSource,
   createPackageContract,
@@ -69,6 +70,18 @@ test('hashes the complete relative declaration graph behind a public entrypoint'
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
+});
+
+test('ignores only the order TypeScript is free to choose', () => {
+  const same = (left: string, right: string) => assert.equal(canonicalDeclaration(left), canonicalDeclaration(right));
+  const differs = (left: string, right: string) => assert.notEqual(canonicalDeclaration(left), canonicalDeclaration(right));
+  same("declare const a: z.ZodEnum<{ start: 'start'; end: 'end'; }>;", "declare const a: z.ZodEnum<{ end: 'end'; start: 'start'; }>;");
+  same("type A = 'x' | ('y' | 'z')[];", "type A = ('z' | 'y')[] | 'x';");
+  differs("type A = 'x' | 'y';", "type A = 'x' | 'y' | 'z';");
+  differs('type A = { a?: string };', 'type A = { a: string };');
+  differs('type A = { readonly a: string };', 'type A = { a: string };');
+  differs('type A = [string, number];', 'type A = [number, string];');
+  differs('declare function f(a: string): 1;\ndeclare function f(a: number): 2;', 'declare function f(a: number): 2;\ndeclare function f(a: string): 1;');
 });
 
 test('emits strict installed-consumer checks for Bundler and NodeNext', () => {
