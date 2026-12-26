@@ -243,7 +243,7 @@
         },
         "./components/attention-list": {
           "declaration": "dist/components/attention-list/attention-list.d.ts",
-          "sha256": "f1bd135fe4d9bb12a88c6128a2402fdb65e572b95f6cb01deecd4f0a4dcc24bc",
+          "sha256": "ef46ef3efb8d374bb295427e15f1db436f18a8bb101da1e4c01e96d9a9951195",
           "files": [
             "dist/components/attention-list/attention-list.d.ts",
             "dist/heading-level.d.ts",
@@ -252,7 +252,7 @@
         },
         "./components/audio-playback": {
           "declaration": "dist/components/audio-playback/audio-playback.d.ts",
-          "sha256": "e90d722bf16d1fc517136c448d269c0c857fbc9a28a5dc4426267a4f32aca375",
+          "sha256": "409477ac94e469e1169638c00aa188b30189e3a2f25d79532a7bcfffe3195db1",
           "files": [
             "dist/components/audio-playback/audio-playback.d.ts",
             "dist/states.d.ts",
@@ -445,7 +445,7 @@
         },
         "./components/combobox": {
           "declaration": "dist/components/combobox/combobox.d.ts",
-          "sha256": "2739706aa6dbdd5aeba271a93a3c826c4acf3cfb0ef80059b2a98b5146fa615f",
+          "sha256": "b607fa2618f71a836a39ff8b16ea3c727ac126907d955d6b9bfbc375e9de21cc",
           "files": [
             "dist/components/combobox/combobox-model.d.ts",
             "dist/components/combobox/combobox.d.ts",
@@ -567,7 +567,7 @@
         },
         "./components/disclosure": {
           "declaration": "dist/components/disclosure/disclosure.d.ts",
-          "sha256": "5ed537903d01edca660aba09ef4a87db986ed1764ea2f46ee79bee3444461f6b",
+          "sha256": "95b71f34c89aa3e04d677d539c1f0fffa4c0e315e385c4f4ffc6277a065605d1",
           "files": [
             "dist/components/disclosure/disclosure.d.ts",
             "dist/states.d.ts",
@@ -703,7 +703,7 @@
         },
         "./components/heading": {
           "declaration": "dist/components/heading/heading.d.ts",
-          "sha256": "5e4bcdbe9c3042ef2d25b615b8caeaf15631610fc7e6eef5019539b0a98c717b",
+          "sha256": "3a29e22476da63b861b955a550f46487c4bd62945ab033611a86d2c9bd4ca6bc",
           "files": [
             "dist/components/heading/heading.d.ts",
             "dist/heading-level.d.ts",
@@ -766,7 +766,7 @@
         },
         "./components/key-chord": {
           "declaration": "dist/components/key-chord/key-chord.d.ts",
-          "sha256": "2689d214423ccc7ac3a687dd782463abe780e2dabd0052baa68dc60e5f5f471f",
+          "sha256": "92b404c96604591cfc35382568891c369fdd5e148975d07e9de1e1bbce73a822",
           "files": [
             "dist/components/key-chord/key-chord.d.ts",
             "dist/states.d.ts",
@@ -954,7 +954,7 @@
         },
         "./components/presence-stack": {
           "declaration": "dist/components/presence-stack/presence-stack.d.ts",
-          "sha256": "e768a0250927e7d747d3719aa6df5753d60a04b1dc33cd82366bfcabe9c4c72d",
+          "sha256": "ae0a5ea5e0ba2ef35d1aebf53063386751788aa44fe1902e63917047171cab69",
           "files": [
             "dist/components/presence-stack/presence-stack.d.ts",
             "dist/states.d.ts"
@@ -962,7 +962,7 @@
         },
         "./components/process-map": {
           "declaration": "dist/components/process-map/process-map.d.ts",
-          "sha256": "c65423c58b36a940b1fd88d4b3d3fea314e921b9563e51eb9998201219fc57eb",
+          "sha256": "4746a51211c15f5325177edb190402777ee263e8a339cc18b1b11fe897a7a648",
           "files": [
             "dist/components/process-map/process-map.d.ts",
             "dist/states.d.ts",
@@ -1357,7 +1357,7 @@
         },
         "./components/terminal-output": {
           "declaration": "dist/components/terminal-output/terminal-output.d.ts",
-          "sha256": "453033af26d7b76022ee827b4a6dc8429cac0e071eafa821a989fa9491bc360e",
+          "sha256": "9405d09d9c798990eccfeadc699c88a990b01ce18178b97716508299c4c3b555",
           "files": [
             "dist/components/terminal-output/terminal-output.d.ts",
             "dist/states.d.ts",
@@ -1425,7 +1425,7 @@
         },
         "./components/toolbar": {
           "declaration": "dist/components/toolbar/toolbar.d.ts",
-          "sha256": "03411681ae30f966bd319f679859b56f48c05bb36316033691881e243ecdf8bc",
+          "sha256": "43376b1922ccf05cf8bc358c8ee46d4426e8aa454275114a86b3b59bc5b19155",
           "files": [
             "dist/components/toolbar/toolbar.d.ts",
             "dist/controllers/roving-tabindex-controller.d.ts",
@@ -1471,7 +1471,7 @@
         },
         "./components/treemap": {
           "declaration": "dist/components/treemap/treemap.d.ts",
-          "sha256": "95ac1c6fab78e8a2e51129147d7dff5400d14e57014fea0eb829aa3a4da6a5c5",
+          "sha256": "0f8c234dd8cd41195c5a8266f243410803f81020c625eeb8b782f1e119c17c39",
           "files": [
             "dist/components/treemap/treemap.d.ts",
             "dist/states.d.ts"
@@ -1534,7 +1534,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "c5c87eb29df98cc6bc87a276b887efdb4c305aa865cec59534206d8e4b9e3438",
+          "sha256": "a5704c91ab8acf69acb4a035825eceb831e6f81799db507d75937ee127ae7785",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
