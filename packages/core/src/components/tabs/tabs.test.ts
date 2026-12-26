@@ -204,6 +204,12 @@ describe('Tabs element', () => {
     }
   });
 
+  it('sends host focus to the selected tab', async () => {
+    const el = await mount({ current: 'people' });
+    el.focus();
+    expect(el.shadowRoot?.activeElement).toBe(tabButtons(el)[2]);
+  });
+
   it('keeps focus on the same tab identity when tabs reorder', async () => {
     const el = await mount({ current: 'documents' });
     tabButtons(el)[1]?.focus();
