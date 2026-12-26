@@ -42,6 +42,22 @@ export const POPOVER_DISMISS_REASONS = ['escape', 'outside', 'close-control'] as
 
 export type PopoverDismissReason = (typeof POPOVER_DISMISS_REASONS)[number];
 
+/** The focused element itself, inside however many open shadow trees, or null when nothing holds focus. */
+function deepActive(page: Document): Element | null {
+  let active = page.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active === page.body || active === page.documentElement ? null : active;
+}
+
+/** An element and everything it is drawn inside, through slots and shadow hosts. */
+function composedPathOf(element: Element): Node[] {
+  const path: Node[] = [];
+  for (let node: Node | null = element; node; node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null) {
+    path.push(node);
+  }
+  return path;
+}
+
 /**
  * A small panel beside the thing it belongs to, over the surface rather than
  * in it: a detail card, a filter pad, a short form hung off a control.
@@ -135,6 +151,15 @@ export class Popover extends SurfaceElement {
       this.positionPanel();
     });
   };
+
+  /** Whether focus is in the panel, forwarded content included. The slot that shows it is gone once the panel is. */
+  private focusInside = false;
+
+  constructor() {
+    super();
+    this.addEventListener('focusin', () => { this.focusInside = true; });
+    this.addEventListener('focusout', () => { this.focusInside = false; });
+  }
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -331,20 +356,23 @@ export class Popover extends SurfaceElement {
     super.disconnectedCallback();
     const target = this.returnFocusTo;
     this.returnFocusTo = null;
+    const held = this.focusInside ? deepActive(this.ownerDocument) : null;
+    this.focusInside = false;
     if (!target) return;
 
     // Browsers clear focus from a removed shadow tree after the synchronous
     // disconnect callback. Restore on the next microtask so that cleanup
     // cannot overwrite the handoff. A same-turn reparent skips the handoff.
     queueMicrotask(() => {
-      if (!this.isConnected && !this.focusIsElsewhere(target)) target.focus();
+      if (this.isConnected) return;
+      if ((held && deepActive(this.ownerDocument) === held) || !this.focusIsElsewhere()) target.focus();
     });
   }
 
   private restoreFocus(): void {
     const target = this.returnFocusTo;
     this.returnFocusTo = null;
-    if (target && !this.focusIsElsewhere(target)) target.focus();
+    if (target && !this.focusIsElsewhere()) target.focus();
   }
 
   /**
@@ -352,19 +380,13 @@ export class Popover extends SurfaceElement {
    * is not modal, so they may leave it before the host closes it, and handing
    * focus back would then pull them away.
    *
-   * Asked of the root that holds the opener, whose `activeElement` names the
-   * opener's neighbour rather than the shadow host around both.
+   * A press outside gives focus to the nearest focusable thing around this
+   * element, such as a dialog or `<main tabindex="-1">`. That is where the
+   * press fell through to, not a control the person chose.
    */
-  private focusIsElsewhere(opener: HTMLElement): boolean {
-    const page = opener.ownerDocument;
-    const root = opener.getRootNode() as Document | ShadowRoot;
-    const active = root.activeElement ?? page.activeElement;
-    if (!active || active === page.body || active === page.documentElement) return false;
-    // Through slots and shadow hosts, so content a wrapper forwarded into the panel still counts as inside.
-    for (let node: Node | null = active; node; node = (node as Element).assignedSlot ?? node.parentNode ?? (node as ShadowRoot).host ?? null) {
-      if (node === this) return false;
-    }
-    return true;
+  private focusIsElsewhere(): boolean {
+    const active = deepActive(this.ownerDocument);
+    return active !== null && !composedPathOf(active).includes(this) && !composedPathOf(this).includes(active);
   }
 
   private requestDismissal(reason: PopoverDismissReason): void {

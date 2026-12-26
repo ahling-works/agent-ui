@@ -216,6 +216,25 @@ describe('Popover element', () => {
     expect(document.activeElement).toBe(next);
   });
 
+  it('hands focus back when a press outside only reached the container around the panel', async () => {
+    const main = document.createElement('main');
+    main.tabIndex = -1;
+    const opener = document.createElement('button');
+    main.append(opener);
+    document.body.append(main);
+    const el = await mount({ open: false, dismissible: true });
+    main.append(el);
+    await el.updateComplete;
+    opener.focus();
+    el.open = true;
+    await el.updateComplete;
+
+    main.focus();
+    el.open = false;
+    await el.updateComplete;
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('hands focus back from content a wrapper forwarded into the panel', async () => {
     const wrapper = document.createElement('div');
     const root = wrapper.attachShadow({ mode: 'open' });
