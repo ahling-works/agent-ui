@@ -95,7 +95,7 @@ export type BridgeOptions = {
 export type BridgeRequestOptions = {
   /** Aborts the local request and asks the host to cancel a pending tool call. */
   readonly signal?: AbortSignal;
-  /** Budget for this one tool call, in place of `requestTimeoutMs`. Read by `callTool` only. */
+  /** Budget for this one tool call, in place of `requestTimeoutMs`; past it the host is asked to cancel. Read by `callTool` only. */
   readonly timeoutMs?: number;
 };
 
@@ -1044,15 +1044,17 @@ export class McpAppBridge {
     return new Promise<T>((resolve, reject) => {
       const key = requestKey(id);
       const timer = setTimeout(() => {
-        this.#takePending(key)?.reject(new RequestTimeoutError(method, timeoutMs));
+        interrupt(new RequestTimeoutError(method, timeoutMs));
       }, timeoutMs);
-      const abort = () => {
+      // An abort or a timeout: a late answer is expected, not a protocol error.
+      const interrupt = (error: Error) => {
         if (!this.#takePending(key)) return;
         // A display reply can reflect a layout the host already applied.
         this.#rememberAbandonedRequest(key, method === 'ui/request-display-mode' ? parse : undefined);
-        reject(abortError(signal));
+        reject(error);
         if (method === 'tools/call') this.#notifyToolCancellation(id);
       };
+      const abort = () => interrupt(abortError(signal));
       this.#pending.set(key, {
         method,
         cleanup: () => {

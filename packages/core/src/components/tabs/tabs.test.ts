@@ -291,4 +291,8 @@ describe('Tabs entry', () => {
     expect(TabsEntry.props.shape.tabs?.safeParse(duplicate).success).toBe(false);
     expect(TabsEntry.props.shape.tabs?.safeParse(oversized).success).toBe(false);
   });
+
+  it('ignores focus before it is connected', () => {
+    expect(() => document.createElement('aui-tabs').focus()).not.toThrow();
+  });
 });

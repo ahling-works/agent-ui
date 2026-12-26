@@ -101,7 +101,7 @@ export function applyHostStyles(root: HTMLElement, context: HostContext, state: 
 }
 
 export type ConnectMcpAppOptions = AppInfo & {
-  /** Receives the theme, display mode and host style variables. Defaults to the document element. */
+  /** Receives the theme, display mode and host style variables. Defaults to the document element. Size is always the document's. */
   readonly root?: HTMLElement;
   /** Display modes the view can render. Defaults to inline only. */
   readonly displayModes?: readonly DisplayMode[];
@@ -152,27 +152,23 @@ export type McpApp = {
 };
 
 /** The size a host should give the frame: the width it already has, and the height the content wants. */
-function measure(root: HTMLElement): { readonly width: number; readonly height: number } {
-  const view = root.ownerDocument.defaultView;
-  if (root !== root.ownerDocument.documentElement || !view) {
-    const box = root.getBoundingClientRect();
-    return { width: Math.ceil(box.width), height: Math.ceil(box.height) };
-  }
+function measure(page: HTMLElement): { readonly width: number; readonly height: number } {
   // A document stretched to its frame reports the frame's height back, so the frame could never shrink.
-  const height = root.style.height;
-  root.style.height = 'max-content';
-  const measured = Math.ceil(root.getBoundingClientRect().height);
-  root.style.height = height;
-  return { width: Math.ceil(view.innerWidth), height: measured };
+  const height = page.style.height;
+  page.style.height = 'max-content';
+  const box = page.getBoundingClientRect();
+  page.style.height = height;
+  return { width: Math.ceil(page.ownerDocument.defaultView?.innerWidth ?? box.width), height: Math.ceil(box.height) };
 }
 
-function observeSize(bridge: McpAppBridge, root: HTMLElement): () => void {
+/** Reports the whole document whichever element is styled: a narrower element's width would shrink the frame. */
+function observeSize(bridge: McpAppBridge, page: HTMLElement): () => void {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
   let frame: number | undefined;
   const report = (): void => {
     frame = undefined;
     if (bridge.state !== 'connected') return;
-    const { width, height } = measure(root);
+    const { width, height } = measure(page);
     bridge.reportSize(width, height);
   };
   // One report per frame: a layout pass can fire the observer several times.
@@ -180,8 +176,8 @@ function observeSize(bridge: McpAppBridge, root: HTMLElement): () => void {
     frame ??= requestAnimationFrame(report);
   };
   const observer = new ResizeObserver(schedule);
-  observer.observe(root);
-  if (root === root.ownerDocument.documentElement) observer.observe(root.ownerDocument.body);
+  observer.observe(page);
+  observer.observe(page.ownerDocument.body);
   report();
   return () => {
     observer.disconnect();
@@ -271,6 +267,6 @@ export async function connectMcpApp(options: ConnectMcpAppOptions): Promise<McpA
   }
   // The bridge announces the context it connected with; this covers a host that sent none until later.
   if (!delivered && bridge.hostContext) receiveContext(bridge.hostContext);
-  const stop = options.autoResize === false ? () => undefined : observeSize(bridge, root);
+  const stop = options.autoResize === false ? () => undefined : observeSize(bridge, root.ownerDocument.documentElement);
   return createApp(bridge, displayModes, stop);
 }

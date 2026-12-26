@@ -33,7 +33,7 @@ keeps the document in step with the host:
 |---|---|
 | Styles the root | `data-theme` and `color-scheme` from the theme, `data-display-mode`, and the host's style variables as inline custom properties on `root` (the document element unless you pass one). A variable the host stops sending is removed. Names that are not custom properties are ignored. |
 | Applies host fonts | `styles.css.fonts` goes into one owned `<style>` in the head, replaced in place. |
-| Reports size | At most once a frame: the frame's own width and the height the content wants, so a frame can shrink as well as grow. Pass `autoResize: false` to report it yourself. |
+| Reports size | At most once a frame: the frame's own width and the height the content wants, so a frame can shrink as well as grow. Always the whole document, even when you pass `root`. Pass `autoResize: false` to report it yourself. |
 | Calls `onHostContext` | Once after connecting and on every change, with the merged context. |
 | Delivers the opening call | `onToolInput` and `onToolResult` receive the tool call that opened the view. |
 
@@ -123,7 +123,8 @@ key. `createUiToolMetadata(uri, undefined, { legacyResourceUriKey: true })`
 writes both.
 
 `createUiResource` rejects a URI that is not a legal `ui://` address and a
-text that is not an HTML5 document, so a mistake fails at start-up rather
+text that is not an HTML5 document or is longer than 2,000,000 characters
+(inlined fonts add up), so a mistake fails at start-up rather
 than at a host's first `resources/read`.
 
 ## Related

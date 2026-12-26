@@ -1,9 +1,11 @@
 import {
   createElement,
   forwardRef,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ForwardRefExoticComponent,
   type ReactNode,
@@ -61,24 +63,52 @@ function assign(element: HTMLElement, tag: string, name: string, next: Values, p
   if (!Object.hasOwn(previous, name)) return;
   const fallback = defaultValue(element, tag, name);
   if (fallback) Reflect.set(element, name, fallback.value);
-  else Reflect.deleteProperty(element, name);
 }
+
+/**
+ * Host attributes that are also DOM properties. React 19 assigns those on a
+ * custom element, so dropping `id` would leave `id="undefined"`, and React 18
+ * renders `hidden={false}` as a present attribute. The wrapper owns them.
+ */
+const HOST_ATTRIBUTES = ['id', 'slot', 'title', 'role', 'tabIndex', 'hidden'] as const;
 
 function split(binding: ComponentBinding, props: Values) {
   const values: Record<string, unknown> = {};
+  const owned: Record<string, unknown> = {};
   const host: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(props)) {
-    if (binding.properties.includes(name)) values[name] = value;
-    else if (name === 'className') host['class'] = value;
+    if (binding.properties.includes(name)) {
+      // `undefined` means "not passed", as it does for a React default prop.
+      if (value !== undefined) values[name] = value;
+    } else if ((HOST_ATTRIBUTES as readonly string[]).includes(name)) {
+      if (value !== undefined && value !== null && value !== false) owned[name] = value;
+    } else if (name === 'className') host['class'] = value;
     else if (!Object.hasOwn(binding.events, name)) host[name] = value;
   }
-  return { values, host };
+  return { values, owned, host };
 }
 
-function setRef<Element>(ref: unknown, element: Element | null): void {
-  if (typeof ref === 'function') ref(element);
-  else if (ref && typeof ref === 'object') (ref as { current: Element | null }).current = element;
+function applyHostAttributes(element: HTMLElement, next: Values, previous: Values): void {
+  for (const name of HOST_ATTRIBUTES) {
+    if (Object.hasOwn(next, name)) {
+      const value = next[name] === true ? '' : String(next[name]);
+      if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+    } else if (Object.hasOwn(previous, name)) element.removeAttribute(name);
+  }
 }
+
+/** Points a ref at the element. Returns the cleanup a React 19 callback ref may give back. */
+function setRef<Element>(ref: unknown, element: Element | null): (() => void) | undefined {
+  if (typeof ref === 'function') {
+    const cleanup: unknown = ref(element);
+    return typeof cleanup === 'function' ? (cleanup as () => void) : undefined;
+  }
+  if (ref && typeof ref === 'object') (ref as { current: Element | null }).current = element;
+  return undefined;
+}
+
+/** React 18 warns about a layout effect on every server render; there is no layout to run it for. */
+const useBrowserLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
 /**
  * Wraps one catalog element as a React component.
@@ -88,6 +118,7 @@ function setRef<Element>(ref: unknown, element: Element | null): void {
  * props. Everything else is forwarded to the element as an attribute. The
  * element's module is imported on the first mount, in the browser only, so a
  * server render emits the bare tag and the element upgrades after hydration.
+ * A module that fails to import throws to the nearest error boundary.
  */
 export function createComponent<Element extends HTMLElement, Props extends object>(
   binding: ComponentBinding,
@@ -96,31 +127,46 @@ export function createComponent<Element extends HTMLElement, Props extends objec
     const node = useRef<Element | null>(null);
     const latest = useRef<Values>(props as Values);
     const applied = useRef<Values>({});
-    const { values, host } = split(binding, props as Values);
-    latest.current = props as Values;
+    const { values, owned, host } = split(binding, props as Values);
+    const appliedHost = useRef<Values>({});
+    // React renders the first values, for a server render, and never sees them change.
+    const firstHost = useRef(owned);
+    const [failure, setFailure] = useState<{ readonly error: unknown }>();
+    if (failure) throw failure.error;
 
     useEffect(() => {
       let mounted = true;
-      // An element that upgrades after its first render runs its constructor
-      // then, and a plain class field initializer overwrites what was assigned.
-      void binding.load().then(() => {
-        const element = node.current;
-        if (!mounted || !element) return;
-        for (const [name, value] of Object.entries(applied.current)) Reflect.set(element, name, value);
-      });
+      binding.load().then(
+        () => {
+          const element = node.current;
+          if (!mounted || !element) return;
+          for (const [name, value] of Object.entries(applied.current)) Reflect.set(element, name, value);
+        },
+        (error: unknown) => {
+          if (mounted) setFailure({ error });
+        },
+      );
       return () => {
         mounted = false;
       };
     }, []);
 
-    useLayoutEffect(() => {
+    useBrowserLayoutEffect(() => {
+      // Committed props only: a render React abandons must not swap in its handlers.
+      latest.current = props as Values;
       const element = node.current;
       if (!element) return;
-      for (const name of binding.properties) assign(element, binding.tag, name, values, applied.current);
+      applyHostAttributes(element, owned, appliedHost.current);
+      appliedHost.current = owned;
+      // Before the element is defined, `title` is the native property and would
+      // leave a stale attribute. The load effect assigns these once it is.
+      if (element.ownerDocument.defaultView?.customElements.get(binding.tag)) {
+        for (const name of binding.properties) assign(element, binding.tag, name, values, applied.current);
+      }
       applied.current = values;
     });
 
-    useLayoutEffect(() => {
+    useBrowserLayoutEffect(() => {
       const element = node.current;
       if (!element) return;
       const listening = new AbortController();
@@ -137,13 +183,20 @@ export function createComponent<Element extends HTMLElement, Props extends objec
       return () => listening.abort();
     }, []);
 
-    return createElement(binding.tag, {
-      ...host,
-      ref: (element: Element | null) => {
+    const ref = useCallback(
+      (element: Element | null) => {
         node.current = element;
-        setRef(forwarded, element);
+        const cleanup = setRef(forwarded, element);
+        if (!cleanup) return undefined;
+        return () => {
+          node.current = null;
+          cleanup();
+        };
       },
-    });
+      [forwarded],
+    );
+
+    return createElement(binding.tag, { ...host, ...firstHost.current, ref });
   });
   component.displayName = binding.tag;
   return component as ForwardRefExoticComponent<Props & HostProps & RefAttributes<Element>>;

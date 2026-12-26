@@ -169,7 +169,8 @@ describe('connectMcpApp', () => {
         const request = message as Sent;
         host.sent.push(request);
       };
-      const connecting = connectMcpApp({ name: 'inbox', version: '1.0.0', root: root(), requestTimeoutMs: 1_000, initializeTimeoutMs: 1_000, autoResize: false, ...host });
+      const onProtocolError = vi.fn();
+      const connecting = connectMcpApp({ name: 'inbox', version: '1.0.0', root: root(), requestTimeoutMs: 1_000, initializeTimeoutMs: 1_000, autoResize: false, onProtocolError, ...host });
       const initialize = host.sent.find((message) => message.method === 'ui/initialize');
       host.notifyRaw({ jsonrpc: '2.0', id: initialize?.id, result: { protocolVersion: MCP_APPS_PROTOCOL_VERSION, hostCapabilities: { serverTools: {} }, hostInfo: { name: 'test-host', version: '1.0.0' } } });
       app = await connecting;
@@ -181,6 +182,11 @@ describe('connectMcpApp', () => {
       const scan = host.sent.filter((message) => message.method === 'tools/call')[1];
       host.notifyRaw({ jsonrpc: '2.0', id: scan?.id, result: { content: [] } });
       await expect(slow).resolves.toEqual({ content: [] });
+
+      const [first] = host.sent.filter((message) => message.method === 'tools/call');
+      expect(host.sent).toContainEqual({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: first?.id } });
+      host.notifyRaw({ jsonrpc: '2.0', id: first?.id, result: { content: [] } });
+      expect(onProtocolError).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

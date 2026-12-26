@@ -33,9 +33,19 @@ function escapeText(value: string): string {
   return value.replace(/[&<>]/g, (character) => TEXT_ESCAPES[character] ?? character);
 }
 
-/** `</script` in a string literal would close the element; escaped, it stays inert text in the module. */
+/**
+ * `</script` in a string literal would close the element; escaped, it stays
+ * inert text in the module. `<` is written `\x3c` before `!--` because `\!` is
+ * a syntax error in a regular expression with the `u` flag. The HTML parser
+ * rewrites CR and NUL before the browser hashes the text, so they are settled
+ * here or the policy would refuse the module.
+ */
 function escapeScript(script: string): string {
-  return script.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+  return script
+    .replace(/\r\n?/g, '\n')
+    .replaceAll('\0', '\\x00')
+    .replace(/<\/script/gi, (match) => `<\\${match.slice(1)}`)
+    .replace(/<!--/g, '\\x3c!--');
 }
 
 /** The same breakout for a stylesheet. `\3c` is a CSS escape for `<`, valid in strings and URLs. */
@@ -47,7 +57,7 @@ function assertBody(body: string): void {
   if (/<script[\s/>]/i.test(body)) {
     throw new ProtocolError('MCP App body markup cannot contain a script element; pass the code as `script`.');
   }
-  if (/\son[a-z]+\s*=/i.test(body)) {
+  if (/<[a-z][^<>]*\son[a-z]+\s*=/i.test(body)) {
     throw new ProtocolError('MCP App body markup cannot contain inline event handlers; the document policy blocks them.');
   }
 }

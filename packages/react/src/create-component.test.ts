@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, createElement, createRef, type ReactElement } from 'react';
+import { Component, Suspense, act, createElement, createRef, startTransition, type ReactElement, type ReactNode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { createComponent } from './create-component.js';
 
@@ -96,5 +97,110 @@ describe('createComponent', () => {
     expect(element.getAttribute('slot')).toBe('primary');
     expect(element.getAttribute('data-row')).toBe('r1');
     expect(element.textContent).toBe('child text');
+  });
+
+  it('treats undefined as a prop that was not passed', async () => {
+    mount();
+    const element = await render(createElement(Meter, { label: undefined }));
+    expect(element.label).toBe('unset');
+    await render(createElement(Meter, { label: 'Open' }));
+    await render(createElement(Meter, { label: undefined }));
+    expect(element.label).toBe('unset');
+  });
+
+  it('leaves no native attribute behind when a prop is assigned before the element is defined', async () => {
+    mount();
+    let ready = (): void => undefined;
+    const loaded = new Promise<void>((resolve) => {
+      ready = resolve;
+    });
+    class LateCard extends HTMLElement {
+      #title = '';
+      override get title(): string {
+        return this.#title;
+      }
+      override set title(value: string) {
+        this.#title = value;
+      }
+    }
+    const Card = createComponent<LateCard, { readonly title: string }>({
+      tag: 'late-card', load: () => loaded, properties: ['title'], events: {},
+    });
+    await act(async () => root.render(createElement(Card, { title: 'First' })));
+    customElements.define('late-card', LateCard);
+    await act(async () => ready());
+    const card = container.querySelector('late-card') as LateCard;
+    expect(card.title).toBe('First');
+    expect(card.hasAttribute('title')).toBe(false);
+  });
+
+  it('removes a dropped host attribute instead of writing "undefined"', async () => {
+    mount();
+    const element = await render(createElement(Meter, { id: 'm1', slot: 'primary', title: 'Tip', tabIndex: 0, hidden: true, role: 'group' }));
+    expect(element.getAttribute('tabindex')).toBe('0');
+    expect(element.getAttribute('hidden')).toBe('');
+    await render(createElement(Meter, { id: undefined, hidden: false }));
+    expect(element.getAttributeNames()).toEqual([]);
+    await render(createElement(Meter, { id: 'm2' }));
+    expect(element.id).toBe('m2');
+  });
+
+  it('renders host attributes on the server, and no hidden attribute for false', () => {
+    expect(renderToString(createElement(Meter, { id: 'm1', hidden: false }))).toBe('<fake-meter id="m1"></fake-meter>');
+    expect(renderToString(createElement(Meter, { hidden: true }))).toContain('hidden');
+  });
+
+  it('keeps a stable callback ref attached across renders and runs its cleanup once', async () => {
+    mount();
+    const log: string[] = [];
+    const ref = (element: FakeMeter | null) => {
+      log.push(element ? 'set' : 'null');
+      return () => {
+        log.push('cleanup');
+      };
+    };
+    await render(createElement(Meter, { ref, label: 'One' }));
+    await render(createElement(Meter, { ref, label: 'Two' }));
+    expect(log).toEqual(['set']);
+    await act(async () => root.render(null));
+    expect(log).toEqual(['set', 'cleanup']);
+  });
+
+  it('keeps the committed handler while a newer render is suspended', async () => {
+    mount();
+    const committed = vi.fn();
+    const pending = vi.fn();
+    const never = new Promise<void>(() => undefined);
+    const Blocker = ({ blocked }: { readonly blocked: boolean }): ReactNode => {
+      if (blocked) throw never;
+      return null;
+    };
+    const view = (onPick: () => void, blocked: boolean) =>
+      createElement(Suspense, { fallback: null }, createElement(Meter, { onPick }), createElement(Blocker, { blocked }));
+    const element = await render(view(committed, false));
+    await act(async () => startTransition(() => root.render(view(pending, true))));
+    element.dispatchEvent(new CustomEvent('fake-meter-pick'));
+    expect(committed).toHaveBeenCalledTimes(1);
+    expect(pending).not.toHaveBeenCalled();
+  });
+
+  it('throws a failed module import to the nearest error boundary', async () => {
+    mount();
+    const silenced = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    class Boundary extends Component<{ readonly children?: ReactNode }, { readonly message: string }> {
+      override state = { message: '' };
+      static getDerivedStateFromError(error: Error) {
+        return { message: error.message };
+      }
+      override render(): ReactNode {
+        return this.state.message || this.props.children;
+      }
+    }
+    const Broken = createComponent<HTMLElement, object>({
+      tag: 'broken-element', load: () => Promise.reject(new Error('chunk 404')), properties: [], events: {},
+    });
+    await act(async () => root.render(createElement(Boundary, null, createElement(Broken))));
+    expect(container.textContent).toBe('chunk 404');
+    silenced.mockRestore();
   });
 });

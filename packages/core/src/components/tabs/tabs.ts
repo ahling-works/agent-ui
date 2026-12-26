@@ -203,7 +203,8 @@ export class Tabs extends SurfaceElement {
 
   /** Moves focus to the selected tab, the strip's one Tab stop, so a host can send focus here by reference. */
   override focus(options?: FocusOptions): void {
-    this.renderRoot.querySelectorAll<HTMLButtonElement>('.tab')[this.tabStopIndex]?.focus(options);
+    // Null until first connected, where native focus() does nothing either.
+    this.shadowRoot?.querySelectorAll<HTMLButtonElement>('.tab')[this.tabStopIndex]?.focus(options);
   }
 
   private select(index: number): void {

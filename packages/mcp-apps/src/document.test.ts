@@ -27,6 +27,28 @@ describe('buildMcpAppDocument', () => {
     expect(html).toContain('"<\\/script><img src=x>"');
   });
 
+  it('hashes the text the browser will see after the parser settles line endings and NUL', async () => {
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: 'const nul = "\0";\r\nvoid nul;\r' });
+    const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)?.[1] ?? '';
+
+    expect(script).toBe('const nul = "\\x00";\nvoid nul;\n');
+    expect(html).toContain(createHash('sha256').update(script).digest('base64'));
+  });
+
+  it('keeps an HTML comment opener valid in a unicode regular expression', async () => {
+    const html = await buildMcpAppDocument({ title: 'Inbox', script: 'globalThis.pattern = /^<!--x-->/u;' });
+    const source = /globalThis\.pattern = \/(.*)\/u;/.exec(html)?.[1] ?? '';
+
+    expect(html).not.toContain('<!--');
+    expect(new RegExp(source, 'u').test('<!--x-->')).toBe(true);
+  });
+
+  it('accepts body text that only looks like an inline handler', async () => {
+    await expect(
+      buildMcpAppDocument({ title: 'Inbox', script: 'void 0', body: '<p>Set only = true</p>' }),
+    ).resolves.toContain('Set only = true');
+  });
+
   it('keeps a style terminator inside the stylesheet', async () => {
     const html = await buildMcpAppDocument({
       title: 'Inbox',

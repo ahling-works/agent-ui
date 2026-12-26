@@ -35,10 +35,10 @@ export function Board({ start }: { start: KanbanProps['columns'] }) {
 
 | Prop | What happens |
 |---|---|
-| A catalog property, such as `columns` | Assigned to the element as a JavaScript property, so arrays and objects arrive whole. Dropping the prop restores the element's default. |
-| A catalog event, such as `onCardMove` | Listens for the element's browser event and calls the latest handler with the `CustomEvent`. Its `detail` is typed. |
-| `className`, `style`, `id`, `slot`, `hidden`, `title`, `role`, `tabIndex`, `data-*`, `aria-*`, `children` | Forwarded to the element. Use `slot` on a child to project it into a named slot. |
-| `ref` | The element itself. |
+| A catalog property, such as `columns` | Assigned to the element as a JavaScript property, so arrays and objects arrive whole. Dropping the prop, or passing `undefined`, restores the element's default. |
+| A catalog event, such as `onCardMove` | Listens for the element's browser event and calls the latest handler with the `CustomEvent`. Its `detail` is typed. Catalog events bubble, so when a component sits inside another of the same kind, compare `event.target` with `event.currentTarget`. |
+| `className`, `style`, `id`, `slot`, `hidden`, `title`, `role`, `tabIndex`, `data-*`, `aria-*`, `children` | Forwarded to the element. Use `slot` on a child to project it into a named slot. Most elements set their own `display`, which wins over `hidden`: leave the component out, or pass `style={{ display: 'none' }}`, to hide it. |
+| `ref` | The element itself. An object ref or a callback ref, with a cleanup function in React 19. |
 
 The components are host-controlled, as they are without React: an element
 reports what a person asked for and changes only when its props change.
@@ -47,7 +47,8 @@ reports what a person asked for and changes only when its props change.
 A wrapper imports its element's module on first mount, in the browser. A
 bundler therefore ships only the elements a page renders, and a server render
 emits the bare tag, which upgrades after hydration. In a Next.js app, render
-the wrappers from a client component.
+the wrappers from a client component. If the module cannot be imported, the
+wrapper throws to the nearest error boundary.
 
 The names are the catalog names, so `Text`, `Select` and `Dialog` shadow the
 DOM globals of the same name in a file that imports them. Import the namespace
