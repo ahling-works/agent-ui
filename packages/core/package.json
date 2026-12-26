@@ -563,6 +563,10 @@
       "types": "./dist/components/kanban/kanban.d.ts",
       "import": "./dist/components/kanban/kanban.js"
     },
+    "./components/sortable-list": {
+      "types": "./dist/components/sortable-list/sortable-list.d.ts",
+      "import": "./dist/components/sortable-list/sortable-list.js"
+    },
     "./components/work-item-card": {
       "types": "./dist/components/work-item-card/work-item-card.d.ts",
       "import": "./dist/components/work-item-card/work-item-card.js"

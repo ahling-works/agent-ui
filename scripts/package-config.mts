@@ -12,6 +12,7 @@ export const COMPONENTS = [
   'quick-prompt-chips',
   'item-selector',
   'kanban',
+  'sortable-list',
   'decision-card',
   'decision-log',
   'attachment-chip',

@@ -267,6 +267,38 @@ export default {
       },
     },
   ],
+  SortableList: [
+    {
+      name: 'setup-steps',
+      label: 'Setup steps in order',
+      description: 'Sequence the steps of a plan with position numbers, keeping a finished step locked in place.',
+      props: {
+        label: 'Registration desk setup',
+        numbered: true,
+        items: [
+          { id: 'power', title: 'Run power to the desk', statusLabel: 'Done', locked: true, lockedReason: 'This step is already finished.' },
+          { id: 'printer', title: 'Set up the badge printer', detail: 'Load the blank badges before testing.', statusLabel: 'In progress' },
+          { id: 'signs', title: 'Put out the queue signs' },
+          { id: 'test', title: 'Print a test badge' },
+        ],
+      },
+    },
+    {
+      name: 'frozen-queue',
+      label: 'Queue with reordering switched off',
+      description: 'Keep a queue readable while its order is settled and cannot be changed.',
+      props: {
+        label: 'Speaker order',
+        numbered: false,
+        disabled: true,
+        items: [
+          { id: 'welcome', title: 'Welcome and housekeeping', statusLabel: '5 minutes' },
+          { id: 'keynote', title: 'Opening keynote', statusLabel: '30 minutes' },
+          { id: 'panel', title: 'Volunteer panel', statusLabel: '20 minutes' },
+        ],
+      },
+    },
+  ],
   MeetingBrief: [
     {
       name: 'discovery-interview',

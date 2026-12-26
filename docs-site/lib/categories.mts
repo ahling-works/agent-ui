@@ -31,7 +31,7 @@ export const CATEGORIES = [
     id: 'data',
     label: 'Data display',
     blurb: 'Records, figures and comparisons: grids, lists, facts, tiles, charts, timelines, diffs.',
-    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'FactGrid', 'StatTile', 'Chart', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text'],
+    members: ['DataGrid', 'RecordList', 'ListRow', 'WorkItemCard', 'Kanban', 'SortableList', 'FactGrid', 'StatTile', 'Chart', 'Timeline', 'MembersTable', 'PersonProfile', 'Card', 'DiffView', 'Clipboard', 'Accordion', 'WorkbookBuilder', 'DocumentBuilder', 'DeckBuilder', 'RenderedPageViewer', 'InspectionSummary', 'CollisionResolver', 'MeetingList', 'ChangePreview', 'MeetingBrief', 'TranscriptViewer', 'DecisionLog', 'ScheduleGrid', 'ProcessMap', 'Meter', 'Text'],
   },
   {
     id: 'forms',
