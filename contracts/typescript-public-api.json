@@ -22,9 +22,11 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "7748d4219998be2e62ece7af693521288ce3d8912ca916c1aedb094bfdc1b69c",
+          "sha256": "e9eedf15135ed55a7461320b51dc0aad5175e93c650c9c158b2514adbb2e5abe",
           "files": [
+            "dist/app.d.ts",
             "dist/bridge.d.ts",
+            "dist/document.d.ts",
             "dist/host-peer.d.ts",
             "dist/host.d.ts",
             "dist/index.d.ts",
@@ -32,6 +34,17 @@
             "dist/protocol.d.ts",
             "dist/sandbox.d.ts",
             "dist/server.d.ts",
+            "dist/types.d.ts"
+          ]
+        },
+        "./app": {
+          "declaration": "dist/app.d.ts",
+          "sha256": "97f0ddbc46698d9883c420acc4ff8eefd7920baac9d956a6824eb15974376f8a",
+          "files": [
+            "dist/app.d.ts",
+            "dist/bridge.d.ts",
+            "dist/json-schema.d.ts",
+            "dist/protocol.d.ts",
             "dist/types.d.ts"
           ]
         },
@@ -43,6 +56,13 @@
             "dist/json-schema.d.ts",
             "dist/protocol.d.ts",
             "dist/types.d.ts"
+          ]
+        },
+        "./document": {
+          "declaration": "dist/document.d.ts",
+          "sha256": "69ff4f264dee9c2ae6f19d4ab3b6fc9e3ea01e31e38136cafda3bf39838ec007",
+          "files": [
+            "dist/document.d.ts"
           ]
         },
         "./effect": {

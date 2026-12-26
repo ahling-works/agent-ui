@@ -10,7 +10,7 @@ JSON-RPC messages with the host over `postMessage`. Agent UI Kit maps those
 messages to the same typed properties a controlled page uses.
 
 - **Serve widgets from an MCP server.** Read the [quick start](quick-start.md) and [publishing guide](publishing.md).
-- **Write a view.** Start with the [bridge reference](bridge-reference.md), then review [app tools](app-tools.md) and [security](security.md).
+- **Write a view.** Build [a custom app](custom-app.md) in one call, or start with the [bridge reference](bridge-reference.md), then review [app tools](app-tools.md) and [security](security.md).
 - **Build a host.** Start with the [sandbox proxy](sandbox-proxy.md), then review [lifecycle](lifecycle.md) and [theming](theming.md).
 - **Give a coding agent the catalog.** Run the [catalog MCP server](catalog-server.md).
 - **Maintain the framework.** Use [architecture](architecture.md), [testing](testing.md), and [conformance](conformance.md).
@@ -37,6 +37,7 @@ Reference:
 10. [Bridge reference](bridge-reference.md) — `McpAppBridge` options, methods, events, errors.
 11. [App tools](app-tools.md) — the view as a tool server, and the JSON-schema subset.
 12. [Publishing](publishing.md) — the build, the manifest, registering with a server.
+    [A custom app](custom-app.md) covers the same three steps for a view you render yourself.
 13. [Sandbox proxy](sandbox-proxy.md) — what a web host needs.
 14. [Theming](theming.md) — host style variables to `--aui-*` tokens.
 15. [Catalog MCP server](catalog-server.md) — the read-only stdio server that
