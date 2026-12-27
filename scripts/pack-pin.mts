@@ -82,12 +82,12 @@ function assertTarballIdentity(entry: TarballIdentity): void {
   }
 }
 
-function orderedPackages<T extends TarballIdentity>(entries: readonly T[]): readonly T[] {
+function orderedPackages<T extends TarballIdentity>(entries: readonly T[], catalog = PACKAGES): readonly T[] {
   const byName = new Map(entries.map(entry => [entry.name, entry]));
-  if (entries.length !== PACKAGES.length || byName.size !== entries.length) {
+  if (entries.length !== catalog.length || byName.size !== entries.length) {
     throw new Error('Expected exactly one tarball for each coordinated package.');
   }
-  return PACKAGES.map(({ name }) => {
+  return catalog.map(({ name }) => {
     const entry = byName.get(name);
     if (!entry) throw new Error(`Missing coordinated package ${name}.`);
     assertTarballIdentity(entry);
@@ -143,11 +143,18 @@ export const writtenPackPin = Effect.fnUntraced(function* (
 });
 
 export const verifyPackPin = Effect.fnUntraced(function* (
-  artifactDir: string, expected: { readonly commit: string; readonly requireClean?: boolean },
+  artifactDir: string, expected: {
+    readonly commit: string;
+    readonly requireClean?: boolean;
+    readonly release?: { readonly catalog: typeof PACKAGES; readonly manifestSha256: string };
+  },
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* resolveArtifactFile(fs, artifactDir, PACK_PIN_FILE, 'Vendor pin');
   const contents = yield* fs.readFileString(path);
+  if (expected.release && createHash('sha256').update(contents).digest('hex') !== expected.release.manifestSha256) {
+    return yield* Effect.fail(new Error('Vendor pin differs from the approved release manifest.'));
+  }
   const pin = yield* Effect.try(() => Schema.decodeUnknownSync(PackPinSchema)(JSON.parse(contents)));
   if (pin.source.repository !== PACK_REPOSITORY || pin.source.commit !== expected.commit) {
     return yield* Effect.fail(new Error('Vendor pin describes another source revision.'));
@@ -156,7 +163,7 @@ export const verifyPackPin = Effect.fnUntraced(function* (
     return yield* Effect.fail(new Error('Vendor pin was recorded from a dirty checkout.'));
   }
 
-  const entries = yield* Effect.try(() => orderedPackages(pin.packages));
+  const entries = yield* Effect.try(() => orderedPackages(pin.packages, expected.release?.catalog));
   return yield* Effect.forEach(entries, entry => Effect.gen(function* () {
     const { path, entry: actual } = yield* readTarball(fs, artifactDir, entry);
     if (!matchesBytes(entry, actual)) {

@@ -1,78 +1,108 @@
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { PACKAGES } from './package-config.mts';
+import { setTimeout as delay } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+import { PACKAGES, REPO_ROOT } from './package-config.mts';
 import { spawnCliSync } from './run-cli.mts';
 
-export const TRUSTED_PUBLISHER = Object.freeze({
-  provider: 'github',
+const registry = 'https://registry.npmjs.org/';
+const target = {
+  type: 'github',
   repository: 'ahling-works/agent-ui',
   file: 'npm-publish.yml',
   environment: 'npm-publish',
-  permission: '--allow-publish',
-});
+};
 
-// React is part of the catalog, but has not been published yet. npm requires a
-// package to exist before its first trusted-publisher relationship is created.
-// Keep the initial bootstrap safe by targeting only packages that already exist.
-const UNPUBLISHED_PACKAGES = new Set(['@ahling_dev/agent-ui-react']);
-
-export function packageNames(includeUnpublished = false) {
-  return PACKAGES
-    .map(({ name }) => name)
-    .filter((name) => includeUnpublished || !UNPUBLISHED_PACKAGES.has(name));
+export function selection(args) {
+  const { values } = parseArgs({
+    args: args[0] === '--' ? args.slice(1) : args,
+    options: { apply: { type: 'boolean', default: false }, packages: { type: 'string', multiple: true } },
+  });
+  if (values.packages?.length > 1) throw Error('Specify --packages only once.');
+  const catalog = PACKAGES.map(pkg => pkg.name);
+  const names = values.packages?.[0].split(',').map(name => name.trim()) ?? catalog;
+  if (new Set(names).size !== names.length || names.some(name => !catalog.includes(name))) {
+    throw Error('Select distinct package names from scripts/package-config.mts.');
+  }
+  return { names, explicit: values.packages !== undefined, apply: values.apply };
 }
 
-export function trustArgs(packageName) {
+export function trustArgs(name) {
   return [
-    'trust', TRUSTED_PUBLISHER.provider, packageName,
-    '--repo', TRUSTED_PUBLISHER.repository,
-    '--file', TRUSTED_PUBLISHER.file,
-    '--env', TRUSTED_PUBLISHER.environment,
-    TRUSTED_PUBLISHER.permission,
-    '--yes',
+    'trust', target.type, name, '--repo', target.repository, '--file', target.file,
+    '--env', target.environment, '--allow-publish', '--yes', '--registry', registry,
   ];
 }
 
-function parseArguments(args) {
-  const apply = args.includes('--apply');
-  const selected = args.find((arg) => arg.startsWith('--packages='))?.slice('--packages='.length);
-  const names = selected ? selected.split(',').map((name) => name.trim()).filter(Boolean) : packageNames();
-  const unknown = names.filter((name) => !packageNames(true).includes(name));
-  if (unknown.length > 0) throw new Error(`Unknown package(s): ${unknown.join(', ')}`);
-  return { apply, names };
-}
-
-export function buildPlan(names = packageNames()) {
-  return names.map((name) => ({ package: name, command: ['npm', ...trustArgs(name)] }));
-}
-
-export function assertTrustedPublishingEnvironment(env = process.env) {
-  const missing = ['ACTIONS_ID_TOKEN_REQUEST_URL', 'ACTIONS_ID_TOKEN_REQUEST_TOKEN']
-    .filter((name) => !env[name]);
-  if (env.GITHUB_ACTIONS !== 'true' || missing.length > 0) {
-    const detail = missing.length > 0 ? ` Missing ${missing.join(' and ')}.` : '';
-    throw new Error(`Publishing requires GitHub Actions OIDC; local npm credentials are disabled.${detail}`);
+async function published(name) {
+  const response = await fetch(new URL(encodeURIComponent(name), registry), {
+    headers: { accept: 'application/vnd.npm.install-v1+json' },
+    signal: AbortSignal.timeout(15_000),
+    redirect: 'error',
+  });
+  if (response.status === 404) return false;
+  if (!response.ok || (await response.json()).name !== name) {
+    throw Error(`Cannot verify ${name} on npm (HTTP ${response.status}).`);
   }
+  return true;
 }
 
-function runTrust(name) {
-  const result = spawnCliSync('npm', trustArgs(name), { cwd: process.cwd(), stdio: 'inherit' });
+function npm(args, capture) {
+  const result = spawnCliSync('npm', args, {
+    cwd: REPO_ROOT, encoding: 'utf8', stdio: capture ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+  });
   if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`npm trust failed for ${name} (exit ${result.status ?? 'unknown'}).`);
+  if (result.status !== 0) throw Error(`npm trust ${args[1]} failed for ${args[2]}.`);
+  return result.stdout?.trim();
 }
 
-export function main(args = process.argv.slice(2)) {
-  const { apply, names } = parseArguments(args);
-  const plan = buildPlan(names);
-  if (!apply) {
-    console.log(JSON.stringify({ ...TRUSTED_PUBLISHER, packages: plan }, null, 2));
-    console.log('Dry plan only. Re-run with --apply after confirming the repository and environment.');
-    return;
-  }
-  for (const [index, name] of names.entries()) {
-    if (index > 0) spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 2000)'], { stdio: 'ignore' });
-    runTrust(name);
-  }
+function readTrust(name) {
+  // npm 11 emits whitespace for an empty list in JSON mode.
+  const text = npm(['trust', 'list', name, '--json', '--registry', registry], true);
+  return text ? JSON.parse(text) : [];
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+function configured(name, value) {
+  const rows = Array.isArray(value) ? value : [value];
+  if (!rows.length) return false;
+  const [row] = rows;
+  if (rows.length !== 1 || !Object.entries(target).every(([key, expected]) => row?.[key] === expected)
+    || !Array.isArray(row.permissions) || row.permissions.length !== 1 || row.permissions[0] !== 'createPackage') {
+    throw Error(`Unexpected publisher or permissions for ${name}. Review npm trust list before continuing.`);
+  }
+  return true;
+}
+
+async function discover({ names, explicit, apply }, exists) {
+  const packages = [];
+  const unpublished = [];
+  for (const name of names) {
+    if (await exists(name)) packages.push(name);
+    else unpublished.push(name);
+  }
+  if (!packages.length || (explicit && unpublished.length)) {
+    throw Error(`First npm publication required for ${unpublished.join(', ')}.`);
+  }
+  return { ...target, apply, packages, unpublished };
+}
+
+export async function configure(args, {
+  exists = published, read = readTrust, create = name => npm(trustArgs(name), false),
+  pace = () => delay(2000),
+} = {}) {
+  const plan = await discover(selection(args), exists);
+  if (!plan.apply) return plan;
+
+  const missing = [];
+  for (const name of plan.packages) {
+    if (!configured(name, await read(name))) missing.push(name);
+  }
+  for (const [index, name] of missing.entries()) {
+    if (index > 0) await pace();
+    await create(name);
+    if (!configured(name, await read(name))) throw Error(`npm did not confirm the publisher for ${name}.`);
+  }
+  return { ...plan, created: missing };
+}
+
+if (import.meta.main) {
+  console.log(JSON.stringify(await configure(process.argv.slice(2)), null, 2));
+}
