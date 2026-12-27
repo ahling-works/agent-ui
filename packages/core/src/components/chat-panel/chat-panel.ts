@@ -27,31 +27,8 @@ export class ChatPanel extends SurfaceElement {
   @property({ type: Array }) accessor tags: readonly string[] = [];
 
   protected override renderReady(): TemplateResult {
-    const items = this.items as Array<Record<string, unknown>>;
     const title = this.title || this.label;
-    const componentKind: string = 'chat-panel';
-    if (componentKind === 'progress-gauge') {
-      const max = this.max > 0 ? this.max : 100;
-      const value = Math.min(Math.max(this.value, 0), max);
-      return html`<div class="root" part="root"><div class="heading"><span>${title}</span><strong>${Math.round((value / max) * 100)}%</strong></div><progress max=${max} value=${value}></progress></div>`;
-    }
-    if (componentKind === 'sparkline') {
-      const points = this.values.length ? this.values : [0];
-      const max = points.reduce((current, point) => Math.max(current, point), 1);
-      const min = points.reduce((current, point) => Math.min(current, point), 0); const span = Math.max(max - min, 1);
-      const path = points.map((point, index) => `${index ? 'L' : 'M'} ${(index / Math.max(points.length - 1, 1)) * 100} ${30 - ((point - min) / span) * 26}`).join(' ');
-      return html`<div class="root" part="root" role="img" aria-label=${title}><span class="spark-label">${title}</span><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d=${path}></path></svg></div>`;
-    }
-    if (componentKind === 'code-block') return html`<figure class="root" part="root"><figcaption>${this.language || 'Code'}</figcaption><pre><code>${this.code || this.detail}</code></pre></figure>`;
-    if (componentKind === 'date-range') return html`<div class="root" part="root"><span>${title || 'Date range'}</span><div class="range"><time>${this.start || 'Start date'}</time><span aria-hidden="true">→</span><time>${this.end || 'End date'}</time></div></div>`;
-    if (componentKind === 'tags-input') return html`<div class="root" part="root"><label>${title}</label><div class="tags">${this.tags.map((tag) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-tag-remove-requested',{detail:{tag},bubbles:true,composed:true}))}>${tag}<span aria-hidden="true">×</span></button>`)}<span class="placeholder">${this.placeholder}</span></div></div>`;
-    if (componentKind === 'permission-grant') return html`<article class="root" part="root"><div><h3>${title}</h3><p>${this.detail}</p></div><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-permission-grant-requested',{detail:{title},bubbles:true,composed:true}))}>Grant access</button></article>`;
-    if (componentKind === 'action-bar') return html`<div class="root" part="root" aria-label=${title || 'Actions'}><slot></slot></div>`;
-    if (componentKind === 'detail-panel') return html`<aside class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><slot></slot></aside>`;
-    if (componentKind === 'chat-panel') return html`<section class="root" part="root"><header><h2>${title || 'Conversation'}</h2><p>${this.detail}</p></header><div class="body"><slot name="transcript"></slot><slot></slot><slot name="composer"></slot></div></section>`;
-    if (componentKind === 'message-viewer') return html`<article class="root" part="root"><header><strong>${title || this.label}</strong><span>${this.detail}</span></header><p><slot></slot>${this.code}</p></article>`;
-    if (componentKind === 'preflight-report') return html`<section class="root" part="root"><h2>${title || 'Preflight report'}</h2><ul>${items.map((item) => html`<li><span class="status" aria-hidden="true">✓</span>${String(item?.label ?? item?.title ?? item)}</li>`)}</ul></section>`;
-    return html`<section class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><ul>${items.map((item) => html`<li><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item?.label ?? item?.title ?? item?.name ?? item)}</button></li>`)}</ul><slot></slot></section>`;
+    return html`<section class="root" part="root"><header><h2>${title || 'Conversation'}</h2><p>${this.detail}</p></header><div class="body"><slot name="transcript"></slot><slot></slot><slot name="composer"></slot></div></section>`;
   }
 }
 
