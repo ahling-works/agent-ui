@@ -3,6 +3,7 @@
 """One typed function per catalog entry, with its object types beside it."""
 
 from .accordion import Accordion
+from .action_bar import ActionBar
 from .action_card import ActionCard
 from .activity_line import ActivityLine
 from .agent_form import AgentForm
@@ -31,11 +32,14 @@ from .center import Center
 from .change_preview import ChangePreview
 from .channel_message_preview import ChannelMessagePreview
 from .chart import Chart
+from .chat_panel import ChatPanel
 from .checkbox import Checkbox
 from .choice_row import ChoiceRow
 from .citation_chip import CitationChip
+from .citation_list import CitationList
 from .clip_review import ClipReview
 from .clipboard import Clipboard
+from .code_block import CodeBlock
 from .collision_resolver import CollisionResolver
 from .combobox import Combobox
 from .command_palette import CommandPalette
@@ -45,10 +49,12 @@ from .conversation_map import ConversationMap
 from .countdown import Countdown
 from .data_grid import DataGrid
 from .date_duration_input import DateDurationInput
+from .date_range import DateRange
 from .decision_card import DecisionCard
 from .decision_log import DecisionLog
 from .deck_builder import DeckBuilder
 from .destination_batch_picker import DestinationBatchPicker
+from .detail_panel import DetailPanel
 from .dialog import Dialog
 from .diff_view import DiffView
 from .disclosure import Disclosure
@@ -84,19 +90,24 @@ from .members_table import MembersTable
 from .menu import Menu
 from .message_composer import MessageComposer
 from .message_thread import MessageThread
+from .message_viewer import MessageViewer
 from .meter import Meter
 from .nav_item import NavItem
+from .notification_center import NotificationCenter
 from .number_input import NumberInput
 from .option_cards import OptionCards
 from .output_tray import OutputTray
 from .page_header import PageHeader
 from .pagination import Pagination
 from .people_picker import PeoplePicker
+from .permission_grant import PermissionGrant
 from .person_profile import PersonProfile
 from .popover import Popover
+from .preflight_report import PreflightReport
 from .presence_stack import PresenceStack
 from .process_map import ProcessMap
 from .progress import Progress
+from .progress_gauge import ProgressGauge
 from .prompt_composer import PromptComposer
 from .quick_prompt_chips import QuickPromptChips
 from .radio_group import RadioGroup
@@ -110,6 +121,7 @@ from .resize_handle import ResizeHandle
 from .rich_composer import RichComposer
 from .schedule_grid import ScheduleGrid
 from .search_progress import SearchProgress
+from .search_result_list import SearchResultList
 from .section import Section
 from .section_index import SectionIndex
 from .segmented_control import SegmentedControl
@@ -122,6 +134,7 @@ from .slider import Slider
 from .sortable_list import SortableList
 from .source_chips import SourceChips
 from .spacer import Spacer
+from .sparkline import Sparkline
 from .spinner import Spinner
 from .split_shell import SplitShell
 from .stack import Stack
@@ -134,12 +147,14 @@ from .suggested_actions import SuggestedActions
 from .surface_shell import SurfaceShell
 from .tabs import Tabs
 from .tag import Tag
+from .tags_input import TagsInput
 from .task_editor import TaskEditor
 from .task_list import TaskList
 from .terminal_output import TerminalOutput
 from .text import Text
 from .text_input import TextInput
 from .textarea import Textarea
+from .thread_list import ThreadList
 from .timeline import Timeline
 from .toast import Toast
 from .toggle import Toggle
@@ -150,6 +165,7 @@ from .transcript import Transcript
 from .transcript_viewer import TranscriptViewer
 from .tree_view import TreeView
 from .treemap import Treemap
+from .triage_queue import TriageQueue
 from .undo_receipt import UndoReceipt
 from .unread_dot import UnreadDot
 from .user_card import UserCard
@@ -159,6 +175,7 @@ from .wrap import Wrap
 
 __all__ = [
     "Accordion",
+    "ActionBar",
     "ActionCard",
     "ActivityLine",
     "AgentForm",
@@ -187,11 +204,14 @@ __all__ = [
     "ChangePreview",
     "ChannelMessagePreview",
     "Chart",
+    "ChatPanel",
     "Checkbox",
     "ChoiceRow",
     "CitationChip",
+    "CitationList",
     "ClipReview",
     "Clipboard",
+    "CodeBlock",
     "CollisionResolver",
     "Combobox",
     "CommandPalette",
@@ -201,10 +221,12 @@ __all__ = [
     "Countdown",
     "DataGrid",
     "DateDurationInput",
+    "DateRange",
     "DecisionCard",
     "DecisionLog",
     "DeckBuilder",
     "DestinationBatchPicker",
+    "DetailPanel",
     "Dialog",
     "DiffView",
     "Disclosure",
@@ -240,19 +262,24 @@ __all__ = [
     "Menu",
     "MessageComposer",
     "MessageThread",
+    "MessageViewer",
     "Meter",
     "NavItem",
+    "NotificationCenter",
     "NumberInput",
     "OptionCards",
     "OutputTray",
     "PageHeader",
     "Pagination",
     "PeoplePicker",
+    "PermissionGrant",
     "PersonProfile",
     "Popover",
+    "PreflightReport",
     "PresenceStack",
     "ProcessMap",
     "Progress",
+    "ProgressGauge",
     "PromptComposer",
     "QuickPromptChips",
     "RadioGroup",
@@ -266,6 +293,7 @@ __all__ = [
     "RichComposer",
     "ScheduleGrid",
     "SearchProgress",
+    "SearchResultList",
     "Section",
     "SectionIndex",
     "SegmentedControl",
@@ -278,6 +306,7 @@ __all__ = [
     "SortableList",
     "SourceChips",
     "Spacer",
+    "Sparkline",
     "Spinner",
     "SplitShell",
     "Stack",
@@ -290,12 +319,14 @@ __all__ = [
     "SurfaceShell",
     "Tabs",
     "Tag",
+    "TagsInput",
     "TaskEditor",
     "TaskList",
     "TerminalOutput",
     "Text",
     "TextInput",
     "Textarea",
+    "ThreadList",
     "Timeline",
     "Toast",
     "Toggle",
@@ -306,6 +337,7 @@ __all__ = [
     "TranscriptViewer",
     "TreeView",
     "Treemap",
+    "TriageQueue",
     "UndoReceipt",
     "UnreadDot",
     "UserCard",
