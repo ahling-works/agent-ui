@@ -69,7 +69,7 @@ export const TriageQueueEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'Triage queue', detail: 'Items needing a human decision.', items: [{ label: 'Approve artifact upload' }, { label: 'Review access request' }], state: 'ready' } },
+  preview: { props: { title: 'Triage queue', detail: 'Items needing a human decision.', items: [{ label: 'Review artifact upload' }, { label: 'Review access request' }], state: 'ready' } },
   render: ({ props }) => html`<aui-triage-queue .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-triage-queue>`
 });
 registerComponent(TriageQueueEntry);

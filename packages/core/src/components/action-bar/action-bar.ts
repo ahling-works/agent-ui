@@ -68,7 +68,7 @@ export const ActionBarEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'Workspace actions', items: ['Approve request', 'Request changes'], state: 'ready' } },
+  preview: { props: { title: 'Workspace actions', items: ['Review request', 'Request changes'], state: 'ready' } },
   render: ({ props }) => html`<aui-action-bar .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-action-bar>`
 });
 registerComponent(ActionBarEntry);
