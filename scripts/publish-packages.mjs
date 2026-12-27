@@ -87,6 +87,21 @@ export function exchanged(stderr) {
   return /^npm verbose oidc Successfully retrieved and set token\r?$/m.test(stderr);
 }
 
+// The pinned CLI logs GitHub's GET and the registry's POST in different formats.
+// Only report the stage and numeric status. URLs and response text are private.
+export function accessFailure(stderr) {
+  if (exchanged(stderr)) return 'the npm dry run failed after the exchange';
+  const exchange = /^npm http fetch POST ([1-5]\d\d) \S+\/-\/npm\/v1\/oidc\/token\/exchange\/package\//m.exec(stderr);
+  if (exchange) return `npm token exchange returned HTTP ${exchange[1]}`;
+  if (/^npm verbose oidc Failed to fetch id_token from GitHub:/m.test(stderr)) {
+    return 'GitHub did not issue a usable identity token';
+  }
+  if (/^npm verbose oidc Failed token exchange request/m.test(stderr)) {
+    return 'npm token exchange failed without an HTTP status';
+  }
+  return 'the npm CLI did not report an exchange result';
+}
+
 function checkAccess({ spec, path }, cwd, env) {
   // Keep verbose diagnostics out of CI and disk.
   const result = spawnCliSync('npm', [
@@ -94,21 +109,35 @@ function checkAccess({ spec, path }, cwd, env) {
   ], { cwd, env, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
   if (result.error) throw result.error;
   if (result.status !== 0 || !exchanged(result.stderr)) {
-    throw Error(`npm could not confirm OIDC access to ${spec}. Check the trusted publisher and npm version.`);
+    return `${spec}: ${accessFailure(result.stderr)}`;
   }
   process.stdout.write(`Confirmed npm OIDC exchange for ${spec}.\n`);
+}
+
+function checkAll(packages, cwd, env) {
+  const failures = [];
+  for (const pkg of packages) {
+    if (pkg.published) continue;
+    const failure = checkAccess(pkg, cwd, env);
+    if (failure) failures.push(failure);
+  }
+  if (failures.length) throw Error(`npm could not confirm OIDC access. No uploads started.\n${failures.join('\n')}`);
 }
 
 const publishPackages = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const cwd = yield* fs.makeTempDirectoryScoped({ prefix: 'agent-ui-npm-' });
   const env = publishEnvironment(cwd);
-  const commit = process.argv[2];
-  if (!commit) return yield* Effect.fail(new Error('Pass the verified source commit to publish-packages.mjs.'));
+  const [commit, mode, ...extra] = process.argv.slice(2);
+  if (!commit || !['--check-access', '--publish'].includes(mode) || extra.length) {
+    return yield* Effect.fail(new Error('Pass the verified commit and exactly one of --check-access or --publish.'));
+  }
   const tarballs = yield* verifyPackPin(artifactDir, releasePin(commit));
   const packages = yield* Effect.forEach(tarballs, inspectPackage, { concurrency: 'unbounded' });
-  for (const pkg of packages) {
-    if (!pkg.published) checkAccess(pkg, cwd, env);
+  checkAll(packages, cwd, env);
+  if (mode === '--check-access') {
+    process.stdout.write('Access check complete. No uploads requested.\n');
+    return;
   }
   for (const { spec, path, published } of packages) {
     if (published) {

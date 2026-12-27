@@ -33,6 +33,10 @@ on:
         description: Publish the verified tarballs to npm
         type: boolean
         default: false
+      check_access:
+        description: Check npm publisher access only (prevents uploads even if Publish is selected)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,7 +80,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - name: Reserve 0.14.0 for the approved source
-        if: inputs.publish && inputs.source != 'approved-0.14.0'
+        if: (inputs.publish || inputs.check_access) && inputs.source != 'approved-0.14.0'
         run: |
           version=$(node -p "require('./scripts/package-config.mts').PACKAGE_VERSION")
           if [[ "$version" == 0.14.0 ]]; then
@@ -100,7 +104,7 @@ jobs:
           compression-level: 0
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository_id == '1485681641'
+    if: github.event_name == 'workflow_dispatch' && (inputs.publish || inputs.check_access) && github.ref == 'refs/heads/main' && github.repository_id == '1485681641'
     needs: verify
     runs-on: ubuntu-24.04
     environment: npm-publish
@@ -126,9 +130,15 @@ jobs:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
           merge-multiple: true
           path: artifacts/packages
-      - run: node scripts/publish-packages.mjs "$RELEASE_COMMIT"
+      - name: Check trusted publisher access without uploading
+        if: inputs.check_access
+        run: node scripts/publish-packages.mjs "$RELEASE_COMMIT" --check-access
+      - name: Publish verified packages
+        if: inputs.publish && !inputs.check_access
+        run: node scripts/publish-packages.mjs "$RELEASE_COMMIT" --publish
 
   confirm:
+    if: inputs.publish && !inputs.check_access
     needs: [verify, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
