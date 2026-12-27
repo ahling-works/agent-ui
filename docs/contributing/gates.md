@@ -2,25 +2,33 @@
 
 Run `pnpm gate` for type checking, public API fingerprints, guard and integration suites, package CLI and documentation checks, and a clean package build. Use `pnpm verify:packages` to install and exercise the packed tarballs in a fresh consumer.
 
-`pnpm smoke:widgets` runs the browser sandbox and capability checks. `pnpm visual:linux` compares the catalog with its visual baselines using the pinned Playwright container.
+`pnpm smoke:widgets` runs the browser sandbox and capability checks. `pnpm visual:linux` compares the catalog with its visual baselines using the pinned Playwright container; `pnpm visual:changed` checks only the components a change can redraw, as the `visual` workflow does on every pull request.
 
 ## Publish to npm
 
-Run **npm release** in GitHub Actions on `main` with **Publish the verified tarballs to npm** off. Download the `npm-packages-*` artifact after both verification commands pass.
+### Connect existing packages
 
-For the first release, an npm maintainer with access to `@ahling_dev` publishes the approved tarballs with `npm publish ./<tarball>.tgz --access public`. Publish in this order to satisfy package dependencies.
+Use the pinned Node and pnpm versions with `pnpm install --frozen-lockfile`. Check the [GitHub environment](https://github.com/ahling-works/agent-ui/settings/environments) before granting access. The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
 
-1. `@ahling_dev/agent-ui-tokens`
-2. `@ahling_dev/agent-ui-mcp-apps`
-3. `@ahling_dev/agent-ui-core`
-4. `@ahling_dev/agent-ui-ag-ui`
-5. `@ahling_dev/agent-ui-a2ui`
-6. `@ahling_dev/agent-ui-sdk`
-7. `@ahling_dev/agent-ui-react`
-8. `@ahling_dev/agent-ui-studio`
+```sh
+pnpm --silent npm:trusted-publishers
+```
 
-Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/ahling-works/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
+The plan reads public npm metadata for every package in the catalog. Check the package list and target. Each package needs a first public release by an authorized maintainer before npm supports [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/). The plan lists these separately under `unpublished`. A coordinated release stops before uploading anything if a package in its source revision is missing.
 
-For the next release, add a [GitHub Actions trusted publisher](https://docs.npmjs.com/trusted-publishers/) to each package in npm. Set the owner to `ahling-works`, repository to `agent-ui`, workflow filename to `npm-publish.yml`, and environment to `npm-publish`. Allow `npm publish`. Configure the publishers when ready to release. npm expires unvalidated connections after two days.
+From a signed-in npm maintainer terminal, run the following command when ready to release. Use `npm login --auth-type=web` if needed. Keep two-factor authentication enabled.
 
-Run **npm release** on `main` with **Publish the verified tarballs to npm** on. If publishing stops partway through, select **Re-run all jobs** in the original run. The workflow skips versions whose tarball integrity matches npm and stops if an existing version has different contents.
+```sh
+pnpm npm:trusted-publishers --apply
+```
+
+Setup checks all selected relationships before writing. It grants only publish permission to `ahling-works/agent-ui`, workflow `npm-publish.yml`, environment `npm-publish`. Complete npm's own prompts in your usual browser. The command reads each new grant back and skips exact matches on retry. A conflict stops setup. Inspect it with `npm trust list <package>` and review any replacement separately. Use `--packages=@ahling_dev/agent-ui-core` to limit setup to one package, or pass a comma-separated list. npm expires unvalidated connections after two days.
+
+### Run a release
+
+1. Open [npm release](https://github.com/ahling-works/agent-ui/actions/workflows/npm-publish.yml) on `main`. Select the source and leave both switches off for a build rehearsal. Review the source commit and the `vendor-pin.json` in the resulting artifact.
+2. For the seven-package [0.14.0 release](https://github.com/ahling-works/agent-ui/pull/43), select `approved-0.14.0`. This builds commit `0868bb6` from before React joined the catalog. The publisher requires the exact approved manifest and verifies every tarball. GitHub records the workflow run on `main` and the artifact identifies the package source. For new versions use `main` and the full catalog.
+3. To test access, select **Check npm publisher access only**. This prevents uploads and skips **confirm** even when **Publish** is selected. Only the protected job gets GitHub OIDC access. It runs npm with an empty home and no saved registry login. For each pending package the pinned CLI must report a successful exchange, since an unauthenticated dry run can exit successfully.
+4. If GitHub did not issue an identity, check the workflow’s `id-token: write` permission. If npm returned a 4xx status during the exchange, compare the package’s trusted publisher with the repository, workflow file and environment above. The status alone cannot distinguish a missing grant from a mismatch. Keep raw diagnostics private.
+5. After publication approval, run the same source with only **Publish the verified tarballs to npm** selected. The protected job repeats the access checks before the first upload.
+6. Check the **confirm** job. A separate runner without publish access installs the exact versions from the public registry into an empty project and compares their integrity with the verified tarballs. If a publish run stops partway through, **Re-run all jobs** in that run. Matching versions are skipped and different bytes stop the release.
