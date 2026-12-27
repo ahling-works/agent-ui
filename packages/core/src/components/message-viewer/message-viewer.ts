@@ -12,6 +12,7 @@ const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, s
 export class MessageViewer extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
+  protected override get reservesReadyBox(): boolean { return true; }
   @property({ type: String }) accessor label = '';
   @property({ type: String }) accessor title = '';
   @property({ type: String }) accessor detail = '';
@@ -67,7 +68,7 @@ export const MessageViewerEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'MessageViewer', state: 'ready' } },
+  preview: { props: { title: 'Release update', detail: 'Posted today by the release manager.', code: 'The candidate passed verification and is ready for review.', state: 'ready' } },
   render: ({ props }) => html`<aui-message-viewer .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-message-viewer>`
 });
 registerComponent(MessageViewerEntry);

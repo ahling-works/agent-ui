@@ -12,6 +12,7 @@ const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, s
 export class PermissionGrant extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
+  protected override get reservesReadyBox(): boolean { return true; }
   @property({ type: String }) accessor label = '';
   @property({ type: String }) accessor title = '';
   @property({ type: String }) accessor detail = '';
@@ -67,7 +68,7 @@ export const PermissionGrantEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'PermissionGrant', state: 'ready' } },
+  preview: { props: { title: 'Repository access', detail: 'Allow the release agent to read build artifacts.', state: 'ready' } },
   render: ({ props }) => html`<aui-permission-grant .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-permission-grant>`
 });
 registerComponent(PermissionGrantEntry);

@@ -12,6 +12,7 @@ const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, s
 export class Sparkline extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
+  protected override get reservesReadyBox(): boolean { return true; }
   @property({ type: String }) accessor label = '';
   @property({ type: String }) accessor title = '';
   @property({ type: String }) accessor detail = '';
@@ -71,7 +72,7 @@ export const SparklineEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'Sparkline', state: 'ready' } },
+  preview: { props: { title: 'Build duration', values: [42, 38, 35, 31, 29], state: 'ready' } },
   render: ({ props }) => html`<aui-sparkline .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-sparkline>`
 });
 registerComponent(SparklineEntry);

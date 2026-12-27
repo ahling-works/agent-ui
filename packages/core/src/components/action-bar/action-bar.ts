@@ -12,6 +12,7 @@ const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, s
 export class ActionBar extends SurfaceElement {
   static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
   static override stateCopy: SurfaceStateCopy = STATE_COPY;
+  protected override get reservesReadyBox(): boolean { return true; }
   @property({ type: String }) accessor label = '';
   @property({ type: String }) accessor title = '';
   @property({ type: String }) accessor detail = '';
@@ -28,7 +29,7 @@ export class ActionBar extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const title = this.title || this.label;
-    return html`<div class="root" part="root" aria-label=${title || 'Actions'} role="group"><slot></slot></div>`;
+    return html`<div class="root" part="root" aria-label=${title || 'Actions'} role="group">${this.items.map((item) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected', { detail: { item }, bubbles: true, composed: true }))}>${String(item)}</button>`)}<slot></slot></div>`;
   }
 }
 
@@ -67,7 +68,7 @@ export const ActionBarEntry = defineComponent({
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'ActionBar', state: 'ready' } },
+  preview: { props: { title: 'Workspace actions', items: ['Approve request', 'Request changes'], state: 'ready' } },
   render: ({ props }) => html`<aui-action-bar .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-action-bar>`
 });
 registerComponent(ActionBarEntry);
