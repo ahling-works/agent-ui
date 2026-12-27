@@ -153,6 +153,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/action-bar": {
+          "declaration": "dist/components/action-bar/action-bar.d.ts",
+          "sha256": "be65657339d768d4e058c4b17dd52fda0b501addbb4f5189aae624df0adf786c",
+          "files": [
+            "dist/components/action-bar/action-bar.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/action-card": {
           "declaration": "dist/components/action-card/action-card.d.ts",
           "sha256": "6885177fa6ccd039ebe41a3c78ba745daa6a7b590ac77e33249577bfa391d044",
@@ -400,6 +409,15 @@
             "dist/components/chart/chart.d.ts"
           ]
         },
+        "./components/chat-panel": {
+          "declaration": "dist/components/chat-panel/chat-panel.d.ts",
+          "sha256": "a3bbfe9a3e11a27fd009a4350568c7fff420b10cadefdca39d97222ec71530fe",
+          "files": [
+            "dist/components/chat-panel/chat-panel.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/checkbox": {
           "declaration": "dist/components/checkbox/checkbox.d.ts",
           "sha256": "9cd6726424c0214874bd7658bb1cf8ea5cafd73ac8539da49eb2d522c9d24976",
@@ -425,6 +443,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/citation-list": {
+          "declaration": "dist/components/citation-list/citation-list.d.ts",
+          "sha256": "16797f29add5f7ed02e8ac776ab22422ec6887a9a1583ae0c8f7ba746b85e2bb",
+          "files": [
+            "dist/components/citation-list/citation-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/clip-review": {
           "declaration": "dist/components/clip-review/clip-review.d.ts",
           "sha256": "bf72b1392c72229139d1dec7d449fc8e6a5951a582f56c22d6d92a232804aac2",
@@ -439,6 +466,15 @@
           "sha256": "7e38535ff9148fb3b6855a058091df874e3bed4959363ad348488d32a6de97b5",
           "files": [
             "dist/components/clipboard/clipboard.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/code-block": {
+          "declaration": "dist/components/code-block/code-block.d.ts",
+          "sha256": "9fb14531f7186e56fe1d4b84a4e93d2bc4516c91bae3f029859e278910248ac6",
+          "files": [
+            "dist/components/code-block/code-block.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -522,6 +558,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/date-range": {
+          "declaration": "dist/components/date-range/date-range.d.ts",
+          "sha256": "f765a811994e0692b3ced216b79ba6ca41afab37d87710f0b23e2ac03a1ff577",
+          "files": [
+            "dist/components/date-range/date-range.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/decision-card": {
           "declaration": "dist/components/decision-card/decision-card.d.ts",
           "sha256": "2a184c7b634c76f6b9b525cdf8e12a99b6a6c6d69098045303fbd4cb086a0cd5",
@@ -554,6 +599,15 @@
           "sha256": "87d6f788fd02335e0dc6c24ac00a0b4dbb183b4e1f77d6eaafc961545afce681",
           "files": [
             "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/detail-panel": {
+          "declaration": "dist/components/detail-panel/detail-panel.d.ts",
+          "sha256": "c7489676c6ea09062693e83a70b1f0f381b92f705ba1ca4c83208eba74585ccb",
+          "files": [
+            "dist/components/detail-panel/detail-panel.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -871,6 +925,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/message-viewer": {
+          "declaration": "dist/components/message-viewer/message-viewer.d.ts",
+          "sha256": "e22b5f9ed33fe580c1395bcc2b5d98833350c8b63410af66b3317e60a966da3a",
+          "files": [
+            "dist/components/message-viewer/message-viewer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/meter": {
           "declaration": "dist/components/meter/meter.d.ts",
           "sha256": "ceeee43239d559da48d2ba9ae2364a0d9ba9ddb7652190cd1bd7f4bfaf26846f",
@@ -885,6 +948,15 @@
           "sha256": "6fee8209485528948116ab2e221f418256bcb98b1ca639a09a94ba201078e2f0",
           "files": [
             "dist/components/nav-item/nav-item.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/notification-center": {
+          "declaration": "dist/components/notification-center/notification-center.d.ts",
+          "sha256": "cc4996218d1b48158bc63bb697d49fd5d2782b2b55d0387c7292ce670fce42ec",
+          "files": [
+            "dist/components/notification-center/notification-center.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -943,6 +1015,15 @@
             "dist/states.d.ts"
           ]
         },
+        "./components/permission-grant": {
+          "declaration": "dist/components/permission-grant/permission-grant.d.ts",
+          "sha256": "1d20cefb307f204c3a149e03b2953c89835719e6e81b469b6d085a1da15d6033",
+          "files": [
+            "dist/components/permission-grant/permission-grant.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/person-profile": {
           "declaration": "dist/components/person-profile/person-profile.d.ts",
           "sha256": "33a4ca97c202de2f94ed2b11563e6baaa3f830454c3ac52b622a89c86559d3b3",
@@ -957,6 +1038,15 @@
           "sha256": "263d2d7f978d94f1e290c8a975fa638509c2d6ec4c3672d6f2bc41db6d7bb41e",
           "files": [
             "dist/components/popover/popover.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/preflight-report": {
+          "declaration": "dist/components/preflight-report/preflight-report.d.ts",
+          "sha256": "da3d27c441f3fb33816f51a18658e32d5e662e824507dbb17bdb458d115ee228",
+          "files": [
+            "dist/components/preflight-report/preflight-report.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -983,6 +1073,15 @@
           "sha256": "75dffb61d477fcde4d5fb6e044c9e3577fc416e2ac842d33afc7287fcf38ea37",
           "files": [
             "dist/components/progress/progress.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/progress-gauge": {
+          "declaration": "dist/components/progress-gauge/progress-gauge.d.ts",
+          "sha256": "25a334393ea5725f573b355fcd28469b263752f4bb2e46f2cc8641028be30b6c",
+          "files": [
+            "dist/components/progress-gauge/progress-gauge.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1104,6 +1203,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/search-result-list": {
+          "declaration": "dist/components/search-result-list/search-result-list.d.ts",
+          "sha256": "9502cb6d52e08164b9b75ed3fbd82dcbcf8f148f80bb25c4f5a34c9794c1b180",
+          "files": [
+            "dist/components/search-result-list/search-result-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/section": {
           "declaration": "dist/components/section/section.d.ts",
           "sha256": "bc836b48988666d9da58361ba6d16b3c33ad116ec851d78d32c8e0bcf95c2b17",
@@ -1205,6 +1313,15 @@
           "sha256": "58da4a0a48a07ba7389c98a8109cc032b84381f018d9e706a1cef5862b9cec59",
           "files": [
             "dist/components/spacer/spacer.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/sparkline": {
+          "declaration": "dist/components/sparkline/sparkline.d.ts",
+          "sha256": "4d88a624c90fdf6c1e0d83d5be553cddd53d11c97c79845a675fefd5125e0229",
+          "files": [
+            "dist/components/sparkline/sparkline.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1345,6 +1462,15 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/tags-input": {
+          "declaration": "dist/components/tags-input/tags-input.d.ts",
+          "sha256": "3a8101033c1dbf1d93a1c6da75f48b6ca2f335d0814ea2e1c8d0b42640cf64f7",
+          "files": [
+            "dist/components/tags-input/tags-input.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/task-editor": {
           "declaration": "dist/components/task-editor/task-editor.d.ts",
           "sha256": "c3fbd958423993e95d7ae726fefa883e915c73c9ef527f6a76810b3295a782a9",
@@ -1396,6 +1522,15 @@
           "sha256": "0e40fdea7df9156fbeff98d3ffc6d7c2d71dee9fd7417b32160e4b347cb8e02f",
           "files": [
             "dist/components/textarea/textarea.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/thread-list": {
+          "declaration": "dist/components/thread-list/thread-list.d.ts",
+          "sha256": "87ef585b18e7d399e4c5d03b906db3c769a745155f768d8a045e80a58440e794",
+          "files": [
+            "dist/components/thread-list/thread-list.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
           ]
@@ -1486,6 +1621,15 @@
             "dist/states.d.ts"
           ]
         },
+        "./components/triage-queue": {
+          "declaration": "dist/components/triage-queue/triage-queue.d.ts",
+          "sha256": "0abf77d0d09c93ef5fba0a207377e1d37168171b85ae3e82ff5ade3730f78701",
+          "files": [
+            "dist/components/triage-queue/triage-queue.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts"
+          ]
+        },
         "./components/undo-receipt": {
           "declaration": "dist/components/undo-receipt/undo-receipt.d.ts",
           "sha256": "43e0db3ea7fd242522490c3caf99166bf85c44b4228d706f0ca07bae0723ff99",
@@ -1543,10 +1687,11 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "2eb4cd94e0cba963b24019b20e6fcc68148927c4effcdb661289cb91b09c487b",
+          "sha256": "e7a71dce7ae02e5354b7ff2e0736d6f83935b35361e0be141f42b9bf137293fa",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
+            "dist/components/action-bar/action-bar.d.ts",
             "dist/components/action-card/action-card.d.ts",
             "dist/components/activity-line/activity-line.d.ts",
             "dist/components/agent-form/agent-form.d.ts",
@@ -1575,11 +1720,14 @@
             "dist/components/change-preview/change-preview.d.ts",
             "dist/components/channel-message-preview/channel-message-preview.d.ts",
             "dist/components/chart/chart.d.ts",
+            "dist/components/chat-panel/chat-panel.d.ts",
             "dist/components/checkbox/checkbox.d.ts",
             "dist/components/choice-row/choice-row.d.ts",
             "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/components/citation-list/citation-list.d.ts",
             "dist/components/clip-review/clip-review.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
+            "dist/components/code-block/code-block.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
             "dist/components/combobox/combobox-model.d.ts",
             "dist/components/combobox/combobox.d.ts",
@@ -1592,11 +1740,13 @@
             "dist/components/data-grid/data-grid.d.ts",
             "dist/components/date-duration-input/date-duration-input.d.ts",
             "dist/components/date-duration-input/date-duration-range.d.ts",
+            "dist/components/date-range/date-range.d.ts",
             "dist/components/decision-card/decision-card.d.ts",
             "dist/components/decision-log/decision-log.d.ts",
             "dist/components/deck-builder/deck-builder.d.ts",
             "dist/components/deck-builder/deck-model.d.ts",
             "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
+            "dist/components/detail-panel/detail-panel.d.ts",
             "dist/components/dialog/dialog.d.ts",
             "dist/components/diff-view/diff-view.d.ts",
             "dist/components/disclosure/disclosure.d.ts",
@@ -1635,8 +1785,10 @@
             "dist/components/message-composer/message-composer.d.ts",
             "dist/components/message-composer/message-model.d.ts",
             "dist/components/message-thread/message-thread.d.ts",
+            "dist/components/message-viewer/message-viewer.d.ts",
             "dist/components/meter/meter.d.ts",
             "dist/components/nav-item/nav-item.d.ts",
+            "dist/components/notification-center/notification-center.d.ts",
             "dist/components/number-input/number-input.d.ts",
             "dist/components/option-cards/option-cards.d.ts",
             "dist/components/output-tray/output-tray.d.ts",
@@ -1644,10 +1796,13 @@
             "dist/components/pagination/pagination.d.ts",
             "dist/components/people-picker/people-picker-model.d.ts",
             "dist/components/people-picker/people-picker.d.ts",
+            "dist/components/permission-grant/permission-grant.d.ts",
             "dist/components/person-profile/person-profile.d.ts",
             "dist/components/popover/popover.d.ts",
+            "dist/components/preflight-report/preflight-report.d.ts",
             "dist/components/presence-stack/presence-stack.d.ts",
             "dist/components/process-map/process-map.d.ts",
+            "dist/components/progress-gauge/progress-gauge.d.ts",
             "dist/components/progress/progress.d.ts",
             "dist/components/prompt-composer/prompt-composer.d.ts",
             "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
@@ -1664,6 +1819,7 @@
             "dist/components/rich-composer/rich-composer.d.ts",
             "dist/components/schedule-grid/schedule-grid.d.ts",
             "dist/components/search-progress/search-progress.d.ts",
+            "dist/components/search-result-list/search-result-list.d.ts",
             "dist/components/section-index/section-index.d.ts",
             "dist/components/section/section.d.ts",
             "dist/components/segmented-control/segmented-control.d.ts",
@@ -1677,6 +1833,7 @@
             "dist/components/sortable-list/sortable-list.d.ts",
             "dist/components/source-chips/source-chips.d.ts",
             "dist/components/spacer/spacer.d.ts",
+            "dist/components/sparkline/sparkline.d.ts",
             "dist/components/spinner/spinner.d.ts",
             "dist/components/split-shell/split-shell.d.ts",
             "dist/components/stack/stack.d.ts",
@@ -1690,6 +1847,7 @@
             "dist/components/surface-shell/surface-shell.d.ts",
             "dist/components/tabs/tabs.d.ts",
             "dist/components/tag/tag.d.ts",
+            "dist/components/tags-input/tags-input.d.ts",
             "dist/components/task-editor/task-editor.d.ts",
             "dist/components/task-editor/task-model.d.ts",
             "dist/components/task-list/task-list.d.ts",
@@ -1697,6 +1855,7 @@
             "dist/components/text-input/text-input.d.ts",
             "dist/components/text/text.d.ts",
             "dist/components/textarea/textarea.d.ts",
+            "dist/components/thread-list/thread-list.d.ts",
             "dist/components/timeline/timeline.d.ts",
             "dist/components/toast/toast.d.ts",
             "dist/components/toggle/toggle.d.ts",
@@ -1707,6 +1866,7 @@
             "dist/components/transcript/transcript.d.ts",
             "dist/components/tree-view/tree-view.d.ts",
             "dist/components/treemap/treemap.d.ts",
+            "dist/components/triage-queue/triage-queue.d.ts",
             "dist/components/undo-receipt/undo-receipt.d.ts",
             "dist/components/unread-dot/unread-dot.d.ts",
             "dist/components/user-card/user-card.d.ts",
@@ -1867,7 +2027,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "07c570d3025bcc64d7816761648d34472dcbcbe025d686872e69c9fa55649834",
+          "sha256": "878879148f8f263efb57d63ee653bd1b0e9044efe8a05a2b538b8e4aa8b0e201",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -1887,7 +2047,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "afe86b7e90dc3798d11cec1a2750d3a276d4069572f49ecc9c871deaf853c711",
+          "sha256": "22ca2fd6b409f5c8d7c12b9128e845a20ac685d9cb2c95b97cbcfa4e228d1402",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

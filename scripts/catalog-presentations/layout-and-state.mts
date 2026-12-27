@@ -1,4 +1,69 @@
 export default {
+
+  ActionBar: [
+    { name: 'with-actions', label: 'With actions', description: 'Show a host-owned action strip with projected controls.', props: { title: 'Review actions', state: 'ready' } },
+    { name: 'empty-actions', label: 'Empty actions', description: 'Show the action strip while it has no projected controls.', props: { title: 'No actions', state: 'empty' } },
+  ],
+  ChatPanel: [
+    { name: 'ready-chat', label: 'Ready conversation', description: 'Show the conversation surface with transcript and composer slots.', props: { title: 'Support chat', state: 'ready' } },
+    { name: 'offline-chat', label: 'Offline conversation', description: 'Show the last available conversation while disconnected.', props: { title: 'Support chat', state: 'offline' } },
+  ],
+  CitationList: [
+    { name: 'with-citations', label: 'With citations', description: 'Show retrieved citations in a compact list.', props: { title: 'Sources', state: 'ready' } },
+    { name: 'loading-citations', label: 'Loading citations', description: 'Show the citation list while retrieval is in progress.', props: { title: 'Sources', state: 'loading' } },
+  ],
+  CodeBlock: [
+    { name: 'javascript-code', label: 'JavaScript code', description: 'Show a JavaScript code block.', props: { title: 'Example', code: 'const answer = 42;', language: 'javascript', state: 'ready' } },
+    { name: 'loading-code', label: 'Loading code', description: 'Show the code surface while content is loading.', props: { title: 'Example', state: 'loading' } },
+  ],
+  DateRange: [
+    { name: 'selected-range', label: 'Selected range', description: 'Show an editable selected date range.', props: { title: 'Date range', start: '2026-01-01', end: '2026-01-31', state: 'ready' } },
+    { name: 'empty-range', label: 'Empty range', description: 'Show a date range control with no selection.', props: { title: 'Date range', state: 'empty' } },
+  ],
+  DetailPanel: [
+    { name: 'with-detail', label: 'With detail', description: 'Show a detail panel with supporting copy.', props: { title: 'Details', detail: 'Additional information', state: 'ready' } },
+    { name: 'loading-detail', label: 'Loading detail', description: 'Show the detail panel while content is loading.', props: { title: 'Details', state: 'loading' } },
+  ],
+  MessageViewer: [
+    { name: 'message', label: 'Message', description: 'Show a message with supporting detail.', props: { title: 'Assistant', detail: 'Here is the result.', state: 'ready' } },
+    { name: 'offline-message', label: 'Offline message', description: 'Show the last available message while disconnected.', props: { title: 'Assistant', detail: 'Last known result', state: 'offline' } },
+  ],
+  NotificationCenter: [
+    { name: 'notifications', label: 'Notifications', description: 'Show the notification center with its current items.', props: { title: 'Notifications', items: [{ label: 'Ready' }], state: 'ready' } },
+    { name: 'empty-notifications', label: 'Empty notifications', description: 'Show the notification center with no notifications.', props: { title: 'Notifications', state: 'empty' } },
+  ],
+  PermissionGrant: [
+    { name: 'grant-request', label: 'Grant request', description: 'Ask the person to grant access.', props: { title: 'Access needed', detail: 'Allow access to continue', state: 'ready' } },
+    { name: 'grant-loading', label: 'Loading request', description: 'Show the permission request while it loads.', props: { title: 'Access needed', state: 'loading' } },
+  ],
+  PreflightReport: [
+    { name: 'passing-checks', label: 'Passing checks', description: 'Show a completed preflight report.', props: { title: 'Preflight', items: [{ label: 'Policy', status: 'passed' }], state: 'ready' } },
+    { name: 'failed-checks', label: 'Failed checks', description: 'Show a preflight report with a failed check.', props: { title: 'Preflight', items: [{ label: 'Policy', status: 'failed' }], state: 'ready' } },
+  ],
+  ProgressGauge: [
+    { name: 'half-complete', label: 'Half complete', description: 'Show progress at fifty percent.', props: { title: 'Progress', value: 50, max: 100, state: 'ready' } },
+    { name: 'complete', label: 'Complete', description: 'Show completed progress.', props: { title: 'Progress', value: 100, max: 100, state: 'ready' } },
+  ],
+  SearchResultList: [
+    { name: 'results', label: 'Results', description: 'Show search results.', props: { title: 'Search', items: [{ label: 'Result' }], state: 'ready' } },
+    { name: 'no-results', label: 'No results', description: 'Show an empty search result list.', props: { title: 'Search', state: 'empty' } },
+  ],
+  Sparkline: [
+    { name: 'upward-trend', label: 'Upward trend', description: 'Show an upward trend.', props: { title: 'Trend', values: [1, 3, 5], state: 'ready' } },
+    { name: 'downward-trend', label: 'Downward trend', description: 'Show a downward trend.', props: { title: 'Trend', values: [5, 3, 1], state: 'ready' } },
+  ],
+  TagsInput: [
+    { name: 'with-tags', label: 'With tags', description: 'Show editable tags.', props: { title: 'Tags', tags: ['one'], placeholder: 'Add a tag', state: 'ready' } },
+    { name: 'empty-tags', label: 'Empty tags', description: 'Show the tag editor with no tags.', props: { title: 'Tags', placeholder: 'Add a tag', state: 'ready' } },
+  ],
+  ThreadList: [
+    { name: 'threads', label: 'Threads', description: 'Show a list of threads.', props: { title: 'Threads', items: [{ label: 'First thread' }], state: 'ready' } },
+    { name: 'empty-threads', label: 'Empty threads', description: 'Show an empty thread list.', props: { title: 'Threads', state: 'empty' } },
+  ],
+  TriageQueue: [
+    { name: 'queue', label: 'Queue', description: 'Show triage items.', props: { title: 'Triage', items: [{ label: 'Review item' }], state: 'ready' } },
+    { name: 'empty-queue', label: 'Empty queue', description: 'Show an empty triage queue.', props: { title: 'Triage', state: 'empty' } },
+  ],
   Badge: [{
     name: 'verified-revision',
     label: 'Verified revision',

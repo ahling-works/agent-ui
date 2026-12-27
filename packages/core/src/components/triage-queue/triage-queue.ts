@@ -29,27 +29,29 @@ export class TriageQueue extends SurfaceElement {
   protected override renderReady(): TemplateResult {
     const items = this.items as Array<Record<string, unknown>>;
     const title = this.title || this.label;
-    if ('triage-queue' === 'progress-gauge') {
+    const componentKind: string = 'triage-queue';
+    if (componentKind === 'progress-gauge') {
       const max = this.max > 0 ? this.max : 100;
       const value = Math.min(Math.max(this.value, 0), max);
-      return html`<div class="root" part="root"><div class="heading"><span part="label">${title}</span><strong>${Math.round((value / max) * 100)}%</strong></div><progress part="progress" max=${max} value=${value}></progress></div>`;
+      return html`<div class="root" part="root"><div class="heading"><span>${title}</span><strong>${Math.round((value / max) * 100)}%</strong></div><progress max=${max} value=${value}></progress></div>`;
     }
-    if ('triage-queue' === 'sparkline') {
+    if (componentKind === 'sparkline') {
       const points = this.values.length ? this.values : [0];
-      const max = Math.max(...points, 1); const min = Math.min(...points, 0); const span = Math.max(max - min, 1);
+      const max = points.reduce((current, point) => Math.max(current, point), 1);
+      const min = points.reduce((current, point) => Math.min(current, point), 0); const span = Math.max(max - min, 1);
       const path = points.map((point, index) => `${index ? 'L' : 'M'} ${(index / Math.max(points.length - 1, 1)) * 100} ${30 - ((point - min) / span) * 26}`).join(' ');
       return html`<div class="root" part="root" role="img" aria-label=${title}><span class="spark-label">${title}</span><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d=${path}></path></svg></div>`;
     }
-    if ('triage-queue' === 'code-block') return html`<figure class="root" part="root"><figcaption>${this.language || 'Code'}</figcaption><pre><code>${this.code || this.detail}</code></pre></figure>`;
-    if ('triage-queue' === 'date-range') return html`<div class="root" part="root"><span part="label">${title || 'Date range'}</span><div class="range"><time>${this.start || 'Start date'}</time><span aria-hidden="true">→</span><time>${this.end || 'End date'}</time></div></div>`;
-    if ('triage-queue' === 'tags-input') return html`<div class="root" part="root"><label part="label">${title}</label><div class="tags">${this.tags.map((tag) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-tag-remove-requested',{detail:{tag},bubbles:true,composed:true}))}>${tag}<span aria-hidden="true">×</span></button>`)}<span class="placeholder">${this.placeholder}</span></div></div>`;
-    if ('triage-queue' === 'permission-grant') return html`<article class="root" part="root"><div><h3>${title}</h3><p>${this.detail}</p></div><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-permission-grant-requested',{detail:{title},bubbles:true,composed:true}))}>Grant access</button></article>`;
-    if ('triage-queue' === 'action-bar') return html`<div class="root" part="root" aria-label=${title || 'Actions'}><slot></slot></div>`;
-    if ('triage-queue' === 'detail-panel') return html`<aside class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><slot></slot></aside>`;
-    if ('triage-queue' === 'chat-panel') return html`<section class="root" part="root"><header><h2>${title || 'Conversation'}</h2><p>${this.detail}</p></header><div class="body"><slot></slot></div></section>`;
-    if ('triage-queue' === 'message-viewer') return html`<article class="root" part="root"><header><strong>${title || this.label}</strong><span>${this.detail}</span></header><p><slot></slot>${this.code}</p></article>`;
-    if ('triage-queue' === 'preflight-report') return html`<section class="root" part="root"><h2>${title || 'Preflight report'}</h2><ul>${items.map((item) => html`<li><span class="status" aria-hidden="true">✓</span>${String(item.label ?? item.title ?? item)}</li>`)}</ul></section>`;
-    return html`<section class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><ul>${items.map((item) => html`<li><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item.label ?? item.title ?? item.name ?? item)}</button></li>`)}</ul><slot></slot></section>`;
+    if (componentKind === 'code-block') return html`<figure class="root" part="root"><figcaption>${this.language || 'Code'}</figcaption><pre><code>${this.code || this.detail}</code></pre></figure>`;
+    if (componentKind === 'date-range') return html`<div class="root" part="root"><span>${title || 'Date range'}</span><div class="range"><time>${this.start || 'Start date'}</time><span aria-hidden="true">→</span><time>${this.end || 'End date'}</time></div></div>`;
+    if (componentKind === 'tags-input') return html`<div class="root" part="root"><label>${title}</label><div class="tags">${this.tags.map((tag) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-tag-remove-requested',{detail:{tag},bubbles:true,composed:true}))}>${tag}<span aria-hidden="true">×</span></button>`)}<span class="placeholder">${this.placeholder}</span></div></div>`;
+    if (componentKind === 'permission-grant') return html`<article class="root" part="root"><div><h3>${title}</h3><p>${this.detail}</p></div><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-permission-grant-requested',{detail:{title},bubbles:true,composed:true}))}>Grant access</button></article>`;
+    if (componentKind === 'action-bar') return html`<div class="root" part="root" aria-label=${title || 'Actions'}><slot></slot></div>`;
+    if (componentKind === 'detail-panel') return html`<aside class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><slot></slot></aside>`;
+    if (componentKind === 'chat-panel') return html`<section class="root" part="root"><header><h2>${title || 'Conversation'}</h2><p>${this.detail}</p></header><div class="body"><slot></slot></div></section>`;
+    if (componentKind === 'message-viewer') return html`<article class="root" part="root"><header><strong>${title || this.label}</strong><span>${this.detail}</span></header><p><slot></slot>${this.code}</p></article>`;
+    if (componentKind === 'preflight-report') return html`<section class="root" part="root"><h2>${title || 'Preflight report'}</h2><ul>${items.map((item) => html`<li><span class="status" aria-hidden="true">✓</span>${String(item?.label ?? item?.title ?? item)}</li>`)}</ul></section>`;
+    return html`<section class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><ul>${items.map((item) => html`<li><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item?.label ?? item?.title ?? item?.name ?? item)}</button></li>`)}</ul><slot></slot></section>`;
   }
 }
 
@@ -58,20 +60,20 @@ export const TriageQueueEntry = defineComponent({
   tagName: 'aui-triage-queue',
   description: 'A work queue for prioritizing items that need human attention.',
   props: z.object({
-    label: z.string().optional(),
-    title: z.string().optional(),
-    detail: z.string().optional(),
-    code: z.string().optional(),
-    language: z.string().optional(),
-    start: z.string().optional(),
-    end: z.string().optional(),
-    placeholder: z.string().optional(),
-    value: z.number().optional(),
-    max: z.number().optional(),
-    items: z.array(z.any()).optional(),
-    values: z.array(z.number()).optional(),
-    tags: z.array(z.string()).optional(),
-    state: z.enum(['loading','streaming','empty','error','offline','ready'])
+    label: z.string().optional().describe('Optional short label for the surface.'),
+    title: z.string().optional().describe('Optional heading for the surface.'),
+    detail: z.string().optional().describe('Optional supporting detail text.'),
+    code: z.string().optional().describe('Optional code or content text.'),
+    language: z.string().optional().describe('Optional language label for code content.'),
+    start: z.string().optional().describe('Start date value for a range.'),
+    end: z.string().optional().describe('End date value for a range.'),
+    placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
+    value: z.number().optional().describe('Numeric value for the surface.'),
+    max: z.number().optional().describe('Maximum numeric value for the surface.'),
+    items: z.array(z.any()).optional().describe('Items displayed by the surface.'),
+    values: z.array(z.number()).optional().describe('Numeric values displayed by the surface.'),
+    tags: z.array(z.string()).optional().describe('Tags displayed by the surface.'),
+    state: z.enum(['loading','streaming','empty','error','offline','ready']).describe('Designed surface state to render.')
   }),
   elementProperties: [
     { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
@@ -80,12 +82,12 @@ export const TriageQueueEntry = defineComponent({
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
   events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any() }) },
-    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string() }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string() }) }
+    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
+    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
+    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) }
   },
   acceptsChildren: true,
-  parts: ['root', 'label', 'progress', 'state', 'state-glyph', 'state-action'],
+  parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: { props: { title: 'TriageQueue', state: 'ready' } },
