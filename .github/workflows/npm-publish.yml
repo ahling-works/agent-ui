@@ -4,14 +4,31 @@ on:
   pull_request:
     paths:
       - .github/workflows/npm-publish.yml
+      - .node-version
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - packages/*/package.json
+      - tools/package.json
       - docs/contributing/gates.md
       - scripts/package-config.mts
       - scripts/pack-pin.mts
+      - scripts/pack-pin.test.mts
       - scripts/publish-packages.mjs
       - scripts/publish-packages.test.mjs
+      - scripts/verify-npm-release.mjs
+      - scripts/configure-trusted-publishers.mjs
+      - scripts/configure-trusted-publishers.test.mjs
       - scripts/run-cli.mts
   workflow_dispatch:
     inputs:
+      source:
+        description: Source to verify and release
+        type: choice
+        options:
+          - main
+          - approved-0.14.0
+        default: main
       publish:
         description: Publish the verified tarballs to npm
         type: boolean
@@ -20,8 +37,30 @@ on:
 permissions:
   contents: read
 
+env:
+  RELEASE_COMMIT: ${{ inputs.source == 'approved-0.14.0' && '0868bb6e8e5911ffd820fcd7b93641857f5a3ad5' || github.sha }}
+
 jobs:
+  # The approved package source predates the trusted-publisher tooling.
+  # Test the workflow revision that will actually perform the upload.
+  release-tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node --test scripts/configure-trusted-publishers.test.mjs scripts/publish-packages.test.mjs scripts/pack-pin.test.mts
+
   verify:
+    needs: release-tools
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -29,21 +68,31 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ env.RELEASE_COMMIT }}
           persist-credentials: false
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      - name: Reserve 0.14.0 for the approved source
+        if: inputs.publish && inputs.source != 'approved-0.14.0'
+        run: |
+          version=$(node -p "require('./scripts/package-config.mts').PACKAGE_VERSION")
+          if [[ "$version" == 0.14.0 ]]; then
+            echo "::error::Select approved-0.14.0 for this version."
+            exit 1
+          fi
       - run: pnpm install --frozen-lockfile
       - run: node --test scripts/publish-packages.test.mjs
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build:packages
       - run: pnpm gate
       - run: pnpm verify:packages
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: packages
         with:
-          name: npm-packages-${{ github.sha }}-${{ github.run_attempt }}
+          name: npm-packages-${{ env.RELEASE_COMMIT }}-${{ github.run_attempt }}
           path: |
             artifacts/packages/*.tgz
             artifacts/packages/vendor-pin.json
@@ -70,13 +119,32 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: .node-version
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
           path: artifacts/packages
       - run: node scripts/publish-packages.mjs "$RELEASE_COMMIT"
-        env:
-          RELEASE_COMMIT: ${{ github.sha }}
+
+  confirm:
+    needs: [verify, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
+          path: artifacts/packages
+      - run: node scripts/verify-npm-release.mjs
