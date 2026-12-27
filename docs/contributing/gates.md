@@ -6,9 +6,18 @@ Run `pnpm gate` for type checking, public API fingerprints, guard and integratio
 
 ## Publish to npm
 
+The release uses npm Trusted Publishing. Configure each existing package once from a maintainer session. The repository includes a reviewed plan so the relationship cannot drift across packages.
+
+```sh
+pnpm npm:trusted-publishers
+pnpm npm:trusted-publishers -- --packages=@ahling_dev/agent-ui-tokens,@ahling_dev/agent-ui-mcp-apps,@ahling_dev/agent-ui-core,@ahling_dev/agent-ui-ag-ui,@ahling_dev/agent-ui-a2ui,@ahling_dev/agent-ui-sdk,@ahling_dev/agent-ui-studio --apply
+```
+
+The second command uses `npm trust github` with `--allow-publish` for the seven currently published packages, `ahling-works/agent-ui`, `npm-publish.yml`, and the protected `npm-publish` environment. npm asks for two-factor confirmation during the first relationship. After the relationships exist, GitHub Actions receives short-lived OIDC credentials and no npm password, token, browser session, or WebAuthn approval is used during releases. Run the plan command again when the workflow or environment changes. Add a newly published package to `--packages` before its next release.
+
 Run **npm release** in GitHub Actions on `main` with **Publish the verified tarballs to npm** off. Download the `npm-packages-*` artifact after both verification commands pass.
 
-For the first release, an npm maintainer with access to `@ahling_dev` publishes the approved tarballs with `npm publish ./<tarball>.tgz --access public`. Publish in this order to satisfy package dependencies.
+For an unpublished package, an npm maintainer must publish its first version once before adding its Trusted Publishing relationship. Publish in this order to satisfy package dependencies.
 
 1. `@ahling_dev/agent-ui-tokens`
 2. `@ahling_dev/agent-ui-mcp-apps`
@@ -19,8 +28,6 @@ For the first release, an npm maintainer with access to `@ahling_dev` publishes 
 7. `@ahling_dev/agent-ui-react`
 8. `@ahling_dev/agent-ui-studio`
 
-Before registering a trusted publisher, check the [GitHub environment settings](https://github.com/ahling-works/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules.
-
-For the next release, add a [GitHub Actions trusted publisher](https://docs.npmjs.com/trusted-publishers/) to each package in npm. Set the owner to `ahling-works`, repository to `agent-ui`, workflow filename to `npm-publish.yml`, and environment to `npm-publish`. Allow `npm publish`. Configure the publishers when ready to release. npm expires unvalidated connections after two days.
+Before configuring a trusted publisher, check the [GitHub environment settings](https://github.com/ahling-works/agent-ui/settings/environments). The `npm-publish` environment must allow only the `main` branch under **Selected branches and tags**, with no tag rules. The bootstrap command sets the owner and repository together as `ahling-works/agent-ui`, the workflow filename as `npm-publish.yml`, the environment as `npm-publish`, and the permission as `npm publish`.
 
 Run **npm release** on `main` with **Publish the verified tarballs to npm** on. If publishing stops partway through, select **Re-run all jobs** in the original run. The workflow skips versions whose tarball integrity matches npm and stops if an existing version has different contents.

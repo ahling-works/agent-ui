@@ -26,7 +26,7 @@ const publisherFixture = Effect.fnUntraced(function* ({
   yield* fs.makeDirectory(scripts);
   yield* fs.makeDirectory(artifacts, { recursive: true });
   yield* fs.symlink(join(REPO_ROOT, 'node_modules'), join(root, 'node_modules'));
-  for (const file of ['publish-packages.mjs', 'package-config.mts', 'pack-pin.mts', 'run-cli.mts']) {
+  for (const file of ['publish-packages.mjs', 'configure-trusted-publishers.mjs', 'package-config.mts', 'pack-pin.mts', 'run-cli.mts']) {
     yield* fs.copyFile(join(REPO_ROOT, 'scripts', file), join(scripts, file));
   }
   const rows = yield* Effect.forEach(PACKAGES, ({ name }) => Effect.gen(function* () {
@@ -69,7 +69,15 @@ const publisherFixture = Effect.fnUntraced(function* ({
   const preloadPath = join(root, 'preload.mjs');
   yield* fs.writeFileString(preloadPath, preload);
   const result = spawnSync(process.execPath, ['--import', preloadPath, join(scripts, 'publish-packages.mjs'), commit], {
-    cwd: root, encoding: 'utf8', timeout: 5_000,
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 5_000,
+    env: {
+      ...process.env,
+      GITHUB_ACTIONS: 'true',
+      ACTIONS_ID_TOKEN_REQUEST_URL: 'https://actions.example.test/oidc',
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'fixture-token',
+    },
   });
   if (result.error) throw result.error;
   return { ...result, published: result.stdout.split('\n').filter(line => line.startsWith('publish ')) };

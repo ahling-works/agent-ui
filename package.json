@@ -38,6 +38,7 @@
     "snapshot:sdk-types": "pnpm build:packages && node ./scripts/sdk-types.mts --write",
     "snapshot:api-contract": "pnpm build:packages && node ./scripts/typescript-api-contract.mts --write",
     "verify:packages": "pnpm verify:api-contract && pnpm pack:dry-run && pnpm pack:packages && node ./scripts/verify-packages.mts",
+    "npm:trusted-publishers": "node ./scripts/configure-trusted-publishers.mjs",
     "release:readiness": "node ./scripts/release-readiness.mts",
     "verify:clean-visual": "tsx ./scripts/verify-clean-visual.mts",
     "docs:program": "node ./docs-site/program/build.mts",

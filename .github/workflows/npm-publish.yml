@@ -9,6 +9,8 @@ on:
       - scripts/pack-pin.mts
       - scripts/publish-packages.mjs
       - scripts/publish-packages.test.mjs
+      - scripts/configure-trusted-publishers.mjs
+      - scripts/configure-trusted-publishers.test.mjs
       - scripts/run-cli.mts
   workflow_dispatch:
     inputs:
@@ -37,6 +39,7 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: node --test scripts/publish-packages.test.mjs
+      - run: node --test scripts/configure-trusted-publishers.test.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm gate
       - run: pnpm verify:packages

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { PACKAGE_VERSION, REPO_ROOT } from './package-config.mts';
 import { verifyPackPin } from './pack-pin.mts';
 import { spawnCliSync } from './run-cli.mts';
+import { assertTrustedPublishingEnvironment } from './configure-trusted-publishers.mjs';
 
 const registry = 'https://registry.npmjs.org';
 const artifactDir = resolve(REPO_ROOT, 'artifacts', 'packages');
@@ -42,6 +43,7 @@ const inspectPackage = Effect.fnUntraced(function* ({ name, path, integrity }) {
 });
 
 const publishPackages = Effect.gen(function* () {
+  assertTrustedPublishingEnvironment();
   const commit = process.argv[2];
   if (!commit) return yield* Effect.fail(new Error('Pass the verified source commit to publish-packages.mjs.'));
   const tarballs = yield* verifyPackPin(artifactDir, { commit, requireClean: true });
