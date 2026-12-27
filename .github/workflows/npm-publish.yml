@@ -4,9 +4,16 @@ on:
   pull_request:
     paths:
       - .github/workflows/npm-publish.yml
+      - .node-version
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - packages/*/package.json
+      - tools/package.json
       - docs/contributing/gates.md
       - scripts/package-config.mts
       - scripts/pack-pin.mts
+      - scripts/pack-pin.test.mts
       - scripts/publish-packages.mjs
       - scripts/publish-packages.test.mjs
       - scripts/verify-npm-release.mjs
