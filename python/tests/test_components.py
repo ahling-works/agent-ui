@@ -1,6 +1,8 @@
 """The generated functions against the contract they came from."""
 
 import inspect
+from collections.abc import Callable
+from typing import cast
 
 import pytest
 
@@ -65,4 +67,4 @@ def test_every_schema_keyword_in_the_contract_is_one_the_sdk_runs() -> None:
 
 def test_progress_gauge_requires_label_value_and_max() -> None:
     with pytest.raises(TypeError):
-        getattr(components, "ProgressGauge")(state="ready")
+        cast(Callable[..., object], components.ProgressGauge)(state="ready")
