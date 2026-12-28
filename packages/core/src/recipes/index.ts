@@ -64,6 +64,7 @@ const RECIPE_LOADERS: readonly { readonly path: string; readonly load: () => Pro
   { path: 'application/dashboard', load: () => import('./application/dashboard.recipe.js') },
   { path: 'application/filtered-list', load: () => import('./application/filtered-list.recipe.js') },
   { path: 'application/import-results', load: () => import('./application/import-results.recipe.js') },
+  { path: 'application/medication-list', load: () => import('./application/medication-list.recipe.js') },
   { path: 'application/page-header-with-actions', load: () => import('./application/page-header-with-actions.recipe.js') },
   { path: 'application/profile', load: () => import('./application/profile.recipe.js') },
   { path: 'application/quota-usage', load: () => import('./application/quota-usage.recipe.js') },

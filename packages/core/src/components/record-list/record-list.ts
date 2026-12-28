@@ -37,8 +37,21 @@ export const RECORD_LIST_TEXT_LIMITS = Object.freeze({
   kind: 128,
   note: 4_096,
   meta: 512,
+  fieldLabel: 128,
+  fieldValue: 2_000,
   emptyNote: 2_000,
 });
+
+/** Bounds the named fields one record can show. */
+export const MAX_RECORD_FIELDS = 24;
+
+const recordFieldSchema = z.object({
+  label: limitedText().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.fieldLabel).describe('What the value is, e.g. "Dose".'),
+  value: limitedText().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.fieldValue).describe('The value with its unit, shown exactly as sent, e.g. "500 mg".'),
+});
+
+/** One named fact about a record. */
+export type RecordListField = z.infer<typeof recordFieldSchema>;
 
 const recordSchema = z.object({
   id: limitedText().trim().min(1).max(RECORD_LIST_TEXT_LIMITS.id).describe('Stable record identity. ids must be unique within the list.'),
@@ -53,6 +66,11 @@ const recordSchema = z.object({
     .enum(RECORD_TONES)
     .optional()
     .describe('Which colourway this record speaks in: neutral, info, success, warning, or danger. Defaults to neutral.'),
+  fields: z
+    .array(recordFieldSchema)
+    .max(MAX_RECORD_FIELDS)
+    .optional()
+    .describe('Named facts about this record, in reading order, e.g. dose, route and schedule. Leave out a fact that is not known. Text of a record with fields wraps and is never cut short.'),
 });
 
 /** One row of host-supplied data: a calendar hit, an intake row, a message. */
@@ -97,6 +115,27 @@ function visibleRecordWindow(
   };
 }
 
+function isFieldText(value: unknown, limit: number): value is string {
+  return typeof value === 'string' && value.trim() !== '' && value.length <= limit;
+}
+
+function isField(field: unknown): field is RecordListField {
+  return (
+    field !== null &&
+    typeof field === 'object' &&
+    'label' in field &&
+    isFieldText(field.label, RECORD_LIST_TEXT_LIMITS.fieldLabel) &&
+    'value' in field &&
+    isFieldText(field.value, RECORD_LIST_TEXT_LIMITS.fieldValue)
+  );
+}
+
+/** A field that cannot be shown makes the record invalid: leaving it out would hide a fact. */
+function hasReadableFields(record: object): boolean {
+  const fields = 'fields' in record ? record.fields : undefined;
+  return fields === undefined || (Array.isArray(fields) && fields.length <= MAX_RECORD_FIELDS && fields.every(isField));
+}
+
 function isRecord(record: unknown): record is RecordListItem {
   return (
     record !== null &&
@@ -112,7 +151,8 @@ function isRecord(record: unknown): record is RecordListItem {
     (!('note' in record) || record.note === undefined || typeof record.note === 'string') &&
     (!('kind' in record) || record.kind === undefined || typeof record.kind === 'string') &&
     (!('tone' in record) || record.tone === undefined ||
-      (typeof record.tone === 'string' && RECORD_TONES.includes(record.tone as RecordTone)))
+      (typeof record.tone === 'string' && RECORD_TONES.includes(record.tone as RecordTone))) &&
+    hasReadableFields(record)
   );
 }
 
@@ -225,9 +265,18 @@ export class RecordList extends SurfaceElement {
     );
   }
 
+  /** Text spans, because a button may hold no list. The colon keeps a name apart from its value when read aloud. */
+  private renderFields(fields: readonly RecordListField[]): TemplateResult | typeof nothing {
+    if (fields.length === 0) return nothing;
+    return html`<span class="fields" part="fields">${fields.map(
+      ({ label, value }) => html`<span class="field"><span class="field-label" dir="auto">${label}:</span> <span dir="auto">${value}</span></span> `,
+    )}</span>`;
+  }
+
   private renderRecord(record: RecordListItem, position: number, setSize: number): TemplateResult {
     const selected = this.selectable && this.selectedId === record.id;
     const hasSecondLine = Boolean(record.note || record.meta);
+    const fields = record.fields ?? [];
     const title = boundedText(record.title, RECORD_LIST_TEXT_LIMITS.title);
     const kind = boundedText(record.kind ?? '', RECORD_LIST_TEXT_LIMITS.kind);
     const note = boundedText(record.note ?? '', RECORD_LIST_TEXT_LIMITS.note);
@@ -250,7 +299,7 @@ export class RecordList extends SurfaceElement {
           ${kind
             ? html`<span class="kind" part="kind">${kind}</span>`
             : nothing}
-          <span class="body">
+          <span class=${fields.length > 0 ? 'body body-detailed' : 'body'}>
             <span class="line">
               <span class="title" part="title">${title}</span>
             </span>
@@ -262,6 +311,7 @@ export class RecordList extends SurfaceElement {
                   </span>
                 `
               : nothing}
+            ${this.renderFields(fields)}
           </span>
         </button>
       </li>
@@ -370,7 +420,8 @@ export const RecordListEntry = defineComponent({
   description:
     'Render an array of read results as rows a person opens — calendar hits, an intake queue, ' +
     'search results, a message list. Give every record an id and a title; add meta and note to ' +
-    'make the list scannable, and kind/tone to mark what it is. Set selectable so opening a record ' +
+    'make the list scannable, and kind/tone to mark what it is. Add fields for named facts such as ' +
+    'dose, owner or status. Set selectable so opening a record ' +
     'also highlights it as the one selected. Not a data grid: reach for one of those instead when ' +
     'the point is comparing values down a column rather than opening one thing.',
   props: z.object({
@@ -413,7 +464,7 @@ export const RecordListEntry = defineComponent({
     },
   },
   acceptsChildren: false,
-  parts: ['root', 'records', 'record', 'select', 'kind', 'title', 'note', 'meta', 'omission', 'state', 'state-glyph', 'state-action'],
+  parts: ['root', 'records', 'record', 'select', 'kind', 'title', 'note', 'meta', 'fields', 'omission', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: {
