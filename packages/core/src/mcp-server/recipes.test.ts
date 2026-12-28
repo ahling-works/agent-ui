@@ -187,7 +187,14 @@ describe('recipe tools — against the real dist/recipes.json', () => {
     }));
     expect(payload).toMatchObject({
       status: 'needs-selection',
-      candidates: expect.arrayContaining([expect.objectContaining({ name: 'review-queue', variants: ['default'] })]),
+      // All five match on "review". Dashboard needs 560 px and does not fit this pane.
+      candidates: [
+        expect.objectContaining({ name: 'access-review', variants: ['default'] }),
+        expect.objectContaining({ name: 'clause-review', variants: ['default'] }),
+        expect.objectContaining({ name: 'document-review', variants: ['default'] }),
+        expect.objectContaining({ name: 'review-queue', variants: ['default'] }),
+        expect.objectContaining({ name: 'invoice-review', variants: ['default'] }),
+      ],
       excluded: expect.arrayContaining([expect.objectContaining({ name: 'dashboard', variants: ['default'] })]),
     });
   });
