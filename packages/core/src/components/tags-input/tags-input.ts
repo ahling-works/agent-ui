@@ -18,8 +18,6 @@ export class TagsInput extends SurfaceElement {
   @property({ type: String }) accessor detail = '';
   @property({ type: String }) accessor code = '';
   @property({ type: String }) accessor language = '';
-  @property({ type: String }) accessor start = '';
-  @property({ type: String }) accessor end = '';
   @property({ type: String }) accessor placeholder = '';
   @property({ type: Number }) accessor value = 0;
   @property({ type: Number }) accessor max = 100;
@@ -44,7 +42,8 @@ export class TagsInput extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const title = this.title || this.label;
-    return html`<div class="root" part="root"><span>${title}</span><div class="tags">${this.tags.map((tag) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-tag-remove-requested',{detail:{tag},bubbles:true,composed:true}))}>${tag}<span aria-hidden="true">×</span></button>`)}<label>New tag<input aria-label="New tag" name="tag" type="text" .placeholder=${this.placeholder} @keydown=${this.handleTagKeydown}></label><button type="button" @click=${this.requestTag}>Add</button></div></div>`;
+    const tags = Array.isArray(this.tags) ? this.tags : [];
+    return html`<div class="root" part="root"><span>${title}</span><div class="tags">${tags.map((tag) => html`<button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-tag-remove-requested',{detail:{tag},bubbles:true,composed:true}))}>${tag}<span aria-hidden="true">×</span></button>`)}<label>New tag<input aria-label="New tag" name="tag" type="text" .placeholder=${this.placeholder} @keydown=${this.handleTagKeydown}></label><button type="button" @click=${this.requestTag}>Add</button></div></div>`;
   }
 }
 
@@ -58,8 +57,6 @@ export const TagsInputEntry = defineComponent({
     detail: z.string().optional().describe('Optional supporting detail text.'),
     code: z.string().optional().describe('Optional code or content text.'),
     language: z.string().optional().describe('Optional language label for code content.'),
-    start: z.string().optional().describe('Start date value for a range.'),
-    end: z.string().optional().describe('End date value for a range.'),
     placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
     value: z.number().optional().describe('Numeric value for the surface.'),
     max: z.number().optional().describe('Maximum numeric value for the surface.'),
@@ -70,21 +67,19 @@ export const TagsInputEntry = defineComponent({
   }),
   elementProperties: [
     { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
-    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' }, { name: 'start', kind: 'string' },
-    { name: 'end', kind: 'string' }, { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
+    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' },
+    { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
   events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
     TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    TagAddRequested: { browserName: 'aui-tag-add-requested', description: 'Request adding a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) }
+    TagAddRequested: { browserName: 'aui-tag-add-requested', description: 'Request adding a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) }
   },
   acceptsChildren: true,
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: { props: { title: 'Topics', placeholder: 'Add a topic', tags: ['release', 'verification'], state: 'ready' } },
-  render: ({ props }) => html`<aui-tags-input .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-tags-input>`
+  render: ({ props }) => html`<aui-tags-input .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-tags-input>`
 });
 registerComponent(TagsInputEntry);

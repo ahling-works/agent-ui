@@ -18,8 +18,6 @@ export class Sparkline extends SurfaceElement {
   @property({ type: String }) accessor detail = '';
   @property({ type: String }) accessor code = '';
   @property({ type: String }) accessor language = '';
-  @property({ type: String }) accessor start = '';
-  @property({ type: String }) accessor end = '';
   @property({ type: String }) accessor placeholder = '';
   @property({ type: Number }) accessor value = 0;
   @property({ type: Number }) accessor max = 100;
@@ -29,9 +27,10 @@ export class Sparkline extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const title = this.title || this.label;
-    const points = this.values.length ? this.values : [0];
-    const max = points.reduce((current, point) => Math.max(current, point), 1);
-    const min = points.reduce((current, point) => Math.min(current, point), 0); const span = Math.max(max - min, 1);
+    const points = Array.isArray(this.values) && this.values.length > 0 ? this.values : [0];
+    const max = Math.max(...points);
+    const min = Math.min(...points);
+    const span = Math.max(max - min, 1);
     const path = points.map((point, index) => `${index ? 'L' : 'M'} ${(index / Math.max(points.length - 1, 1)) * 100} ${30 - ((point - min) / span) * 26}`).join(' ');
     return html`<div class="root" part="root" role="img" aria-label=${title}><span class="spark-label">${title}</span><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d=${path}></path></svg></div>`;
   }
@@ -47,8 +46,6 @@ export const SparklineEntry = defineComponent({
     detail: z.string().optional().describe('Optional supporting detail text.'),
     code: z.string().optional().describe('Optional code or content text.'),
     language: z.string().optional().describe('Optional language label for code content.'),
-    start: z.string().optional().describe('Start date value for a range.'),
-    end: z.string().optional().describe('End date value for a range.'),
     placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
     value: z.number().optional().describe('Numeric value for the surface.'),
     max: z.number().optional().describe('Maximum numeric value for the surface.'),
@@ -59,20 +56,16 @@ export const SparklineEntry = defineComponent({
   }),
   elementProperties: [
     { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
-    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' }, { name: 'start', kind: 'string' },
-    { name: 'end', kind: 'string' }, { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
+    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' },
+    { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
-  events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
-    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) }
-  },
+  events: {},
   acceptsChildren: true,
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: { props: { title: 'Build duration', values: [42, 38, 35, 31, 29], state: 'ready' } },
-  render: ({ props }) => html`<aui-sparkline .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-sparkline>`
+  render: ({ props }) => html`<aui-sparkline .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-sparkline>`
 });
 registerComponent(SparklineEntry);

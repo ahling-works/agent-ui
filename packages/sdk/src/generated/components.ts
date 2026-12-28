@@ -24,10 +24,6 @@ export interface ActionBarProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -555,10 +551,6 @@ export interface ChatPanelProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -629,10 +621,6 @@ export interface CitationListProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -696,10 +684,6 @@ export interface CodeBlockProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -981,10 +965,6 @@ export interface DetailPanelProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -1597,10 +1577,6 @@ export interface MessageViewerProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -1660,10 +1636,6 @@ export interface NotificationCenterProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -1787,10 +1759,8 @@ export interface PermissionGrantProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
+  /** Stable permission scope identity. */
+  readonly scope?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -1862,10 +1832,6 @@ export interface PreflightReportProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -1922,8 +1888,8 @@ export interface ProgressProps {
 }
 
 export interface ProgressGaugeProps {
-  /** Optional short label for the surface. */
-  readonly label?: string | undefined;
+  /** Visible accessible name for the gauge. */
+  readonly label: string;
   /** Optional heading for the surface. */
   readonly title?: string | undefined;
   /** Optional supporting detail text. */
@@ -1932,16 +1898,12 @@ export interface ProgressGaugeProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
-  /** Numeric value for the surface. */
-  readonly value?: number | undefined;
-  /** Maximum numeric value for the surface. */
-  readonly max?: number | undefined;
+  /** Current numeric value for the surface. */
+  readonly value: number;
+  /** Positive maximum numeric value for the surface. */
+  readonly max: number;
   /** Items displayed by the surface. */
   readonly items?: readonly (any)[] | undefined;
   /** Numeric values displayed by the surface. */
@@ -2164,10 +2126,6 @@ export interface SearchResultListProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -2369,10 +2327,6 @@ export interface SparklineProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -2546,10 +2500,6 @@ export interface TagsInputProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -2681,10 +2631,6 @@ export interface ThreadListProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */
@@ -2858,10 +2804,6 @@ export interface TriageQueueProps {
   readonly code?: string | undefined;
   /** Optional language label for code content. */
   readonly language?: string | undefined;
-  /** Start date value for a range. */
-  readonly start?: string | undefined;
-  /** End date value for a range. */
-  readonly end?: string | undefined;
   /** Placeholder text for an editable control. */
   readonly placeholder?: string | undefined;
   /** Numeric value for the surface. */

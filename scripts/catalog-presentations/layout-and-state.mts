@@ -1,7 +1,7 @@
 export default {
 
   ActionBar: [
-    { name: 'with-actions', label: 'With actions', description: 'Show a host-owned action strip with projected controls.', props: { title: 'Review actions', state: 'ready' } },
+    { name: 'with-actions', label: 'With actions', description: 'Show a host-owned action strip with its configured actions.', props: { title: 'Review actions', state: 'ready' } },
     { name: 'empty-actions', label: 'Empty actions', description: 'Show the action strip while it has no projected controls.', props: { title: 'No actions', state: 'empty' } },
   ],
   ChatPanel: [

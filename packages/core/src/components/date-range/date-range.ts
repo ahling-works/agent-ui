@@ -29,14 +29,16 @@ export class DateRange extends SurfaceElement {
 
   private handleRangeChange(event: Event, endpoint: 'start' | 'end'): void {
     const value = (event.currentTarget as HTMLInputElement).value;
-    if (endpoint === 'start') this.start = value;
-    else this.end = value;
-    this.dispatchEvent(new CustomEvent('aui-range-changed', { detail: { start: this.start, end: this.end }, bubbles: true, composed: true }));
+    const range = endpoint === 'start' ? { start: value, end: this.end } : { start: this.start, end: value };
+    this.dispatchEvent(new CustomEvent('aui-range-changed', { detail: range, bubbles: true, composed: true }));
   }
 
   protected override renderReady(): TemplateResult {
     const title = this.title || this.label;
-    return html`<div class="root" part="root"><span>${title || 'Date range'}</span><div class="range"><input type="date" .value=${this.start} aria-label="Start date" @change=${(event: Event) => this.handleRangeChange(event, 'start')}><span aria-hidden="true">→</span><input type="date" .value=${this.end} aria-label="End date" @change=${(event: Event) => this.handleRangeChange(event, 'end')}></div></div>`;
+    const dateField = (value: string, label: string, endpoint: 'start' | 'end') => /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? html`<input type="date" .value=${value} aria-label=${label} @change=${(event: Event) => this.handleRangeChange(event, endpoint)}>`
+      : html`<span class="date-value" role="textbox" aria-label=${label}>${value || 'No date selected'}</span>`;
+    return html`<div class="root" part="root"><span>${title || 'Date range'}</span><div class="range">${dateField(this.start, 'Start date', 'start')}<span aria-hidden="true">→</span>${dateField(this.end, 'End date', 'end')}</div></div>`;
   }
 }
 
@@ -67,9 +69,6 @@ export const DateRangeEntry = defineComponent({
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
   events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
-    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) },
     RangeChanged: { browserName: 'aui-range-changed', description: 'Report a changed date range.', detail: z.object({ start: z.string().describe('Selected start date.'), end: z.string().describe('Selected end date.') }) }
   },
   acceptsChildren: true,

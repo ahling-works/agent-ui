@@ -12,17 +12,15 @@ from .._generated import NamedSlot
 
 def ProgressGauge(
     *,
+    label: str,
+    value: float,
+    max: float,
     state: Literal["loading", "streaming", "empty", "error", "offline", "ready"],
-    label: str | None = None,
     title: str | None = None,
     detail: str | None = None,
     code: str | None = None,
     language: str | None = None,
-    start: str | None = None,
-    end: str | None = None,
     placeholder: str | None = None,
-    value: float | None = None,
-    max: float | None = None,
     items: Sequence[object] | None = None,
     values: Sequence[float] | None = None,
     tags: Sequence[str] | None = None,
@@ -33,16 +31,14 @@ def ProgressGauge(
     """A labeled determinate progress gauge with accessible range semantics.
 
     Args:
-        label: Optional short label for the surface.
+        label: Visible accessible name for the gauge.
         title: Optional heading for the surface.
         detail: Optional supporting detail text.
         code: Optional code or content text.
         language: Optional language label for code content.
-        start: Start date value for a range.
-        end: End date value for a range.
         placeholder: Placeholder text for an editable control.
-        value: Numeric value for the surface.
-        max: Maximum numeric value for the surface.
+        value: Current numeric value for the surface.
+        max: Positive maximum numeric value for the surface. More than 0.
         items: Items displayed by the surface.
         values: Numeric values displayed by the surface.
         tags: Tags displayed by the surface.
@@ -53,18 +49,13 @@ def ProgressGauge(
     """
     return _build(
         "ProgressGauge",
-        {"state": state},
+        {"label": label, "value": value, "max": max, "state": state},
         {
-            "label": label,
             "title": title,
             "detail": detail,
             "code": code,
             "language": language,
-            "start": start,
-            "end": end,
             "placeholder": placeholder,
-            "value": value,
-            "max": max,
             "items": items,
             "values": values,
             "tags": tags,

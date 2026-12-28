@@ -155,7 +155,7 @@
         },
         "./components/action-bar": {
           "declaration": "dist/components/action-bar/action-bar.d.ts",
-          "sha256": "722acb7ae45980963e4c6627a98d4d95b0c14327410b6119d3ca1f847be0c60f",
+          "sha256": "70d0beef652dfd1656d97030b919d910d629f4fc9e19ebdcc175a5d885c3b19d",
           "files": [
             "dist/components/action-bar/action-bar.d.ts",
             "dist/states.d.ts",
@@ -411,7 +411,7 @@
         },
         "./components/chat-panel": {
           "declaration": "dist/components/chat-panel/chat-panel.d.ts",
-          "sha256": "666895132380bdf25a5986ccc2dbe539c6aec18cb4bd97246c54254673372e5c",
+          "sha256": "808d893e58f400abae82c9ca4b6d2fc9328d2a3fb769ce329a26b45ae469eb30",
           "files": [
             "dist/components/chat-panel/chat-panel.d.ts",
             "dist/states.d.ts",
@@ -445,7 +445,7 @@
         },
         "./components/citation-list": {
           "declaration": "dist/components/citation-list/citation-list.d.ts",
-          "sha256": "0f15c024c4db61fd25660c054021d9b6894505d880080e059ead6c0adae450b8",
+          "sha256": "6e8d8ae1cac21dc738a397af9fafde027dc5bdb4c4fa37fe63e636c7010ceba2",
           "files": [
             "dist/components/citation-list/citation-list.d.ts",
             "dist/states.d.ts",
@@ -472,7 +472,7 @@
         },
         "./components/code-block": {
           "declaration": "dist/components/code-block/code-block.d.ts",
-          "sha256": "b97ece3ffa5b46a7fef1afab6ea3b569c8a3b40aa79225556f2a4d46e172a9a6",
+          "sha256": "6c0518ae76e0166126577a96a8652a48c30f61afa78bbd64093f35254810ad6d",
           "files": [
             "dist/components/code-block/code-block.d.ts",
             "dist/states.d.ts",
@@ -560,7 +560,7 @@
         },
         "./components/date-range": {
           "declaration": "dist/components/date-range/date-range.d.ts",
-          "sha256": "57ebe5af1379b058b95c810b50bfa866af527e5a774fed0dd0c479423af6172f",
+          "sha256": "f6033fdf1a0fa48feae9d62a08d87dee60fc03bda809c01fab4ef7612f784f7a",
           "files": [
             "dist/components/date-range/date-range.d.ts",
             "dist/states.d.ts",
@@ -605,7 +605,7 @@
         },
         "./components/detail-panel": {
           "declaration": "dist/components/detail-panel/detail-panel.d.ts",
-          "sha256": "a1909951ac257357eadd652afe2ae1dfd095a1b5f5e4f2ef330610493bb3be6b",
+          "sha256": "787d34f45cc193250fd9661bfd1fb0a05730673d1a412d65c5ba0b6c7937bacf",
           "files": [
             "dist/components/detail-panel/detail-panel.d.ts",
             "dist/states.d.ts",
@@ -927,7 +927,7 @@
         },
         "./components/message-viewer": {
           "declaration": "dist/components/message-viewer/message-viewer.d.ts",
-          "sha256": "5049fe642dda4f041bc8d79bc875228a4807f509805a46f068361c8f0cdfa152",
+          "sha256": "82455f9598173447e19c8ab22f3d213f76ae884041d3fa9dfc7283e816c2ae3f",
           "files": [
             "dist/components/message-viewer/message-viewer.d.ts",
             "dist/states.d.ts",
@@ -954,7 +954,7 @@
         },
         "./components/notification-center": {
           "declaration": "dist/components/notification-center/notification-center.d.ts",
-          "sha256": "f753b1f8696e7b253c23685f6a79c3b4f3e49dae9f0c455908ced89c95dd825c",
+          "sha256": "9e92e87cbe050271b16fc3325c017afc13e014010801c0e4bb6e1702849e97e9",
           "files": [
             "dist/components/notification-center/notification-center.d.ts",
             "dist/states.d.ts",
@@ -1017,7 +1017,7 @@
         },
         "./components/permission-grant": {
           "declaration": "dist/components/permission-grant/permission-grant.d.ts",
-          "sha256": "436de6eadbf5b6d9704db084aa8cac7553e81bc7f1ef7bd7fd303973abe34522",
+          "sha256": "be8ad7acece83a1b8e423e6b994e01cfa028b7195a9cd19bd8d512eb6e4b2ff6",
           "files": [
             "dist/components/permission-grant/permission-grant.d.ts",
             "dist/states.d.ts",
@@ -1044,7 +1044,7 @@
         },
         "./components/preflight-report": {
           "declaration": "dist/components/preflight-report/preflight-report.d.ts",
-          "sha256": "cca2c5f1a0d170118eb923e161d0dcca1e0b3e04ca3f07ea6473bcfabbb26f15",
+          "sha256": "6ea9eb85f8a22517e8e7d11cfa7452419bf4d04c2e7a731dede1d81064398376",
           "files": [
             "dist/components/preflight-report/preflight-report.d.ts",
             "dist/states.d.ts",
@@ -1079,7 +1079,7 @@
         },
         "./components/progress-gauge": {
           "declaration": "dist/components/progress-gauge/progress-gauge.d.ts",
-          "sha256": "6bd89d21877ae87b1a196c98e213e7efb8914e7db355576349d57357d3707f14",
+          "sha256": "1f57b7e048b65139fb973002c7ef5d88fe801a2492abc7b177bfbb2e2cdf0328",
           "files": [
             "dist/components/progress-gauge/progress-gauge.d.ts",
             "dist/states.d.ts",
@@ -1205,7 +1205,7 @@
         },
         "./components/search-result-list": {
           "declaration": "dist/components/search-result-list/search-result-list.d.ts",
-          "sha256": "741b0054671e42ae0fc0b5b395b451df18226a50e50bf5f1113b6eb82899866d",
+          "sha256": "390e759091de8ba3087260f5bf9cfe1cce196f288bb587bfb7a7561da7e91dde",
           "files": [
             "dist/components/search-result-list/search-result-list.d.ts",
             "dist/states.d.ts",
@@ -1319,7 +1319,7 @@
         },
         "./components/sparkline": {
           "declaration": "dist/components/sparkline/sparkline.d.ts",
-          "sha256": "f6915ea2d41184dfb997c9f43e385298696b3a015486d1f4818621a76585a395",
+          "sha256": "6e3c7bfd3859c64be7597be36c4c230b00852aeb056b024ef1776a3481f2340f",
           "files": [
             "dist/components/sparkline/sparkline.d.ts",
             "dist/states.d.ts",
@@ -1464,7 +1464,7 @@
         },
         "./components/tags-input": {
           "declaration": "dist/components/tags-input/tags-input.d.ts",
-          "sha256": "7a0b6096b0b38447c8b13c67be1489636dab3a115556ab4a034d5e2654f6eba3",
+          "sha256": "2251e3e849c1aee2967f35bcc03591db06e62d0031146e4213881fc47c7eb8f1",
           "files": [
             "dist/components/tags-input/tags-input.d.ts",
             "dist/states.d.ts",
@@ -1528,7 +1528,7 @@
         },
         "./components/thread-list": {
           "declaration": "dist/components/thread-list/thread-list.d.ts",
-          "sha256": "519ec39ae1d569f4aeec6cf34cc0fb827275a3ca289e1d2f4a7861c19ed00c56",
+          "sha256": "36465fe6debad4e3f505214d437f24164dd9432fe56ac2bec00ce2542372bb64",
           "files": [
             "dist/components/thread-list/thread-list.d.ts",
             "dist/states.d.ts",
@@ -1623,7 +1623,7 @@
         },
         "./components/triage-queue": {
           "declaration": "dist/components/triage-queue/triage-queue.d.ts",
-          "sha256": "21852f44e71d61e7c9bab018e67bbbfdf984a268c6503caf049aa3785db9ff4a",
+          "sha256": "1f02518c87ae1c829578fcfcc4a4a1a824be45e16ca6cdb8e0af208bcd1fb267",
           "files": [
             "dist/components/triage-queue/triage-queue.d.ts",
             "dist/states.d.ts",
@@ -1687,7 +1687,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "2b1812618e95235ff380fff817e012c8d036a15d645f804abd1f3087eabf1ed2",
+          "sha256": "b4bca60312415d463664c22f4da853dc52fa46ada1d241fd6bb41a19e1560093",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -2027,7 +2027,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "878879148f8f263efb57d63ee653bd1b0e9044efe8a05a2b538b8e4aa8b0e201",
+          "sha256": "85ee1fcb29090e1bf62fe798ce5619d5380b0b63f26505ca8d4262c8c8ec4369",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -2047,7 +2047,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "22ca2fd6b409f5c8d7c12b9128e845a20ac685d9cb2c95b97cbcfa4e228d1402",
+          "sha256": "84e06ee29239e464bb93380da2e1be786451a4ea153d0e9d6a4d3ebbf3a4d4e8",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

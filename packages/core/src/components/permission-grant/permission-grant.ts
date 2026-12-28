@@ -18,8 +18,7 @@ export class PermissionGrant extends SurfaceElement {
   @property({ type: String }) accessor detail = '';
   @property({ type: String }) accessor code = '';
   @property({ type: String }) accessor language = '';
-  @property({ type: String }) accessor start = '';
-  @property({ type: String }) accessor end = '';
+  @property({ type: String }) accessor scope = '';
   @property({ type: String }) accessor placeholder = '';
   @property({ type: Number }) accessor value = 0;
   @property({ type: Number }) accessor max = 100;
@@ -29,7 +28,11 @@ export class PermissionGrant extends SurfaceElement {
 
   protected override renderReady(): TemplateResult {
     const title = this.title || this.label;
-    return html`<article class="root" part="root"><div><h3>${title}</h3><p>${this.detail}</p></div><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-permission-grant-requested',{detail:{title},bubbles:true,composed:true}))}>Grant access</button></article>`;
+    const canGrant = Boolean(title && this.scope);
+    return html`<article class="root" part="root"><div><h3>${title}</h3><p>${this.detail}</p></div><button type="button" .disabled=${!canGrant} @click=${() => {
+      if (!canGrant) return;
+      this.dispatchEvent(new CustomEvent('aui-permission-grant-requested', { detail: { title, scope: this.scope }, bubbles: true, composed: true }));
+    }}>Grant access</button></article>`;
   }
 }
 
@@ -43,8 +46,7 @@ export const PermissionGrantEntry = defineComponent({
     detail: z.string().optional().describe('Optional supporting detail text.'),
     code: z.string().optional().describe('Optional code or content text.'),
     language: z.string().optional().describe('Optional language label for code content.'),
-    start: z.string().optional().describe('Start date value for a range.'),
-    end: z.string().optional().describe('End date value for a range.'),
+    scope: z.string().optional().describe('Stable permission scope identity.'),
     placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
     value: z.number().optional().describe('Numeric value for the surface.'),
     max: z.number().optional().describe('Maximum numeric value for the surface.'),
@@ -55,20 +57,18 @@ export const PermissionGrantEntry = defineComponent({
   }),
   elementProperties: [
     { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
-    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' }, { name: 'start', kind: 'string' },
-    { name: 'end', kind: 'string' }, { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
+    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' }, { name: 'scope', kind: 'string' },
+    { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
   events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
-    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) }
+    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.'), scope: z.string().describe('The stable permission scope.') }) }
   },
   acceptsChildren: true,
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
-  preview: { props: { title: 'Repository access', detail: 'Allow the release agent to read build artifacts.', state: 'ready' } },
-  render: ({ props }) => html`<aui-permission-grant .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-permission-grant>`
+  preview: { props: { title: 'Repository access', scope: 'repo.read', detail: 'Allow the release agent to read build artifacts.', state: 'ready' } },
+  render: ({ props }) => html`<aui-permission-grant .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .scope=${props.scope ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-permission-grant>`
 });
 registerComponent(PermissionGrantEntry);

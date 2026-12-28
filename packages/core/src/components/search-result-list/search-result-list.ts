@@ -6,6 +6,18 @@ import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js'
 import { stateStyles } from '../../state-styles.js';
 import styles from './search-result-list.css?inline';
 
+function displayItem(item: unknown): string {
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') return String(item);
+  if (item !== null && typeof item === 'object') {
+    for (const key of ['label', 'title', 'name']) {
+      const value = (item as Record<string, unknown>)[key];
+      if (typeof value === 'string' && value) return value;
+    }
+    return JSON.stringify(item);
+  }
+  return '';
+}
+
 const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, streaming: { title: 'Updating' }, empty: { title: 'Nothing to show', action: 'Add one' }, error: { title: 'Could not load this surface', action: 'Retry' }, offline: { title: 'Showing the last available state', action: 'Reconnect' } } as const satisfies SurfaceStateCopy;
 
 @customElement('aui-search-result-list')
@@ -18,8 +30,6 @@ export class SearchResultList extends SurfaceElement {
   @property({ type: String }) accessor detail = '';
   @property({ type: String }) accessor code = '';
   @property({ type: String }) accessor language = '';
-  @property({ type: String }) accessor start = '';
-  @property({ type: String }) accessor end = '';
   @property({ type: String }) accessor placeholder = '';
   @property({ type: Number }) accessor value = 0;
   @property({ type: Number }) accessor max = 100;
@@ -28,9 +38,9 @@ export class SearchResultList extends SurfaceElement {
   @property({ type: Array }) accessor tags: readonly string[] = [];
 
   protected override renderReady(): TemplateResult {
-    const items = this.items as Array<Record<string, unknown>>;
+    const items = Array.isArray(this.items) ? this.items : [];
     const title = this.title || this.label;
-    return html`<section class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><ul>${items.map((item) => html`<li><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item?.label ?? item?.title ?? item?.name ?? item)}</button></li>`)}</ul><slot></slot></section>`;
+    return html`<section class="root" part="root"><header><h2>${title}</h2><p>${this.detail}</p></header><ul>${items.map((item) => html`<li><button type="button" @click=${() => this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${displayItem(item)}</button></li>`)}</ul><slot></slot></section>`;
   }
 }
 
@@ -44,8 +54,6 @@ export const SearchResultListEntry = defineComponent({
     detail: z.string().optional().describe('Optional supporting detail text.'),
     code: z.string().optional().describe('Optional code or content text.'),
     language: z.string().optional().describe('Optional language label for code content.'),
-    start: z.string().optional().describe('Start date value for a range.'),
-    end: z.string().optional().describe('End date value for a range.'),
     placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
     value: z.number().optional().describe('Numeric value for the surface.'),
     max: z.number().optional().describe('Maximum numeric value for the surface.'),
@@ -56,20 +64,18 @@ export const SearchResultListEntry = defineComponent({
   }),
   elementProperties: [
     { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
-    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' }, { name: 'start', kind: 'string' },
-    { name: 'end', kind: 'string' }, { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
+    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' },
+    { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
     { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
   ],
   events: {
-    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) },
-    TagRemoveRequested: { browserName: 'aui-tag-remove-requested', description: 'Request removal of a tag.', detail: z.object({ tag: z.string().describe('The tag associated with the event.') }) },
-    PermissionGrantRequested: { browserName: 'aui-permission-grant-requested', description: 'Request an explicit permission grant.', detail: z.object({ title: z.string().describe('The title associated with the event.') }) }
+    ItemSelected: { browserName: 'aui-item-selected', description: 'Report an item selection.', detail: z.object({ item: z.any().describe('The item associated with the event.') }) }
   },
   acceptsChildren: true,
   parts: ['root', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: { props: { title: 'Search results', detail: 'Matches for release candidate.', items: [{ label: 'Release checklist' }, { label: 'Candidate notes' }], state: 'ready' } },
-  render: ({ props }) => html`<aui-search-result-list .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .start=${props.start ?? ''} .end=${props.end ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-search-result-list>`
+  render: ({ props }) => html`<aui-search-result-list .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-search-result-list>`
 });
 registerComponent(SearchResultListEntry);
