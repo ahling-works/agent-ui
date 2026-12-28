@@ -10,7 +10,6 @@ import '../components/cashflow-chart/cashflow-chart.js';
 import '../components/clinical-timeline/clinical-timeline.js';
 import '../components/inventory-heatmap/inventory-heatmap.js';
 import '../components/ledger-table/ledger-table.js';
-import '../components/medication-list/medication-list.js';
 import '../components/privilege-banner/privilege-banner.js';
 import '../components/production-board/production-board.js';
 import '../components/risk-badge/risk-badge.js';
@@ -187,7 +186,7 @@ describe('an item without a label', () => {
   });
 
   it('is not repeated below its own name', async () => {
-    const root = await mount('aui-medication-list', [{ dose: '5 mg', route: 'By mouth' }]);
+    const root = await mount('aui-risk-badge', [{ dose: '5 mg', route: 'By mouth' }]);
     expect(texts(root, 'li button')).toEqual(['Dose: 5 mg']);
     expect(texts(root, 'li dt')).toEqual(['Route']);
   });
@@ -252,15 +251,5 @@ describe('aui-privilege-banner', () => {
 
   it('is never without a marking', async () => {
     expect(texts(await mount('aui-privilege-banner', []), '[part="status"]')).toEqual(['Privileged and confidential']);
-  });
-});
-
-describe('aui-medication-list', () => {
-  it('shows every field in the host order and exact spelling', async () => {
-    const root = await mount('aui-medication-list', [
-      { name: 'Warfarin', dose: '2.50 mg', schedule: 'Evening' }, { name: 'Aspirin', dose: '75 mg' },
-    ]);
-    expect(texts(root, 'li button')).toEqual(['Warfarin', 'Aspirin']);
-    expect(texts(root, 'li:first-child dd')).toEqual(['2.50 mg', 'Evening']);
   });
 });

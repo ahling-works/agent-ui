@@ -54,8 +54,8 @@ export const CATEGORIES = [
   {
     id: 'workflow',
     label: 'Industry workflows',
-    blurb: 'Read-only surfaces for care, finance, legal, field and office work: lists, tables, timelines and boards of what the host sends.',
-    members: ['PatientSummary', 'CarePlan', 'MedicationList', 'AppointmentBoard', 'VitalsPanel', 'ClinicalTimeline', 'LedgerTable', 'InvoiceReview', 'CashflowChart', 'BudgetVariance', 'RiskBadge', 'ApprovalMatrix', 'PortfolioOverview', 'MatterOverview', 'ClauseReview', 'CaseTimeline', 'EvidenceList', 'PrivilegeBanner', 'JobsiteDailyLog', 'SafetyChecklist', 'PunchList', 'ProductionBoard', 'WorkOrderCard', 'InventoryHeatmap', 'ShipmentTracker', 'RoutePlan', 'DeliveryProof', 'KnowledgeSearch', 'DocumentReview', 'MeetingAgenda', 'ProjectStatus', 'DecisionLogPanel', 'HandoffBrief', 'AutomationRun', 'IntegrationHealth', 'PolicyAcknowledgment', 'OrgDirectory', 'WorkloadBoard', 'FormBuilder', 'DataQualityReport', 'AccessReview', 'NotificationPreferences', 'ResearchBrief'],
+    blurb: 'Read-only surfaces for care, finance, legal, field and office work: tables, timelines, boards and markings of what the host sends.',
+    members: ['AppointmentBoard', 'ClinicalTimeline', 'LedgerTable', 'CashflowChart', 'RiskBadge', 'ApprovalMatrix', 'CaseTimeline', 'PrivilegeBanner', 'ProductionBoard', 'InventoryHeatmap', 'WorkloadBoard'],
   },
 ];
 

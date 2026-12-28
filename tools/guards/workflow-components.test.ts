@@ -31,8 +31,8 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-it('covers all 43 workflow components', () => {
-  expect(TAGS).toHaveLength(43);
+it('covers all 11 workflow components', () => {
+  expect(TAGS).toHaveLength(11);
 });
 
 describe.each(TAGS)('%s', (tag) => {

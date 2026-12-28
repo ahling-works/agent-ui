@@ -8,11 +8,7 @@ import agentPresentations from './catalog-presentations/agent.mts';
 import controlsPresentations from './catalog-presentations/controls.mts';
 import workspacePresentations from './catalog-presentations/workspace.mts';
 import layoutAndStatePresentations from './catalog-presentations/layout-and-state.mts';
-import workflowClinicalPresentations from './catalog-presentations/workflow-clinical.mts';
-import workflowFinancePresentations from './catalog-presentations/workflow-finance.mts';
-import workflowLegalPresentations from './catalog-presentations/workflow-legal.mts';
-import workflowOfficePresentations from './catalog-presentations/workflow-office.mts';
-import workflowOperationsPresentations from './catalog-presentations/workflow-operations.mts';
+import workflowPresentations from './catalog-presentations/workflow.mts';
 
 type SchemaDef = z.core.$ZodTypes['_zod']['def'];
 type DefOf<Type extends SchemaDef['type']> = Extract<SchemaDef, { readonly type: Type }>;
@@ -269,8 +265,7 @@ export async function readBuiltCatalog() {
   const entries = [...registered].sort((left, right) => left.name.localeCompare(right.name));
   const authored = indexPresentations(entries, [
     agentPresentations, controlsPresentations, workspacePresentations, layoutAndStatePresentations,
-    workflowClinicalPresentations, workflowFinancePresentations, workflowLegalPresentations,
-    workflowOfficePresentations, workflowOperationsPresentations,
+    workflowPresentations,
   ]);
   const seenBrowserEvents = new Set();
 

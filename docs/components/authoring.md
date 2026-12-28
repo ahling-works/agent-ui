@@ -93,6 +93,10 @@ item took to send, and it only stops early at a limit.
   heading, the measure, the item rows and their schema. Override `renderItems`
   when the name promises a table, a timeline, a board or another form, and
   describe only what the component shows.
+- A list for one line of work, such as a punch list or a care plan, is not a
+  component. Write it as a recipe with `defineRecordListRecipe`: `RecordList`
+  shows its named facts through `fields`. `tools/guards/list-recipes.test.ts`
+  fails when one of those names is published as a component.
 - Compose a sibling component by its **bare specifier**
   (`@ahling_dev/agent-ui-core/components/badge`), never a relative path. Each
   component is bundled separately with siblings external; a relative path

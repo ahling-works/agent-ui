@@ -13,13 +13,6 @@ const text = (max: number, description: string) => limitedText().max(max).nullab
 export const figure = (description: string) =>
   z.union([z.number(), limitedText().max(MAX_LABEL)]).nullable().optional().describe(description);
 
-/** A field that holds a sentence or more. */
-export const prose = (description: string) => text(MAX_PROSE, description);
-
-/** A yes or no, or the host's own words for it. */
-export const flag = (description: string) =>
-  z.union([z.boolean(), limitedText().max(MAX_LABEL)]).nullable().optional().describe(description);
-
 const NAME_FIELDS = {
   id: figure('Stable identity for the host. Shown only when the item has no other name.'),
   label: text(MAX_LABEL, 'What the item is called. Without it the item uses title, name, description or id.'),

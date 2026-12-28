@@ -48,7 +48,7 @@ describe('RecordList element', () => {
     expect([...first!.querySelectorAll('.field')].map((field) => field.textContent)).toEqual([
       'Dose: 2.50 mg', 'Route: By mouth', 'Schedule: Evening',
     ]);
-    expect(second!.querySelector('[part="fields"]')).toBeNull();
+    expect(second!.querySelector('.fields')).toBeNull();
     expect(RecordListEntry.props.parse({ label: 'Medications', state: 'ready', records: el.records }).records[0]!.fields).toEqual(fields);
   });
 

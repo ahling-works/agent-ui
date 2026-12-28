@@ -268,7 +268,7 @@ export class RecordList extends SurfaceElement {
   /** Text spans, because a button may hold no list. The colon keeps a name apart from its value when read aloud. */
   private renderFields(fields: readonly RecordListField[]): TemplateResult | typeof nothing {
     if (fields.length === 0) return nothing;
-    return html`<span class="fields" part="fields">${fields.map(
+    return html`<span class="fields">${fields.map(
       ({ label, value }) => html`<span class="field"><span class="field-label" dir="auto">${label}:</span> <span dir="auto">${value}</span></span> `,
     )}</span>`;
   }
@@ -464,7 +464,7 @@ export const RecordListEntry = defineComponent({
     },
   },
   acceptsChildren: false,
-  parts: ['root', 'records', 'record', 'select', 'kind', 'title', 'note', 'meta', 'fields', 'omission', 'state', 'state-glyph', 'state-action'],
+  parts: ['root', 'records', 'record', 'select', 'kind', 'title', 'note', 'meta', 'omission', 'state', 'state-glyph', 'state-action'],
   personalization: null,
   states: STATE_COPY,
   preview: {

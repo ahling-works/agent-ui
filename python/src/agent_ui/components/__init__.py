@@ -2,7 +2,6 @@
 
 """One typed function per catalog entry, with its object types beside it."""
 
-from .access_review import AccessReview
 from .accordion import Accordion
 from .action_card import ActionCard
 from .activity_line import ActivityLine
@@ -18,21 +17,18 @@ from .aspect_ratio import AspectRatio
 from .attachment_chip import AttachmentChip
 from .attention_list import AttentionList
 from .audio_playback import AudioPlayback
-from .automation_run import AutomationRun
 from .availability_picker import AvailabilityPicker
 from .avatar import Avatar
 from .badge import Badge
 from .banner import Banner
 from .box import Box
 from .breadcrumb import Breadcrumb
-from .budget_variance import BudgetVariance
 from .button import Button
 from .calendar import Calendar
 from .callout import Callout
 from .canvas import Canvas
 from .capability_checklist import CapabilityChecklist
 from .card import Card
-from .care_plan import CarePlan
 from .case_timeline import CaseTimeline
 from .cashflow_chart import CashflowChart
 from .center import Center
@@ -42,7 +38,6 @@ from .chart import Chart
 from .checkbox import Checkbox
 from .choice_row import ChoiceRow
 from .citation_chip import CitationChip
-from .clause_review import ClauseReview
 from .clinical_timeline import ClinicalTimeline
 from .clip_review import ClipReview
 from .clipboard import Clipboard
@@ -54,22 +49,17 @@ from .control_tile import ControlTile
 from .conversation_map import ConversationMap
 from .countdown import Countdown
 from .data_grid import DataGrid
-from .data_quality_report import DataQualityReport
 from .date_duration_input import DateDurationInput
 from .decision_card import DecisionCard
 from .decision_log import DecisionLog
-from .decision_log_panel import DecisionLogPanel
 from .deck_builder import DeckBuilder
-from .delivery_proof import DeliveryProof
 from .destination_batch_picker import DestinationBatchPicker
 from .dialog import Dialog
 from .diff_view import DiffView
 from .disclosure import Disclosure
 from .document_builder import DocumentBuilder
-from .document_review import DocumentReview
 from .drawer import Drawer
 from .empty_state import EmptyState
-from .evidence_list import EvidenceList
 from .eyebrow import Eyebrow
 from .fact_grid import FactGrid
 from .field import Field
@@ -79,31 +69,22 @@ from .filing_destination import FilingDestination
 from .filter_bar import FilterBar
 from .flex import Flex
 from .flow import Flow
-from .form_builder import FormBuilder
 from .grid import Grid
 from .guided_reader import GuidedReader
-from .handoff_brief import HandoffBrief
 from .heading import Heading
 from .honest_state import HonestState
 from .inline_edit import InlineEdit
 from .inspection_summary import InspectionSummary
-from .integration_health import IntegrationHealth
 from .interrupt_prompt import InterruptPrompt
 from .inventory_heatmap import InventoryHeatmap
-from .invoice_review import InvoiceReview
 from .item_selector import ItemSelector
-from .jobsite_daily_log import JobsiteDailyLog
 from .kanban import Kanban
 from .key_chord import KeyChord
-from .knowledge_search import KnowledgeSearch
 from .ledger_table import LedgerTable
 from .list_row import ListRow
 from .live_frame import LiveFrame
 from .markdown import Markdown
-from .matter_overview import MatterOverview
 from .media_gallery import MediaGallery
-from .medication_list import MedicationList
-from .meeting_agenda import MeetingAgenda
 from .meeting_brief import MeetingBrief
 from .meeting_list import MeetingList
 from .members_table import MembersTable
@@ -112,27 +93,20 @@ from .message_composer import MessageComposer
 from .message_thread import MessageThread
 from .meter import Meter
 from .nav_item import NavItem
-from .notification_preferences import NotificationPreferences
 from .number_input import NumberInput
 from .option_cards import OptionCards
-from .org_directory import OrgDirectory
 from .output_tray import OutputTray
 from .page_header import PageHeader
 from .pagination import Pagination
-from .patient_summary import PatientSummary
 from .people_picker import PeoplePicker
 from .person_profile import PersonProfile
-from .policy_acknowledgment import PolicyAcknowledgment
 from .popover import Popover
-from .portfolio_overview import PortfolioOverview
 from .presence_stack import PresenceStack
 from .privilege_banner import PrivilegeBanner
 from .process_map import ProcessMap
 from .production_board import ProductionBoard
 from .progress import Progress
-from .project_status import ProjectStatus
 from .prompt_composer import PromptComposer
-from .punch_list import PunchList
 from .quick_prompt_chips import QuickPromptChips
 from .radio_group import RadioGroup
 from .reasoning_panel import ReasoningPanel
@@ -141,12 +115,9 @@ from .record_header import RecordHeader
 from .record_list import RecordList
 from .relationship_map import RelationshipMap
 from .rendered_page_viewer import RenderedPageViewer
-from .research_brief import ResearchBrief
 from .resize_handle import ResizeHandle
 from .rich_composer import RichComposer
 from .risk_badge import RiskBadge
-from .route_plan import RoutePlan
-from .safety_checklist import SafetyChecklist
 from .schedule_grid import ScheduleGrid
 from .search_progress import SearchProgress
 from .section import Section
@@ -155,7 +126,6 @@ from .segmented_control import SegmentedControl
 from .select import Select
 from .send_card import SendCard
 from .separator import Separator
-from .shipment_tracker import ShipmentTracker
 from .simple_grid import SimpleGrid
 from .skeleton import Skeleton
 from .slider import Slider
@@ -193,15 +163,12 @@ from .treemap import Treemap
 from .undo_receipt import UndoReceipt
 from .unread_dot import UnreadDot
 from .user_card import UserCard
-from .vitals_panel import VitalsPanel
 from .work_item_card import WorkItemCard
-from .work_order_card import WorkOrderCard
 from .workbook_builder import WorkbookBuilder
 from .workload_board import WorkloadBoard
 from .wrap import Wrap
 
 __all__ = [
-    "AccessReview",
     "Accordion",
     "ActionCard",
     "ActivityLine",
@@ -217,21 +184,18 @@ __all__ = [
     "AttachmentChip",
     "AttentionList",
     "AudioPlayback",
-    "AutomationRun",
     "AvailabilityPicker",
     "Avatar",
     "Badge",
     "Banner",
     "Box",
     "Breadcrumb",
-    "BudgetVariance",
     "Button",
     "Calendar",
     "Callout",
     "Canvas",
     "CapabilityChecklist",
     "Card",
-    "CarePlan",
     "CaseTimeline",
     "CashflowChart",
     "Center",
@@ -241,7 +205,6 @@ __all__ = [
     "Checkbox",
     "ChoiceRow",
     "CitationChip",
-    "ClauseReview",
     "ClinicalTimeline",
     "ClipReview",
     "Clipboard",
@@ -253,22 +216,17 @@ __all__ = [
     "ConversationMap",
     "Countdown",
     "DataGrid",
-    "DataQualityReport",
     "DateDurationInput",
     "DecisionCard",
     "DecisionLog",
-    "DecisionLogPanel",
     "DeckBuilder",
-    "DeliveryProof",
     "DestinationBatchPicker",
     "Dialog",
     "DiffView",
     "Disclosure",
     "DocumentBuilder",
-    "DocumentReview",
     "Drawer",
     "EmptyState",
-    "EvidenceList",
     "Eyebrow",
     "FactGrid",
     "Field",
@@ -278,31 +236,22 @@ __all__ = [
     "FilterBar",
     "Flex",
     "Flow",
-    "FormBuilder",
     "Grid",
     "GuidedReader",
-    "HandoffBrief",
     "Heading",
     "HonestState",
     "InlineEdit",
     "InspectionSummary",
-    "IntegrationHealth",
     "InterruptPrompt",
     "InventoryHeatmap",
-    "InvoiceReview",
     "ItemSelector",
-    "JobsiteDailyLog",
     "Kanban",
     "KeyChord",
-    "KnowledgeSearch",
     "LedgerTable",
     "ListRow",
     "LiveFrame",
     "Markdown",
-    "MatterOverview",
     "MediaGallery",
-    "MedicationList",
-    "MeetingAgenda",
     "MeetingBrief",
     "MeetingList",
     "MembersTable",
@@ -311,27 +260,20 @@ __all__ = [
     "MessageThread",
     "Meter",
     "NavItem",
-    "NotificationPreferences",
     "NumberInput",
     "OptionCards",
-    "OrgDirectory",
     "OutputTray",
     "PageHeader",
     "Pagination",
-    "PatientSummary",
     "PeoplePicker",
     "PersonProfile",
-    "PolicyAcknowledgment",
     "Popover",
-    "PortfolioOverview",
     "PresenceStack",
     "PrivilegeBanner",
     "ProcessMap",
     "ProductionBoard",
     "Progress",
-    "ProjectStatus",
     "PromptComposer",
-    "PunchList",
     "QuickPromptChips",
     "RadioGroup",
     "ReasoningPanel",
@@ -340,12 +282,9 @@ __all__ = [
     "RecordList",
     "RelationshipMap",
     "RenderedPageViewer",
-    "ResearchBrief",
     "ResizeHandle",
     "RichComposer",
     "RiskBadge",
-    "RoutePlan",
-    "SafetyChecklist",
     "ScheduleGrid",
     "SearchProgress",
     "Section",
@@ -354,7 +293,6 @@ __all__ = [
     "Select",
     "SendCard",
     "Separator",
-    "ShipmentTracker",
     "SimpleGrid",
     "Skeleton",
     "Slider",
@@ -392,9 +330,7 @@ __all__ = [
     "UndoReceipt",
     "UnreadDot",
     "UserCard",
-    "VitalsPanel",
     "WorkItemCard",
-    "WorkOrderCard",
     "WorkbookBuilder",
     "WorkloadBoard",
     "Wrap",

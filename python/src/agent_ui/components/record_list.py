@@ -10,6 +10,13 @@ from .._element import build as _build
 from .._generated import NamedSlot
 
 
+class RecordListRecordsItemFieldsItem(TypedDict):
+    label: str
+    """What the value is, e.g. "Dose"."""
+    value: str
+    """The value with its unit, shown exactly as sent, e.g. "500 mg"."""
+
+
 class RecordListRecordsItem(TypedDict):
     id: str
     """Stable record identity. ids must be unique within the list."""
@@ -27,6 +34,10 @@ class RecordListRecordsItem(TypedDict):
     """Which colourway this record speaks in: neutral, info, success, warning, or danger.
     Defaults to neutral.
     """
+    fields: NotRequired[Sequence[RecordListRecordsItemFieldsItem]]
+    """Named facts about this record, in reading order, e.g. dose, route and schedule. Leave out
+    a fact that is not known. Text of a record with fields wraps and is never cut short.
+    """
 
 
 def RecordList(
@@ -41,9 +52,10 @@ def RecordList(
 ) -> Element:
     """Render an array of read results as rows a person opens — calendar hits, an intake queue,
     search results, a message list. Give every record an id and a title; add meta and note to
-    make the list scannable, and kind/tone to mark what it is. Set selectable so opening a
-    record also highlights it as the one selected. Not a data grid: reach for one of those
-    instead when the point is comparing values down a column rather than opening one thing.
+    make the list scannable, and kind/tone to mark what it is. Add fields for named facts
+    such as dose, owner or status. Set selectable so opening a record also highlights it as
+    the one selected. Not a data grid: reach for one of those instead when the point is
+    comparing values down a column rather than opening one thing.
 
     Args:
         label: Accessible name for this set of results.

@@ -5,7 +5,7 @@ export const recipe = defineRecordListRecipe({
   title: 'Medication list',
   summary: 'Medications with dose, route, schedule and status, exactly as recorded.',
   whenToUse: [
-    'Use to show the medications of one patient. Send each dose with its unit, exactly as prescribed.',
+    'Use for a medication list: what one patient takes. Send each dose with its unit, exactly as prescribed.',
     'It judges nothing and checks no doses or interactions. The host supplies and checks the record.',
   ],
   heading: 'Medications',

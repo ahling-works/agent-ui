@@ -1,7 +1,0 @@
-:host {
-  display: block;
-  min-inline-size: 0;
-  color: var(--aui-text, #f7f9fc);
-  font-family: var(--aui-font-sans, system-ui);
-  font-size: var(--aui-fs-body, 16px);
-}

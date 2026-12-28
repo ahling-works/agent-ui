@@ -184,7 +184,7 @@ def test_a_recipe_for_a_newer_catalog_loads_and_reports_what_is_unknown() -> Non
 
 
 def test_every_shipped_recipe_opens_clean() -> None:
-    assert len(recipes.list()) == 35
+    assert len(recipes.list()) == 67
     for recipe in recipes.list():
         for variant in recipe.variants:
             opened = recipes.open(recipe.name, variant.name)

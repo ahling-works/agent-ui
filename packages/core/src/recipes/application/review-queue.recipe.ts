@@ -38,5 +38,5 @@ export const recipe = defineRecipe({
     },
   ],
   states: ['ready', 'loading'],
-  whenToUse: ['Use when a person needs to select a team and read the review count. The host handles the team change and updates the count.'],
+  whenToUse: ['Use for a document review queue: a person selects a team and reads the review count. The host handles the team change and updates the count.'],
 });
