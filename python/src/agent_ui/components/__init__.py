@@ -9,7 +9,9 @@ from .agent_form import AgentForm
 from .anchored_comments import AnchoredComments
 from .answer_card import AnswerCard
 from .app_host import AppHost
+from .appointment_board import AppointmentBoard
 from .approval_card import ApprovalCard
+from .approval_matrix import ApprovalMatrix
 from .artifact_preview import ArtifactPreview
 from .aspect_ratio import AspectRatio
 from .attachment_chip import AttachmentChip
@@ -27,6 +29,8 @@ from .callout import Callout
 from .canvas import Canvas
 from .capability_checklist import CapabilityChecklist
 from .card import Card
+from .case_timeline import CaseTimeline
+from .cashflow_chart import CashflowChart
 from .center import Center
 from .change_preview import ChangePreview
 from .channel_message_preview import ChannelMessagePreview
@@ -34,6 +38,7 @@ from .chart import Chart
 from .checkbox import Checkbox
 from .choice_row import ChoiceRow
 from .citation_chip import CitationChip
+from .clinical_timeline import ClinicalTimeline
 from .clip_review import ClipReview
 from .clipboard import Clipboard
 from .collision_resolver import CollisionResolver
@@ -71,9 +76,11 @@ from .honest_state import HonestState
 from .inline_edit import InlineEdit
 from .inspection_summary import InspectionSummary
 from .interrupt_prompt import InterruptPrompt
+from .inventory_heatmap import InventoryHeatmap
 from .item_selector import ItemSelector
 from .kanban import Kanban
 from .key_chord import KeyChord
+from .ledger_table import LedgerTable
 from .list_row import ListRow
 from .live_frame import LiveFrame
 from .markdown import Markdown
@@ -95,7 +102,9 @@ from .people_picker import PeoplePicker
 from .person_profile import PersonProfile
 from .popover import Popover
 from .presence_stack import PresenceStack
+from .privilege_banner import PrivilegeBanner
 from .process_map import ProcessMap
+from .production_board import ProductionBoard
 from .progress import Progress
 from .prompt_composer import PromptComposer
 from .quick_prompt_chips import QuickPromptChips
@@ -108,6 +117,7 @@ from .relationship_map import RelationshipMap
 from .rendered_page_viewer import RenderedPageViewer
 from .resize_handle import ResizeHandle
 from .rich_composer import RichComposer
+from .risk_badge import RiskBadge
 from .schedule_grid import ScheduleGrid
 from .search_progress import SearchProgress
 from .section import Section
@@ -155,6 +165,7 @@ from .unread_dot import UnreadDot
 from .user_card import UserCard
 from .work_item_card import WorkItemCard
 from .workbook_builder import WorkbookBuilder
+from .workload_board import WorkloadBoard
 from .wrap import Wrap
 
 __all__ = [
@@ -165,7 +176,9 @@ __all__ = [
     "AnchoredComments",
     "AnswerCard",
     "AppHost",
+    "AppointmentBoard",
     "ApprovalCard",
+    "ApprovalMatrix",
     "ArtifactPreview",
     "AspectRatio",
     "AttachmentChip",
@@ -183,6 +196,8 @@ __all__ = [
     "Canvas",
     "CapabilityChecklist",
     "Card",
+    "CaseTimeline",
+    "CashflowChart",
     "Center",
     "ChangePreview",
     "ChannelMessagePreview",
@@ -190,6 +205,7 @@ __all__ = [
     "Checkbox",
     "ChoiceRow",
     "CitationChip",
+    "ClinicalTimeline",
     "ClipReview",
     "Clipboard",
     "CollisionResolver",
@@ -227,9 +243,11 @@ __all__ = [
     "InlineEdit",
     "InspectionSummary",
     "InterruptPrompt",
+    "InventoryHeatmap",
     "ItemSelector",
     "Kanban",
     "KeyChord",
+    "LedgerTable",
     "ListRow",
     "LiveFrame",
     "Markdown",
@@ -251,7 +269,9 @@ __all__ = [
     "PersonProfile",
     "Popover",
     "PresenceStack",
+    "PrivilegeBanner",
     "ProcessMap",
+    "ProductionBoard",
     "Progress",
     "PromptComposer",
     "QuickPromptChips",
@@ -264,6 +284,7 @@ __all__ = [
     "RenderedPageViewer",
     "ResizeHandle",
     "RichComposer",
+    "RiskBadge",
     "ScheduleGrid",
     "SearchProgress",
     "Section",
@@ -311,5 +332,6 @@ __all__ = [
     "UserCard",
     "WorkItemCard",
     "WorkbookBuilder",
+    "WorkloadBoard",
     "Wrap",
 ]

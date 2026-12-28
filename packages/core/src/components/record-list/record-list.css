@@ -18,6 +18,14 @@
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--aui-weight-medium, 500); }
 .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { flex: none; }
+.fields { display: flex; flex-wrap: wrap; gap: var(--aui-space-1, 4px) var(--aui-space-4, 16px); font-size: var(--aui-fs-caption, 14px); }
+.field { min-inline-size: 0; overflow-wrap: anywhere; }
+.field-label { color: var(--aui-text-soft, #b9c5d2); }
+
+/* A record with named fields is read for its facts, so none of its text is cut short. */
+.body-detailed .line { flex-wrap: wrap; }
+.body-detailed .title,
+.body-detailed .note { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
 
 /* ---------------------------------------------------------------------------
    Pressed.

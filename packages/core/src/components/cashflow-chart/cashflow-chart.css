@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  color: var(--aui-text, #f7f9fc);
+  font-family: var(--aui-font-sans, system-ui);
+  font-size: var(--aui-fs-body, 16px);
+}
+
+.cashflow {
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+}
+
+/* The surface already frames the chart. */
+aui-chart::part(root) {
+  padding: 0;
+  background: none;
+  border: none;
+}

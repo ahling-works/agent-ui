@@ -714,6 +714,50 @@
     "./components/audio-playback": {
       "types": "./dist/components/audio-playback/audio-playback.d.ts",
       "import": "./dist/components/audio-playback/audio-playback.js"
+    },
+    "./components/appointment-board": {
+      "types": "./dist/components/appointment-board/appointment-board.d.ts",
+      "import": "./dist/components/appointment-board/appointment-board.js"
+    },
+    "./components/clinical-timeline": {
+      "types": "./dist/components/clinical-timeline/clinical-timeline.d.ts",
+      "import": "./dist/components/clinical-timeline/clinical-timeline.js"
+    },
+    "./components/ledger-table": {
+      "types": "./dist/components/ledger-table/ledger-table.d.ts",
+      "import": "./dist/components/ledger-table/ledger-table.js"
+    },
+    "./components/cashflow-chart": {
+      "types": "./dist/components/cashflow-chart/cashflow-chart.d.ts",
+      "import": "./dist/components/cashflow-chart/cashflow-chart.js"
+    },
+    "./components/risk-badge": {
+      "types": "./dist/components/risk-badge/risk-badge.d.ts",
+      "import": "./dist/components/risk-badge/risk-badge.js"
+    },
+    "./components/approval-matrix": {
+      "types": "./dist/components/approval-matrix/approval-matrix.d.ts",
+      "import": "./dist/components/approval-matrix/approval-matrix.js"
+    },
+    "./components/case-timeline": {
+      "types": "./dist/components/case-timeline/case-timeline.d.ts",
+      "import": "./dist/components/case-timeline/case-timeline.js"
+    },
+    "./components/privilege-banner": {
+      "types": "./dist/components/privilege-banner/privilege-banner.d.ts",
+      "import": "./dist/components/privilege-banner/privilege-banner.js"
+    },
+    "./components/production-board": {
+      "types": "./dist/components/production-board/production-board.d.ts",
+      "import": "./dist/components/production-board/production-board.js"
+    },
+    "./components/inventory-heatmap": {
+      "types": "./dist/components/inventory-heatmap/inventory-heatmap.d.ts",
+      "import": "./dist/components/inventory-heatmap/inventory-heatmap.js"
+    },
+    "./components/workload-board": {
+      "types": "./dist/components/workload-board/workload-board.d.ts",
+      "import": "./dist/components/workload-board/workload-board.js"
     }
   },
   "dependencies": {

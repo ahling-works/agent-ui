@@ -51,6 +51,12 @@ export const CATEGORIES = [
     blurb: 'Layers over or beside the page: modal dialogs, docked drawers, a full-bleed canvas, anchored popovers and tooltips.',
     members: ['Dialog', 'Drawer', 'Canvas', 'Popover', 'Tooltip'],
   },
+  {
+    id: 'workflow',
+    label: 'Industry workflows',
+    blurb: 'Read-only surfaces for care, finance, legal, field and office work: tables, timelines, boards and markings of what the host sends.',
+    members: ['AppointmentBoard', 'ClinicalTimeline', 'LedgerTable', 'CashflowChart', 'RiskBadge', 'ApprovalMatrix', 'CaseTimeline', 'PrivilegeBanner', 'ProductionBoard', 'InventoryHeatmap', 'WorkloadBoard'],
+  },
 ];
 
 /**

@@ -246,6 +246,18 @@ async function buildCore() {
     'states',
     'surface-element',
     'validation-messages',
+    // The shared workflow surface imports it.
+    'controllers/scroll-region-controller',
+    // Every workflow component's declaration imports these. Their stylesheets
+    // are inlined into each component bundle, so `workflow/styles` is not here.
+    'workflow/board',
+    'workflow/entry',
+    'workflow/items',
+    'workflow/metric',
+    'workflow/surface',
+    'workflow/table',
+    'workflow/timeline',
+    'workflow/view',
     'browser/agent-ui-elements.node',
     'browser/controlled',
     // The WorkbookBuilder public property declaration imports this model.

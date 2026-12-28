@@ -127,6 +127,29 @@ export interface AppHostProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface AppointmentBoardProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ApprovalCardProps {
   /** Plain-language name of the operation awaiting consent. */
   readonly title: string;
@@ -157,6 +180,29 @@ export interface ApprovalCardProps {
   /** Whether the checkpoint waits here (inline, the default) or control returned to the host. */
   readonly handoff?: "inline" | "returned" | undefined;
   /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface ApprovalMatrixProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -425,6 +471,52 @@ export interface CardProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface CaseTimelineProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface CashflowChartProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** One entry per period, in time order. Use label for the period. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "inflow"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "net"?: null | number | string | undefined; readonly "outflow"?: null | number | string | undefined; readonly "owner"?: null | string | undefined; readonly "runway"?: null | number | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface CenterProps {
   /** Participate inline with surrounding content rather than claiming a full line. Defaults to false. */
   readonly inline?: boolean | undefined;
@@ -553,6 +645,29 @@ export interface CitationChipProps {
   /** The exact visible answer text this marker is attached to — never described as a quote from the source. */
   readonly claim?: string | undefined;
   /** Which designed state to render. Use "ready" once the citation can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface ClinicalTimelineProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1187,6 +1302,29 @@ export interface InterruptPromptProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface InventoryHeatmapProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** One entry per item and location. Entries with the same label share a row. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "location"?: null | number | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly "value"?: null | number | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ItemSelectorProps {
   /** Accessible name for the whole selection group. */
   readonly label: string;
@@ -1222,6 +1360,29 @@ export interface KeyChordProps {
   readonly kind?: "chord" | "sequence" | undefined;
   /** Availability of the shortcut. */
   readonly state?: "empty" | "error" | "loading" | "offline" | "ready" | "streaming" | undefined;
+}
+
+export interface LedgerTableProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The ledger entries in the order to show them. Every other field becomes a column too. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "account"?: null | number | string | undefined; readonly "amount"?: null | number | string | undefined; readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
 export interface ListRowProps {
@@ -1583,6 +1744,29 @@ export interface PresenceStackProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface PrivilegeBannerProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ProcessMapProps {
   /** Accessible process name. */
   readonly label: string;
@@ -1591,6 +1775,29 @@ export interface ProcessMapProps {
   /** Offer buttons that request opening the evidence in the host. Defaults to false. */
   readonly interactive?: boolean | undefined;
   /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface ProductionBoardProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1709,7 +1916,7 @@ export interface RecordListProps {
   /** Accessible name for this set of results. */
   readonly label: string;
   /** Records in the exact order the host wants them read. ids must be unique. */
-  readonly records: readonly ({ readonly "id": string; readonly "kind"?: string | undefined; readonly "meta"?: string | undefined; readonly "note"?: string | undefined; readonly "title": string; readonly "tone"?: "danger" | "info" | "neutral" | "success" | "warning" | undefined })[];
+  readonly records: readonly ({ readonly "fields"?: readonly ({ readonly "label": string; readonly "value": string })[] | undefined; readonly "id": string; readonly "kind"?: string | undefined; readonly "meta"?: string | undefined; readonly "note"?: string | undefined; readonly "title": string; readonly "tone"?: "danger" | "info" | "neutral" | "success" | "warning" | undefined })[];
   /** Whether opening a record also highlights it as the one currently selected. Defaults to false. */
   readonly selectable?: boolean | undefined;
   /** Host-supplied words for the empty state, e.g. a specific "no results for …" line. Optional. */
@@ -1783,6 +1990,29 @@ export interface RichComposerProps {
   /** One host-composed line such as "120 of 4,000 characters". Wired to the draft with `aria-describedby`. Leave empty to show no count. */
   readonly countCopy?: string | undefined;
   /** Which designed state to render. Use "ready" once the draft can be written in. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface RiskBadgeProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -2455,6 +2685,29 @@ export interface WorkItemCardProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface WorkloadBoardProps {
+  /** The heading. Without it no heading is shown. */
+  readonly title?: string | undefined;
+  /** A line under the heading, such as a scope or a reference. */
+  readonly subtitle?: string | undefined;
+  /** The status of the whole surface, in the words to show. */
+  readonly status?: string | undefined;
+  /** Who is responsible for the whole surface. */
+  readonly owner?: string | undefined;
+  /** The date of the whole surface, shown exactly as sent. */
+  readonly date?: string | undefined;
+  /** A short paragraph above the items. */
+  readonly detail?: string | undefined;
+  /** A number to show, alone or as progress towards target. */
+  readonly value?: number | undefined;
+  /** What value is measured against. A target above 0 also draws a bar. */
+  readonly target?: number | undefined;
+  /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  /** Which designed state to render. Use "ready" once there is something to show. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface WrapProps {
   /** Space between items and wrapped lines: "1" (4px) through "6" (32px), or "none". Defaults to "2" (8px). */
   readonly gap?: "1" | "2" | "3" | "4" | "5" | "6" | "none" | undefined;
@@ -2498,12 +2751,16 @@ export interface ComponentFactories {
    * Do not use when: Do not use it to render your own trusted markup, and do not use it as a consent surface: it asks, it never decides. For a control a person must act on, use ActionCard, whose controls stay in the host light DOM.
    */
   readonly AppHost: ContainerFactory<AppHostProps>;
+  /** Show appointments as cards in columns, one column per status, each card with its own detail, owner and date. The host sets each status and moves an appointment by sending a new one. It does not book or drag. */
+  readonly AppointmentBoard: ContainerFactory<AppointmentBoardProps>;
   /**
    * Present an explicit human-consent checkpoint for a proposed operation. The host owns the decision, projects supporting evidence and consent controls, and validates authority. Put controls in the "actions" slot so they remain host-owned light DOM; this surface emits no decision event and never executes, schedules, or persists the described operation. "riskTier" chooses how much attention a checkpoint takes: irreversible blocks inline, medium queues for asynchronous review, reversible reports an operation that already ran and can be undone.
    * Use when: Put one proposed operation in front of a person for explicit consent, with its host-assessed risk and supporting evidence beside it. Project the consent controls into the "actions" slot so they stay host-owned light DOM. Reach for "riskTier" with "hitlMode" set to exception-only when a queue would otherwise stop for operations nobody needs to read.
    * Do not use when: Do not expect it to carry the decision: it emits no decision event and never runs, schedules or records the operation. Do not use it for a plain question with no consequence attached. Do not set "execution" to describe a run the host has not actually started.
    */
   readonly ApprovalCard: ContainerFactory<ApprovalCardProps>;
+  /** Show approvals as a table: one row per request and one column per field except id, such as one field per approver with their answer. It only shows answers. Collect consent in controls the host owns. */
+  readonly ApprovalMatrix: ContainerFactory<ApprovalMatrixProps>;
   /** Show safe metadata and a host-projected preview for an artifact an agent created. Open and download are request events only; the host decides whether and how to navigate, fetch, or save. All metadata renders as inert plain text. */
   readonly ArtifactPreview: ContainerFactory<ArtifactPreviewProps>;
   /** Reserve a stable proportion for media, generated artifacts or embedded application surfaces before their content arrives. Choose a named ratio instead of supplying CSS: "square" (1:1), "portrait" (3:4), "landscape" (4:3), "wide" (16:9) or "cinema" (21:9). Use fit "cover" for edge-to-edge imagery, "contain" when every pixel must remain visible, and "fill" only when stretching is intentional. Supply label only when the framed content is a meaningful page region; omit it for decorative media. The component reserves geometry and clips overflow but does not fetch, decode or interpret content. */
@@ -2546,6 +2803,10 @@ export interface ComponentFactories {
   readonly CapabilityChecklist: ComponentFactory<CapabilityChecklistProps>;
   /** Group related content into one bounded block — a summary, a record, a panel in a list of them. Put the content in the default slot and anything that acts on it in the "footer" slot. Name it with heading; that heading is what a person reads first and, when interactive is set, the control they press to open it. Use variant to say how far the card stands off the surface behind it and padding to fit the density around it. It groups things; a step a person must agree to before it happens belongs in an ActionCard. */
   readonly Card: ContainerFactory<CardProps>;
+  /** Show filings, hearings and milestones as an ordered timeline, each beside its date. Shows exactly what the host sends, in the host's order, and judges none of it. The host sorts the events and calculates deadlines. An event without a date says so. */
+  readonly CaseTimeline: ContainerFactory<CaseTimelineProps>;
+  /** Chart inflow, outflow and net for each period, then list every period with all its fields, such as runway. Send one item per period with numeric inflow, outflow or net. It calculates nothing: an amount that is missing is not plotted as 0, and a note names every period or amount the chart leaves out. */
+  readonly CashflowChart: ContainerFactory<CashflowChartProps>;
   /** Center content horizontally and vertically without painting a surface. Use it for a single empty-state illustration, spinner, compact control, or panel body that belongs in the middle of known space. Set minHeight by purpose: "control" for a touch-sized row, "panel" for a substantial region, "viewport" for a full-screen state, or "none" when the parent already provides height. Set inline only when the centered item must remain in a line of text or controls. Use Stack when several items need spacing; Center intentionally adds no gap, padding, background, border, or accessibility role. */
   readonly Center: ContainerFactory<CenterProps>;
   /** Review a proposed data change before applying it. text: replacement hunks with before and after and per-hunk accept or skip. columns: map incoming columns to target columns with sample values and unmapped, ambiguous, and required-missing warnings. sheet: a cell grid with changed cells marked. A summary header counts the change. Apply and discard are requests; the host applies nothing until it receives aui-change-preview-apply-requested. */
@@ -2560,6 +2821,8 @@ export interface ComponentFactories {
   readonly ChoiceRow: ComponentFactory<ChoiceRowProps>;
   /** One inline claim marker — a numbered superscript — placed immediately after the sentence it backs, that names the exact source that sentence stands on. Not the same job as SourceChips: SourceChips is the per-answer index of everything read, shown once below the reply; this is the per-claim receipt, one marker per citation, embedded inline in the answer text. Hovering or focusing the marker opens a panel with the source's title, kind, the exact answer statement it backs, any excerpt actually kept from it, and its provenance. Leave source unset when the assistant marked a claim but named no source — the marker still renders and explains why there is nothing to open. Activating an openable marker reports the ordinal and the source url; the host decides what opening it means, this element never navigates. */
   readonly CitationChip: ComponentFactory<CitationChipProps>;
+  /** Show encounters, tests and treatments as an ordered timeline, each beside its date. Shows exactly what the host sends, in the host's order, and judges none of it. The host sorts the events. An event without a date says so. */
+  readonly ClinicalTimeline: ContainerFactory<ClinicalTimelineProps>;
   /** Show a labelled plain-text or code-like value and let a person request that the host copy it. The component never writes to the clipboard itself: the host handles permission and failure, then sets copied only after a successful write. Value renders as inert text, never HTML or Markdown. Loading and streaming retain the value but disable copying until it is settled; offline retains the last value with a warning. Do not put secrets in a declarative payload. */
   readonly Clipboard: ComponentFactory<ClipboardProps>;
   /** Compare two frames of the same moment, before and after a change, and mark the point that matters on the after frame. Use it to show a person what a finding looks like so they can decide on it, e.g. a visual regression between two test runs. Name both frames and give each an alt text. Do not use it for a single picture or for more than two frames. */
@@ -2674,6 +2937,8 @@ export interface ComponentFactories {
    * Do not use when: Do not use it for consent to an operation with consequences, and do not expect it to resume, cancel or persist the run itself: it reports choice, submit and cancel requests only.
    */
   readonly InterruptPrompt: ContainerFactory<InterruptPromptProps>;
+  /** Show stock as a grid: one row per item, one column per location, with the count as text in every cell. A darker tint means a larger count among the cells shown, never good or bad. Send label, location and value. */
+  readonly InventoryHeatmap: ContainerFactory<InventoryHeatmapProps>;
   /** Choose among a bounded, host-offered list of opaque-keyed items by checkbox, with select-all and clear shortcuts and an exact selected count. Reports every interaction as a request — toggle one item, select all, or clear — and never mutates selectedKeys itself; the host recomputes the next selection, including any rule about retaining disabled items through a clear. Distinct from destination-batch-picker (which requires a destination and pagination) and choice-row (single value): this is the bare bounded multi-select primitive. */
   readonly ItemSelector: ComponentFactory<ItemSelectorProps>;
   /**
@@ -2684,6 +2949,8 @@ export interface ComponentFactories {
   readonly Kanban: ComponentFactory<KanbanProps>;
   /** Show one key, a simultaneous chord, or an ordered keyboard sequence. Supply the binding for the active platform and a spoken name for each key. */
   readonly KeyChord: ComponentFactory<KeyChordProps>;
+  /** Show ledger entries as a table: one row per entry and one column per field except id, such as date, account, amount and status. Amounts appear exactly as sent. It adds no totals, sorting or paging: use DataGrid for those. */
+  readonly LedgerTable: ContainerFactory<LedgerTableProps>;
   /** Draw one thing in a list a person acts on — a conversation, a document waiting to be reviewed, a message waiting to be triaged. Give it a title and the row is openable; add time, snippet and meta to make the list scannable without opening anything. Use rowState for where that one thing has got to, and tone to colour it — the word is always shown, so the colour only repeats it. Put the two or three actions worth reaching for in actions, and everything else in menuItems: the row draws a menu button and reports WHERE to open it, and the host owns the menu itself. Reach for a DataGrid instead when the point is comparing values down a column rather than opening one thing. Set href only when native link semantics are useful; the component still reports activation to the host. */
   readonly ListRow: ComponentFactory<ListRowProps>;
   /**
@@ -2750,8 +3017,12 @@ export interface ComponentFactories {
    * Do not use when: Do not use it for one person; use Avatar or UserCard. Do not use it for everyone who has access or to change roles; use MembersTable. Do not use it to choose people; use PeoplePicker.
    */
   readonly PresenceStack: ComponentFactory<PresenceStackProps>;
+  /** Mark material as privileged with a notice that stands apart from lists. Put the exact marking in status. Without one it reads "Privileged and confidential". The marking stays visible in every state. Items name what it covers. It only informs: the host restricts access. */
+  readonly PrivilegeBanner: ContainerFactory<PrivilegeBannerProps>;
   /** Show an ordered process as a compact diagram that becomes a readable outline in a narrow pane. Attach a source label per step and enable source requests only when the host can open them. The component never navigates or executes steps. */
   readonly ProcessMap: ComponentFactory<ProcessMapProps>;
+  /** Show batches and work as cards in columns, one column per status, each card with its own detail, owner and date. The host sets each status and moves work by sending a new one. For dragging, use Kanban. */
+  readonly ProductionBoard: ContainerFactory<ProductionBoardProps>;
   /** Say how far along one piece of work is, and name the work. Set value to the amount done and max to what counts as finished; leave value null when the work is running but nobody can say how much is left — the bar then reports itself as indeterminate instead of claiming zero, which is the most common way a progress bar lies. Always give it a label describing the work — "Copying your SharePoint files", not "Loading" — because a progress bar takes its name only from that label. Turn showValue on when the exact figure matters, and use tone "warning" or "danger" when the number itself is bad news. If nothing is being counted at all, use a Spinner instead. */
   readonly Progress: ComponentFactory<ProgressProps>;
   /**
@@ -2770,7 +3041,7 @@ export interface ComponentFactories {
   readonly RecordEditor: ComponentFactory<RecordEditorProps>;
   /** Show the header for the one record a list opened into a detail pane: an eyebrow label, a title, and optional leading mark, status word, byline and trailing action. Give it title; add label for an eyebrow, leading/leadingLabel for a mark, meta for a byline, statusLabel for a short state word, and actionLabel for a trailing button — drawn only when set. Set actionDisabled while that action cannot run. Choose headingLevel "2" or "3" when the title belongs in the document outline; omitting it preserves the original span. Not the list itself — that is a different component. */
   readonly RecordHeader: ComponentFactory<RecordHeaderProps>;
-  /** Render an array of read results as rows a person opens — calendar hits, an intake queue, search results, a message list. Give every record an id and a title; add meta and note to make the list scannable, and kind/tone to mark what it is. Set selectable so opening a record also highlights it as the one selected. Not a data grid: reach for one of those instead when the point is comparing values down a column rather than opening one thing. */
+  /** Render an array of read results as rows a person opens — calendar hits, an intake queue, search results, a message list. Give every record an id and a title; add meta and note to make the list scannable, and kind/tone to mark what it is. Add fields for named facts such as dose, owner or status. Set selectable so opening a record also highlights it as the one selected. Not a data grid: reach for one of those instead when the point is comparing values down a column rather than opening one thing. */
   readonly RecordList: ComponentFactory<RecordListProps>;
   /**
    * Show one record in the middle with its direct links: what points to it on one side and what it points to on the other, each link named by what it means. A person can switch to a plain list that reads every link as a sentence. Pressing a neighbour reports CenterRequested; the map moves when the host sets centerId to that id and sends the links of the new record. Write each link label so that "start title, label, end title" reads as a sentence, such as "Pump house, supplies, North tank". Only links that touch the middle record are drawn, so sending more is harmless. A link to a record that is not in records is shown by its id as not available.
@@ -2788,6 +3059,8 @@ export interface ComponentFactories {
    * Do not use when: Do not use it for a single plain-text line or chat message — use TextInput or PromptComposer, which submit on Enter rather than Ctrl+Enter. Do not use it as a consent control; it reports text and nothing else.
    */
   readonly RichComposer: ContainerFactory<RichComposerProps, "toolbar">;
+  /** Show one risk level as a labelled badge, with its reasons below. Put the level in status, in the words to show, such as "High". The host decides the level. The badge never colors it. */
+  readonly RiskBadge: ContainerFactory<RiskBadgeProps>;
   /** Show free/busy for several attendees across a day or range as a grid: one row per person, one column per slot, busy, tentative, out of office and unknown in words and patterns, with working hours shaded. Show host-ranked suggested times above as chips with conflict count and confidence. Picking a suggestion or a slot is a request only; the host checks and books. Every availability row must have the same length. */
   readonly ScheduleGrid: ComponentFactory<ScheduleGridProps>;
   /**
@@ -2934,6 +3207,8 @@ export interface ComponentFactories {
   readonly WorkbookBuilder: ComponentFactory<WorkbookBuilderProps>;
   /** Show one external work item returned by a connected work system, including its source, title, status, retrieved facts, note, unavailable fields and verified open action. Use it for read results such as a Planner task. Use TaskEditor for proposed changes and ToolCallCard for call diagnostics. */
   readonly WorkItemCard: ComponentFactory<WorkItemCardProps>;
+  /** Show work as cards in columns, one column per owner, each card with its own detail, date and status. The host assigns the work. It calculates no capacity and does not drag: use Kanban for dragging. */
+  readonly WorkloadBoard: ContainerFactory<WorkloadBoardProps>;
   /** Arrange intrinsic-width items in a row that continues onto new lines when space runs out. Use it for chips, tags, compact actions, or cards that should pack naturally. Wrap paints nothing and adds no semantic role; the slotted items keep their own appearance and meaning. Use Stack for a single axis that may not wrap, and Grid when columns must line up. */
   readonly Wrap: ContainerFactory<WrapProps>;
 }
@@ -2948,7 +3223,9 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'AnchoredComments',
   'AnswerCard',
   'AppHost',
+  'AppointmentBoard',
   'ApprovalCard',
+  'ApprovalMatrix',
   'ArtifactPreview',
   'AspectRatio',
   'AttachmentChip',
@@ -2966,6 +3243,8 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Canvas',
   'CapabilityChecklist',
   'Card',
+  'CaseTimeline',
+  'CashflowChart',
   'Center',
   'ChangePreview',
   'ChannelMessagePreview',
@@ -2973,6 +3252,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Checkbox',
   'ChoiceRow',
   'CitationChip',
+  'ClinicalTimeline',
   'Clipboard',
   'ClipReview',
   'CollisionResolver',
@@ -3010,9 +3290,11 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'InlineEdit',
   'InspectionSummary',
   'InterruptPrompt',
+  'InventoryHeatmap',
   'ItemSelector',
   'Kanban',
   'KeyChord',
+  'LedgerTable',
   'ListRow',
   'LiveFrame',
   'Markdown',
@@ -3034,7 +3316,9 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'PersonProfile',
   'Popover',
   'PresenceStack',
+  'PrivilegeBanner',
   'ProcessMap',
+  'ProductionBoard',
   'Progress',
   'PromptComposer',
   'QuickPromptChips',
@@ -3047,6 +3331,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'RenderedPageViewer',
   'ResizeHandle',
   'RichComposer',
+  'RiskBadge',
   'ScheduleGrid',
   'SearchProgress',
   'Section',
@@ -3094,5 +3379,6 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'UserCard',
   'WorkbookBuilder',
   'WorkItemCard',
+  'WorkloadBoard',
   'Wrap',
 ];

@@ -618,7 +618,7 @@ try {
   const packedRecipes: RecipesDocument = JSON.parse(
     await readFile(join(installedCoreRoot, 'dist', 'recipes.json'), 'utf8'),
   );
-  const expectedRecipeCount = 35;
+  const expectedRecipeCount = 67;
   if (packedRecipes.count !== expectedRecipeCount || packedRecipes.recipes.length !== expectedRecipeCount) {
     fail(`installed recipes.json has count ${packedRecipes.count} (${packedRecipes.recipes.length} entries), expected ${expectedRecipeCount}`);
   }

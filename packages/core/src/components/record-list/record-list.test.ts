@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { REQUIRED_STATES } from '@ahling_dev/agent-ui-core';
 import './record-list.js';
 import {
+  MAX_RECORD_FIELDS,
   MAX_RENDERED_RECORDS,
   RECORD_LIST_TEXT_LIMITS,
   RecordListEntry,
@@ -38,6 +39,26 @@ describe('RecordList element', () => {
     const el = await mount();
     const kinds = [...(el.shadowRoot?.querySelectorAll('.kind') ?? [])].map((node) => node.textContent);
     expect(kinds).toEqual(['Document', 'Event', 'Event']);
+  });
+
+  it('shows named fields inside the row, in the host order and exact spelling', async () => {
+    const fields = [{ label: 'Dose', value: '2.50 mg' }, { label: 'Route', value: 'By mouth' }, { label: 'Schedule', value: 'Evening' }];
+    const el = await mount({ records: [{ id: 'w', title: 'Warfarin', fields }, { id: 'a', title: 'Aspirin' }] });
+    const [first, second] = [...el.shadowRoot!.querySelectorAll('button.select')];
+    expect([...first!.querySelectorAll('.field')].map((field) => field.textContent)).toEqual([
+      'Dose: 2.50 mg', 'Route: By mouth', 'Schedule: Evening',
+    ]);
+    expect(second!.querySelector('.fields')).toBeNull();
+    expect(RecordListEntry.props.parse({ label: 'Medications', state: 'ready', records: el.records }).records[0]!.fields).toEqual(fields);
+  });
+
+  it.each([
+    [[{ label: 'Dose' }]], [[{ label: ' ', value: '5 mg' }]], [[{ label: 'Dose', value: 5 }]], [[null]], ['Dose'],
+    [Array.from({ length: MAX_RECORD_FIELDS + 1 }, (_, index) => ({ label: `Field ${index}`, value: 'x' }))],
+  ])('says it could not show the list rather than leave out a field it cannot read: %j', async (fields) => {
+    const records = [{ id: 'w', title: 'Warfarin', fields }] as unknown as RecordListItem[];
+    expect((await mount({ records })).shadowRoot?.querySelector('.state')?.getAttribute('data-kind')).toBe('error');
+    expect(RecordListEntry.props.safeParse({ label: 'Medications', state: 'ready', records }).success).toBe(false);
   });
 
   it('always reports activation, whether or not the list is selectable', async () => {

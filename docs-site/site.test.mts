@@ -404,7 +404,7 @@ test('the landing page opens on a real composed surface, and the shell is built 
   const componentPage = readFileSync(join(dist, 'components', 'aui-approval-card.html'), 'utf8');
   const navCounts = [...componentPage.matchAll(/<aui-badge class="nav-count" data-search-count="([^"]+)"/g)]
     .map((match) => match[1]);
-  assert.equal(navCounts.length, 7, 'every sidebar category badge names the group it counts');
+  assert.equal(navCounts.length, 8, 'every sidebar category badge names the group it counts');
   for (const id of navCounts) {
     assert.ok(
       componentPage.includes(`<details class="nav-group" id="${id}"`),

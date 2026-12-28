@@ -8,6 +8,7 @@ import agentPresentations from './catalog-presentations/agent.mts';
 import controlsPresentations from './catalog-presentations/controls.mts';
 import workspacePresentations from './catalog-presentations/workspace.mts';
 import layoutAndStatePresentations from './catalog-presentations/layout-and-state.mts';
+import workflowPresentations from './catalog-presentations/workflow.mts';
 
 type SchemaDef = z.core.$ZodTypes['_zod']['def'];
 type DefOf<Type extends SchemaDef['type']> = Extract<SchemaDef, { readonly type: Type }>;
@@ -39,13 +40,15 @@ function union(types) {
 
 type SpellInner = (schema: unknown) => string;
 
-function objectText({ shape }: DefOf<'object'>, spell: SpellInner): string {
+function objectText({ shape, catchall }: DefOf<'object'>, spell: SpellInner): string {
   const fields = Object.entries(shape as CatalogEntry['props']['shape'])
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([field, value]) => {
       const optional = value.safeParse(undefined).success ? '?' : '';
       return `readonly ${JSON.stringify(field)}${optional}: ${spell(value)}`;
     });
+  // A loose object publishes that it takes other fields, or a typed caller could not send them.
+  if (defOf(catchall)?.type === 'unknown') fields.push('readonly [field: string]: unknown');
   return `{ ${fields.join('; ')} }`;
 }
 
@@ -262,6 +265,7 @@ export async function readBuiltCatalog() {
   const entries = [...registered].sort((left, right) => left.name.localeCompare(right.name));
   const authored = indexPresentations(entries, [
     agentPresentations, controlsPresentations, workspacePresentations, layoutAndStatePresentations,
+    workflowPresentations,
   ]);
   const seenBrowserEvents = new Set();
 

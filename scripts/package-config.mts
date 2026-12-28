@@ -4,6 +4,17 @@ import { dirname, join } from 'node:path';
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PACKAGE_VERSION = '0.14.0';
 export const COMPONENTS = [
+  'appointment-board',
+  'clinical-timeline',
+  'ledger-table',
+  'cashflow-chart',
+  'risk-badge',
+  'approval-matrix',
+  'case-timeline',
+  'privilege-banner',
+  'production-board',
+  'inventory-heatmap',
+  'workload-board',
   'citation-chip',
   'rich-composer',
   'suggested-actions',

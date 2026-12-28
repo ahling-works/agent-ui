@@ -344,6 +344,57 @@
         "structured"
       ]
     },
+    "AppointmentBoard": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
+      ]
+    },
     "ApprovalCard": {
       "props": {
         "checkpointId": {
@@ -425,6 +476,57 @@
         "state",
         "state-action",
         "state-glyph",
+        "title"
+      ]
+    },
+    "ApprovalMatrix": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
         "title"
       ]
     },
@@ -1114,6 +1216,108 @@
         "state-glyph"
       ]
     },
+    "CaseTimeline": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
+      ]
+    },
+    "CashflowChart": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
+      ]
+    },
     "Center": {
       "props": {
         "inline": {
@@ -1448,6 +1652,57 @@
         "state",
         "state-action",
         "state-glyph"
+      ]
+    },
+    "ClinicalTimeline": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
       ]
     },
     "ClipReview": {
@@ -3098,6 +3353,57 @@
         "submit"
       ]
     },
+    "InventoryHeatmap": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
+      ]
+    },
     "ItemSelector": {
       "props": {
         "actionLabel": {
@@ -3216,6 +3522,57 @@
         "state",
         "state-action",
         "state-glyph"
+      ]
+    },
+    "LedgerTable": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
       ]
     },
     "ListRow": {
@@ -4224,6 +4581,57 @@
         "trigger"
       ]
     },
+    "PrivilegeBanner": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
+      ]
+    },
     "ProcessMap": {
       "props": {
         "interactive": {
@@ -4255,6 +4663,57 @@
         "step-detail",
         "step-title",
         "steps"
+      ]
+    },
+    "ProductionBoard": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
       ]
     },
     "Progress": {
@@ -4775,6 +5234,57 @@
         "state-glyph",
         "tool",
         "toolbar"
+      ]
+    },
+    "RiskBadge": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
       ]
     },
     "ScheduleGrid": {
@@ -6497,6 +7007,57 @@
         "state",
         "state-action",
         "state-glyph"
+      ]
+    },
+    "WorkloadBoard": {
+      "props": {
+        "date": {
+          "optional": true
+        },
+        "detail": {
+          "optional": true
+        },
+        "items": {
+          "optional": true
+        },
+        "owner": {
+          "optional": true
+        },
+        "state": {
+          "optional": false
+        },
+        "status": {
+          "optional": true
+        },
+        "subtitle": {
+          "optional": true
+        },
+        "target": {
+          "optional": true
+        },
+        "title": {
+          "optional": true
+        },
+        "value": {
+          "optional": true
+        }
+      },
+      "events": {
+        "ItemSelected": {
+          "browserName": "aui-item-selected"
+        }
+      },
+      "slots": [],
+      "parts": [
+        "detail",
+        "items",
+        "root",
+        "state",
+        "state-action",
+        "state-glyph",
+        "status",
+        "subtitle",
+        "title"
       ]
     },
     "Wrap": {
