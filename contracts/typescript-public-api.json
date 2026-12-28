@@ -207,7 +207,7 @@
         },
         "./components/appointment-board": {
           "declaration": "dist/components/appointment-board/appointment-board.d.ts",
-          "sha256": "66bcf2502a3bc9a9d6113e8dd4faa1214988ee250384e461b785be8e667c0c64",
+          "sha256": "007773390825ca4a392ab9aefc1dc34929ad87f2ffb5ae60209659ee7c3ffa37",
           "files": [
             "dist/components/appointment-board/appointment-board.d.ts",
             "dist/states.d.ts",
@@ -226,7 +226,7 @@
         },
         "./components/approval-matrix": {
           "declaration": "dist/components/approval-matrix/approval-matrix.d.ts",
-          "sha256": "db18e1230f904ddfda24f4ab31894f5b2fa78186f361f93a345ba6274076b04c",
+          "sha256": "42f05e6eb86a2f4719d24b206a548c5abab06cb66df821eed7b17ecd62910c7f",
           "files": [
             "dist/components/approval-matrix/approval-matrix.d.ts",
             "dist/states.d.ts",
@@ -390,7 +390,7 @@
         },
         "./components/case-timeline": {
           "declaration": "dist/components/case-timeline/case-timeline.d.ts",
-          "sha256": "0d971ba733b42818dea15a3e6c41809c7f62fe6aa26c0c522ff84c0d01fa60aa",
+          "sha256": "b62cfccec16f72fba0c9ab1f3ae0f8f8db187ccd315be676de2e6d02efb1c3bf",
           "files": [
             "dist/components/case-timeline/case-timeline.d.ts",
             "dist/states.d.ts",
@@ -401,7 +401,7 @@
         },
         "./components/cashflow-chart": {
           "declaration": "dist/components/cashflow-chart/cashflow-chart.d.ts",
-          "sha256": "b829589badf9b7237b36c08e286047477d96c9aa6973a7a7fcf1b1b1c0457454",
+          "sha256": "de49453da3b2cfc3e5745e5dbbc02b4a2ec0f8533700e95267c7cf227d34f312",
           "files": [
             "dist/components/cashflow-chart/cashflow-chart.d.ts",
             "dist/states.d.ts",
@@ -471,7 +471,7 @@
         },
         "./components/clinical-timeline": {
           "declaration": "dist/components/clinical-timeline/clinical-timeline.d.ts",
-          "sha256": "9f9bfa2ddeb89418d99561de4a9b6687cf5538c28383a234a1dd389f611d1f4f",
+          "sha256": "a75845505855e9632fc22c816733dac9ee64a12509bd12ae3cfd4c7bfd639923",
           "files": [
             "dist/components/clinical-timeline/clinical-timeline.d.ts",
             "dist/states.d.ts",
@@ -813,7 +813,7 @@
         },
         "./components/inventory-heatmap": {
           "declaration": "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
-          "sha256": "c311cfb89ba2eca6a7ed88c54b59185e960585c70a9f5de9841bfa66d41ab335",
+          "sha256": "7acf89ba24894589f8c3dda08b228513f898bf6bb26f7aee2b259edf49e748d8",
           "files": [
             "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
             "dist/states.d.ts",
@@ -850,7 +850,7 @@
         },
         "./components/ledger-table": {
           "declaration": "dist/components/ledger-table/ledger-table.d.ts",
-          "sha256": "1e327bd977cd6d27740a33f35338045a0104b07f0f372f5114dd823cf97aa2b4",
+          "sha256": "b8d9947674b078eecf64b8f7d136b216e703175fe5098af21f0cdd4c1dee6c25",
           "files": [
             "dist/components/ledger-table/ledger-table.d.ts",
             "dist/states.d.ts",
@@ -1048,7 +1048,7 @@
         },
         "./components/privilege-banner": {
           "declaration": "dist/components/privilege-banner/privilege-banner.d.ts",
-          "sha256": "ecbe4e4f660710883f5528a1b5abad79ac7351d590f74ef8acb631686fc1df27",
+          "sha256": "eb8c6b3aefae483c5e0026d3e71e1a35221ca88484e3b5c88346f5211fa5c957",
           "files": [
             "dist/components/privilege-banner/privilege-banner.d.ts",
             "dist/states.d.ts",
@@ -1068,7 +1068,7 @@
         },
         "./components/production-board": {
           "declaration": "dist/components/production-board/production-board.d.ts",
-          "sha256": "eed019e871286e8701b4802ae44f62eeb25081de70ea9bc50e48ac04884f9edb",
+          "sha256": "9639ef0f55321c6e1c095f8eb2f411bca2cb965ed738c51ae5e42fef087a648a",
           "files": [
             "dist/components/production-board/production-board.d.ts",
             "dist/states.d.ts",
@@ -1187,7 +1187,7 @@
         },
         "./components/risk-badge": {
           "declaration": "dist/components/risk-badge/risk-badge.d.ts",
-          "sha256": "bad95c594e82f51c255a90ff38718574f4c71c90e2b6b5a82944d5396ab47bc3",
+          "sha256": "6b52be954a15de600d2ac460ada7c4544f4e890e6dbe20af16da26a08f4c7692",
           "files": [
             "dist/components/risk-badge/risk-badge.d.ts",
             "dist/states.d.ts",
@@ -1644,7 +1644,7 @@
         },
         "./components/workload-board": {
           "declaration": "dist/components/workload-board/workload-board.d.ts",
-          "sha256": "b6aa7b572a9adc4d55b4585b107c75688f2f6175dd4d6d3a7b5bb24e9f2c127d",
+          "sha256": "717ca8c9526c9ecd0829c274267fabe008ba136d69127047b66b1e75237a9d22",
           "files": [
             "dist/components/workload-board/workload-board.d.ts",
             "dist/states.d.ts",
@@ -1664,7 +1664,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "cda818934e2d14b27ddd3eca68be9dbd66cdb5744770dfe91ae5075dcc6a4203",
+          "sha256": "f3bb46ea5dd13844f7a6f90a38d261c2df21898e451c15b5a7a6af96c14076e5",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/accordion/accordion.d.ts",
@@ -2001,7 +2001,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "14cefc1e35725edeb68387e57538dad7373ffb977d8e7eb6cd4b92e19b3bfc91",
+          "sha256": "d613118c7b7c1512d543f15f40a2212c201a00670f37dc331ba89c8af2511d03",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -2021,7 +2021,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "a9af8767ae22356f95c69db509a296573f4761d288c5dc31c3207a33e3281472",
+          "sha256": "21e60bc6bb01c71d6d51d0cd0a6855f336d2d21a13e0f8de22bc08b68b8dfd22",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

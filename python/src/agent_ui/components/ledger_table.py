@@ -15,6 +15,14 @@ class LedgerTableItemsItem(TypedDict):
     """Stable identity for the host. Shown only when the item has no other name."""
     label: NotRequired[str | None]
     """What the item is called. Without it the item uses title, name, description or id."""
+    title: NotRequired[str | None]
+    """Names the item when it has no label. Otherwise shown as a field."""
+    name: NotRequired[str | None]
+    """Names the item when it has no label or title. Otherwise shown as a field."""
+    description: NotRequired[str | None]
+    """Names the item when it has no label, title or name. Otherwise shown as a sentence about
+    it.
+    """
     account: NotRequired[float | str | None]
     """The account the entry belongs to."""
     amount: NotRequired[float | str | None]

@@ -16,6 +16,9 @@ export const figure = (description: string) =>
 const NAME_FIELDS = {
   id: figure('Stable identity for the host. Shown only when the item has no other name.'),
   label: text(MAX_LABEL, 'What the item is called. Without it the item uses title, name, description or id.'),
+  title: text(MAX_LABEL, 'Names the item when it has no label. Otherwise shown as a field.'),
+  name: text(MAX_LABEL, 'Names the item when it has no label or title. Otherwise shown as a field.'),
+  description: text(MAX_PROSE, 'Names the item when it has no label, title or name. Otherwise shown as a sentence about it.'),
 };
 
 const CONTEXT_FIELDS = {

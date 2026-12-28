@@ -145,7 +145,7 @@ export interface AppointmentBoardProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -201,7 +201,7 @@ export interface ApprovalMatrixProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -489,7 +489,7 @@ export interface CaseTimelineProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -512,7 +512,7 @@ export interface CashflowChartProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** One entry per period, in time order. Use label for the period. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "inflow"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "net"?: null | number | string | undefined; readonly "outflow"?: null | number | string | undefined; readonly "owner"?: null | string | undefined; readonly "runway"?: null | number | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "inflow"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "net"?: null | number | string | undefined; readonly "outflow"?: null | number | string | undefined; readonly "owner"?: null | string | undefined; readonly "runway"?: null | number | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -666,7 +666,7 @@ export interface ClinicalTimelineProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -1320,7 +1320,7 @@ export interface InventoryHeatmapProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** One entry per item and location. Entries with the same label share a row. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "location"?: null | number | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "value"?: null | number | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "location"?: null | number | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly "value"?: null | number | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -1380,7 +1380,7 @@ export interface LedgerTableProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The ledger entries in the order to show them. Every other field becomes a column too. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "account"?: null | number | string | undefined; readonly "amount"?: null | number | string | undefined; readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "account"?: null | number | string | undefined; readonly "amount"?: null | number | string | undefined; readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -1762,7 +1762,7 @@ export interface PrivilegeBannerProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -1796,7 +1796,7 @@ export interface ProductionBoardProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -2011,7 +2011,7 @@ export interface RiskBadgeProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
@@ -2703,7 +2703,7 @@ export interface WorkloadBoardProps {
   /** What value is measured against. A target above 0 also draws a bar. */
   readonly target?: number | undefined;
   /** The entries in the order to show them: text, or an object. Every readable field of an object is shown with its name. An item's id is for the host and is not shown when the item has another name. To show it, send it as the label or under another field name. */
-  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
+  readonly items?: readonly (null | string | { readonly "date"?: null | string | undefined; readonly "description"?: null | string | undefined; readonly "detail"?: null | string | undefined; readonly "id"?: null | number | string | undefined; readonly "label"?: null | string | undefined; readonly "name"?: null | string | undefined; readonly "owner"?: null | string | undefined; readonly "status"?: null | string | undefined; readonly "title"?: null | string | undefined; readonly [field: string]: unknown })[] | undefined;
   /** Which designed state to render. Use "ready" once there is something to show. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
