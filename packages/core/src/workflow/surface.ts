@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ScrollRegionController } from '../controllers/scroll-region-controller.js';
 import { SurfaceElement, renderArrivingLayout, type SurfaceStateCopy } from '../surface-element.js';
 import { readText, workflowRows, type WorkflowItem, type WorkflowRow } from './items.js';
 import { renderMetric } from './metric.js';
@@ -60,6 +61,9 @@ export abstract class WorkflowSurface extends SurfaceElement {
 
   /** The entries, in the order to show them. */
   @property({ type: Array }) accessor items: readonly WorkflowItem[] = [];
+
+  /** Says in words that a board or a table is wider than its room. Its item buttons let the keyboard scroll it. */
+  private readonly scrollRegion = new ScrollRegionController(this, '.board, .table-scroll');
 
   /** The accessible name of the surface. */
   protected get surfaceName(): string {

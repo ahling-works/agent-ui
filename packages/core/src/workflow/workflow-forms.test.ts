@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SURFACE_STATES } from '@ahling_dev/agent-ui-core';
 import type { Chart } from '@ahling_dev/agent-ui-core/components/chart';
 import type { WorkflowItem } from './items.js';
@@ -29,6 +29,7 @@ const texts = (scope: ParentNode, selector: string): string[] =>
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.restoreAllMocks();
 });
 
 describe.each(['aui-ledger-table', 'aui-approval-matrix'])('%s', (tag) => {
@@ -189,6 +190,31 @@ describe('an item without a label', () => {
     const root = await mount('aui-medication-list', [{ dose: '5 mg', route: 'By mouth' }]);
     expect(texts(root, 'li button')).toEqual(['Dose: 5 mg']);
     expect(texts(root, 'li dt')).toEqual(['Route']);
+  });
+});
+
+describe.each([
+  'aui-ledger-table', 'aui-approval-matrix', 'aui-inventory-heatmap',
+  'aui-appointment-board', 'aui-production-board', 'aui-workload-board',
+])('%s in a narrow space', (tag) => {
+  const width = (name: 'clientWidth' | 'scrollWidth', value: number) =>
+    vi.spyOn(HTMLElement.prototype, name, 'get').mockReturnValue(value);
+
+  it('says in words that it scrolls sideways, and only when it does', async () => {
+    width('clientWidth', 356);
+    const content = width('scrollWidth', 460);
+    const root = await mount(tag, [{ label: 'First', status: 'Open', owner: 'Ada' }]);
+    const region = root.querySelector('[part="items"]')!;
+    expect(region.hasAttribute('data-inline-overflow')).toBe(true);
+    expect(region.previousElementSibling?.className).toBe('scroll-hint');
+    expect(region.previousElementSibling?.textContent).toBe('Scroll sideways to see more');
+    expect(region.querySelector('button')).not.toBeNull();
+
+    content.mockReturnValue(356);
+    const host = root.host as WorkflowSurface;
+    host.requestUpdate();
+    await host.updateComplete;
+    expect(region.hasAttribute('data-inline-overflow')).toBe(false);
   });
 });
 

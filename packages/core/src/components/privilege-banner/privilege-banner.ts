@@ -27,7 +27,7 @@ export class PrivilegeBanner extends WorkflowSurface {
   }
 
   private renderNotice(content: TemplateResult): TemplateResult {
-    return html`<div class="root notice" part="root" role="note" aria-label=${this.surfaceName}>
+    return html`<div class="notice" part="root" role="note" aria-label=${this.surfaceName}>
       ${this.renderStatus()}${content}
     </div>`;
   }

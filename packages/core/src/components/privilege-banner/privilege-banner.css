@@ -6,9 +6,16 @@
   font-size: var(--aui-fs-body, 16px);
 }
 
+/* A frame of its own, heavier than the one the other workflow components share. */
 .notice {
-  outline: var(--aui-border-width-thin, 2px) solid var(--aui-text, #f7f9fc);
-  outline-offset: calc(-1 * var(--aui-border-width-thin, 2px));
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+  padding: var(--aui-space-4, 16px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-thin, 2px) solid var(--aui-text, #f7f9fc);
+  border-radius: var(--aui-radius-md, 10px);
 }
 
 /* The same gap as the notice around it, so the content takes the same room while it loads. */
