@@ -1,0 +1,71 @@
+import { css, html, unsafeCSS, type TemplateResult } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
+import * as z from 'zod';
+import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
+import { stateStyles } from '../../state-styles.js';
+import styles from './sparkline.css?inline';
+
+const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, streaming: { title: 'Updating' }, empty: { title: 'Nothing to show', action: 'Add one' }, error: { title: 'Could not load this surface', action: 'Retry' }, offline: { title: 'Showing the last available state', action: 'Reconnect' } } as const satisfies SurfaceStateCopy;
+
+@customElement('aui-sparkline')
+export class Sparkline extends SurfaceElement {
+  static override styles = [stateStyles, css`${unsafeCSS(styles)}`];
+  static override stateCopy: SurfaceStateCopy = STATE_COPY;
+  protected override get reservesReadyBox(): boolean { return true; }
+  @property({ type: String }) accessor label = '';
+  @property({ type: String }) accessor title = '';
+  @property({ type: String }) accessor detail = '';
+  @property({ type: String }) accessor code = '';
+  @property({ type: String }) accessor language = '';
+  @property({ type: String }) accessor placeholder = '';
+  @property({ type: Number }) accessor value = 0;
+  @property({ type: Number }) accessor max = 100;
+  @property({ type: Array }) accessor items: readonly unknown[] = [];
+  @property({ type: Array }) accessor values: readonly number[] = [];
+  @property({ type: Array }) accessor tags: readonly string[] = [];
+
+  protected override renderReady(): TemplateResult {
+    const title = this.title || this.label;
+    const points = Array.isArray(this.values) && this.values.length > 0 ? this.values : [0];
+    const max = Math.max(...points);
+    const min = Math.min(...points);
+    const span = Math.max(max - min, 1);
+    const path = points.map((point, index) => `${index ? 'L' : 'M'} ${(index / Math.max(points.length - 1, 1)) * 100} ${30 - ((point - min) / span) * 26}`).join(' ');
+    return html`<div class="root" part="root" role="img" aria-label=${title}><span class="spark-label">${title}</span><svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path d=${path}></path></svg></div>`;
+  }
+}
+
+export const SparklineEntry = defineComponent({
+  name: 'Sparkline',
+  tagName: 'aui-sparkline',
+  description: 'A compact inline trend visualization using an SVG path.',
+  props: z.object({
+    label: z.string().optional().describe('Optional short label for the surface.'),
+    title: z.string().optional().describe('Optional heading for the surface.'),
+    detail: z.string().optional().describe('Optional supporting detail text.'),
+    code: z.string().optional().describe('Optional code or content text.'),
+    language: z.string().optional().describe('Optional language label for code content.'),
+    placeholder: z.string().optional().describe('Placeholder text for an editable control.'),
+    value: z.number().optional().describe('Numeric value for the surface.'),
+    max: z.number().optional().describe('Maximum numeric value for the surface.'),
+    items: z.array(z.any()).optional().describe('Items displayed by the surface.'),
+    values: z.array(z.number()).optional().describe('Numeric values displayed by the surface.'),
+    tags: z.array(z.string()).optional().describe('Tags displayed by the surface.'),
+    state: z.enum(['loading','streaming','empty','error','offline','ready']).describe('Designed surface state to render.')
+  }),
+  elementProperties: [
+    { name: 'label', kind: 'string' }, { name: 'title', kind: 'string' }, { name: 'detail', kind: 'string' },
+    { name: 'code', kind: 'string' }, { name: 'language', kind: 'string' },
+    { name: 'placeholder', kind: 'string' }, { name: 'value', kind: 'number' },
+    { name: 'max', kind: 'number' }, { name: 'items', kind: 'json' }, { name: 'values', kind: 'json' }, { name: 'tags', kind: 'json' }, { name: 'state', kind: 'string' }
+  ],
+  events: {},
+  acceptsChildren: true,
+  parts: ['root', 'state', 'state-glyph', 'state-action'],
+  personalization: null,
+  states: STATE_COPY,
+  preview: { props: { title: 'Build duration', values: [42, 38, 35, 31, 29], state: 'ready' } },
+  render: ({ props }) => html`<aui-sparkline .label=${props.label ?? ''} .title=${props.title ?? ''} .detail=${props.detail ?? ''} .code=${props.code ?? ''} .language=${props.language ?? ''} .placeholder=${props.placeholder ?? ''} .value=${props.value ?? 0} .max=${props.max ?? 100} .items=${props.items ?? []} .values=${props.values ?? []} .tags=${props.tags ?? []} state=${props.state}></aui-sparkline>`
+});
+registerComponent(SparklineEntry);

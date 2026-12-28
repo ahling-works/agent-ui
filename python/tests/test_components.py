@@ -1,6 +1,8 @@
 """The generated functions against the contract they came from."""
 
 import inspect
+from collections.abc import Callable
+from typing import cast
 
 import pytest
 
@@ -61,3 +63,8 @@ def test_none_leaves_an_optional_prop_out() -> None:
 def test_every_schema_keyword_in_the_contract_is_one_the_sdk_runs() -> None:
     used = keywords([entry["propsSchema"] for entry in COMPONENTS.values()])
     assert used <= SUPPORTED_KEYWORDS | ANNOTATIONS
+
+
+def test_progress_gauge_requires_label_value_and_max() -> None:
+    with pytest.raises(TypeError):
+        cast(Callable[..., object], components.ProgressGauge)(state="ready")

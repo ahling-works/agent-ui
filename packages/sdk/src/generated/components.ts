@@ -13,6 +13,33 @@ export interface AccordionProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface ActionBarProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ActionCardProps {
   /** Where the action has got to: offered, working, succeeded, failed, or declined. */
   readonly phase: "declined" | "failed" | "offered" | "succeeded" | "working";
@@ -513,6 +540,33 @@ export interface ChartProps {
   readonly displayMode?: "fullscreen" | "inline" | undefined;
 }
 
+export interface ChatPanelProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface CheckboxProps {
   /** What ticking this box means, e.g. "Include archived documents". */
   readonly label: string;
@@ -556,6 +610,33 @@ export interface CitationChipProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface CitationListProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface ClipboardProps {
   /** Person-visible and accessible name for the value, e.g. "Install command". */
   readonly label: string;
@@ -589,6 +670,33 @@ export interface ClipReviewProps {
   /** What to look for, in one or two sentences. */
   readonly note?: string | undefined;
   /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface CodeBlockProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -737,6 +845,37 @@ export interface DateDurationInputProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface DateRangeProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Start date value for a range. */
+  readonly start?: string | undefined;
+  /** End date value for a range. */
+  readonly end?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface DecisionCardProps {
   /** One plain-language line naming what this decision will do or did. */
   readonly summary: string;
@@ -812,6 +951,33 @@ export interface DestinationBatchPickerProps {
   /** Keep the accepted proposal visible but prevent changes and execution. */
   readonly disabled?: boolean | undefined;
   /** Which designed state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface DetailPanelProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1400,6 +1566,33 @@ export interface MessageThreadProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface MessageViewerProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface MeterProps {
   /** The visible and accessible name of the measurement. */
   readonly label: string;
@@ -1429,6 +1622,33 @@ export interface NavItemProps {
   /** Which level of the sidebar this row belongs to: "rail" for the narrow icon column, "panel" for the wider titled list. Defaults to "panel". */
   readonly level?: "panel" | "rail" | undefined;
   /** Which designed state to render. Use "ready" once the row can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface NotificationCenterProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1528,6 +1748,35 @@ export interface PeoplePickerProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface PermissionGrantProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Stable permission scope identity. */
+  readonly scope?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface PersonProfileProps {
   /** Opaque id of this person, returned in every event. */
   readonly personId: string;
@@ -1572,6 +1821,33 @@ export interface PopoverProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface PreflightReportProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface PresenceStackProps {
   /** The people here now, in the order to show them. Ids must be unique. An empty list draws nothing. */
   readonly people: readonly ({ readonly "detail"?: string | undefined; readonly "id": string; readonly "imageUrl"?: string | undefined; readonly "name": string })[];
@@ -1608,6 +1884,33 @@ export interface ProgressProps {
   /** Whether to print the percentage beside the label. It is hidden while the bar is indeterminate, because there is no figure to print. Defaults to false. */
   readonly showValue?: boolean | undefined;
   /** Which designed state to render. Use "ready" while the work is running. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface ProgressGaugeProps {
+  /** Visible accessible name for the gauge. */
+  readonly label: string;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Current numeric value for the surface. */
+  readonly value: number;
+  /** Positive maximum numeric value for the surface. */
+  readonly max: number;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -1812,6 +2115,33 @@ export interface SearchProgressProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface SearchResultListProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface SectionProps {
   /** Accessible region name. Omit for a section that does not need to be a navigation landmark. */
   readonly label?: string | undefined;
@@ -1986,6 +2316,33 @@ export interface SpacerProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface SparklineProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface SpinnerProps {
   /** What is being waited for, e.g. "Checking your Microsoft 365 connection". Shown beside the dots and read aloud. Must not be blank. */
   readonly label: string;
@@ -2132,6 +2489,33 @@ export interface TagProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface TagsInputProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface TaskEditorProps {
   /** Bounded business task board. Task and checklist ids must be unique. */
   readonly board: { readonly "label": string; readonly "tasks": readonly ({ readonly "checklist"?: readonly ({ readonly "completed": boolean; readonly "id": string; readonly "label": string })[] | undefined; readonly "dueDate"?: null | string | undefined; readonly "id": string; readonly "ownerId"?: null | string | undefined; readonly "status": "blocked" | "completed" | "inProgress" | "notStarted"; readonly "title": string })[] };
@@ -2233,6 +2617,33 @@ export interface TextInputProps {
   /** How the box separates itself from the surface behind it: "default" draws a hairline, "filled" draws no edge at all and lets the fill be the affordance — the treatment a search field in a sidebar or navbar wants. Defaults to "default". */
   readonly variant?: "default" | "filled" | undefined;
   /** Which designed state to render. Use "ready" once the text can be shown. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
+export interface ThreadListProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
@@ -2382,6 +2793,33 @@ export interface TreeViewProps {
   readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
 }
 
+export interface TriageQueueProps {
+  /** Optional short label for the surface. */
+  readonly label?: string | undefined;
+  /** Optional heading for the surface. */
+  readonly title?: string | undefined;
+  /** Optional supporting detail text. */
+  readonly detail?: string | undefined;
+  /** Optional code or content text. */
+  readonly code?: string | undefined;
+  /** Optional language label for code content. */
+  readonly language?: string | undefined;
+  /** Placeholder text for an editable control. */
+  readonly placeholder?: string | undefined;
+  /** Numeric value for the surface. */
+  readonly value?: number | undefined;
+  /** Maximum numeric value for the surface. */
+  readonly max?: number | undefined;
+  /** Items displayed by the surface. */
+  readonly items?: readonly (any)[] | undefined;
+  /** Numeric values displayed by the surface. */
+  readonly values?: readonly (number)[] | undefined;
+  /** Tags displayed by the surface. */
+  readonly tags?: readonly (string)[] | undefined;
+  /** Designed surface state to render. */
+  readonly state: "empty" | "error" | "loading" | "offline" | "ready" | "streaming";
+}
+
 export interface UndoReceiptProps {
   /** What happened, in the action's own words, e.g. "Moved 3 files into Contracts". Never "Action completed" — the name survives into every phase of the receipt. */
   readonly actionSummary: string;
@@ -2470,6 +2908,8 @@ export interface WrapProps {
 export interface ComponentFactories {
   /** Put long detail behind headings a person opens only when they want it, so a summary stays readable and the depth is still one press away. Use it for reference material — what a permission covers, where files are kept, how something was decided — never for a step someone has to complete, which must not be hidden behind a heading. Set multiple when sections are worth comparing side by side; leave it off when reading one at a time is the point. */
   readonly Accordion: ComponentFactory<AccordionProps>;
+  /** A host-owned action strip for primary and secondary actions. */
+  readonly ActionBar: ContainerFactory<ActionBarProps>;
   /**
    * Chrome around one action a person decides on, watches run, or sees finish. Put the explanation of the action in its default slot and the confirm/decline controls in its "actions" slot — this card never supplies its own buttons and emits no confirm event, so the controls always belong to the host. Set phase to "offered" while the decision is still the person's to make. Use this instead of ToolCallCard whenever the confirm control is a product safety boundary.
    * Use when: Frame one action a person decides on, watches run, and sees finish. Reach for this whenever the confirm control is a product safety boundary: the controls stay host-owned light DOM in the "actions" slot, so no failure of the element can remove the gate.
@@ -2554,16 +2994,22 @@ export interface ComponentFactories {
   readonly ChannelMessagePreview: ComponentFactory<ChannelMessagePreviewProps>;
   /** Plot values over categories. Use "line" or "area" for change over time, "bar" to rank or compare, "stacked-bar" for composition, or "pie" for nonnegative parts of a whole. Pie renders each series separately and refuses missing values, nonpositive totals, reference lines or overflowing bounds. Give every series a name — the legend and the table view both read it. Never plot two measures of different scale on one chart: use two charts instead. Signed axis charts extend around zero; missing trailing observations are not zero. Use Left/Right for periods, Up/Down for series and Home/End for endpoints with a single Tab stop per view. Six series is the maximum; fold the rest into "Other". */
   readonly Chart: ComponentFactory<ChartProps>;
+  /** A composable conversation surface with a header, transcript slot, and composer slot. */
+  readonly ChatPanel: ContainerFactory<ChatPanelProps>;
   /** Ask one independent yes/no question and let a person answer it with a tick. Use it when the answer stands on its own — include archived documents, keep the draft — and reach for a RadioGroup instead when exactly one of several answers must be chosen. Put it in the default slot of a Field, which supplies the hint and the error. Set indeterminate when the box stands for a group only some of whose members are selected. It captures a PREFERENCE, never an approval: anything a person must agree to before it happens belongs in an ActionCard, whose controls the host application owns. Form-associated: inside a form a ticked box submits on under the element name attribute and an unticked one submits nothing at all. */
   readonly Checkbox: ComponentFactory<CheckboxProps>;
   /** Ask one question whose answer is one of a known set, and let a person answer it in a single click instead of composing prose. Use it for every enumerable answer in an interview — a weighting, a category, a named pick from a directory. Set multiple to let them choose several. It captures a PREFERENCE, never an approval: anything a person must approve before it happens belongs in an ActionCard, whose confirm and decline controls are the host application's own projected children. Form-associated: inside a form it submits the chosen value under the element name attribute, one entry per chip when multiple is set. */
   readonly ChoiceRow: ComponentFactory<ChoiceRowProps>;
   /** One inline claim marker — a numbered superscript — placed immediately after the sentence it backs, that names the exact source that sentence stands on. Not the same job as SourceChips: SourceChips is the per-answer index of everything read, shown once below the reply; this is the per-claim receipt, one marker per citation, embedded inline in the answer text. Hovering or focusing the marker opens a panel with the source's title, kind, the exact answer statement it backs, any excerpt actually kept from it, and its provenance. Leave source unset when the assistant marked a claim but named no source — the marker still renders and explains why there is nothing to open. Activating an openable marker reports the ordinal and the source url; the host decides what opening it means, this element never navigates. */
   readonly CitationChip: ComponentFactory<CitationChipProps>;
+  /** A compact source list for grounded answers and review. */
+  readonly CitationList: ContainerFactory<CitationListProps>;
   /** Show a labelled plain-text or code-like value and let a person request that the host copy it. The component never writes to the clipboard itself: the host handles permission and failure, then sets copied only after a successful write. Value renders as inert text, never HTML or Markdown. Loading and streaming retain the value but disable copying until it is settled; offline retains the last value with a warning. Do not put secrets in a declarative payload. */
   readonly Clipboard: ComponentFactory<ClipboardProps>;
   /** Compare two frames of the same moment, before and after a change, and mark the point that matters on the after frame. Use it to show a person what a finding looks like so they can decide on it, e.g. a visual regression between two test runs. Name both frames and give each an alt text. Do not use it for a single picture or for more than two frames. */
   readonly ClipReview: ComponentFactory<ClipReviewProps>;
+  /** A readable code or command output block with language labeling. */
+  readonly CodeBlock: ContainerFactory<CodeBlockProps>;
   /**
    * Presents one detected collision: its classification (exact-duplicate, filename-collision, or concurrent-edit), the evidence for that classification, and a fixed pair of named slots for the host's own resolution controls. Never calls Graph, never classifies from evidence itself, and never resolves anything — classification and evidence come from the host, and this element falls back to an error state rather than rendering ready when the classification lacks proven evidence of its own kind. Every resolution control is the host's own light-DOM child (skip/keep-both for exact-duplicate, a separately-named-copy/replace pair for filename-collision, review-difference/overwrite for concurrent-edit), so a blocked or failed element can never remove the gate on a destructive choice.
    * Use when: Use once a host has already detected a collision and needs to show a person the evidence before they choose. Project the two resolution controls the current classification exposes into their named slots, and for concurrent-edit optionally project a comparison, e.g. aui-diff-view, into the "comparison" slot.
@@ -2602,6 +3048,8 @@ export interface ComponentFactories {
   readonly DataGrid: ComponentFactory<DataGridProps>;
   /** Edit a local start, IANA time zone and elapsed duration. Show the resolved start and end, a skipped time, or two occurrences of a repeated time. Report a proposal so the host can validate and commit the schedule. */
   readonly DateDurationInput: ComponentFactory<DateDurationInputProps>;
+  /** A paired start and end date control surface for filtering. */
+  readonly DateRange: ContainerFactory<DateRangeProps>;
   /**
    * The confirm-first gate for a proposed operation: one question, what is proposed, the promise that nothing happens until the host acts, "What will change?" for the detail, then the options. The host owns "decision" and "execution" and projects its confirm/decline controls into the "actions" slot so they remain host-owned light DOM; this element never approves, declines, executes, schedules, or persists the described operation, and emits no event.
    * Use when: Gate one proposed operation behind an explicit human decision, in the order a person already reads it: the question, what changes, the "nothing happens yet" promise, the detail on demand, then the confirm/decline controls. Put the controls in the "actions" slot so they stay host-owned light DOM. Use "execution" once the host starts the work, so a still-running approved decision never has to borrow the decision's own words to describe the run.
@@ -2614,6 +3062,8 @@ export interface ComponentFactories {
   readonly DeckBuilder: ComponentFactory<DeckBuilderProps>;
   /** Change a destination, include or exclude individual files and meetings, page through a bounded batch, and keep the exact accepted item count and explicit action visible. The host retains resolved provider objects and re-prepares every request; this surface reports only opaque keys and never treats a displayed row index as an authority-bearing target. */
   readonly DestinationBatchPicker: ComponentFactory<DestinationBatchPickerProps>;
+  /** A reusable detail surface with title, metadata, and content slots. */
+  readonly DetailPanel: ContainerFactory<DetailPanelProps>;
   /**
    * Put one focused question or task in a modal, anchored nonmodal, or alert dialog. Name what it is about in heading — the task itself, "Rename this workspace", not "Notice" — and put the body in the default slot and the host application's own controls in the "actions" slot. It is CONTROLLED: it never closes itself, it reports Dismissed and the host decides whether open becomes false, so an unsaved answer is never thrown away behind the host's back. Set dismissible only when leaving without answering is a real option. Reach for a Drawer instead when the content is a side panel a person works alongside the page rather than one question that blocks it.
    * Use when: Use modal for one task that blocks the page, anchored for a compact panel beside its trigger, and alert for an urgent or destructive decision. Name the task itself in heading and put the host's own controls in the "actions" slot.
@@ -2716,10 +3166,14 @@ export interface ComponentFactories {
   readonly MessageComposer: ComponentFactory<MessageComposerProps>;
   /** Show an email-style conversation: each message collapsed to sender, snippet and time except the latest, with expand all, folded quoted history, recipients, attachments, and a draft reply. When the draft carries originalText it renders as a before/after comparison. Recipient warnings are rule results the host already evaluated and render as caution or info notes. Bodies render as plain text and are never parsed as markup; a host that wants formatting sanitizes it itself and projects it into slot "body-<index>" (quoted history: "quoted-<index>"). Reply, reply all, forward, edit draft and send draft are request events only; nothing is sent. */
   readonly MessageThread: ContainerFactory<MessageThreadProps, never>;
+  /** A focused message reading surface for chat, email, and activity records. */
+  readonly MessageViewer: ContainerFactory<MessageViewerProps>;
   /** Show a measured quantity against a known upper limit, such as storage used. The track stops at the limit and the reading retains the measured value. */
   readonly Meter: ComponentFactory<MeterProps>;
   /** Offer one place to go in a sidebar, and show whether the reader is already there. Set level "rail" for the narrow icon column and "panel" for the wider titled list beside it — the two draw their active row differently on purpose, so a reader can tell the levels apart. Set active on the one row that matches what is on screen, never on more than one. Use count for how many things are behind the row; it is drawn as a plain number, so if the number needs a noun to make sense ("3 unread") reach for an UnreadDot instead. It reports that a row was chosen and nothing more — the host application decides what choosing it does. Set href only when native link semantics are useful; the component still prevents navigation and reports the activation to the host. Controlled web and Blazor hosts may provide bounded monochrome static SVG through iconSvg; declarative surfaces use the decorative icon string. Both keep the label as the accessible name. */
   readonly NavItem: ComponentFactory<NavItemProps>;
+  /** A grouped notification surface for agent and workspace events. */
+  readonly NotificationCenter: ContainerFactory<NotificationCenterProps>;
   /** Ask for a quantity with a native number field and optional decrement and increment controls. The host owns the value: typing or pressing a step control only requests a clamped next value, and the component never treats that request as accepted. Use help for guidance and error for a rejected value; both are associated with the native input. Form-associated: inside a form it submits its number as a string under the element name attribute, and a value outside min or max is reported as a range error. */
   readonly NumberInput: ComponentFactory<NumberInputProps>;
   /**
@@ -2740,10 +3194,14 @@ export interface ComponentFactories {
    * Do not use when: Do not use it for choices that are not people, or when every candidate fits on screen and can simply be ticked.
    */
   readonly PeoplePicker: ComponentFactory<PeoplePickerProps>;
+  /** A bounded permission request card with an explicit grant event. */
+  readonly PermissionGrant: ContainerFactory<PermissionGrantProps>;
   /** Show one person from a directory: portrait with presence, name, job title, department, and the ways to reach them. Use variant "compact" for a row in a people list (its name opens the full profile) and "expanded" for a detail panel, which adds the manager chain as a breadcrumb up the organization, group and team membership with a "+N" overflow, and recently shared items with their source. Give managers nearest-first. Every control reports opaque ids only — the host opens people and items and starts a chat, call, or email. */
   readonly PersonProfile: ComponentFactory<PersonProfileProps>;
   /** Hang a small panel off the thing it belongs to — a detail card, a filter pad, a short form — without blocking the page behind it. Put the contents in the default slot and place the element right after whatever it points at; placement says which side of that anchor it opens on. It is CONTROLLED: it never closes itself, it reports Dismissed and the host decides whether open becomes false, so a half-filled panel is never thrown away behind the host's back. Set dismissible so Escape and a press outside can ask. Reach for a Dialog instead when the question must block everything else, and for a Menu when the panel is a list of actions to pick from. */
   readonly Popover: ContainerFactory<PopoverProps>;
+  /** A checklist report for approvals, permissions, and readiness checks. */
+  readonly PreflightReport: ContainerFactory<PreflightReportProps>;
   /**
    * Show who is here right now, such as the people with this page or document open, as a small stack of overlapping avatars. After the first few it says "+N". Pressing it opens a list with every name and, if given, what each person is doing. Send a new people list whenever someone joins or leaves; changes are not announced. With nobody here it draws nothing. A remote picture loads only after the host approves it, exactly as in Avatar.
    * Use when: Use it in the header of something several people can have open at once.
@@ -2754,6 +3212,8 @@ export interface ComponentFactories {
   readonly ProcessMap: ComponentFactory<ProcessMapProps>;
   /** Say how far along one piece of work is, and name the work. Set value to the amount done and max to what counts as finished; leave value null when the work is running but nobody can say how much is left — the bar then reports itself as indeterminate instead of claiming zero, which is the most common way a progress bar lies. Always give it a label describing the work — "Copying your SharePoint files", not "Loading" — because a progress bar takes its name only from that label. Turn showValue on when the exact figure matters, and use tone "warning" or "danger" when the number itself is bad news. If nothing is being counted at all, use a Spinner instead. */
   readonly Progress: ComponentFactory<ProgressProps>;
+  /** A labeled determinate progress gauge with accessible range semantics. */
+  readonly ProgressGauge: ContainerFactory<ProgressGaugeProps>;
   /**
    * Take what a person writes, however many lines it runs to, and report it when they are done. Enter reports it; Shift+Enter starts a new line; the box grows with the text and then scrolls rather than pushing the conversation off the screen. Set busy while the last thing submitted is still being worked on — the control keeps its words and stays reachable. Put host affordances such as knowledge or model pickers in the "toolbar" slot, attachment chips in "attachments", and a decorative noninteractive icon in "send-glyph"; they sit on the same object as the text. Controlled hosts may forward stable test IDs to the actual textarea and send button. Use disclaimer for the one quiet line a reader has to be told. It reports text and nothing else: a step a person must agree to before it happens belongs in an ActionCard.
    * Use when: Give a person the place they write the next message, however many lines it runs to. Set busy while the last submission is still being worked on, and put attach, knowledge or model pickers in the "toolbar" slot.
@@ -2796,6 +3256,8 @@ export interface ComponentFactories {
    * Do not use when: Do not invent a percentage: there is no "value" prop, and a host with no per-step progress event should stay indeterminate. Do not use it once real, incremental progress exists — reach for ActivityLine or Progress instead. It never calls anything itself: "cancel" only reports that a person asked to stop, and the host decides whether "outcome" moves to "cancelled".
    */
   readonly SearchProgress: ComponentFactory<SearchProgressProps>;
+  /** A result list for retrieval, discovery, and source review. */
+  readonly SearchResultList: ContainerFactory<SearchResultListProps>;
   /** Group related catalog components in a native section. Include a Heading to name the content. Give the section a label when it should be a landmark. */
   readonly Section: ContainerFactory<SectionProps, never>;
   /**
@@ -2836,6 +3298,8 @@ export interface ComponentFactories {
   readonly SourceChips: ComponentFactory<SourceChipsProps>;
   /** Reserve or absorb empty room between items in Flex, Stack, or another flex layout without adding visual or accessibility semantics. Leave grow on to push later items to the far edge; turn it off for a fixed token-sized gap. Set axis to "inline" in a row and "block" in a column. Size is constrained to the shared space scale, so use Stack gap for repeated even spacing and Spacer only when one deliberate stretch or break is needed. */
   readonly Spacer: ComponentFactory<SpacerProps>;
+  /** A compact inline trend visualization using an SVG path. */
+  readonly Sparkline: ContainerFactory<SparklineProps>;
   /** Say that something is running and name what it is. Always give it a label describing the work — "Checking your Microsoft 365 connection", not "Loading" — because the label is the only part a screen reader hears and the only part that tells a person whether the wait is theirs to worry about. Use size "sm" beside a line of text, "md" inside a card, "lg" for a whole surface. If the wait replaces content that will arrive in a known shape, use a Skeleton instead so the layout does not jump. */
   readonly Spinner: ComponentFactory<SpinnerProps>;
   /** Split a surface into two panes with a draggable seam between them — a sidebar beside a conversation, a list beside the item it selects. Put the resizable pane in the primary slot and the one that takes the remaining space in the secondary slot, and give primaryWidth its current width in pixels. Use handleEdge "leading" when the resizable pane is on the left and "trailing" when it is on the right. Set collapsed to show that pane as a fixed icon rail instead; the rail is deliberately not draggable. It is CONTROLLED: it reports Resized and CollapsedChanged and never changes its own layout, so what is on screen can never disagree with what the host stored. Reach for ResizeHandle alone when the panes are already laid out and only the seam is missing. */
@@ -2872,6 +3336,8 @@ export interface ComponentFactories {
   readonly Tabs: ContainerFactory<TabsProps>;
   /** File the thing beside it under one static word — a skill, a category, a topic, a keyword. Use it for content that does not change while a person looks at it: "Excel", "Q3", "Onboarding". It has no tone and no glyph on purpose. If the word reports a state something is currently in, use a StatusPill; if it is a status worth reading as good, urgent or wrong, use a Badge. Tags are meant to be shown many at a time in a wrapping row, and they stay top-aligned so a row wrapping to three lines never drags the label beside it down. Use variant for weight and size for the density around it. It is a label, not a control — nothing here can be pressed; wrap one in a Button if the tag has to be removable. */
   readonly Tag: ComponentFactory<TagProps>;
+  /** A tokenized tag editor that reports add and remove intents. */
+  readonly TagsInput: ContainerFactory<TagsInputProps>;
   /** Edit host-controlled business tasks before a provider mutation. Keep the selected task visible while adjusting its workflow status, owner, due date and checklist. A compact status-grouped task board supports pointer and keyboard selection without drag-and-drop. This is a business record editor; use TaskList for read-only agent execution plans. The host validates every request and owns all provider calls, saving and confirmation. */
   readonly TaskEditor: ComponentFactory<TaskEditorProps>;
   /** Show a host-controlled, read-only list of agent tasks with stable identity, ownership, status, and optional known progress. Set current to the single active task id; it wins over stale task-level current statuses. Large plans retain the host array and order while rendering a bounded window around the active task, with omitted context named. Streaming announces fresh changes after mount, including changes outside that window, in bounded batches. This component never starts work or emits actions. */
@@ -2884,6 +3350,8 @@ export interface ComponentFactories {
   readonly Textarea: ComponentFactory<TextareaProps>;
   /** Take one line of text from a person. Put it in the default slot of a Field, which supplies the visible label, hint and error, and give this control the same words as that label — a control has to carry its own accessible name. It reports each change through InputChanged for live search. Use CommitRequested for inline rename or other edits that need native change/blur or Enter, and CancelRequested for Escape. Requests carry value and reason; they do not accept, save or revert host state. Ignore commit requests until the host validates the draft. InputId, DescribedBy, Autocomplete and Spellcheck target the actual input; description IDs must belong to the host tree. Use readOnly for a value worth showing and copying but not changing. Put an icon, a unit or a clear control in the "leading" or "trailing" slot and it sits inside the box rather than beside it; reach for variant "filled" on a search field in chrome that is already busy, where the fill alone is affordance enough. Form-associated: inside a form it submits its text under the element name attribute, and required on the element makes an empty box valueMissing. */
   readonly TextInput: ContainerFactory<TextInputProps>;
+  /** A selectable list of conversations or work threads. */
+  readonly ThreadList: ContainerFactory<ThreadListProps>;
   /** Show a read-only chronological record of what happened, when, and who or what caused it. Send entries in the exact order a person should read them — normally newest-first for live agent work, so the newest event appears at the top. Every entry needs stable id, title, and at values. Make title say the event in words; tone is only a secondary visual signal. Use state "streaming" while events are arriving: new entries are announced politely one at a time, while initial history is not. Rendering stays at the newest bounded window and names how much earlier history remains outside the view. It is display-only and emits no actions. */
   readonly Timeline: ComponentFactory<TimelineProps>;
   /**
@@ -2920,6 +3388,8 @@ export interface ComponentFactories {
   readonly Treemap: ComponentFactory<TreemapProps>;
   /** A keyboard-navigable WAI-ARIA tree of host-supplied nodes with lazy children, single or multiple selection, type-ahead, per-kind icons, and disabled nodes that say why. Opening a branch with unknown children emits aui-tree-view-expand-changed; the host appends children (flat, naming parentKey) or sets a per-branch loading or error status. It never fetches. */
   readonly TreeView: ComponentFactory<TreeViewProps>;
+  /** A work queue for prioritizing items that need human attention. */
+  readonly TriageQueue: ContainerFactory<TriageQueueProps>;
   /**
    * State a completed action and offer its reversal for exactly as long as the reversal is genuinely available. Put actionSummary in the action's own words — "Moved 3 files into Contracts", never "Action completed" — and keep it on screen in every phase; only the offer to undo changes, never the fact that it happened. Set phase to "reversible" only while the host still holds a working reversal handle, and project the undo control into the "actions" slot, which renders only in that phase. This element never calls Graph or any network, never reverses anything itself, and owns no timer: it never expires its own receipt, because availability is host-declared state, not a clock this element keeps.
    * Use when: Report a completed, durable action whose reversal may or may not still be open, and let a person request it while it is. Use this instead of Toast the moment "it can still be undone" is a fact worth keeping on screen rather than a message that may be dismissed.
@@ -2942,6 +3412,7 @@ export type ComponentName = keyof ComponentFactories;
 
 export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Accordion',
+  'ActionBar',
   'ActionCard',
   'ActivityLine',
   'AgentForm',
@@ -2970,11 +3441,14 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'ChangePreview',
   'ChannelMessagePreview',
   'Chart',
+  'ChatPanel',
   'Checkbox',
   'ChoiceRow',
   'CitationChip',
+  'CitationList',
   'Clipboard',
   'ClipReview',
+  'CodeBlock',
   'CollisionResolver',
   'Combobox',
   'CommandPalette',
@@ -2984,10 +3458,12 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Countdown',
   'DataGrid',
   'DateDurationInput',
+  'DateRange',
   'DecisionCard',
   'DecisionLog',
   'DeckBuilder',
   'DestinationBatchPicker',
+  'DetailPanel',
   'Dialog',
   'DiffView',
   'Disclosure',
@@ -3023,19 +3499,24 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'Menu',
   'MessageComposer',
   'MessageThread',
+  'MessageViewer',
   'Meter',
   'NavItem',
+  'NotificationCenter',
   'NumberInput',
   'OptionCards',
   'OutputTray',
   'PageHeader',
   'Pagination',
   'PeoplePicker',
+  'PermissionGrant',
   'PersonProfile',
   'Popover',
+  'PreflightReport',
   'PresenceStack',
   'ProcessMap',
   'Progress',
+  'ProgressGauge',
   'PromptComposer',
   'QuickPromptChips',
   'RadioGroup',
@@ -3049,6 +3530,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'RichComposer',
   'ScheduleGrid',
   'SearchProgress',
+  'SearchResultList',
   'Section',
   'SectionIndex',
   'SegmentedControl',
@@ -3061,6 +3543,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'SortableList',
   'SourceChips',
   'Spacer',
+  'Sparkline',
   'Spinner',
   'SplitShell',
   'Stack',
@@ -3073,12 +3556,14 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'SurfaceShell',
   'Tabs',
   'Tag',
+  'TagsInput',
   'TaskEditor',
   'TaskList',
   'TerminalOutput',
   'Text',
   'Textarea',
   'TextInput',
+  'ThreadList',
   'Timeline',
   'Toast',
   'Toggle',
@@ -3089,6 +3574,7 @@ export const COMPONENT_NAMES: readonly ComponentName[] = [
   'TranscriptViewer',
   'Treemap',
   'TreeView',
+  'TriageQueue',
   'UndoReceipt',
   'UnreadDot',
   'UserCard',

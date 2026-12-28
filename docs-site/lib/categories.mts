@@ -13,7 +13,7 @@ export const CATEGORIES = [
     id: 'agent',
     label: 'Agent surfaces',
     blurb: 'What an agent run looks like while it happens: transcript, streamed text, reasoning, tool calls, approvals, interrupts, tasks, sources, artifacts.',
-    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'AnchoredComments', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown', 'ClipReview'],
+    members: ['Transcript', 'StreamingText', 'ReasoningPanel', 'ToolCallCard', 'ApprovalCard', 'InterruptPrompt', 'ActionCard', 'ActivityLine', 'TaskList', 'SourceChips', 'ArtifactPreview', 'OutputTray', 'AppHost', 'StatePanel', 'PromptComposer', 'Callout', 'HonestState', 'AgentForm', 'CitationChip', 'AnswerCard', 'SearchProgress', 'DecisionCard', 'SendCard', 'MessageThread', 'AnchoredComments', 'ChannelMessagePreview', 'SuggestedActions', 'QuickPromptChips', 'RichComposer', 'ConversationMap', 'TerminalOutput', 'AudioPlayback', 'LiveFrame', 'Markdown', 'ClipReview', 'ChatPanel', 'CitationList', 'MessageViewer', 'NotificationCenter', 'PermissionGrant', 'PreflightReport', 'SearchResultList', 'ThreadList', 'TriageQueue'],
   },
   {
     id: 'layout',
@@ -37,19 +37,19 @@ export const CATEGORIES = [
     id: 'forms',
     label: 'Forms and input',
     blurb: 'Every way a person answers: fields, text, numbers, choices, toggles, sliders, files, filters, the button.',
-    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'SegmentedControl', 'OptionCards', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector'],
+    members: ['Field', 'FieldGroup', 'Combobox', 'PeoplePicker', 'TextInput', 'InlineEdit', 'Textarea', 'NumberInput', 'DateDurationInput', 'Calendar', 'Select', 'Checkbox', 'RadioGroup', 'SegmentedControl', 'OptionCards', 'Toggle', 'Slider', 'FileUpload', 'ChoiceRow', 'DestinationBatchPicker', 'FilingDestination', 'FilterBar', 'Button', 'Toolbar', 'AvailabilityPicker', 'MessageComposer', 'RecordEditor', 'TaskEditor', 'AttachmentChip', 'ItemSelector', 'DateRange', 'TagsInput'],
   },
   {
     id: 'status',
     label: 'Status and feedback',
     blurb: 'One word or one line about the state of a thing: badges, pills, dots, avatars, banners, toasts, empty and loading states, progress.',
-    members: ['Badge', 'Tag', 'StatusPill', 'ControlTile', 'UnreadDot', 'Avatar', 'PresenceStack', 'Eyebrow', 'Banner', 'Toast', 'AttentionList', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress', 'Countdown'],
+    members: ['Badge', 'Tag', 'StatusPill', 'ControlTile', 'UnreadDot', 'Avatar', 'PresenceStack', 'Eyebrow', 'Banner', 'Toast', 'AttentionList', 'UndoReceipt', 'CapabilityChecklist', 'EmptyState', 'Skeleton', 'Spinner', 'Progress', 'Countdown', 'ProgressGauge', 'Sparkline'],
   },
   {
     id: 'overlays',
     label: 'Overlays',
     blurb: 'Layers over or beside the page: modal dialogs, docked drawers, a full-bleed canvas, anchored popovers and tooltips.',
-    members: ['Dialog', 'Drawer', 'Canvas', 'Popover', 'Tooltip'],
+    members: ['Dialog', 'Drawer', 'Canvas', 'Popover', 'Tooltip', 'ActionBar', 'CodeBlock', 'DetailPanel'],
   },
 ];
 
