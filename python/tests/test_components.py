@@ -65,4 +65,4 @@ def test_every_schema_keyword_in_the_contract_is_one_the_sdk_runs() -> None:
 
 def test_progress_gauge_requires_label_value_and_max() -> None:
     with pytest.raises(TypeError):
-        components.ProgressGauge(state="ready")
+        getattr(components, "ProgressGauge")(state="ready")
