@@ -3,7 +3,7 @@ import { customElement } from 'lit/decorators.js';
 import { literal } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
 import type { SurfaceState } from '../../states.js';
-import type { SurfaceStateCopy } from '../../surface-element.js';
+import { renderArrivingLayout, type SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
 import { WORKFLOW_ENTRY, workflowRenderer } from '../../workflow/entry.js';
 import { readText } from '../../workflow/items.js';
@@ -28,19 +28,30 @@ export class PrivilegeBanner extends WorkflowSurface {
 
   private renderNotice(content: TemplateResult): TemplateResult {
     return html`<div class="root notice" part="root" role="note" aria-label=${this.surfaceName}>
-      ${content}
+      ${this.renderStatus()}${content}
     </div>`;
   }
 
-  protected override renderReady(): TemplateResult {
-    return this.renderNotice(html`${this.renderHeader()}${this.renderBody()}`);
+  private renderContent(): TemplateResult {
+    return html`${this.renderHeading()}${this.renderBody()}`;
   }
 
-  /** The base class shows these three states without the ready layout, so the marking has to join them. */
+  protected override renderReady(): TemplateResult {
+    return this.renderNotice(this.renderContent());
+  }
+
+  /** Loading keeps the box of the content only, so the marking stays readable above it. */
+  private renderArriving(): TemplateResult {
+    return this.renderNotice(html`<div class="arriving">
+      ${renderArrivingLayout('loading', this.renderContent(), this.renderStateBlock('loading'), true)}
+    </div>`);
+  }
+
+  /** The base class shows these three states without the marking, so it has to join them. */
   protected override renderStateView(kind: SurfaceState): TemplateResult {
+    if (kind === 'loading' && this.reservesReadyBox) return this.renderArriving();
     const view = super.renderStateView(kind);
-    if (kind !== 'loading' && kind !== 'empty' && kind !== 'error') return view;
-    return this.renderNotice(html`${this.renderStatus()}${view}`);
+    return kind === 'loading' || kind === 'empty' || kind === 'error' ? this.renderNotice(view) : view;
   }
 }
 

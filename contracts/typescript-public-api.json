@@ -146,7 +146,7 @@
         },
         "./components/access-review": {
           "declaration": "dist/components/access-review/access-review.d.ts",
-          "sha256": "a37f3f498461297cfc95d9940872161ef92dac549eb4ed8cbc796773a0c17e1a",
+          "sha256": "b05555f01c158ea079d79906ac5c398a737974a5a065f91d03f596f50e74d408",
           "files": [
             "dist/components/access-review/access-review.d.ts",
             "dist/states.d.ts",
@@ -218,7 +218,7 @@
         },
         "./components/appointment-board": {
           "declaration": "dist/components/appointment-board/appointment-board.d.ts",
-          "sha256": "c36470fcde91e6d0bbe09fbc0425b7e1ef7db7b928505786e6376c5e8f12df7c",
+          "sha256": "56134bac08d8fc1c5000a23ad322317d5b41c625d480161aa40ef0b974620aaf",
           "files": [
             "dist/components/appointment-board/appointment-board.d.ts",
             "dist/states.d.ts",
@@ -237,7 +237,7 @@
         },
         "./components/approval-matrix": {
           "declaration": "dist/components/approval-matrix/approval-matrix.d.ts",
-          "sha256": "decd8fc3159db376dcf1169287a6f85ddc7bd830659e8ca69eae38f229f85abd",
+          "sha256": "eebd97f9e8b25c5af7fca8d12f5e479a3bbae6b6bdb7d28f8bf99b7a644198a9",
           "files": [
             "dist/components/approval-matrix/approval-matrix.d.ts",
             "dist/states.d.ts",
@@ -294,7 +294,7 @@
         },
         "./components/automation-run": {
           "declaration": "dist/components/automation-run/automation-run.d.ts",
-          "sha256": "4dfe501aa74e06ecb21ca7b9f566402181e1dbd944b64550dd2206e3aa7f991c",
+          "sha256": "af1a02c54df8bb4be106a26092717b620a1075cbcedb3059f58e1ea3f7653fa0",
           "files": [
             "dist/components/automation-run/automation-run.d.ts",
             "dist/states.d.ts",
@@ -358,7 +358,7 @@
         },
         "./components/budget-variance": {
           "declaration": "dist/components/budget-variance/budget-variance.d.ts",
-          "sha256": "39c9683f68a251707c65312d69e95bcfd5a169fb6ac0c64dd6274b4173cfc2a5",
+          "sha256": "783a94fa3cfa9de5a0b6c5eb88ad695c7e1b4bb9a1f09b44de54ded6d85891a1",
           "files": [
             "dist/components/budget-variance/budget-variance.d.ts",
             "dist/states.d.ts",
@@ -423,7 +423,7 @@
         },
         "./components/care-plan": {
           "declaration": "dist/components/care-plan/care-plan.d.ts",
-          "sha256": "5557eb9383e79305d64f82cee625faa9a365c89ddc574f6ae1d4a59e2f8a456a",
+          "sha256": "359e654db1b1f1857ce52ccd4462a9b006eba1058824f4a0bf2d588fa05a0387",
           "files": [
             "dist/components/care-plan/care-plan.d.ts",
             "dist/states.d.ts",
@@ -434,7 +434,7 @@
         },
         "./components/case-timeline": {
           "declaration": "dist/components/case-timeline/case-timeline.d.ts",
-          "sha256": "5446caff4faf08cea0666023412a6c664c01c22ed077bdf3e261cf8b681136b7",
+          "sha256": "c2f345e39ad2e73457a29332a7ea10466c1ff2991362287d0e532598e97c8ea3",
           "files": [
             "dist/components/case-timeline/case-timeline.d.ts",
             "dist/states.d.ts",
@@ -445,7 +445,7 @@
         },
         "./components/cashflow-chart": {
           "declaration": "dist/components/cashflow-chart/cashflow-chart.d.ts",
-          "sha256": "2fddfa0efa2ba61f2e04b38b980ee4f2b1166186f82bee7172b59f3d58866034",
+          "sha256": "ce0e5899277ff550c7a6cf6f526dbe6dc43ee363270f72cce41b5d1bf43537c3",
           "files": [
             "dist/components/cashflow-chart/cashflow-chart.d.ts",
             "dist/states.d.ts",
@@ -515,7 +515,7 @@
         },
         "./components/clause-review": {
           "declaration": "dist/components/clause-review/clause-review.d.ts",
-          "sha256": "ea11c48832d5d510c053b3360c2c163a4b68ddb8fdd2ce80edb523731b876323",
+          "sha256": "7d977623ef0b2594462f1f1d8bc912c1122b7f88d864e32e22ea541b06ba9f2e",
           "files": [
             "dist/components/clause-review/clause-review.d.ts",
             "dist/states.d.ts",
@@ -526,7 +526,7 @@
         },
         "./components/clinical-timeline": {
           "declaration": "dist/components/clinical-timeline/clinical-timeline.d.ts",
-          "sha256": "4d6ffd19a7ef3808fc4bdb6a29496ae213a8b493e450cbf719757819a284ee74",
+          "sha256": "5b91f8cecf8b930cb832c615926f32c0fe82a5b6d5cfe30e932fe04b1c3431a9",
           "files": [
             "dist/components/clinical-timeline/clinical-timeline.d.ts",
             "dist/states.d.ts",
@@ -624,7 +624,7 @@
         },
         "./components/data-quality-report": {
           "declaration": "dist/components/data-quality-report/data-quality-report.d.ts",
-          "sha256": "48fa9904157795cbf59bdc4a6faa4e777504a97ae914eb53162613137c82451b",
+          "sha256": "3f10ec4dda6dc18375ca4f0bdb05568b08f3441c14c2eceb7cdabc151a454f77",
           "files": [
             "dist/components/data-quality-report/data-quality-report.d.ts",
             "dist/states.d.ts",
@@ -662,7 +662,7 @@
         },
         "./components/decision-log-panel": {
           "declaration": "dist/components/decision-log-panel/decision-log-panel.d.ts",
-          "sha256": "9483fcfd7d627e66a546e6c65a1b56d9706a7e69fc03324240ff69c7da5763c2",
+          "sha256": "74cb47c551e26a4fefe58941b05554091ab0de23f0600db00fc6bf626be131de",
           "files": [
             "dist/components/decision-log-panel/decision-log-panel.d.ts",
             "dist/states.d.ts",
@@ -683,7 +683,7 @@
         },
         "./components/delivery-proof": {
           "declaration": "dist/components/delivery-proof/delivery-proof.d.ts",
-          "sha256": "f7e3dee3b889cdcbc742fea7a68c76af7d48d87bc0eff35cd2a2c49f2c5adad3",
+          "sha256": "261b3aa08723649bafc4f3c2bee49994c61683becfd7d29234f52a8c46885dae",
           "files": [
             "dist/components/delivery-proof/delivery-proof.d.ts",
             "dist/states.d.ts",
@@ -738,7 +738,7 @@
         },
         "./components/document-review": {
           "declaration": "dist/components/document-review/document-review.d.ts",
-          "sha256": "cb4c6d6546841d9eedf244a0bf0f8718efb455fd63641e0d76566ea702c3d824",
+          "sha256": "34aa32409f236054c635d43d962c260179fbf6ca1c4fb150569e7965cedf7659",
           "files": [
             "dist/components/document-review/document-review.d.ts",
             "dist/states.d.ts",
@@ -767,7 +767,7 @@
         },
         "./components/evidence-list": {
           "declaration": "dist/components/evidence-list/evidence-list.d.ts",
-          "sha256": "04aabc0d18c4342b21d199769f09dffe30194cf2f538c2117e0a44a9418a5c18",
+          "sha256": "da70d32837f6b88d4902d952ec2b0a731aed807c8f036d51a314dc7f553f9bd7",
           "files": [
             "dist/components/evidence-list/evidence-list.d.ts",
             "dist/states.d.ts",
@@ -859,7 +859,7 @@
         },
         "./components/form-builder": {
           "declaration": "dist/components/form-builder/form-builder.d.ts",
-          "sha256": "e0dbda5e9370e425e8a3b664a1b0da6fc612baf246957bb03588f4a94e64eeff",
+          "sha256": "fd6dfc1163df9fbd81d554f979d33fa0bce6e217ff9a83d0bf9b03fee1dbe22f",
           "files": [
             "dist/components/form-builder/form-builder.d.ts",
             "dist/states.d.ts",
@@ -888,7 +888,7 @@
         },
         "./components/handoff-brief": {
           "declaration": "dist/components/handoff-brief/handoff-brief.d.ts",
-          "sha256": "567b9ffb44c50e8f4876fd534f8138e1d649dc535cf5d272541f99f511db6f0f",
+          "sha256": "ade102ddedd8b4a43137845b3b3f55e9954af277e593f5059ab8eb878cfcf695",
           "files": [
             "dist/components/handoff-brief/handoff-brief.d.ts",
             "dist/states.d.ts",
@@ -936,7 +936,7 @@
         },
         "./components/integration-health": {
           "declaration": "dist/components/integration-health/integration-health.d.ts",
-          "sha256": "76af950fc8c421e855deb8e48e99bd0feb8c9aedf1658dce5e0b3a8c881e9e35",
+          "sha256": "f9c36115cc8dd4c4c3ac68c7a2cda8a04326209feb3a9f2d113ee4ffa91b4065",
           "files": [
             "dist/components/integration-health/integration-health.d.ts",
             "dist/states.d.ts",
@@ -956,7 +956,7 @@
         },
         "./components/inventory-heatmap": {
           "declaration": "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
-          "sha256": "167a83d6bfe1040ea65dba3119ba012e231ec95a2b32d88f54a63e77581d53dd",
+          "sha256": "83c51164064d7ecb1f2584347486e7404d328a75cba7388006f97fa8e41b743f",
           "files": [
             "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
             "dist/states.d.ts",
@@ -967,7 +967,7 @@
         },
         "./components/invoice-review": {
           "declaration": "dist/components/invoice-review/invoice-review.d.ts",
-          "sha256": "b7eae24aae0c3528fe3977a1c79fb87346f40805328ddc56b2791f71ab92bcb5",
+          "sha256": "be7208e00b1392a707dc32a551a95be18f28cc100b349e3c42b23cabffa3d944",
           "files": [
             "dist/components/invoice-review/invoice-review.d.ts",
             "dist/states.d.ts",
@@ -987,7 +987,7 @@
         },
         "./components/jobsite-daily-log": {
           "declaration": "dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
-          "sha256": "4725d6da481dfb622258816e18b666cf623230ffc80440b5a3bd805dd30335d7",
+          "sha256": "3f4d9dbeb24741911eb4c09c03fe3db920611a23234fe156b9b3fe6762e37d6e",
           "files": [
             "dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
             "dist/states.d.ts",
@@ -1015,7 +1015,7 @@
         },
         "./components/knowledge-search": {
           "declaration": "dist/components/knowledge-search/knowledge-search.d.ts",
-          "sha256": "44a7584bb82ca0a44d17f7411b4d46b13882dcb3bf01a64671e2d499e99e1689",
+          "sha256": "33775b7b04634b0688cb5a4f7dcacda214c010ec21364e2e6893e17ce87502ed",
           "files": [
             "dist/components/knowledge-search/knowledge-search.d.ts",
             "dist/states.d.ts",
@@ -1026,7 +1026,7 @@
         },
         "./components/ledger-table": {
           "declaration": "dist/components/ledger-table/ledger-table.d.ts",
-          "sha256": "40ec7ff169be19bed8dc83228db9d90d46f3ceb1e1662a166d8b46596f260996",
+          "sha256": "116de11c8f19b59a014cd3b35420657a78b62c1064831d12af09f2d8ef3ddfab",
           "files": [
             "dist/components/ledger-table/ledger-table.d.ts",
             "dist/states.d.ts",
@@ -1064,7 +1064,7 @@
         },
         "./components/matter-overview": {
           "declaration": "dist/components/matter-overview/matter-overview.d.ts",
-          "sha256": "8ba6ba1021e8e7fa7ca3d35f25f3ec8fb0dbe7752e52423438617235c1dd0155",
+          "sha256": "f721417a49b6da98b04e77ed59b43c95ea4b592c3eca75b3480cdaebd0714651",
           "files": [
             "dist/components/matter-overview/matter-overview.d.ts",
             "dist/states.d.ts",
@@ -1083,7 +1083,7 @@
         },
         "./components/medication-list": {
           "declaration": "dist/components/medication-list/medication-list.d.ts",
-          "sha256": "f68cb023273147ef2f08cfdc62593ec616ac5dca5879551aa6fd581731f0da17",
+          "sha256": "775c643ef84625e8ccb3f2165c68943d08cc0c97c12d1e97aefb6769eb7ad63a",
           "files": [
             "dist/components/medication-list/medication-list.d.ts",
             "dist/states.d.ts",
@@ -1094,7 +1094,7 @@
         },
         "./components/meeting-agenda": {
           "declaration": "dist/components/meeting-agenda/meeting-agenda.d.ts",
-          "sha256": "c204b4605ccc84eb4c1f9bd05e66ef20536250b1f10d22641dd13416b912ea2b",
+          "sha256": "4d360c70f70d839745a56106728c3f47c8a23c9c76f377fba09069cad059e3e5",
           "files": [
             "dist/components/meeting-agenda/meeting-agenda.d.ts",
             "dist/states.d.ts",
@@ -1177,7 +1177,7 @@
         },
         "./components/notification-preferences": {
           "declaration": "dist/components/notification-preferences/notification-preferences.d.ts",
-          "sha256": "97efd86095ec209ac8d30492bf73478553444ed29ae38efceda7c4f52814d85c",
+          "sha256": "033119cfa7581e6bd00fb4bb7c1cf72cbbe367a1e99487c773b013d518c7949b",
           "files": [
             "dist/components/notification-preferences/notification-preferences.d.ts",
             "dist/states.d.ts",
@@ -1205,7 +1205,7 @@
         },
         "./components/org-directory": {
           "declaration": "dist/components/org-directory/org-directory.d.ts",
-          "sha256": "3cd2dbcca337777a828d5d5a4c1b720330df09a894110e26f04eec51b0816303",
+          "sha256": "e2d44e1190804f2b36bab3b0edc4a1c65e6fda4337091b3bf075043455c2b44e",
           "files": [
             "dist/components/org-directory/org-directory.d.ts",
             "dist/states.d.ts",
@@ -1244,7 +1244,7 @@
         },
         "./components/patient-summary": {
           "declaration": "dist/components/patient-summary/patient-summary.d.ts",
-          "sha256": "de510c389b3da89adee8455aabe5fefd175411fcdb3020fad3a41efef0d79477",
+          "sha256": "eebd753a8cdf2e7c30becf8a1a3a67fecf0c9acfee695f6ed13d357fa5711c3f",
           "files": [
             "dist/components/patient-summary/patient-summary.d.ts",
             "dist/states.d.ts",
@@ -1273,7 +1273,7 @@
         },
         "./components/policy-acknowledgment": {
           "declaration": "dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
-          "sha256": "961e01b38a4a14a55d891b1dbc6abedc4d31194c4c1d383680c863f0d02d8877",
+          "sha256": "0d2a9a5ee3351016735a27949dd157b541923e6186cfcd57ff39cac3e26d46d8",
           "files": [
             "dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
             "dist/states.d.ts",
@@ -1293,7 +1293,7 @@
         },
         "./components/portfolio-overview": {
           "declaration": "dist/components/portfolio-overview/portfolio-overview.d.ts",
-          "sha256": "63696da51ef580244884159cde9ca19929b9273422e00c58d55eb1744cac2bd7",
+          "sha256": "ba159de74bf66eb20346386db7d353f8b9cb80594a80bc24729b890f436031c7",
           "files": [
             "dist/components/portfolio-overview/portfolio-overview.d.ts",
             "dist/states.d.ts",
@@ -1312,7 +1312,7 @@
         },
         "./components/privilege-banner": {
           "declaration": "dist/components/privilege-banner/privilege-banner.d.ts",
-          "sha256": "0ca05e0198c589734b62c555498a1b7a5937ab8c09f83026595f9cd68cf5e946",
+          "sha256": "6c5ae72d472dc4365e078a30495470ee595e13d876bddfd95697262a1ee06286",
           "files": [
             "dist/components/privilege-banner/privilege-banner.d.ts",
             "dist/states.d.ts",
@@ -1332,7 +1332,7 @@
         },
         "./components/production-board": {
           "declaration": "dist/components/production-board/production-board.d.ts",
-          "sha256": "13f4229a5fd9808656856f181b2a31415e82dfaae3e6958aadedb7a18cc15120",
+          "sha256": "3ec7defde581775608de3de72e06484056ddb7e644169c091db6bb0608421317",
           "files": [
             "dist/components/production-board/production-board.d.ts",
             "dist/states.d.ts",
@@ -1352,7 +1352,7 @@
         },
         "./components/project-status": {
           "declaration": "dist/components/project-status/project-status.d.ts",
-          "sha256": "19a7b935d8bba827d1f170b055756f5f40a8ce4998a2c4f601d3e139bc29a813",
+          "sha256": "03a82e1332d7e18e2ffa6b085a3baad1cf29bb398f50dc1bc2e59aa4c91635e8",
           "files": [
             "dist/components/project-status/project-status.d.ts",
             "dist/states.d.ts",
@@ -1372,7 +1372,7 @@
         },
         "./components/punch-list": {
           "declaration": "dist/components/punch-list/punch-list.d.ts",
-          "sha256": "0ed9b000dfb01d199629b35a643e2d9d00ec2d208d8ec389597f540fd3c87d4e",
+          "sha256": "4c0e64795ce4515f37297eebc92342de872aacee98b40ab9059ea810d1d71288",
           "files": [
             "dist/components/punch-list/punch-list.d.ts",
             "dist/states.d.ts",
@@ -1455,7 +1455,7 @@
         },
         "./components/research-brief": {
           "declaration": "dist/components/research-brief/research-brief.d.ts",
-          "sha256": "a638cc7c9b42fd2e414c6a5b36ac19cc41e68a0d5f85f5c173b3f76b633b9523",
+          "sha256": "a1cbee71b7ca2e60ea1950ef6ceb59c64ad28700faafcb81fa26e185c8aea782",
           "files": [
             "dist/components/research-brief/research-brief.d.ts",
             "dist/states.d.ts",
@@ -1484,7 +1484,7 @@
         },
         "./components/risk-badge": {
           "declaration": "dist/components/risk-badge/risk-badge.d.ts",
-          "sha256": "935e9ae7f439a3f63477697dad0eff4d751c9882b1842b7e6c20ede585dd16d9",
+          "sha256": "df624076f539575ac7ada13db80171bf94a65719ba1b9aaaf66c85f691c5e429",
           "files": [
             "dist/components/risk-badge/risk-badge.d.ts",
             "dist/states.d.ts",
@@ -1495,7 +1495,7 @@
         },
         "./components/route-plan": {
           "declaration": "dist/components/route-plan/route-plan.d.ts",
-          "sha256": "94753dd4e03337ab7a5603eb31ec995a426202a27cc3086f0b7107c0f19eda40",
+          "sha256": "d0f6567f50ccf1ab9838f9a6781a23d344ea7320edd02e2bda017aa128ed516e",
           "files": [
             "dist/components/route-plan/route-plan.d.ts",
             "dist/states.d.ts",
@@ -1506,7 +1506,7 @@
         },
         "./components/safety-checklist": {
           "declaration": "dist/components/safety-checklist/safety-checklist.d.ts",
-          "sha256": "120b5d09ac749dc1d366da6a0eaa9a5ca4d5a88442f030d891d7879286a33f43",
+          "sha256": "117d21f7089e14d5a43313f976c9402f1f3da9c47e32156e249bd53d9383d91b",
           "files": [
             "dist/components/safety-checklist/safety-checklist.d.ts",
             "dist/states.d.ts",
@@ -1587,7 +1587,7 @@
         },
         "./components/shipment-tracker": {
           "declaration": "dist/components/shipment-tracker/shipment-tracker.d.ts",
-          "sha256": "966c1b7c7d55e1fc326b87d0ca52e758bffa6ec6039df4430f19bbc1aaa26efc",
+          "sha256": "f861f1e2d20b0a1b05614ffccff2d8b15d2e2a176d18a2909097d7cd64826ad5",
           "files": [
             "dist/components/shipment-tracker/shipment-tracker.d.ts",
             "dist/states.d.ts",
@@ -1955,7 +1955,7 @@
         },
         "./components/vitals-panel": {
           "declaration": "dist/components/vitals-panel/vitals-panel.d.ts",
-          "sha256": "a9cec0d98f9e605e549b5d8266106674a600966ed540b93be4581bf983e044fa",
+          "sha256": "64b4fc1ffefcca465cb14420e84459b0592126b3b269c53857d1df40ec1d64d8",
           "files": [
             "dist/components/vitals-panel/vitals-panel.d.ts",
             "dist/states.d.ts",
@@ -1975,7 +1975,7 @@
         },
         "./components/work-order-card": {
           "declaration": "dist/components/work-order-card/work-order-card.d.ts",
-          "sha256": "ec8caef820b554e7f8b02581cfcb9db4c35dd8620a486506b305dc5b40501087",
+          "sha256": "8503377bba1cc4bc1a4241ed3c3819da0e48e2adede067fb7e10d2b20189c519",
           "files": [
             "dist/components/work-order-card/work-order-card.d.ts",
             "dist/states.d.ts",
@@ -1996,7 +1996,7 @@
         },
         "./components/workload-board": {
           "declaration": "dist/components/workload-board/workload-board.d.ts",
-          "sha256": "7091bc3780e59141885f000d6869254e47c8e8099039be5108e338eb7547fa4b",
+          "sha256": "9b3a313d36d2e9a8a49c572fa0e2eb616eaeb45e49636df8826a036c6d574c0a",
           "files": [
             "dist/components/workload-board/workload-board.d.ts",
             "dist/states.d.ts",
@@ -2016,7 +2016,7 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "5ea3387ca44d1e4064bb1b160e01195e2e9fa89134b93a32bf4d654c129ec47f",
+          "sha256": "97c3980df101dabf002ff45a1ef418434ec713afb6eef5be4a125e69d9ebd6f7",
           "files": [
             "dist/artifact-context.d.ts",
             "dist/components/access-review/access-review.d.ts",

@@ -70,6 +70,14 @@ export abstract class WorkflowSurface extends SurfaceElement {
     return true;
   }
 
+  /**
+   * Items that are already here decide the size, so loading keeps their box.
+   * Without items there is no size to keep, and the default silhouette shows.
+   */
+  protected override get reservesReadyBox(): boolean {
+    return workflowRows(this.items).length > 0;
+  }
+
   protected override renderStreaming(): TemplateResult {
     return renderArrivingLayout('streaming', this.renderReady(), this.renderStateBlock('streaming'));
   }
@@ -83,18 +91,22 @@ export abstract class WorkflowSurface extends SurfaceElement {
     return status ? html`<span class="status" part="status" dir="auto">${status}</span>` : nothing;
   }
 
-  protected renderHeader(): TemplateResult | typeof nothing {
+  protected renderHeading(): TemplateResult | typeof nothing {
     const title = readText(this.title);
     const subtitle = readText(this.subtitle);
-    const status = this.renderStatus();
-    if (!title && !subtitle && status === nothing) return nothing;
-    return html`<div class="header">
-      <div class="heading">
-        ${title ? html`<h2 class="title" part="title" dir="auto">${title}</h2>` : nothing}
-        ${subtitle ? html`<p class="subtitle" part="subtitle" dir="auto">${subtitle}</p>` : nothing}
-      </div>
-      ${status}
+    if (!title && !subtitle) return nothing;
+    return html`<div class="heading">
+      ${title ? html`<h2 class="title" part="title" dir="auto">${title}</h2>` : nothing}
+      ${subtitle ? html`<p class="subtitle" part="subtitle" dir="auto">${subtitle}</p>` : nothing}
     </div>`;
+  }
+
+  protected renderHeader(): TemplateResult | typeof nothing {
+    const heading = this.renderHeading();
+    const status = this.renderStatus();
+    if (heading === nothing && status === nothing) return nothing;
+    // The empty heading keeps a status on its own at the far end.
+    return html`<div class="header">${heading === nothing ? html`<div class="heading"></div>` : heading}${status}</div>`;
   }
 
   protected renderContext(): TemplateResult {

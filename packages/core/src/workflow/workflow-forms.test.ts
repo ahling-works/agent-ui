@@ -217,6 +217,13 @@ describe('aui-privilege-banner', () => {
     }
   });
 
+  it('keeps the marking readable while its content is still loading', async () => {
+    const root = await mount('aui-privilege-banner', ['Advice memo'], { state: 'loading', status: 'Attorney work product' });
+    expect(texts(root, '[part="status"]')).toEqual(['Attorney work product']);
+    expect(root.querySelector('[part="status"]')?.closest('[inert], [aria-hidden="true"], .state')).toBeNull();
+    expect(root.querySelector('.arriving [inert] [part="items"]')).not.toBeNull();
+  });
+
   it('is never without a marking', async () => {
     expect(texts(await mount('aui-privilege-banner', []), '[part="status"]')).toEqual(['Privileged and confidential']);
   });

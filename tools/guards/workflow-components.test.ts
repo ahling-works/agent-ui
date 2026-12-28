@@ -110,6 +110,17 @@ describe.each(TAGS)('%s', (tag) => {
     expect(seen[0]).toBe(item);
   });
 
+  it('keeps the place of its items while loading, and hides them', async () => {
+    const element = await mount(tag, { title: 'Kept', items: ['Kept text'], state: 'loading' });
+    const kept = element.shadowRoot!.querySelector('.state-keep[data-kind="loading"] > .state-keep-content')!;
+    expect(kept.textContent).toContain('Kept text');
+    expect(kept.hasAttribute('inert')).toBe(true);
+    element.items = [];
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector('.state-keep')).toBeNull();
+    expect(element.shadowRoot!.querySelector('.state[data-kind="loading"] .sk-block')).not.toBeNull();
+  });
+
   it('keeps the content readable while streaming and offline', async () => {
     for (const state of ['streaming', 'offline']) {
       const element = await mount(tag, { state, items: ['Last known'] });
