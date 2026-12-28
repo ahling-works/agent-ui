@@ -1,0 +1,43 @@
+.table-scroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+  border-block-end: var(--aui-border-width-hairline, 1px) solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+  text-align: start;
+  vertical-align: top;
+}
+
+th:first-child {
+  padding-inline-start: 0;
+}
+
+/* A count sits in a padded cell, so its row name lines up with the middle. */
+.counts tbody th {
+  vertical-align: middle;
+}
+
+/* The table scrolls sideways, so a name keeps its words whole. */
+table .select {
+  overflow-wrap: break-word;
+}
+
+table time {
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  white-space: nowrap;
+}

@@ -1,0 +1,178 @@
+.root {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--aui-space-3, 12px);
+  min-inline-size: 0;
+  padding: var(--aui-space-4, 16px);
+  background: var(--aui-surface-raised, #0b1521);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-md, 10px);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--aui-space-2, 8px) var(--aui-space-3, 12px);
+}
+
+.heading {
+  min-inline-size: 0;
+}
+
+.title,
+.subtitle,
+.detail,
+.prose {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: var(--aui-fs-title, 20px);
+  font-weight: var(--aui-weight-strong, 650);
+  line-height: var(--aui-leading-tight, 1.2);
+}
+
+.subtitle,
+.meta,
+.facts,
+.missing {
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+}
+
+.status {
+  max-inline-size: 100%;
+  padding: var(--aui-space-1, 4px) var(--aui-space-2, 8px);
+  border: var(--aui-border-width-hairline, 1px) solid var(--aui-line-subtle, rgba(255, 255, 255, 0.38));
+  border-radius: var(--aui-radius-lg, 14px);
+  font-size: var(--aui-fs-caption, 14px);
+  font-weight: var(--aui-weight-medium, 500);
+  line-height: var(--aui-leading-tight, 1.2);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-1, 4px) var(--aui-space-4, 16px);
+  overflow-wrap: anywhere;
+}
+
+.detail,
+.prose {
+  max-inline-size: 70ch;
+  line-height: var(--aui-leading-normal, 1.5);
+}
+
+.prose {
+  color: var(--aui-text-soft, #b9c5d2);
+}
+
+.left-out {
+  margin: 0;
+  color: var(--aui-text-soft, #b9c5d2);
+  font-size: var(--aui-fs-caption, 14px);
+  overflow-wrap: anywhere;
+}
+
+.metric {
+  display: grid;
+  gap: var(--aui-space-1, 4px);
+}
+
+.metric-text {
+  font-weight: var(--aui-weight-strong, 650);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric progress {
+  inline-size: 100%;
+  accent-color: var(--aui-color-primary, #3dd6d0);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+  padding-block: var(--aui-space-3, 12px);
+}
+
+.items > .item {
+  border-block-start: var(--aui-border-width-hairline, 1px) solid var(--aui-line-hairline, rgba(255, 255, 255, 0.09));
+}
+
+/* The rule parts the items from the text above them. With no text, it parts nothing. */
+.root > .items:first-child > .item:first-child {
+  border-block-start: none;
+  padding-block-start: 0;
+}
+
+.item:last-child {
+  padding-block-end: 0;
+}
+
+.select {
+  justify-self: start;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--aui-radius-xs, 2px);
+  color: inherit;
+  cursor: var(--aui-cursor-button, pointer);
+  font: inherit;
+  font-weight: var(--aui-weight-medium, 500);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.item > .select::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.select:hover {
+  color: var(--aui-color-primary-text, light-dark(#0d6f6a, #3dd6d0));
+  text-decoration: underline;
+}
+
+.select:focus-visible {
+  outline: var(--aui-focus-width, 2px) solid var(--aui-focus-ring, light-dark(#0d6f6a, #3dd6d0));
+  outline-offset: var(--aui-focus-offset, 2px);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aui-space-1, 4px) var(--aui-space-4, 16px);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  gap: var(--aui-space-1, 4px);
+  min-inline-size: 0;
+}
+
+.fact dt::after {
+  content: ':';
+}
+
+.fact dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--aui-text, #f7f9fc);
+  overflow-wrap: anywhere;
+}

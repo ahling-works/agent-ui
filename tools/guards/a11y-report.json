@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "ec92025",
+  "commit": "2f22bde",
   "generator": "pnpm snapshot:a11y",
   "rules": [
     "accesskeys",
@@ -104,6 +104,21 @@
     "command": "pnpm visual"
   },
   "entries": {
+    "AccessReview": {
+      "tagName": "aui-access-review",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Accordion": {
       "tagName": "aui-accordion",
       "states": [
@@ -209,6 +224,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "AppointmentBoard": {
+      "tagName": "aui-appointment-board",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "ApprovalCard": {
       "tagName": "aui-approval-card",
       "states": [
@@ -221,6 +251,21 @@
       ],
       "variants": 24,
       "surfaces": 144,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ApprovalMatrix": {
+      "tagName": "aui-approval-matrix",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -286,6 +331,21 @@
     },
     "AudioPlayback": {
       "tagName": "aui-audio-playback",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "AutomationRun": {
+      "tagName": "aui-automation-run",
       "states": [
         "loading",
         "streaming",
@@ -389,6 +449,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "BudgetVariance": {
+      "tagName": "aui-budget-variance",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Button": {
       "tagName": "aui-button",
       "states": [
@@ -476,6 +551,51 @@
       ],
       "variants": 9,
       "surfaces": 54,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CarePlan": {
+      "tagName": "aui-care-plan",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CaseTimeline": {
+      "tagName": "aui-case-timeline",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "CashflowChart": {
+      "tagName": "aui-cashflow-chart",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -571,6 +691,36 @@
     },
     "CitationChip": {
       "tagName": "aui-citation-chip",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ClauseReview": {
+      "tagName": "aui-clause-review",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ClinicalTimeline": {
+      "tagName": "aui-clinical-timeline",
       "states": [
         "loading",
         "streaming",
@@ -734,6 +884,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "DataQualityReport": {
+      "tagName": "aui-data-quality-report",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "DateDurationInput": {
       "tagName": "aui-date-duration-input",
       "states": [
@@ -779,6 +944,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "DecisionLogPanel": {
+      "tagName": "aui-decision-log-panel",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "DeckBuilder": {
       "tagName": "aui-deck-builder",
       "states": [
@@ -791,6 +971,21 @@
       ],
       "variants": 2,
       "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "DeliveryProof": {
+      "tagName": "aui-delivery-proof",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -869,6 +1064,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "DocumentReview": {
+      "tagName": "aui-document-review",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Drawer": {
       "tagName": "aui-drawer",
       "states": [
@@ -886,6 +1096,21 @@
     },
     "EmptyState": {
       "tagName": "aui-empty-state",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "EvidenceList": {
+      "tagName": "aui-evidence-list",
       "states": [
         "loading",
         "streaming",
@@ -1034,6 +1259,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "FormBuilder": {
+      "tagName": "aui-form-builder",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Grid": {
       "tagName": "aui-grid",
       "states": [
@@ -1061,6 +1301,21 @@
       ],
       "variants": 6,
       "surfaces": 36,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "HandoffBrief": {
+      "tagName": "aui-handoff-brief",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1124,6 +1379,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "IntegrationHealth": {
+      "tagName": "aui-integration-health",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "InterruptPrompt": {
       "tagName": "aui-interrupt-prompt",
       "states": [
@@ -1139,8 +1409,53 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "InventoryHeatmap": {
+      "tagName": "aui-inventory-heatmap",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "InvoiceReview": {
+      "tagName": "aui-invoice-review",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "ItemSelector": {
       "tagName": "aui-item-selector",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "JobsiteDailyLog": {
+      "tagName": "aui-jobsite-daily-log",
       "states": [
         "loading",
         "streaming",
@@ -1181,6 +1496,36 @@
       ],
       "variants": 2,
       "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "KnowledgeSearch": {
+      "tagName": "aui-knowledge-search",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "LedgerTable": {
+      "tagName": "aui-ledger-table",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1229,8 +1574,53 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "MatterOverview": {
+      "tagName": "aui-matter-overview",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "MediaGallery": {
       "tagName": "aui-media-gallery",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MedicationList": {
+      "tagName": "aui-medication-list",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "MeetingAgenda": {
+      "tagName": "aui-meeting-agenda",
       "states": [
         "loading",
         "streaming",
@@ -1364,6 +1754,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "NotificationPreferences": {
+      "tagName": "aui-notification-preferences",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "NumberInput": {
       "tagName": "aui-number-input",
       "states": [
@@ -1381,6 +1786,21 @@
     },
     "OptionCards": {
       "tagName": "aui-option-cards",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "OrgDirectory": {
+      "tagName": "aui-org-directory",
       "states": [
         "loading",
         "streaming",
@@ -1439,6 +1859,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "PatientSummary": {
+      "tagName": "aui-patient-summary",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "PeoplePicker": {
       "tagName": "aui-people-picker",
       "states": [
@@ -1469,6 +1904,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "PolicyAcknowledgment": {
+      "tagName": "aui-policy-acknowledgment",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "Popover": {
       "tagName": "aui-popover",
       "states": [
@@ -1481,6 +1931,21 @@
       ],
       "variants": 4,
       "surfaces": 24,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PortfolioOverview": {
+      "tagName": "aui-portfolio-overview",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -1499,8 +1964,38 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "PrivilegeBanner": {
+      "tagName": "aui-privilege-banner",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "ProcessMap": {
       "tagName": "aui-process-map",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ProductionBoard": {
+      "tagName": "aui-production-board",
       "states": [
         "loading",
         "streaming",
@@ -1529,8 +2024,38 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "ProjectStatus": {
+      "tagName": "aui-project-status",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "PromptComposer": {
       "tagName": "aui-prompt-composer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "PunchList": {
+      "tagName": "aui-punch-list",
       "states": [
         "loading",
         "streaming",
@@ -1664,6 +2189,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "ResearchBrief": {
+      "tagName": "aui-research-brief",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "ResizeHandle": {
       "tagName": "aui-resize-handle",
       "states": [
@@ -1681,6 +2221,51 @@
     },
     "RichComposer": {
       "tagName": "aui-rich-composer",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RiskBadge": {
+      "tagName": "aui-risk-badge",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "RoutePlan": {
+      "tagName": "aui-route-plan",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "SafetyChecklist": {
+      "tagName": "aui-safety-checklist",
       "states": [
         "loading",
         "streaming",
@@ -1811,6 +2396,21 @@
       ],
       "variants": 2,
       "surfaces": 12,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "ShipmentTracker": {
+      "tagName": "aui-shipment-tracker",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
       "rulesEvaluated": 87,
       "violations": 0
     },
@@ -2369,6 +2969,21 @@
       "rulesEvaluated": 87,
       "violations": 0
     },
+    "VitalsPanel": {
+      "tagName": "aui-vitals-panel",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
     "WorkbookBuilder": {
       "tagName": "aui-workbook-builder",
       "states": [
@@ -2386,6 +3001,36 @@
     },
     "WorkItemCard": {
       "tagName": "aui-work-item-card",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "WorkloadBoard": {
+      "tagName": "aui-workload-board",
+      "states": [
+        "loading",
+        "streaming",
+        "empty",
+        "error",
+        "offline",
+        "ready"
+      ],
+      "variants": 1,
+      "surfaces": 6,
+      "rulesEvaluated": 87,
+      "violations": 0
+    },
+    "WorkOrderCard": {
+      "tagName": "aui-work-order-card",
       "states": [
         "loading",
         "streaming",

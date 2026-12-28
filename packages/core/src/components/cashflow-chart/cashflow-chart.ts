@@ -1,37 +1,80 @@
 import { css, html, unsafeCSS, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
+import { literal } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import * as z from 'zod';
-import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
+import '@ahling_dev/agent-ui-core/components/chart';
+import type { SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
+import { WORKFLOW_ENTRY, figure, workflowProps, workflowRenderer } from '../../workflow/entry.js';
+import type { WorkflowRow } from '../../workflow/items.js';
+import { workflowStyles } from '../../workflow/styles.js';
+import { WorkflowSurface, workflowStateCopy } from '../../workflow/surface.js';
+import { renderList, selectRow } from '../../workflow/view.js';
+import { cashflowPlot } from './cashflow-plot.js';
 import styles from './cashflow-chart.css?inline';
 
-const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, streaming: { title: 'Updating' }, empty: { title: 'Nothing to show', action: 'Add one' }, error: { title: 'Could not load this surface', action: 'Retry' }, offline: { title: 'Showing the last available state', action: 'Reconnect' } } as const satisfies SurfaceStateCopy;
+const STATE_COPY = workflowStateCopy('Cash flow', 'cash flow');
 
+/** Money in and out per period, as a bar chart above the periods it was drawn from. */
 @customElement('aui-cashflow-chart')
-export class CashflowChart extends SurfaceElement {
- static override styles=[stateStyles,css`${unsafeCSS(styles)}`];
- static override stateCopy: SurfaceStateCopy=STATE_COPY;
- @property({type:String}) accessor title='';
- @property({type:String}) accessor subtitle='';
- @property({type:String}) accessor status='';
- @property({type:String}) accessor owner='';
- @property({type:String}) accessor date='';
- @property({type:String}) accessor detail='';
- @property({type:Number}) accessor value=0;
- @property({type:Number}) accessor target=100;
- @property({type:Array}) accessor items:readonly unknown[]=[];
- protected override renderReady():TemplateResult {
-  const items=this.items as Array<Record<string,unknown>>;
-  return html`<section class="root" part="root"><header><div><h2 part="title">${this.title||'CashflowChart'}</h2>${this.subtitle?html`<p part="subtitle">${this.subtitle}</p>`:''}</div>${this.status?html`<span class="status" part="status">${this.status}</span>`:''}</header>${this.owner||this.date?html`<div class="meta">${this.owner?html`<span>Owner: ${this.owner}</span>`:''}${this.date?html`<time>${this.date}</time>`:''}</div>`:''}${this.detail?html`<p class="detail" part="detail">${this.detail}</p>`:''}${this.target!==100||this.value!==0?html`<div class="metric"><strong>${this.value}</strong><span>of ${this.target}</span><progress max=${this.target||100} value=${this.value}></progress></div>`:''}<ul part="items">${items.map(item=>html`<li><button type="button" @click=${()=>this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item.label??item.title??item.name??item.description??item)}</button></li>`)}</ul><slot></slot></section>`;
- }
+export class CashflowChart extends WorkflowSurface {
+  static override styles = [stateStyles, workflowStyles, css`${unsafeCSS(styles)}`];
+  static override stateCopy: SurfaceStateCopy = STATE_COPY;
+
+  private renderChart(rows: readonly WorkflowRow[]): TemplateResult {
+    const { periods, series, note } = cashflowPlot(rows);
+    if (series.length === 0) return html`<p class="left-out" dir="auto">${note}</p>`;
+    const selectPeriod = (event: CustomEvent<{ readonly categoryIndex?: number }>) =>
+      selectRow(this, periods[event.detail.categoryIndex ?? -1]);
+    return html`<aui-chart
+      kind="bar"
+      label="Cash flow by period"
+      note=${note}
+      .categories=${periods.map(({ label }) => label)}
+      .series=${series}
+      @aui-chart-selection-requested=${selectPeriod}
+    ></aui-chart>`;
+  }
+
+  protected override renderItems(rows: readonly WorkflowRow[]): TemplateResult {
+    return html`<div class="cashflow">${this.renderChart(rows)}${renderList(this, rows)}</div>`;
+  }
 }
-export const CashflowChartEntry=defineComponent({
- name:'CashflowChart',tagName:'aui-cashflow-chart',description:'A cash-flow trend surface for inflows, outflows, and runway.',
- props:z.object({title:z.string().optional(),subtitle:z.string().optional(),status:z.string().optional(),owner:z.string().optional(),date:z.string().optional(),detail:z.string().optional(),value:z.number().optional(),target:z.number().optional(),items:z.array(z.any()).optional(),state:z.enum(['loading','streaming','empty','error','offline','ready'])}),
- elementProperties:[{name:'title',kind:'string'},{name:'subtitle',kind:'string'},{name:'status',kind:'string'},{name:'owner',kind:'string'},{name:'date',kind:'string'},{name:'detail',kind:'string'},{name:'value',kind:'number'},{name:'target',kind:'number'},{name:'items',kind:'json'},{name:'state',kind:'string'}],
- events:{ItemSelected:{browserName:'aui-item-selected',description:'Report selection of an item in this workflow surface.',detail:z.object({item:z.any()})}},
- acceptsChildren:true,parts:['root','title','subtitle','status','detail','items','state','state-glyph','state-action'],personalization:null,states:STATE_COPY,preview:{props:{title:'CashflowChart',status:'Ready',state:'ready'}},
- render:({props})=>html`<aui-cashflow-chart .title=${props.title??''} .subtitle=${props.subtitle??''} .status=${props.status??''} .owner=${props.owner??''} .date=${props.date??''} .detail=${props.detail??''} .value=${props.value??0} .target=${props.target??100} .items=${props.items??[]} state=${props.state}></aui-cashflow-chart>`
+
+export const CashflowChartEntry = defineComponent({
+  ...WORKFLOW_ENTRY,
+  name: 'CashflowChart',
+  tagName: 'aui-cashflow-chart',
+  description:
+    'Chart inflow, outflow and net for each period, then list every period with all its fields, ' +
+    'such as runway. Send one item per period with numeric inflow, outflow or net. It calculates ' +
+    'nothing: an amount that is missing is not plotted as 0, and a note names every period or amount ' +
+    'the chart leaves out.',
+  props: workflowProps(
+    {
+      inflow: figure('Money in during the period. Only a number is plotted.'),
+      outflow: figure('Money out during the period. Only a number is plotted.'),
+      net: figure('Inflow minus outflow, calculated by the host. Only a number is plotted.'),
+      runway: figure('How long the money lasts, shown in the list and not plotted.'),
+    },
+    'One entry per period, in time order. Use label for the period.',
+  ),
+  states: STATE_COPY,
+  preview: {
+    props: {
+      title: 'Cash flow',
+      subtitle: 'First quarter',
+      status: 'Actuals',
+      detail: 'Thousands of US dollars.',
+      items: [
+        { label: 'January', inflow: 120, outflow: 90, net: 30 },
+        { label: 'February', inflow: 95, outflow: 110, net: -15 },
+        { label: 'March', inflow: 140, outflow: 100, net: 40 },
+      ],
+      state: 'ready',
+    },
+  },
+  render: workflowRenderer(literal`aui-cashflow-chart`),
 });
+
 registerComponent(CashflowChartEntry);

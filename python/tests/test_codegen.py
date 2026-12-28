@@ -83,4 +83,4 @@ def test_a_new_enum_value_is_drift(core: Path) -> None:
 
 def test_a_removed_entry_leaves_a_stale_module(core: Path) -> None:
     change_contract(core, lambda components: components.pop(0))
-    assert "src/agent_ui/components/accordion.py" in drift(core)
+    assert "src/agent_ui/components/access_review.py" in drift(core)

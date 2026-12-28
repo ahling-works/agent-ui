@@ -26,8 +26,30 @@ async function stylesheetOf(entryName: string, props?: Record<string, unknown>):
   return css;
 }
 
+type RenderedStyles = {
+  readonly name: string;
+  readonly props: Record<string, unknown>;
+  readonly css: string;
+};
+
 describe('motion contract guard', () => {
-  it('every component that declares @keyframes also declares a reduced-motion block, in every prop variant', async () => {
+  /** Every prop variant of every entry, rendered once and read by both tests below. */
+  const rendered: RenderedStyles[] = [];
+  const uncoveredByEntry: string[] = [];
+  let totalDropped = 0;
+
+  beforeAll(async () => {
+    for (const entry of getCatalog()) {
+      const { variants, dropped, uncovered } = entryVariants(entry, { exclude: ['state'] });
+      totalDropped += dropped;
+      if (uncovered.length > 0) uncoveredByEntry.push(`${entry.name}: ${uncovered.join(', ')}`);
+      for (const props of variants) {
+        rendered.push({ name: entry.name, props, css: await stylesheetOf(entry.name, props) });
+      }
+    }
+  });
+
+  it('every component that declares @keyframes also declares a reduced-motion block, in every prop variant', () => {
     // A keyframes animation is the one motion form the duration tokens cannot
     // flatten: setting --aui-dur-* to 0ms does nothing to an `animation`
     // whose duration comes from its own shorthand. Those components must
@@ -38,22 +60,12 @@ describe('motion contract guard', () => {
     // is manifest-driven and does not know which components conditionally
     // render styles.
     const failures: string[] = [];
-    const uncoveredByEntry: string[] = [];
     let withKeyframes = 0;
-    let totalDropped = 0;
-    for (const entry of getCatalog()) {
-      const { variants, dropped, uncovered } = entryVariants(entry, { exclude: ['state'] });
-      totalDropped += dropped;
-      if (uncovered.length > 0) {
-        uncoveredByEntry.push(`${entry.name}: ${uncovered.join(', ')}`);
-      }
-      for (const props of variants) {
-        const css = await stylesheetOf(entry.name, props);
-        if (!css.includes('@keyframes')) continue;
-        withKeyframes += 1;
-        if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css)) {
-          failures.push(`${entry.name} ${JSON.stringify(props)} declares @keyframes but no prefers-reduced-motion block`);
-        }
+    for (const { name, props, css } of rendered) {
+      if (!css.includes('@keyframes')) continue;
+      withKeyframes += 1;
+      if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css)) {
+        failures.push(`${name} ${JSON.stringify(props)} declares @keyframes but no prefers-reduced-motion block`);
       }
     }
     // Non-vacuity: at least one component really does animate. Without this,
@@ -65,30 +77,27 @@ describe('motion contract guard', () => {
     expect(failures, failures.join('\n')).toEqual([]);
   });
 
-  it('no component hard-codes a colour outside a var() fallback in its rendered stylesheet, in every prop variant', async () => {
+  it('no component hard-codes a colour outside a var() fallback in its rendered stylesheet, in every prop variant', () => {
     // The token-coverage guard already scans source. This asserts the same
     // property on what actually reaches the shadow root, which is what a
     // reader sees -- a build step that inlined a colour would slip past a
     // source scan.
     const failures: string[] = [];
-    for (const entry of getCatalog()) {
-      const { variants } = entryVariants(entry, { exclude: ['state'] });
-      for (const props of variants) {
-        const css = await stylesheetOf(entry.name, props);
-        // Non-vacuity, per entry/variant. This scan has no aggregate
-        // non-vacuity check (unlike the @keyframes test above), so an empty
-        // stylesheet would otherwise pass silently -- the same failure mode
-        // keyboard.test.ts's :focus-visible check had under Vitest's old
-        // `css: false`.
-        expect(css.length, `${entry.name} ${JSON.stringify(props)} rendered no CSS to scan`).toBeGreaterThan(0);
-        // Comments first: a measured value quoted in the comment that EXPLAINS
-        // a colour choice is documentation, not a declaration, and flagging it
-        // teaches people to delete the explanation instead of fixing the code.
-        const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-        const stripped = withoutComments.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '');
-        const raw = stripped.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi);
-        if (raw) failures.push(`${entry.name} ${JSON.stringify(props)}: ${[...new Set(raw)].join(', ')}`);
-      }
+    expect(rendered.length).toBeGreaterThan(0);
+    for (const { name, props, css } of rendered) {
+      // Non-vacuity, per entry/variant. This scan has no aggregate
+      // non-vacuity check (unlike the @keyframes test above), so an empty
+      // stylesheet would otherwise pass silently -- the same failure mode
+      // keyboard.test.ts's :focus-visible check had under Vitest's old
+      // `css: false`.
+      expect(css.length, `${name} ${JSON.stringify(props)} rendered no CSS to scan`).toBeGreaterThan(0);
+      // Comments first: a measured value quoted in the comment that EXPLAINS
+      // a colour choice is documentation, not a declaration, and flagging it
+      // teaches people to delete the explanation instead of fixing the code.
+      const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const stripped = withoutComments.replace(/var\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '');
+      const raw = stripped.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi);
+      if (raw) failures.push(`${name} ${JSON.stringify(props)}: ${[...new Set(raw)].join(', ')}`);
     }
     expect(failures, failures.join('\n')).toEqual([]);
   });

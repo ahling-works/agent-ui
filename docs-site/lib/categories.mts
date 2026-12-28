@@ -51,6 +51,12 @@ export const CATEGORIES = [
     blurb: 'Layers over or beside the page: modal dialogs, docked drawers, a full-bleed canvas, anchored popovers and tooltips.',
     members: ['Dialog', 'Drawer', 'Canvas', 'Popover', 'Tooltip'],
   },
+  {
+    id: 'workflow',
+    label: 'Industry workflows',
+    blurb: 'Read-only surfaces for care, finance, legal, field and office work: lists, tables, timelines and boards of what the host sends.',
+    members: ['PatientSummary', 'CarePlan', 'MedicationList', 'AppointmentBoard', 'VitalsPanel', 'ClinicalTimeline', 'LedgerTable', 'InvoiceReview', 'CashflowChart', 'BudgetVariance', 'RiskBadge', 'ApprovalMatrix', 'PortfolioOverview', 'MatterOverview', 'ClauseReview', 'CaseTimeline', 'EvidenceList', 'PrivilegeBanner', 'JobsiteDailyLog', 'SafetyChecklist', 'PunchList', 'ProductionBoard', 'WorkOrderCard', 'InventoryHeatmap', 'ShipmentTracker', 'RoutePlan', 'DeliveryProof', 'KnowledgeSearch', 'DocumentReview', 'MeetingAgenda', 'ProjectStatus', 'DecisionLogPanel', 'HandoffBrief', 'AutomationRun', 'IntegrationHealth', 'PolicyAcknowledgment', 'OrgDirectory', 'WorkloadBoard', 'FormBuilder', 'DataQualityReport', 'AccessReview', 'NotificationPreferences', 'ResearchBrief'],
+  },
 ];
 
 /**

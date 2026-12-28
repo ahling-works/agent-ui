@@ -8,7 +8,7 @@ from agent_ui import CompositionError, Element, Surface, load_recipe, surface
 
 from .support import COMPONENTS, CONFORMANCE
 
-PROPS_CASES = 2786
+PROPS_CASES = 3775
 RECIPE_CASES = 44
 
 

@@ -88,6 +88,11 @@ item took to send, and it only stops early at a limit.
   components do; it provides the reflected `state` property, the live regions
   and the `.state` markup for free. The generator's scaffold extends
   `LitElement` directly and hand-rolls its state block, which is also valid.
+- Extend `WorkflowSurface` from `packages/core/src/workflow` for a read-only
+  industry surface, and spread `WORKFLOW_ENTRY` into its entry. It supplies the
+  heading, the measure, the item rows and their schema. Override `renderItems`
+  when the name promises a table, a timeline, a board or another form, and
+  describe only what the component shows.
 - Compose a sibling component by its **bare specifier**
   (`@ahling_dev/agent-ui-core/components/badge`), never a relative path. Each
   component is bundled separately with siblings external; a relative path

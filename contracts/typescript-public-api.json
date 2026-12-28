@@ -144,6 +144,17 @@
             "dist/validation-messages.d.ts"
           ]
         },
+        "./components/access-review": {
+          "declaration": "dist/components/access-review/access-review.d.ts",
+          "sha256": "a37f3f498461297cfc95d9940872161ef92dac549eb4ed8cbc796773a0c17e1a",
+          "files": [
+            "dist/components/access-review/access-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/accordion": {
           "declaration": "dist/components/accordion/accordion.d.ts",
           "sha256": "3bf977f870fce1a00a4588b5bcdd6ee03cb53830773239df9f9c93fe93d24ca5",
@@ -205,12 +216,34 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/appointment-board": {
+          "declaration": "dist/components/appointment-board/appointment-board.d.ts",
+          "sha256": "c36470fcde91e6d0bbe09fbc0425b7e1ef7db7b928505786e6376c5e8f12df7c",
+          "files": [
+            "dist/components/appointment-board/appointment-board.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/approval-card": {
           "declaration": "dist/components/approval-card/approval-card.d.ts",
           "sha256": "7bde7c9b09c27a5067684d48fa0cbfddd0f720b17dbcd25d374e8b2eef9907a5",
           "files": [
             "dist/components/approval-card/approval-card.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/approval-matrix": {
+          "declaration": "dist/components/approval-matrix/approval-matrix.d.ts",
+          "sha256": "decd8fc3159db376dcf1169287a6f85ddc7bd830659e8ca69eae38f229f85abd",
+          "files": [
+            "dist/components/approval-matrix/approval-matrix.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/artifact-preview": {
@@ -257,6 +290,17 @@
             "dist/components/audio-playback/audio-playback.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/automation-run": {
+          "declaration": "dist/components/automation-run/automation-run.d.ts",
+          "sha256": "4dfe501aa74e06ecb21ca7b9f566402181e1dbd944b64550dd2206e3aa7f991c",
+          "files": [
+            "dist/components/automation-run/automation-run.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/availability-picker": {
@@ -312,6 +356,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/budget-variance": {
+          "declaration": "dist/components/budget-variance/budget-variance.d.ts",
+          "sha256": "39c9683f68a251707c65312d69e95bcfd5a169fb6ac0c64dd6274b4173cfc2a5",
+          "files": [
+            "dist/components/budget-variance/budget-variance.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/button": {
           "declaration": "dist/components/button/button.d.ts",
           "sha256": "3c98d6ce1290d6241f14ed413030a7c0954f5bd6f9e3c700d16654b36a620424",
@@ -364,6 +419,39 @@
             "dist/components/card/card.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/care-plan": {
+          "declaration": "dist/components/care-plan/care-plan.d.ts",
+          "sha256": "5557eb9383e79305d64f82cee625faa9a365c89ddc574f6ae1d4a59e2f8a456a",
+          "files": [
+            "dist/components/care-plan/care-plan.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/case-timeline": {
+          "declaration": "dist/components/case-timeline/case-timeline.d.ts",
+          "sha256": "5446caff4faf08cea0666023412a6c664c01c22ed077bdf3e261cf8b681136b7",
+          "files": [
+            "dist/components/case-timeline/case-timeline.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/cashflow-chart": {
+          "declaration": "dist/components/cashflow-chart/cashflow-chart.d.ts",
+          "sha256": "2fddfa0efa2ba61f2e04b38b980ee4f2b1166186f82bee7172b59f3d58866034",
+          "files": [
+            "dist/components/cashflow-chart/cashflow-chart.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/center": {
@@ -423,6 +511,28 @@
             "dist/components/citation-chip/citation-chip.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/clause-review": {
+          "declaration": "dist/components/clause-review/clause-review.d.ts",
+          "sha256": "ea11c48832d5d510c053b3360c2c163a4b68ddb8fdd2ce80edb523731b876323",
+          "files": [
+            "dist/components/clause-review/clause-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/clinical-timeline": {
+          "declaration": "dist/components/clinical-timeline/clinical-timeline.d.ts",
+          "sha256": "4d6ffd19a7ef3808fc4bdb6a29496ae213a8b493e450cbf719757819a284ee74",
+          "files": [
+            "dist/components/clinical-timeline/clinical-timeline.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/clip-review": {
@@ -512,6 +622,17 @@
             "dist/components/data-grid/data-grid.d.ts"
           ]
         },
+        "./components/data-quality-report": {
+          "declaration": "dist/components/data-quality-report/data-quality-report.d.ts",
+          "sha256": "48fa9904157795cbf59bdc4a6faa4e777504a97ae914eb53162613137c82451b",
+          "files": [
+            "dist/components/data-quality-report/data-quality-report.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/date-duration-input": {
           "declaration": "dist/components/date-duration-input/date-duration-input.d.ts",
           "sha256": "b5087c37c628241ddab108e76e4e007d037c8e0c4468c53aefa073bc0a7446d2",
@@ -539,6 +660,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/decision-log-panel": {
+          "declaration": "dist/components/decision-log-panel/decision-log-panel.d.ts",
+          "sha256": "9483fcfd7d627e66a546e6c65a1b56d9706a7e69fc03324240ff69c7da5763c2",
+          "files": [
+            "dist/components/decision-log-panel/decision-log-panel.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/deck-builder": {
           "declaration": "dist/components/deck-builder/deck-builder.d.ts",
           "sha256": "5aa01e00c21b08485a4491b76defc4b60cf3b552a390296e596adc45612b590b",
@@ -547,6 +679,17 @@
             "dist/components/deck-builder/deck-builder.d.ts",
             "dist/components/deck-builder/deck-model.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/delivery-proof": {
+          "declaration": "dist/components/delivery-proof/delivery-proof.d.ts",
+          "sha256": "f7e3dee3b889cdcbc742fea7a68c76af7d48d87bc0eff35cd2a2c49f2c5adad3",
+          "files": [
+            "dist/components/delivery-proof/delivery-proof.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/destination-batch-picker": {
@@ -593,6 +736,17 @@
             "dist/states.d.ts"
           ]
         },
+        "./components/document-review": {
+          "declaration": "dist/components/document-review/document-review.d.ts",
+          "sha256": "cb4c6d6546841d9eedf244a0bf0f8718efb455fd63641e0d76566ea702c3d824",
+          "files": [
+            "dist/components/document-review/document-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/drawer": {
           "declaration": "dist/components/drawer/drawer.d.ts",
           "sha256": "872d04355a211f2b0cd1cbae44eee11223036ac008716733f85826fc78ef2bbd",
@@ -609,6 +763,17 @@
             "dist/components/empty-state/empty-state.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/evidence-list": {
+          "declaration": "dist/components/evidence-list/evidence-list.d.ts",
+          "sha256": "04aabc0d18c4342b21d199769f09dffe30194cf2f538c2117e0a44a9418a5c18",
+          "files": [
+            "dist/components/evidence-list/evidence-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/eyebrow": {
@@ -692,6 +857,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/form-builder": {
+          "declaration": "dist/components/form-builder/form-builder.d.ts",
+          "sha256": "e0dbda5e9370e425e8a3b664a1b0da6fc612baf246957bb03588f4a94e64eeff",
+          "files": [
+            "dist/components/form-builder/form-builder.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/grid": {
           "declaration": "dist/components/grid/grid.d.ts",
           "sha256": "4643610e97e1a3fc394ff092abaa1b5e733dcfcdeefbf9746ca06fd0672de6ea",
@@ -708,6 +884,17 @@
             "dist/components/guided-reader/guided-reader.d.ts",
             "dist/heading-level.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/handoff-brief": {
+          "declaration": "dist/components/handoff-brief/handoff-brief.d.ts",
+          "sha256": "567b9ffb44c50e8f4876fd534f8138e1d649dc535cf5d272541f99f511db6f0f",
+          "files": [
+            "dist/components/handoff-brief/handoff-brief.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/heading": {
@@ -747,6 +934,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/integration-health": {
+          "declaration": "dist/components/integration-health/integration-health.d.ts",
+          "sha256": "76af950fc8c421e855deb8e48e99bd0feb8c9aedf1658dce5e0b3a8c881e9e35",
+          "files": [
+            "dist/components/integration-health/integration-health.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/interrupt-prompt": {
           "declaration": "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
           "sha256": "e9e0a67217b1e803e8d9dc6e8a2de1b3e459abcc7e37cdc46141f56932ebbc60",
@@ -756,6 +954,28 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/inventory-heatmap": {
+          "declaration": "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
+          "sha256": "167a83d6bfe1040ea65dba3119ba012e231ec95a2b32d88f54a63e77581d53dd",
+          "files": [
+            "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/invoice-review": {
+          "declaration": "dist/components/invoice-review/invoice-review.d.ts",
+          "sha256": "b7eae24aae0c3528fe3977a1c79fb87346f40805328ddc56b2791f71ab92bcb5",
+          "files": [
+            "dist/components/invoice-review/invoice-review.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/item-selector": {
           "declaration": "dist/components/item-selector/item-selector.d.ts",
           "sha256": "1591786b54fdf07b77fb1c400b6982695684edfd62578153b95bfce42218192f",
@@ -763,6 +983,17 @@
             "dist/components/item-selector/item-selector.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/jobsite-daily-log": {
+          "declaration": "dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
+          "sha256": "4725d6da481dfb622258816e18b666cf623230ffc80440b5a3bd805dd30335d7",
+          "files": [
+            "dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/kanban": {
@@ -780,6 +1011,28 @@
             "dist/components/key-chord/key-chord.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/knowledge-search": {
+          "declaration": "dist/components/knowledge-search/knowledge-search.d.ts",
+          "sha256": "44a7584bb82ca0a44d17f7411b4d46b13882dcb3bf01a64671e2d499e99e1689",
+          "files": [
+            "dist/components/knowledge-search/knowledge-search.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/ledger-table": {
+          "declaration": "dist/components/ledger-table/ledger-table.d.ts",
+          "sha256": "40ec7ff169be19bed8dc83228db9d90d46f3ceb1e1662a166d8b46596f260996",
+          "files": [
+            "dist/components/ledger-table/ledger-table.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/list-row": {
@@ -809,12 +1062,45 @@
             "dist/states.d.ts"
           ]
         },
+        "./components/matter-overview": {
+          "declaration": "dist/components/matter-overview/matter-overview.d.ts",
+          "sha256": "8ba6ba1021e8e7fa7ca3d35f25f3ec8fb0dbe7752e52423438617235c1dd0155",
+          "files": [
+            "dist/components/matter-overview/matter-overview.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/media-gallery": {
           "declaration": "dist/components/media-gallery/media-gallery.d.ts",
           "sha256": "1534f1fb52a4ed035be23d8fcc8d6cf1ca9f736322a85975bcb16e08bb6c9c3a",
           "files": [
             "dist/components/media-gallery/media-gallery.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/medication-list": {
+          "declaration": "dist/components/medication-list/medication-list.d.ts",
+          "sha256": "f68cb023273147ef2f08cfdc62593ec616ac5dca5879551aa6fd581731f0da17",
+          "files": [
+            "dist/components/medication-list/medication-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/meeting-agenda": {
+          "declaration": "dist/components/meeting-agenda/meeting-agenda.d.ts",
+          "sha256": "c204b4605ccc84eb4c1f9bd05e66ef20536250b1f10d22641dd13416b912ea2b",
+          "files": [
+            "dist/components/meeting-agenda/meeting-agenda.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/meeting-brief": {
@@ -889,6 +1175,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/notification-preferences": {
+          "declaration": "dist/components/notification-preferences/notification-preferences.d.ts",
+          "sha256": "97efd86095ec209ac8d30492bf73478553444ed29ae38efceda7c4f52814d85c",
+          "files": [
+            "dist/components/notification-preferences/notification-preferences.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/number-input": {
           "declaration": "dist/components/number-input/number-input.d.ts",
           "sha256": "18d409e7d730e1e0be5b09afc07bc9c892180b0fd5bb50bce490d0a7b52b1c23",
@@ -904,6 +1201,17 @@
           "files": [
             "dist/components/option-cards/option-cards.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/org-directory": {
+          "declaration": "dist/components/org-directory/org-directory.d.ts",
+          "sha256": "3cd2dbcca337777a828d5d5a4c1b720330df09a894110e26f04eec51b0816303",
+          "files": [
+            "dist/components/org-directory/org-directory.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/output-tray": {
@@ -934,6 +1242,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/patient-summary": {
+          "declaration": "dist/components/patient-summary/patient-summary.d.ts",
+          "sha256": "de510c389b3da89adee8455aabe5fefd175411fcdb3020fad3a41efef0d79477",
+          "files": [
+            "dist/components/patient-summary/patient-summary.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/people-picker": {
           "declaration": "dist/components/people-picker/people-picker.d.ts",
           "sha256": "ed359d77dfca1ed5bbe998baa7bba66d19d51dd325dc996dd542b98634c60a88",
@@ -952,6 +1271,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/policy-acknowledgment": {
+          "declaration": "dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
+          "sha256": "961e01b38a4a14a55d891b1dbc6abedc4d31194c4c1d383680c863f0d02d8877",
+          "files": [
+            "dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/popover": {
           "declaration": "dist/components/popover/popover.d.ts",
           "sha256": "263d2d7f978d94f1e290c8a975fa638509c2d6ec4c3672d6f2bc41db6d7bb41e",
@@ -961,12 +1291,34 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/portfolio-overview": {
+          "declaration": "dist/components/portfolio-overview/portfolio-overview.d.ts",
+          "sha256": "63696da51ef580244884159cde9ca19929b9273422e00c58d55eb1744cac2bd7",
+          "files": [
+            "dist/components/portfolio-overview/portfolio-overview.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/presence-stack": {
           "declaration": "dist/components/presence-stack/presence-stack.d.ts",
           "sha256": "ae0a5ea5e0ba2ef35d1aebf53063386751788aa44fe1902e63917047171cab69",
           "files": [
             "dist/components/presence-stack/presence-stack.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/privilege-banner": {
+          "declaration": "dist/components/privilege-banner/privilege-banner.d.ts",
+          "sha256": "0ca05e0198c589734b62c555498a1b7a5937ab8c09f83026595f9cd68cf5e946",
+          "files": [
+            "dist/components/privilege-banner/privilege-banner.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/process-map": {
@@ -978,6 +1330,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/production-board": {
+          "declaration": "dist/components/production-board/production-board.d.ts",
+          "sha256": "13f4229a5fd9808656856f181b2a31415e82dfaae3e6958aadedb7a18cc15120",
+          "files": [
+            "dist/components/production-board/production-board.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/progress": {
           "declaration": "dist/components/progress/progress.d.ts",
           "sha256": "75dffb61d477fcde4d5fb6e044c9e3577fc416e2ac842d33afc7287fcf38ea37",
@@ -987,6 +1350,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/project-status": {
+          "declaration": "dist/components/project-status/project-status.d.ts",
+          "sha256": "19a7b935d8bba827d1f170b055756f5f40a8ce4998a2c4f601d3e139bc29a813",
+          "files": [
+            "dist/components/project-status/project-status.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/prompt-composer": {
           "declaration": "dist/components/prompt-composer/prompt-composer.d.ts",
           "sha256": "f4eeda124b25317e12a4e46e49d066093f4d2baa5ab57d9eb7d5699ffbb2607f",
@@ -994,6 +1368,17 @@
             "dist/components/prompt-composer/prompt-composer.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/punch-list": {
+          "declaration": "dist/components/punch-list/punch-list.d.ts",
+          "sha256": "0ed9b000dfb01d199629b35a643e2d9d00ec2d208d8ec389597f540fd3c87d4e",
+          "files": [
+            "dist/components/punch-list/punch-list.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/quick-prompt-chips": {
@@ -1068,6 +1453,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/research-brief": {
+          "declaration": "dist/components/research-brief/research-brief.d.ts",
+          "sha256": "a638cc7c9b42fd2e414c6a5b36ac19cc41e68a0d5f85f5c173b3f76b633b9523",
+          "files": [
+            "dist/components/research-brief/research-brief.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/resize-handle": {
           "declaration": "dist/components/resize-handle/resize-handle.d.ts",
           "sha256": "21452894f36766d1a7aab434cc7f71cba3d13667bab5d792a3519d3542631e1a",
@@ -1084,6 +1480,39 @@
             "dist/components/rich-composer/rich-composer.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/risk-badge": {
+          "declaration": "dist/components/risk-badge/risk-badge.d.ts",
+          "sha256": "935e9ae7f439a3f63477697dad0eff4d751c9882b1842b7e6c20ede585dd16d9",
+          "files": [
+            "dist/components/risk-badge/risk-badge.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/route-plan": {
+          "declaration": "dist/components/route-plan/route-plan.d.ts",
+          "sha256": "94753dd4e03337ab7a5603eb31ec995a426202a27cc3086f0b7107c0f19eda40",
+          "files": [
+            "dist/components/route-plan/route-plan.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
+        "./components/safety-checklist": {
+          "declaration": "dist/components/safety-checklist/safety-checklist.d.ts",
+          "sha256": "120b5d09ac749dc1d366da6a0eaa9a5ca4d5a88442f030d891d7879286a33f43",
+          "files": [
+            "dist/components/safety-checklist/safety-checklist.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/schedule-grid": {
@@ -1154,6 +1583,17 @@
             "dist/components/separator/separator.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/shipment-tracker": {
+          "declaration": "dist/components/shipment-tracker/shipment-tracker.d.ts",
+          "sha256": "966c1b7c7d55e1fc326b87d0ca52e758bffa6ec6039df4430f19bbc1aaa26efc",
+          "files": [
+            "dist/components/shipment-tracker/shipment-tracker.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/simple-grid": {
@@ -1513,6 +1953,17 @@
             "dist/surface-element.d.ts"
           ]
         },
+        "./components/vitals-panel": {
+          "declaration": "dist/components/vitals-panel/vitals-panel.d.ts",
+          "sha256": "a9cec0d98f9e605e549b5d8266106674a600966ed540b93be4581bf983e044fa",
+          "files": [
+            "dist/components/vitals-panel/vitals-panel.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
+          ]
+        },
         "./components/work-item-card": {
           "declaration": "dist/components/work-item-card/work-item-card.d.ts",
           "sha256": "b6b40a5298e7dbda2ffca4c26d030c4cae65e881158c977f6fc80e041be5b0be",
@@ -1520,6 +1971,17 @@
             "dist/components/work-item-card/work-item-card.d.ts",
             "dist/states.d.ts",
             "dist/surface-element.d.ts"
+          ]
+        },
+        "./components/work-order-card": {
+          "declaration": "dist/components/work-order-card/work-order-card.d.ts",
+          "sha256": "ec8caef820b554e7f8b02581cfcb9db4c35dd8620a486506b305dc5b40501087",
+          "files": [
+            "dist/components/work-order-card/work-order-card.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/workbook-builder": {
@@ -1530,6 +1992,17 @@
             "dist/components/workbook-builder/workbook-builder.d.ts",
             "dist/components/workbook-builder/workbook-model.d.ts",
             "dist/states.d.ts"
+          ]
+        },
+        "./components/workload-board": {
+          "declaration": "dist/components/workload-board/workload-board.d.ts",
+          "sha256": "7091bc3780e59141885f000d6869254e47c8e8099039be5108e338eb7547fa4b",
+          "files": [
+            "dist/components/workload-board/workload-board.d.ts",
+            "dist/states.d.ts",
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./components/wrap": {
@@ -1543,9 +2016,10 @@
         },
         "./controlled": {
           "declaration": "dist/controlled.d.ts",
-          "sha256": "2eb4cd94e0cba963b24019b20e6fcc68148927c4effcdb661289cb91b09c487b",
+          "sha256": "5ea3387ca44d1e4064bb1b160e01195e2e9fa89134b93a32bf4d654c129ec47f",
           "files": [
             "dist/artifact-context.d.ts",
+            "dist/components/access-review/access-review.d.ts",
             "dist/components/accordion/accordion.d.ts",
             "dist/components/action-card/action-card.d.ts",
             "dist/components/activity-line/activity-line.d.ts",
@@ -1553,24 +2027,31 @@
             "dist/components/anchored-comments/anchored-comments.d.ts",
             "dist/components/answer-card/answer-card.d.ts",
             "dist/components/app-host/app-host.d.ts",
+            "dist/components/appointment-board/appointment-board.d.ts",
             "dist/components/approval-card/approval-card.d.ts",
+            "dist/components/approval-matrix/approval-matrix.d.ts",
             "dist/components/artifact-preview/artifact-preview.d.ts",
             "dist/components/aspect-ratio/aspect-ratio.d.ts",
             "dist/components/attachment-chip/attachment-chip.d.ts",
             "dist/components/attention-list/attention-list.d.ts",
             "dist/components/audio-playback/audio-playback.d.ts",
+            "dist/components/automation-run/automation-run.d.ts",
             "dist/components/availability-picker/availability-picker.d.ts",
             "dist/components/avatar/avatar.d.ts",
             "dist/components/badge/badge.d.ts",
             "dist/components/banner/banner.d.ts",
             "dist/components/box/box.d.ts",
             "dist/components/breadcrumb/breadcrumb.d.ts",
+            "dist/components/budget-variance/budget-variance.d.ts",
             "dist/components/button/button.d.ts",
             "dist/components/calendar/calendar.d.ts",
             "dist/components/callout/callout.d.ts",
             "dist/components/canvas/canvas.d.ts",
             "dist/components/capability-checklist/capability-checklist.d.ts",
             "dist/components/card/card.d.ts",
+            "dist/components/care-plan/care-plan.d.ts",
+            "dist/components/case-timeline/case-timeline.d.ts",
+            "dist/components/cashflow-chart/cashflow-chart.d.ts",
             "dist/components/center/center.d.ts",
             "dist/components/change-preview/change-preview.d.ts",
             "dist/components/channel-message-preview/channel-message-preview.d.ts",
@@ -1578,6 +2059,8 @@
             "dist/components/checkbox/checkbox.d.ts",
             "dist/components/choice-row/choice-row.d.ts",
             "dist/components/citation-chip/citation-chip.d.ts",
+            "dist/components/clause-review/clause-review.d.ts",
+            "dist/components/clinical-timeline/clinical-timeline.d.ts",
             "dist/components/clip-review/clip-review.d.ts",
             "dist/components/clipboard/clipboard.d.ts",
             "dist/components/collision-resolver/collision-resolver.d.ts",
@@ -1590,20 +2073,25 @@
             "dist/components/conversation-map/conversation-map.d.ts",
             "dist/components/countdown/countdown.d.ts",
             "dist/components/data-grid/data-grid.d.ts",
+            "dist/components/data-quality-report/data-quality-report.d.ts",
             "dist/components/date-duration-input/date-duration-input.d.ts",
             "dist/components/date-duration-input/date-duration-range.d.ts",
             "dist/components/decision-card/decision-card.d.ts",
+            "dist/components/decision-log-panel/decision-log-panel.d.ts",
             "dist/components/decision-log/decision-log.d.ts",
             "dist/components/deck-builder/deck-builder.d.ts",
             "dist/components/deck-builder/deck-model.d.ts",
+            "dist/components/delivery-proof/delivery-proof.d.ts",
             "dist/components/destination-batch-picker/destination-batch-picker.d.ts",
             "dist/components/dialog/dialog.d.ts",
             "dist/components/diff-view/diff-view.d.ts",
             "dist/components/disclosure/disclosure.d.ts",
             "dist/components/document-builder/document-builder.d.ts",
             "dist/components/document-builder/document-model.d.ts",
+            "dist/components/document-review/document-review.d.ts",
             "dist/components/drawer/drawer.d.ts",
             "dist/components/empty-state/empty-state.d.ts",
+            "dist/components/evidence-list/evidence-list.d.ts",
             "dist/components/eyebrow/eyebrow.d.ts",
             "dist/components/fact-grid/fact-grid.d.ts",
             "dist/components/field-group/field-group.d.ts",
@@ -1613,21 +2101,32 @@
             "dist/components/filter-bar/filter-bar.d.ts",
             "dist/components/flex/flex.d.ts",
             "dist/components/flow/flow.d.ts",
+            "dist/components/form-builder/form-builder.d.ts",
             "dist/components/grid/grid.d.ts",
             "dist/components/guided-reader/guided-reader.d.ts",
+            "dist/components/handoff-brief/handoff-brief.d.ts",
             "dist/components/heading/heading.d.ts",
             "dist/components/honest-state/honest-state.d.ts",
             "dist/components/inline-edit/inline-edit.d.ts",
             "dist/components/inspection-summary/inspection-summary.d.ts",
+            "dist/components/integration-health/integration-health.d.ts",
             "dist/components/interrupt-prompt/interrupt-prompt.d.ts",
+            "dist/components/inventory-heatmap/inventory-heatmap.d.ts",
+            "dist/components/invoice-review/invoice-review.d.ts",
             "dist/components/item-selector/item-selector.d.ts",
+            "dist/components/jobsite-daily-log/jobsite-daily-log.d.ts",
             "dist/components/kanban/kanban.d.ts",
             "dist/components/key-chord/key-chord.d.ts",
+            "dist/components/knowledge-search/knowledge-search.d.ts",
+            "dist/components/ledger-table/ledger-table.d.ts",
             "dist/components/list-row/list-row.d.ts",
             "dist/components/live-frame/live-frame.d.ts",
             "dist/components/markdown/markdown-parser.d.ts",
             "dist/components/markdown/markdown.d.ts",
+            "dist/components/matter-overview/matter-overview.d.ts",
             "dist/components/media-gallery/media-gallery.d.ts",
+            "dist/components/medication-list/medication-list.d.ts",
+            "dist/components/meeting-agenda/meeting-agenda.d.ts",
             "dist/components/meeting-brief/meeting-brief.d.ts",
             "dist/components/meeting-list/meeting-list.d.ts",
             "dist/components/members-table/members-table.d.ts",
@@ -1637,19 +2136,28 @@
             "dist/components/message-thread/message-thread.d.ts",
             "dist/components/meter/meter.d.ts",
             "dist/components/nav-item/nav-item.d.ts",
+            "dist/components/notification-preferences/notification-preferences.d.ts",
             "dist/components/number-input/number-input.d.ts",
             "dist/components/option-cards/option-cards.d.ts",
+            "dist/components/org-directory/org-directory.d.ts",
             "dist/components/output-tray/output-tray.d.ts",
             "dist/components/page-header/page-header.d.ts",
             "dist/components/pagination/pagination.d.ts",
+            "dist/components/patient-summary/patient-summary.d.ts",
             "dist/components/people-picker/people-picker-model.d.ts",
             "dist/components/people-picker/people-picker.d.ts",
             "dist/components/person-profile/person-profile.d.ts",
+            "dist/components/policy-acknowledgment/policy-acknowledgment.d.ts",
             "dist/components/popover/popover.d.ts",
+            "dist/components/portfolio-overview/portfolio-overview.d.ts",
             "dist/components/presence-stack/presence-stack.d.ts",
+            "dist/components/privilege-banner/privilege-banner.d.ts",
             "dist/components/process-map/process-map.d.ts",
+            "dist/components/production-board/production-board.d.ts",
             "dist/components/progress/progress.d.ts",
+            "dist/components/project-status/project-status.d.ts",
             "dist/components/prompt-composer/prompt-composer.d.ts",
+            "dist/components/punch-list/punch-list.d.ts",
             "dist/components/quick-prompt-chips/quick-prompt-chips.d.ts",
             "dist/components/radio-group/radio-group.d.ts",
             "dist/components/reasoning-panel/reasoning-panel.d.ts",
@@ -1660,8 +2168,12 @@
             "dist/components/relationship-map/relationship-map.d.ts",
             "dist/components/rendered-page-viewer/rendered-page-model.d.ts",
             "dist/components/rendered-page-viewer/rendered-page-viewer.d.ts",
+            "dist/components/research-brief/research-brief.d.ts",
             "dist/components/resize-handle/resize-handle.d.ts",
             "dist/components/rich-composer/rich-composer.d.ts",
+            "dist/components/risk-badge/risk-badge.d.ts",
+            "dist/components/route-plan/route-plan.d.ts",
+            "dist/components/safety-checklist/safety-checklist.d.ts",
             "dist/components/schedule-grid/schedule-grid.d.ts",
             "dist/components/search-progress/search-progress.d.ts",
             "dist/components/section-index/section-index.d.ts",
@@ -1671,6 +2183,7 @@
             "dist/components/send-card/send-card.d.ts",
             "dist/components/send-card/send-model.d.ts",
             "dist/components/separator/separator.d.ts",
+            "dist/components/shipment-tracker/shipment-tracker.d.ts",
             "dist/components/simple-grid/simple-grid.d.ts",
             "dist/components/skeleton/skeleton.d.ts",
             "dist/components/slider/slider.d.ts",
@@ -1710,16 +2223,21 @@
             "dist/components/undo-receipt/undo-receipt.d.ts",
             "dist/components/unread-dot/unread-dot.d.ts",
             "dist/components/user-card/user-card.d.ts",
+            "dist/components/vitals-panel/vitals-panel.d.ts",
             "dist/components/work-item-card/work-item-card.d.ts",
+            "dist/components/work-order-card/work-order-card.d.ts",
             "dist/components/workbook-builder/workbook-builder.d.ts",
             "dist/components/workbook-builder/workbook-model.d.ts",
+            "dist/components/workload-board/workload-board.d.ts",
             "dist/components/wrap/wrap.d.ts",
             "dist/controlled.d.ts",
             "dist/controllers/roving-tabindex-controller.d.ts",
             "dist/heading-level.d.ts",
             "dist/passage-anchor.d.ts",
             "dist/states.d.ts",
-            "dist/surface-element.d.ts"
+            "dist/surface-element.d.ts",
+            "dist/workflow/items.d.ts",
+            "dist/workflow/surface.d.ts"
           ]
         },
         "./expandable": {
@@ -1867,7 +2385,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "07c570d3025bcc64d7816761648d34472dcbcbe025d686872e69c9fa55649834",
+          "sha256": "70f0f1a8761e5d2218ae7ca5b3e163c75306380c27af0120ae530899facdfbdf",
           "files": [
             "dist/a2ui.d.ts",
             "dist/agent-ui.d.ts",
@@ -1887,7 +2405,7 @@
       "exports": {
         ".": {
           "declaration": "dist/index.d.ts",
-          "sha256": "afe86b7e90dc3798d11cec1a2750d3a276d4069572f49ecc9c871deaf853c711",
+          "sha256": "78ff096bf252ef992cc098f8b57397a6fc1e8590cf268ede2443abb0c421e110",
           "files": [
             "dist/create-component.d.ts",
             "dist/index.d.ts"

@@ -1,37 +1,45 @@
-import { css, html, unsafeCSS, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { css, unsafeCSS } from 'lit';
+import { customElement } from 'lit/decorators.js';
+import { literal } from 'lit/static-html.js';
 import { defineComponent, registerComponent } from '@ahling_dev/agent-ui-core';
-import * as z from 'zod';
-import { SurfaceElement, type SurfaceStateCopy } from '../../surface-element.js';
+import type { SurfaceStateCopy } from '../../surface-element.js';
 import { stateStyles } from '../../state-styles.js';
+import { WORKFLOW_ENTRY, workflowRenderer } from '../../workflow/entry.js';
+import { workflowStyles } from '../../workflow/styles.js';
+import { WorkflowSurface, workflowStateCopy } from '../../workflow/surface.js';
 import styles from './clause-review.css?inline';
 
-const STATE_COPY = { ready: { title: 'Ready' }, loading: { title: 'Loading' }, streaming: { title: 'Updating' }, empty: { title: 'Nothing to show', action: 'Add one' }, error: { title: 'Could not load this surface', action: 'Retry' }, offline: { title: 'Showing the last available state', action: 'Reconnect' } } as const satisfies SurfaceStateCopy;
+const STATE_COPY = workflowStateCopy('Clause review', 'clauses');
 
 @customElement('aui-clause-review')
-export class ClauseReview extends SurfaceElement {
- static override styles=[stateStyles,css`${unsafeCSS(styles)}`];
- static override stateCopy: SurfaceStateCopy=STATE_COPY;
- @property({type:String}) accessor title='';
- @property({type:String}) accessor subtitle='';
- @property({type:String}) accessor status='';
- @property({type:String}) accessor owner='';
- @property({type:String}) accessor date='';
- @property({type:String}) accessor detail='';
- @property({type:Number}) accessor value=0;
- @property({type:Number}) accessor target=100;
- @property({type:Array}) accessor items:readonly unknown[]=[];
- protected override renderReady():TemplateResult {
-  const items=this.items as Array<Record<string,unknown>>;
-  return html`<section class="root" part="root"><header><div><h2 part="title">${this.title||'ClauseReview'}</h2>${this.subtitle?html`<p part="subtitle">${this.subtitle}</p>`:''}</div>${this.status?html`<span class="status" part="status">${this.status}</span>`:''}</header>${this.owner||this.date?html`<div class="meta">${this.owner?html`<span>Owner: ${this.owner}</span>`:''}${this.date?html`<time>${this.date}</time>`:''}</div>`:''}${this.detail?html`<p class="detail" part="detail">${this.detail}</p>`:''}${this.target!==100||this.value!==0?html`<div class="metric"><strong>${this.value}</strong><span>of ${this.target}</span><progress max=${this.target||100} value=${this.value}></progress></div>`:''}<ul part="items">${items.map(item=>html`<li><button type="button" @click=${()=>this.dispatchEvent(new CustomEvent('aui-item-selected',{detail:{item},bubbles:true,composed:true}))}>${String(item.label??item.title??item.name??item.description??item)}</button></li>`)}</ul><slot></slot></section>`;
- }
+export class ClauseReview extends WorkflowSurface {
+  static override styles = [stateStyles, workflowStyles, css`${unsafeCSS(styles)}`];
+  static override stateCopy: SurfaceStateCopy = STATE_COPY;
 }
-export const ClauseReviewEntry=defineComponent({
- name:'ClauseReview',tagName:'aui-clause-review',description:'A clause-by-clause contract review surface.',
- props:z.object({title:z.string().optional(),subtitle:z.string().optional(),status:z.string().optional(),owner:z.string().optional(),date:z.string().optional(),detail:z.string().optional(),value:z.number().optional(),target:z.number().optional(),items:z.array(z.any()).optional(),state:z.enum(['loading','streaming','empty','error','offline','ready'])}),
- elementProperties:[{name:'title',kind:'string'},{name:'subtitle',kind:'string'},{name:'status',kind:'string'},{name:'owner',kind:'string'},{name:'date',kind:'string'},{name:'detail',kind:'string'},{name:'value',kind:'number'},{name:'target',kind:'number'},{name:'items',kind:'json'},{name:'state',kind:'string'}],
- events:{ItemSelected:{browserName:'aui-item-selected',description:'Report selection of an item in this workflow surface.',detail:z.object({item:z.any()})}},
- acceptsChildren:true,parts:['root','title','subtitle','status','detail','items','state','state-glyph','state-action'],personalization:null,states:STATE_COPY,preview:{props:{title:'ClauseReview',status:'Ready',state:'ready'}},
- render:({props})=>html`<aui-clause-review .title=${props.title??''} .subtitle=${props.subtitle??''} .status=${props.status??''} .owner=${props.owner??''} .date=${props.date??''} .detail=${props.detail??''} .value=${props.value??0} .target=${props.target??100} .items=${props.items??[]} state=${props.state}></aui-clause-review>`
+
+export const ClauseReviewEntry = defineComponent({
+  ...WORKFLOW_ENTRY,
+  name: 'ClauseReview',
+  tagName: 'aui-clause-review',
+  description:
+    'List the clauses of a contract under review, each with its own detail, owner, date and ' +
+    'status. The host supplies the text and the assessment. It does not compare versions: use ' +
+    'DiffView for that.',
+  states: STATE_COPY,
+  preview: {
+    props: {
+      title: 'Supply agreement',
+      subtitle: 'Draft 3',
+      status: 'In review',
+      detail: 'Comments from the last call are included.',
+      items: [
+        { label: '7.2 Liability', detail: 'The cap excludes data loss.', owner: 'Legal', status: 'Change requested' },
+        { label: '9.1 Termination', detail: 'Thirty days of notice.', status: 'Agreed' },
+      ],
+      state: 'ready',
+    },
+  },
+  render: workflowRenderer(literal`aui-clause-review`),
 });
+
 registerComponent(ClauseReviewEntry);
