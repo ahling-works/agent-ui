@@ -7,8 +7,9 @@ import { join, relative, resolve, sep } from 'node:path';
  *
  * `headers.json` keeps the page groups apart with patterns such as
  * `(?!catalog/dojo/)`. Cloudflare has no such patterns: every matching rule
- * applies, from broad to narrow. Each narrower rule therefore removes every
- * header a broader one set before it sets its own.
+ * applies, from broad to narrow. Each narrower rule therefore first removes the
+ * headers it replaces, and every header from a broader rule whose own pattern
+ * leaves that address out.
  *
  * Run with `node docs-site/hosting/rules.mts _site`.
  */
@@ -30,17 +31,18 @@ export function headersFile(rules: readonly HeaderRule[]): string {
   for (const source of bySource.keys()) {
     if (!CLOUDFLARE_PATHS.has(source)) throw new Error(`No Cloudflare path for the header rule ${source}`);
   }
-  const written: { path: string; keys: string[] }[] = [];
+  const written: { source: string; path: string; keys: string[] }[] = [];
   const blocks: string[] = [];
   for (const [source, path] of CLOUDFLARE_PATHS) {
     const headers = bySource.get(source);
     if (!headers) continue;
     const broader = written.filter((rule) => path.startsWith(rule.path.slice(0, -1)));
-    const replaces = path.startsWith('/catalog/dojo/')
-      ? new Set(broader.flatMap((rule) => rule.keys))
-      : new Set(broader.flatMap((rule) => rule.keys).filter((key) => headers.some((header) => header.key === key)));
-    blocks.push([path, ...[...replaces].map((key) => `  ! ${key}`), ...headers.map(({ key, value }) => `  ${key}: ${value}`)].join('\n'));
-    written.push({ path, keys: headers.map(({ key }) => key) });
+    const own = new Set(headers.map(({ key }) => key));
+    const sample = path.replace('*', 'page');
+    const removes = new Set(broader.flatMap((rule) =>
+      new RegExp(`^${rule.source}$`).test(sample) ? rule.keys.filter((key) => own.has(key)) : rule.keys));
+    blocks.push([path, ...[...removes].map((key) => `  ! ${key}`), ...headers.map(({ key, value }) => `  ${key}: ${value}`)].join('\n'));
+    written.push({ source, path, keys: [...own] });
   }
   return `${blocks.join('\n')}\n`;
 }

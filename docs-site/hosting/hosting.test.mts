@@ -25,16 +25,25 @@ function applied(file: string, path: string) {
   return result;
 }
 
-test('each address gets exactly the headers its headers.json rules declare', () => {
-  const file = headersFile(headers);
-  for (const path of ['/index.html', '/catalog/index.html', '/catalog/dojo/index.html', '/catalog/dojo/frames/a.html', '/catalog/assets/a.js', '/catalog/assets/chunks/a.js', '/assets/a.css']) {
+const paths = ['/index.html', '/catalog/index.html', '/catalog/dojo/index.html', '/catalog/dojo/frames/a.html', '/catalog/assets/a.js', '/catalog/assets/chunks/a.js', '/assets/a.css'];
+
+function checkHeaders(rules: typeof headers) {
+  const file = headersFile(rules);
+  for (const path of paths) {
     const expected = new Map<string, string>();
-    for (const rule of headers) {
+    for (const rule of rules) {
       if (!new RegExp(`^${rule.source}$`).test(path)) continue;
       for (const { key, value } of rule.headers) expected.set(key.toLowerCase(), value);
     }
     assert.deepEqual([...applied(file, path)].sort(), [...expected].sort(), path);
   }
+}
+
+test('each address gets exactly the headers its headers.json rules declare', () => checkHeaders(headers));
+
+test('a header one group sets never leaks into a group its pattern leaves out', () => {
+  checkHeaders(headers.map((rule: { source: string; headers: object[] }, index: number) =>
+    ({ ...rule, headers: [...rule.headers, { key: `X-Only-${index}`, value: 'yes' }] })));
 });
 
 test('a header rule without a Cloudflare path stops the build', () => {
