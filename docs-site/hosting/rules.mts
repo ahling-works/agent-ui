@@ -34,14 +34,14 @@ export function headersFile(rules: readonly HeaderRule[]): string {
   const written: { source: string; path: string; keys: string[] }[] = [];
   const blocks: string[] = [];
   for (const [source, path] of CLOUDFLARE_PATHS) {
-    const headers = bySource.get(source);
-    if (!headers) continue;
+    const headers = bySource.get(source) ?? [];
     const broader = written.filter((rule) => path.startsWith(rule.path.slice(0, -1)));
     const own = new Set(headers.map(({ key }) => key));
     const sample = path.replace('*', 'page');
     const removes = new Set(broader.flatMap((rule) =>
       new RegExp(`^${rule.source}$`).test(sample) ? rule.keys.filter((key) => own.has(key)) : rule.keys));
-    blocks.push([path, ...[...removes].map((key) => `  ! ${key}`), ...headers.map(({ key, value }) => `  ${key}: ${value}`)].join('\n'));
+    const lines = [...[...removes].map((key) => `  ! ${key}`), ...headers.map(({ key, value }) => `  ${key}: ${value}`)];
+    if (lines.length) blocks.push([path, ...lines].join('\n'));
     written.push({ source, path, keys: [...own] });
   }
   return `${blocks.join('\n')}\n`;

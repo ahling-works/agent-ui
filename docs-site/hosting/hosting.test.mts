@@ -46,6 +46,10 @@ test('a header one group sets never leaks into a group its pattern leaves out', 
     ({ ...rule, headers: [...rule.headers, { key: `X-Only-${index}`, value: 'yes' }] })));
 });
 
+test('a group with no rule of its own still drops the headers it must not get', () => {
+  headers.forEach((_: unknown, left: number) => checkHeaders(headers.filter((_: unknown, index: number) => index !== left)));
+});
+
 test('a header rule without a Cloudflare path stops the build', () => {
   assert.throws(() => headersFile([{ source: '/new/(.*)', headers: [] }]), /No Cloudflare path/);
 });
