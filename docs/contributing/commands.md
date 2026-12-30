@@ -14,6 +14,22 @@
 | `pnpm visual:linux` | Visual comparison in the pinned Linux browser environment. |
 | `pnpm visual:changed` | The same, for only the components your change can redraw. |
 
+## Publish the documentation site
+
+The site runs on Cloudflare as the Worker `agent-ui-docs`, described in
+[`wrangler.json`](../../docs-site/hosting/wrangler.json). A merge publishes nothing.
+
+1. From a clean checkout of the commit you want live, run
+   `SITE_URL=https://agent-ui.ahling.dev pnpm docs:site`. The address goes into every canonical link,
+   the sitemap and `llms.txt`.
+2. Run `pnpm docs:rules` to write Cloudflare's header and folder rules from
+   [`headers.json`](../../docs-site/headers.json).
+3. With `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, run
+   `npx wrangler@4.173.1 deploy --config docs-site/hosting/wrangler.json`.
+4. Open the live site and check a component page, the playground and `/llms.txt`.
+
+To go back, run `npx wrangler@4.173.1 rollback --config docs-site/hosting/wrangler.json`.
+
 ## Collect release evidence
 
 The npm release workflow carries the vendor pin with the tarballs and checks
