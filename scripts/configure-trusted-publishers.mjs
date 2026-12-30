@@ -60,12 +60,20 @@ function readTrust(name) {
   return text ? JSON.parse(text) : [];
 }
 
+// npm adds createStagedPackage to every publisher and offers no way to turn it off, so it may appear beside
+// createPackage. A staged upload still waits for a maintainer's approval. Anything else is unexpected.
+function publishOnly(permissions) {
+  return Array.isArray(permissions) && permissions.includes('createPackage')
+    && new Set(permissions).size === permissions.length
+    && permissions.every(permission => ['createPackage', 'createStagedPackage'].includes(permission));
+}
+
 function configured(name, value) {
   const rows = Array.isArray(value) ? value : [value];
   if (!rows.length) return false;
   const [row] = rows;
   if (rows.length !== 1 || !Object.entries(target).every(([key, expected]) => row?.[key] === expected)
-    || !Array.isArray(row.permissions) || row.permissions.length !== 1 || row.permissions[0] !== 'createPackage') {
+    || !publishOnly(row.permissions)) {
     throw Error(`Unexpected publisher or permissions for ${name}. Review npm trust list before continuing.`);
   }
   return true;

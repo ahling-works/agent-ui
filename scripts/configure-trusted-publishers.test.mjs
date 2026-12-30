@@ -43,11 +43,21 @@ test('resume checks the entire selection, creates only missing publishers and ve
 
 test('a conflicting publisher or permission blocks every write, including earlier packages', async () => {
   const { state, created, io } = fixture();
-  for (const conflict of [{ environment: 'other' }, { permissions: ['createPackage', 'createStagedPackage'] }, { type: 'gitlab' }]) {
+  for (const conflict of [{ environment: 'other' }, { type: 'gitlab' },
+    { permissions: ['createStagedPackage'] }, { permissions: [] }, { permissions: ['createPackage', 'createPackage'] },
+    { permissions: ['createPackage', 'createStagedPackage', 'manageDistTags'] }]) {
     state.set(names.at(-1), { ...expected, ...conflict });
     await assert.rejects(configure(['--apply'], io), /Unexpected publisher/);
   }
   assert.deepEqual(created, []);
+});
+
+test('the stage permission npm adds to every publisher is accepted', async () => {
+  const { state, created, io } = fixture();
+  const create = name => { io.create(name); state.set(name, { ...expected, permissions: ['createPackage', 'createStagedPackage'] }); };
+  await configure(['--apply'], { ...io, create });
+  await configure(['--apply'], { ...io, create });
+  assert.deepEqual(created, names);
 });
 
 test('denied reads, missing requested packages and missing readback fail closed', async () => {
