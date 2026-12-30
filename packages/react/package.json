@@ -1,6 +1,6 @@
 {
   "name": "@ahling_dev/agent-ui-react",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Typed React components for every Agent UI Kit catalog element, generated from the catalog.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ahling-works/agent-ui#readme",
@@ -36,7 +36,7 @@
     }
   },
   "dependencies": {
-    "@ahling_dev/agent-ui-core": "0.14.0"
+    "@ahling_dev/agent-ui-core": "0.15.0"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0"

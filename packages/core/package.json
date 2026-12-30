@@ -1,6 +1,6 @@
 {
   "name": "@ahling_dev/agent-ui-core",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Lit components and catalog contracts for Agent UI Kit surfaces.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ahling-works/agent-ui#readme",
@@ -761,8 +761,8 @@
     }
   },
   "dependencies": {
-    "@ahling_dev/agent-ui-mcp-apps": "0.14.0",
-    "@ahling_dev/agent-ui-tokens": "0.14.0",
+    "@ahling_dev/agent-ui-mcp-apps": "0.15.0",
+    "@ahling_dev/agent-ui-tokens": "0.15.0",
     "lit": "^3.2.0",
     "zod": "^4.6.7"
   },

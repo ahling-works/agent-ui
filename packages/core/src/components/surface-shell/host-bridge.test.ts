@@ -58,7 +58,7 @@ const INIT_REQUEST = {
   id: 1,
   method: 'ui/initialize',
   params: {
-    appInfo: { name: '@ahling_dev/agent-ui-core', version: '0.14.0' },
+    appInfo: { name: '@ahling_dev/agent-ui-core', version: '0.15.0' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen', 'pip'] },
     protocolVersion: '2026-01-26',
   },

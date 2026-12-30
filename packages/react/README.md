@@ -5,7 +5,7 @@ is generated from the catalog, so its props, their descriptions and its events
 are the ones the element declares. React 18.2 or later.
 
 ```sh
-npm install @ahling_dev/agent-ui-react@0.14.0 react react-dom effect
+npm install @ahling_dev/agent-ui-react@0.15.0 react react-dom effect
 ```
 
 It installs the matching `@ahling_dev/agent-ui-core` and its tokens. Keep every
