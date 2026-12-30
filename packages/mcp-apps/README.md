@@ -16,7 +16,7 @@ one topic per page.
 Install the coordinated packages at the same version:
 
 ```sh
-npm install @ahling_dev/agent-ui-tokens@0.14.0 @ahling_dev/agent-ui-core@0.14.0 @ahling_dev/agent-ui-mcp-apps@0.14.0 @ahling_dev/agent-ui-ag-ui@0.14.0 @ahling_dev/agent-ui-a2ui@0.14.0
+npm install @ahling_dev/agent-ui-tokens@0.15.0 @ahling_dev/agent-ui-core@0.15.0 @ahling_dev/agent-ui-mcp-apps@0.15.0 @ahling_dev/agent-ui-ag-ui@0.15.0 @ahling_dev/agent-ui-a2ui@0.15.0
 ```
 
 ## Entry points
